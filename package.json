@@ -1,0 +1,11 @@
+{
+  "name": "black-galaxy-ghost-machine",
+  "version": "1.1.0",
+  "private": true,
+  "description": "A polyphonic browser sequencer with an 80s laser VHS stereo aesthetic",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check dist/app.js && node --check dist/model.js && node --check dist/lab.js && node --check dist/lab-model.js && node --check dist/dsp.js"
+  }
+}

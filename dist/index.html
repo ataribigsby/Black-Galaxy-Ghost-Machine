@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090a13">
+  <meta name="description" content="A 13 by 16 polyphonic synthesizer and song arranger. Black Galaxy Ghost Machine: laser-lit sound from the magnetic age.">
+  <title>Black Galaxy Ghost Machine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%274%27 fill=%27%23090a13%27/%3E%3Cpath d=%27M6 23V9h8v6H9m9 8V9h8v14h-5v-6%27 fill=%27none%27 stroke=%27%235fffe9%27 stroke-width=%273%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="lab-model.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="dsp.js" defer></script>
+  <script src="lab.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="masthead"><span>BGGM / ELECTRONIC INSTRUMENTS</span><span>HI-FI · STEREO · POLYPHONIC</span></header>
+  <section class="radio" aria-label="Black Galaxy Ghost Machine polyphonic sequencer">
+    <div class="screw top-left" aria-hidden="true"></div><div class="screw top-right" aria-hidden="true"></div>
+    <header class="brand-row">
+      <div class="brand"><p class="brand-kicker">LASER-CRAFT SOUND SYSTEM</p><h1><span class="brand-top">BLACK GALAXY</span><span class="brand-bottom">GHOST MACHINE</span></h1><p class="brand-subtitle">13 TONES / 16 STEPS / INFINITE TRANSMISSIONS</p></div>
+      <div class="badge"><span class="lamp" id="powerLamp"></span><span id="powerText">STANDBY</span><small>MAGNETIC SOUL</small></div>
+    </header>
+    <section class="transport" aria-label="Playback controls">
+      <button id="play" class="play" aria-label="Start sequencer"><span id="playIcon" aria-hidden="true">▶</span><span id="playText">PLAY</span></button>
+      <label class="tempo-label">TEMPO <div class="tempo-box"><input id="tempo" type="number" min="30" max="300" value="112" inputmode="numeric" aria-label="Tempo in beats per minute"><span>BPM</span></div></label>
+      <label>VOICE<select id="wave"><option value="triangle">Velvet triangle</option><option value="sine">Pure sine</option><option value="sawtooth">Golden saw</option><option value="square">Electric square</option></select></label>
+      <label>REGISTER<select id="octave"><option value="2">C2 — C3</option><option value="3" selected>C3 — C4</option><option value="4">C4 — C5</option><option value="5">C5 — C6</option><option value="6">C6 — C7</option></select></label>
+      <div class="transport-end"><span class="step-readout" id="stepReadout">01 / 16</span><span>4/4 · 1/16 STEPS</span></div>
+    </section>
+    <section class="sequencer" id="screen" aria-label="Pattern and song studio">
+      <div class="screen-toolbar"><div class="mode-switch" role="tablist" aria-label="Studio mode"><button id="patternMode" role="tab" aria-selected="true" aria-controls="patternPanel">PATTERN</button><button id="songMode" role="tab" aria-selected="false" aria-controls="songPanel" tabindex="-1">SONG</button><button id="labMode" role="tab" aria-selected="false" aria-controls="labPanel" tabindex="-1">LAB</button></div><span id="modeCaption">TUNE YOUR PATTERNS</span></div>
+      <div class="screen-stage">
+      <section class="screen-pane pattern-pane" id="patternPanel" role="tabpanel" aria-labelledby="patternMode">
+      <div class="pattern-editor"><label>PATTERN BANK<select id="patternSelect" aria-label="Choose pattern"></select></label><label class="name-field">PATTERN NAME<input id="patternName" maxlength="40" aria-label="Pattern name" value="Night Transmission"></label><div class="bank-buttons"><button id="newPattern">NEW</button><button id="duplicatePattern">COPY</button><button id="deletePattern">DELETE</button></div></div>
+      <div class="display-header"><span><i aria-hidden="true"></i> FREQUENCY MATRIX</span><span id="noteCount">0 NOTES TUNED</span></div>
+      <div class="matrix-scroll"><div class="matrix"><div class="note-labels" id="noteLabels" aria-hidden="true"></div><div class="grid" id="grid" role="group" aria-label="13 notes by 16 steps. Toggle notes with space or click. Use arrow keys to move."></div><div class="step-labels" id="stepLabels" aria-hidden="true"></div></div></div>
+      <div class="display-footer"><span>LOW <span class="frequency-line" aria-hidden="true"></span> HIGH FIDELITY</span><span>C TO C · FULL OCTAVE</span></div>
+      </section>
+      <section class="screen-pane song-pane" id="songPanel" role="tabpanel" aria-labelledby="songMode" aria-hidden="true" inert>
+        <header class="song-header"><div><h2>GHOST SEQUENCE</h2><p>Assemble the signal. Arrange your patterns into a song.</p></div><label class="loop-control"><input id="songLoop" type="checkbox" checked> Loop song</label></header>
+        <div class="display-header"><span>PATTERN BANK · TAP TO ADD</span><span id="bankCount"></span></div>
+        <div id="songBank" class="song-bank" role="group" aria-label="Add patterns to song"></div>
+        <div class="arrangement-heading"><span>PLAY ORDER</span><span id="songPosition" aria-live="off">0 BARS</span></div>
+        <div id="songTimeline" class="song-timeline" role="list" aria-label="Song arrangement"></div>
+        <p class="song-help">Each card plays one bar. Drag to reorder, or use Earlier / Later. Reuse a pattern as often as you like.</p>
+      </section>
+      <section class="screen-pane lab-pane" id="labPanel" role="tabpanel" aria-labelledby="labMode" aria-hidden="true" inert>
+        <header class="lab-heading"><div><span class="lab-eyebrow">POST-MIX / MODULAR PROCESSOR</span><h2>THE GHOST LAB</h2></div><label class="loop-control"><input id="labBypass" type="checkbox"> Bypass Lab</label></header>
+        <div class="lab-transport"><label>PLAY SOURCE<select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Song arrangement</option></select></label><div class="lab-meter"><span id="labSignal">SIGNAL ROUTED</span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></div>
+        <div class="lab-tools"><button id="labDirect">DIRECT</button><button id="labStarter">STARTER CHAIN</button><button id="labUnpatch">UNPATCH ALL</button><button id="labCancel" hidden>CANCEL CABLE</button></div>
+        <p id="labHint" class="lab-hint" role="status">Drag OUT to IN, or click an OUT then an IN. Click an input to unplug it.</p>
+        <div class="lab-scroll"><div id="patchBoard" class="patch-board"><svg id="patchCables" aria-hidden="true" class="patch-cables"></svg><div id="labIO" class="lab-io"></div><div id="labModules" class="lab-modules"></div></div></div>
+        <details class="patch-list"><summary>Cable list / unplug connections</summary><div id="cableList"></div></details>
+        <p class="lab-footnote"><span id="labEngine">Press Play to power the Lab.</span> Effects stay in the signal path in every view.</p>
+      </section>
+      </div>
+    </section>
+    <div class="pattern-bar"><p id="modeHelp">Tap a square to tune a note. Drag to paint a melody.</p><div class="preset-buttons"><button id="demo">DEMO</button><button id="clear">CLEAR</button><button id="undo" disabled>UNDO</button><button id="save">SAVE PROJECT</button><button id="load">LOAD PROJECT</button><input id="fileInput" type="file" accept="application/json,.json" hidden></div></div>
+    <section class="tone-controls" aria-label="Sound controls">
+      <fieldset><legend><span>01</span> Envelope</legend><div class="sliders" id="envelopeControls"></div></fieldset>
+      <fieldset><legend><span>02</span> Tone & color</legend><div class="sliders" id="toneControls"></div></fieldset>
+      <fieldset><legend><span>03</span> Space & motion</legend><div class="sliders" id="spaceControls"></div></fieldset>
+    </section>
+    <footer class="radio-footer"><div class="speaker" aria-hidden="true"></div><div class="footer-center"><span class="tape-mark" aria-hidden="true">▰ ▰ ▰</span><span>BLACK GALAXY / STEREO SYNTHESIS</span></div><div class="speaker" aria-hidden="true"></div></footer>
+  </section>
+  <footer class="page-footer"><span id="status" role="status">Ready when you are. Press play to begin.</span><span>SPACE TO PLAY / STOP · PROJECT AUTOSAVES</span></footer>
+</main>
+</body>
+</html>

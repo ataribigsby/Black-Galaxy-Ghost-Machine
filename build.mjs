@@ -1,0 +1,11 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const base=new URL('.',import.meta.url);
+const read=name=>readFile(new URL(name,base),'utf8');
+let html=await read('dist/index.html');
+html=html.replace('<link rel="stylesheet" href="style.css">',`<style>\n${await read('dist/style.css')}\n</style>`);
+const scripts=['lab-model','model','dsp','lab','app'];
+for(const name of scripts)html=html.replace(`<script src="${name}.js" defer></script>`,'');
+const code=(await Promise.all(scripts.map(name=>read(`dist/${name}.js`)))).join('\n');
+html=html.replace('</body>',`<script>\n${code}\n</script>\n</body>`);
+await writeFile(new URL('index.html',base),html);
+console.log('Built standalone index.html');
