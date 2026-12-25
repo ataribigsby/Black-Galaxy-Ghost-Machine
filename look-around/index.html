@@ -19,7 +19,7 @@ button{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius
 // Each layer: picture, then its distance from your eye as [height in the painting, distance] pairs.
 // One pair stands upright. Two pairs lean or lie flat, like the desk.
 const LAYERS=[['sky',[[0,60]]],['wall',[[0,5.4]]],['speakers',[[0,4.5]]],['desk',[[600,4.4],[815,2.32],[816,2.32],[941,2.32]]],
-  ['rack',[[0,3]]],['SOLID','tape-deck-3d'],['SOLID','sequencer-3d'],['pair',[[0,3.74]]],['chair',[[0,1.75]]]];
+  ['SOLID','rack-3d'],['SOLID','tape-deck-3d'],['SOLID','sequencer-3d'],['pair',[[0,3.74]]],['chair',[[0,1.75]]]];
 const W=1672,H=941,FOCAL=1.5,PIVOT=3.3,ZOOM=1.1,ROWS=60;
 const $=id=>document.getElementById(id),canvas=$('c'),look={alpha:false,antialias:true,depth:true},gl2=canvas.getContext('webgl2',look),gl=gl2||canvas.getContext('webgl',look);
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x;};
@@ -68,7 +68,19 @@ async function solid(name){
       q.B=[...a,...b2,...c2];q.Bi=[0,1,2].flatMap(i=>r.map(u=>u[i]/det));
     }
     return {...q,b,e};});
-  return {solid:true,t,parts};
+  return {solid:true,t,parts,glows:info?.glows};
+}
+// LAMP GLOW: a soft halo of light in front of each lamp. They breathe a little, each in its own time.
+const PG=gl.createProgram();
+gl.attachShader(PG,sh(gl.VERTEX_SHADER,`attribute vec4 p;uniform vec2 k;uniform float a,o,piv,tall,time;varying float g;
+void main(){vec3 q=p.xyz-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);
+gl_Position=vec4(q.xy*k,q.z*1.001-.2001-.02,q.z);gl_PointSize=p.w*k.y/q.z*tall*5.;g=.8+.2*sin(time*(1.1+fract(p.y*7.3))+p.x*40.+p.y*23.);}`));
+gl.attachShader(PG,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying float g;void main(){float r=length(gl_PointCoord-.5)*2.,f=max(0.,1.-r);gl_FragColor=vec4((vec3(1.,.42,.1)*f*f*.62+vec3(1.,.72,.35)*pow(f,7.)*.9)*g,0);}`));
+gl.bindAttribLocation(PG,0,'p');gl.linkProgram(PG);const UG=n=>gl.getUniformLocation(PG,n);
+function halo(l,k2,A,O,h){
+  if(!l.gb){l.gb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,l.gb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(l.glows.flatMap(g=>[...g.at,g.r])),gl.STATIC_DRAW);}
+  gl.useProgram(PG);gl.uniform2f(UG('k'),...k2);gl.uniform1f(UG('a'),A);gl.uniform1f(UG('o'),O);gl.uniform1f(UG('piv'),PIVOT);gl.uniform1f(UG('tall'),h);gl.uniform1f(UG('time'),performance.now()/1000%6283);
+  gl.bindBuffer(gl.ARRAY_BUFFER,l.gb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,0,l.glows.length);
 }
 // THE REELS. The right one holds less tape, so it has to turn faster to keep up.
 let reels=load0('reels')!=='off',pace=0,spun=0;
@@ -86,7 +98,7 @@ const ready=Promise.all(LAYERS.map(async([name,z])=>{
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
   for(const [n,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,n,x);
-  return {b,t,mirror:name!=='rack'};}));
+  return {b,t,mirror:true};}));
 // up: + looks from below. side: + looks from the left. Both in degrees, before the range limit.
 let lid=null,home=109,want=[0,0],now=[0,0],sign=1,mode='mouse';
 const save=(n,x)=>{try{localStorage.setItem('lid-'+n,x)}catch{}},load=n=>{try{return localStorage.getItem('lid-'+n)}catch{return null}};
@@ -141,7 +153,7 @@ function draw(deg,side=0){
         if(q.pivot){gl.uniform3f(U3('hub'),...q.pivot);gl.uniformMatrix3fv(U3('B'),false,q.B);gl.uniformMatrix3fv(U3('Bi'),false,q.Bi);gl.uniform1f(U3('lamp'),i>1?Math.PI:0);}
         gl.bindBuffer(gl.ARRAY_BUFFER,q.b);gl.vertexAttribPointer(0,3,gl.UNSIGNED_SHORT,true,12,0);gl.vertexAttribPointer(1,2,gl.UNSIGNED_SHORT,true,12,6);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.e);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_SHORT,0);});
-      gl.disableVertexAttribArray(1);gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(P);after=true;continue;
+      gl.disableVertexAttribArray(1);gl.enable(gl.BLEND);gl.depthMask(false);if(l.glows)halo(l,[f*h/w,f],A,O,h);gl.useProgram(P);after=true;continue;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,l.b);
     if(after)after=false;else gl.disable(gl.DEPTH_TEST);

@@ -18,8 +18,8 @@ If you are given a zip or a full `index.html` made elsewhere, it will lack newer
 - `haunted-pair/` is the source of the TV and boombox. `pair.js` and `pair.css` are copied inside `index.html`, so change both places. `attach.py` adds the pair to a page that has none.
 - `seance-cabinet/` is the Blender source of the ghost choir's face. Its pictures sit in the `seanceArt` script inside `index.html`, and the `Cabinet` block moves them. While it is open it borrows the studio's own knobs, then puts them back.
 - `look-around/` is a separate test page: the painted room cut into layers that move with a phone's tilt or the mouse. The studio does not use it yet. Fabian's Mac has a copy in `~/projects/lid-view` that also follows the laptop lid.
-- `sequencer-3d/` and `tape-deck-3d/` are the Blender sources of the solid gear in `look-around/`. `tape-deck-3d/build.py bake 36` takes about 7 minutes and writes straight to `look-around/art`; for the sequencer run `build.py bake 48` (12 minutes), then `pack.py`. `build.py preview` gives a quick picture to compare with the painting.
-- `solid/kit.py` holds the shared tools for the next pieces (effects rack, speakers, room). Its `Place` finds the lens the painter used for each piece. Parts that turn are baked without light, and the page works out their shine.
+- `sequencer-3d/`, `tape-deck-3d/` and `rack-3d/` are the Blender sources of the solid gear in `look-around/`. `build.py bake 36` in the last two takes about 7 minutes and writes straight to `look-around/art`; for the sequencer run `build.py bake 48` (12 minutes), then `pack.py`. `build.py preview` gives a quick picture to compare with the painting.
+- `solid/kit.py` holds the shared tools for the next pieces (speakers, room). Its `Place` finds the lens the painter used for each piece. Parts that turn are baked without light, and the page works out their shine.
 - `check.py` lists the finished parts. Add a line for each new part.
 
 ## Adding a new part

@@ -113,6 +113,18 @@ def strip(name, a, b, wide, n):                 # a length of tape, on edge
     vs = [bm.verts.new((*(Vector(q) + p * s), n + z)) for q, s, z in ((a, -1, 0), (b, -1, 0), (b, 1, 0), (a, 1, 0), (a, -1, wide), (b, -1, wide), (b, 1, wide), (a, 1, wide))]
     for f in ((4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6)): bm.faces.new([vs[i] for i in f])
     return obj(name, bm)
+def tube(name, pts, r, seg=10, fine=8):         # a cable through points, evenly smooth
+    P = [Vector(p) for p in pts]; P = [P[0] * 2 - P[1], *P, P[-1] * 2 - P[-2]]; line = []
+    for i in range(1, len(P) - 2):
+        a, b, c, d = P[i - 1:i + 3]
+        for j in range(fine): t = j / fine; line.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    line.append(P[-2]); bm = bmesh.new(); rings = []; up = None
+    for i, p in enumerate(line):
+        d = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized(); up = d.orthogonal().normalized() if up is None else (up - d * up.dot(d)).normalized(); side = d.cross(up)
+        rings.append([bm.verts.new(p + up * r * math.cos(2 * math.pi * k / seg) + side * r * math.sin(2 * math.pi * k / seg)) for k in range(seg)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(seg): bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    return obj(name, bm)
 # ---------- artwork ----------
 def lit_paper(w, h, color=(255, 180, 88)):
     yy, xx = np.mgrid[0:h, 0:w]; k = np.clip(1.06 - .5 * np.hypot((xx / w - .5) * 1.15, yy / h - .62) ** 1.6 * 1.7, .3, 1)[..., None]; return Image.fromarray((np.array(color) * k).astype(np.uint8))
@@ -161,7 +173,7 @@ def bake(objs, size, n, tmp, plain=()):         # objs share one picture; 'plain
         S.cycles.samples = 1; c = run(list(plain), type='DIFFUSE', pass_filter={'COLOR'}); S.cycles.samples = 48; ao = run(list(plain), type='AO')[..., :1]
         a = np.where(c[..., :3].sum(-1, keepdims=True) > 1e-5, c[..., :3] * (.25 + .75 * ao), a)
     np.save(tmp / 'bake.npy', a.astype(np.float16))
-def export(objs, place, path, turning=()):      # turning: {name: (pivot, axis) in own frame}
+def export(objs, place, path, turning=(), more=None):      # turning: {name: (pivot, axis) in own frame}
     out, meta = b'', []
     for o in objs:
         me = o.data; me.calc_loop_triangles(); uv = me.uv_layers['bake'].data; seen, V, I = {}, [], []
@@ -175,7 +187,7 @@ def export(objs, place, path, turning=()):      # turning: {name: (pivot, axis) 
         d = {'name': o.name, 'at': len(out), 'corners': len(V), 'n': len(I), 'lo': [round(float(x), 5) for x in lo], 'size': [round(float(x), 5) for x in hi - lo]}
         if o.name in turning: d['pivot'] = [round(x, 5) for x in place.page(turning[o.name])]; d.update({k: [round(x, 5) for x in place.carry(v)] for k, v in (('x', place.ex), ('y', place.ez), ('out', -place.ey))})
         out += np.hstack([q, t, np.zeros((len(q), 1), np.uint16)]).astype('<u2').tobytes() + np.array(I, '<u2').tobytes(); out += b'\0' * (-len(out) % 4); meta.append(d); print(d['name'], 'corners', len(V), 'triangles', len(I) // 3)
-    path.with_suffix('.bin').write_bytes(out); path.with_suffix('.json').write_text(json.dumps({'parts': meta}))
+    path.with_suffix('.bin').write_bytes(out); path.with_suffix('.json').write_text(json.dumps({'parts': meta, **(more or {})}))
 def pack(tmp, out, deepen=.16, tone=(1.03, .985, .95), quality=86):
     import cv2
     a = np.clip(np.load(tmp / 'bake.npy').astype(np.float32), 0, None); s = np.where(a <= .0031308, a * 12.92, 1.055 * np.power(np.maximum(a, 1e-8), 1 / 2.4) - .055)
