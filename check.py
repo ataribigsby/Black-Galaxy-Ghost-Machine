@@ -8,6 +8,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
     'Synth keyboard': ['Vertical keyboard beside', "#noteLabels>i')"],
     'Drum machine': ['id="sampler"', 'id="copyBar"'],
+    'Loops': ['id="loopPanelKey"', 'id="loopEditor"', 'function scheduleLoops(', 'function stretchHits(', 'M.songLoops('],
     'Song arranger': ['id="arrRows"', 'function songStep('],
     'Space bar plays': ["Space is always Play and Stop"],
     'Synth controls': ['id="moreSound"', 'Walnut Bass'],
