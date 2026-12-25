@@ -24,10 +24,14 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
+    '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }
 missing = [name for name, marks in PARTS.items() if any(m not in page for m in marks)]
 if 'class="wide-button"' in page: missing.append('Clean studio (the Wide view buttons are back)')
 for name in PARTS: print('MISSING' if name in missing else 'ok     ', name)
+room = pathlib.Path(__file__).with_name('look-around')
+lost = [n for n in ['room.js', 'art/sky.webp', 'art/tv-3d.bin', 'art/room-wall.bin'] if not (room / n).exists()]
+if lost: missing.append('3D room files in look-around/: ' + ', '.join(lost))
 if missing: sys.exit('\nDo not upload. Lost or changed: ' + ', '.join(missing))
 print('\nEverything is here:', round(len(page) / 1e6, 1), 'MB')
