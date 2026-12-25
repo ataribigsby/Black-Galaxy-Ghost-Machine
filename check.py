@@ -18,6 +18,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Flux Capacitor and Proton Drive': ["type:'flux'", "type:'proton'", 'function instrumentGlass'],
     'Instruments per pattern': ['id="nameplate"', 'id="instDrawer"', 'function syncRigs(', 'const INSTRUMENTS='],
     'Séance Cabinet': ['function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
+    'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     'Opens on the Studio': ["go('keys');go('home',true);"],

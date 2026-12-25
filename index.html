@@ -1585,6 +1585,18 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
   #labModules .fxSpecial{padding-block:10px;row-gap:8px}
 }
 
+/* Colony Collapse: a full-width hive. */
+#labModules [data-type=colony]{--case:#3a2a10;--mark:#ffd36b;--text:#fff1cf;--glass:#ffc23d;--pilot:#ffb000}
+#labModules [data-type=colony] h3{letter-spacing:.02em}
+.fxWindow .comb{position:absolute;inset:0;width:100%;height:100%;display:block}
+[data-type=colony] .dial b:before{background:linear-gradient(135deg,#ffe09a,#b97a18 62%,#6d430a);border-color:#2a1a04}
+[data-type=colony] .dial i:after{background:#1d1102}
+@media(min-width:1181px){
+ #labModules .fxSpecial[data-type=colony]{grid-column:1/-1;grid-template-columns:minmax(280px,40%) minmax(0,1fr)}
+ #labModules [data-type=colony] .fxWindow{min-height:230px}
+}
+@media(max-width:1180px){#labModules .fxSpecial[data-type=colony] .lab-sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}}
+
 /* Keep the plug keys close at hand even when the board wraps to several rows. */
 #labBayToggle:after{
   content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
@@ -2775,6 +2787,17 @@ window.GhostStretch=(()=>{
     ],
     create:(audio,params)=>audio.dsp('proton',params)});
 
+  register({type:'colony',name:'Colony Collapse',short:'Colony',tag:'A hive of fuzz',color:'#ffc23d',maker:'Apiary Works  /  CC–6',
+    params:[
+      ['colony','Colony',0,1,.01,.45,'%','Fuzz. More bees: the honeycomb zooms out and grows denser'],
+      ['collapse','Collapse',0,1,.01,.3,'%','Swarm crush. A ragged bit crush that starts to drop out near the top'],
+      ['drone','Drone',0,1,.01,.3,'%','Add the octave below. Cleanest on single notes'],
+      ['sting','Sting',0,1,.01,.2,'%','Add the octave above'],
+      ['wobble','Wobble',0,25,1,9,'cents','A swaying detune, never more than a quarter of a semitone'],
+      ['mix','Mix',0,1,.01,.8,'%','Balance the clean signal and the hive']
+    ],
+    create:(audio,params)=>audio.dsp('colony',params)});
+
   const api={types,register};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostModules=api;
 })(typeof window==='undefined'?globalThis:window);
@@ -2793,7 +2816,7 @@ window.GhostStretch=(()=>{
     if(id==='source')return 'Synth';if(id==='drums')return 'Drums';if(id==='output')return 'Speakers';
     const [type,number]=id.split('-');return types[type].name+(number?` ${number}`:'');
   }
-  function defaults(){return {rackVersion:2,bypass:false,connections:[{from:'source',to:'output'},{from:'drums',to:'output'}],modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
+  function defaults(){return {rackVersion:3,bypass:false,connections:[{from:'source',to:'output'},{from:'drums',to:'output'}],modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
   function validateConnections(edges,modules){
     if(!Array.isArray(edges)||edges.length>MAX_CABLES)throw new Error('Too many Lab cables.');
     const ids=new Set(modules.map(m=>m.id)),seen=new Set(),next=new Map();
@@ -2955,7 +2978,8 @@ window.GhostStretch=(()=>{
         if(modules.length<MAX_MODULES&&!modules.some(m=>m.type===type))modules.push({id:type,type,params:starting(type)});
       }
     }
-    return {rackVersion:2,bypass:raw.bypass,connections:raw.connections.map(({from,to})=>({from,to})),modules};
+    if(!(raw.rackVersion>=3)&&modules.length<MAX_MODULES&&!modules.some(m=>m.type==='colony'))modules.push({id:'colony',type:'colony',params:starting('colony')});
+    return {rackVersion:3,bypass:raw.bypass,connections:raw.connections.map(({from,to})=>({from,to})),modules};
   }
   function route(edges,start='source'){const seen=new Set();function walk(n){if(n==='output')return true;if(seen.has(n))return false;seen.add(n);return edges.filter(e=>e.from===n).some(e=>walk(e.to));}return walk(start);}
   const api={types,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,switchInsert,chain,find,label,route,clone};
@@ -3410,6 +3434,86 @@ class GhostDSP {
 if(typeof module!=='undefined'&&module.exports)module.exports=GhostDSP;else window.GhostDSP=GhostDSP;
 
 'use strict';
+// COLONY COLLAPSE: the sound. Order: two octave voices, fuzz, swarm crush, wobbling detune.
+class GhostColonyDSP {
+  constructor(sampleRate){
+    this.sr=sampleRate;this.params={};this.smooth={};
+    this.size=Math.ceil(sampleRate*.03);this.ring=[new Float32Array(this.size),new Float32Array(this.size)];
+    this.reset();
+  }
+  reset(){
+    this.write=0;this.seed=88675123;this.lfo=[0,.37];this.drift=[0,.61];this.env=[0,0];this.peak=0;this.subPeak=0;this.upPeak=0;this.frames=0;this.awake=false;
+    this.ch=[0,1].map(()=>({low:0,low2:0,armed:false,flip:1,sub:0,sub2:0,rect:0,held:0,phase:1,step:1,gap:0,gate:1,dc:0,tone:0,tone2:0}));
+    for(const r of this.ring)r.fill(0);
+  }
+  set(params){this.params={...params};if(!Object.keys(this.smooth).length)this.smooth={...params};}
+  // Repeatable randomness for the ragged clock of the crusher.
+  random(){let n=this.seed;n^=n<<13;n^=n>>>17;n^=n<<5;this.seed=n|0;return (n>>>0)/4294967296;}
+  meter(){
+    if(this.frames<this.sr/32)return null;this.frames=0;
+    const out=[this.peak,this.subPeak,this.upPeak,this.lfo[0]];this.peak=this.subPeak=this.upPeak=0;
+    if(out[0]>.0004){this.awake=true;return out;}
+    if(this.awake){this.awake=false;return [0,0,0,out[3]];}
+    return null;
+  }
+  process(input,output){
+    const count=output[0]?.length||0,p=this.params,s=this.smooth,sr=this.sr,size=this.size;
+    const glide=1-Math.exp(-1/(.014*sr)),pole=hz=>1-Math.exp(-2*Math.PI*Math.min(hz,sr*.45)/sr);
+    const track=pole(420),subTone=pole(520),dcBlock=pole(30),top=pole(6800),attack=pole(90),release=pole(8);
+    for(let i=0;i<count;i++){
+      for(const key in p)s[key]+=(p[key]-s[key])*glide;
+      const gain=2+70*s.colony*s.colony,bias=.22,rest=Math.tanh(bias),crush=s.collapse;
+      const rate=Math.min(sr,44000*Math.pow(2200/44000,crush)),steps=Math.pow(2,11-8.5*crush),blend=Math.min(1,crush*3);
+      for(let c=0;c<output.length;c++){
+        const x=input[c]?.[i]??input[0]?.[i]??0,v=this.ch[c];
+        this.env[c]+=(Math.abs(x)>this.env[c]?attack:release)*(Math.abs(x)-this.env[c]);
+        const env=this.env[c];
+        // Octave down: flip polarity on every other cycle of the note.
+        v.low+=track*(x-v.low);v.low2+=track*(v.low-v.low2);
+        if(v.low2<-env*.12)v.armed=true;
+        else if(v.armed&&v.low2>env*.12){v.armed=false;v.flip=-v.flip;}
+        v.sub+=subTone*(v.low2*v.flip-v.sub);v.sub2+=subTone*(v.sub-v.sub2);
+        // Octave up: fold the wave so it peaks twice as often.
+        const folded=Math.abs(x);v.rect+=dcBlock*(folded-v.rect);
+        const down=v.sub2*2.2*s.drone,up=(folded-v.rect)*2.6*s.sting;
+        const pre=x*(1-.35*s.sting)+down+up;
+        // A lopsided fuzz, gated gently so the tail does not hiss forever.
+        const gate=env/(env+.0025);
+        const fuzz=(Math.tanh(pre*gain+bias)-rest)*gate;
+        // Swarm crush: a sample clock that wanders, and fewer loudness steps.
+        v.phase+=rate/sr;
+        if(v.phase>=v.step){
+          v.phase%=1;v.step=1+(this.random()-.5)*1.3*crush;
+          v.held=Math.round(fuzz*steps)/steps;
+          if(crush>.6&&this.random()<(crush-.6)*.012)v.gap=Math.round(sr*(.012+.03*this.random()));
+        }
+        if(v.gap>0)v.gap--;
+        v.gate+=.004*((v.gap>0?.08:1)-v.gate);
+        const y=(fuzz+(v.held-fuzz)*blend)*v.gate;
+        v.dc+=dcBlock*(y-v.dc);v.tone+=top*(y-v.dc-v.tone);
+        // Wobbling detune: a second voice whose delay sways, never more than 25 cents.
+        const ring=this.ring[c];ring[this.write]=v.tone;
+        const speed=c?5.9:4.3,cents=Math.min(25,s.wobble),swing=(Math.pow(2,cents/1200)-1)/(2*Math.PI*speed)*sr;
+        const sway=.8*Math.sin(2*Math.PI*this.lfo[c])+.2*Math.sin(2*Math.PI*this.drift[c]);
+        let at=this.write-(.005*sr+swing*sway);if(at<0)at+=size;
+        const n=at|0,frac=at-n,voice=ring[n%size]*(1-frac)+ring[(n+1)%size]*frac;
+        const amount=.5*Math.min(1,cents/3);
+        const wet=(v.tone*(1-amount)+voice*amount)*.4;
+        output[c][i]=x+(wet-x)*s.mix;
+        const loud=Math.abs(wet);if(loud>this.peak)this.peak=loud;
+        if(Math.abs(down)>this.subPeak)this.subPeak=Math.abs(down);
+        if(Math.abs(up)>this.upPeak)this.upPeak=Math.abs(up);
+      }
+      this.lfo[0]=(this.lfo[0]+4.3/sr)%1;this.lfo[1]=(this.lfo[1]+5.9/sr)%1;
+      this.drift[0]=(this.drift[0]+.53/sr)%1;this.drift[1]=(this.drift[1]+.71/sr)%1;
+      if(++this.write===size)this.write=0;
+    }
+    this.frames+=count;
+  }
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=GhostColonyDSP;else window.GhostColonyDSP=GhostColonyDSP;
+
+'use strict';
 // SCRATCH YOUR NAME: the sound. Every note that arrives sends a "pass" across the drawing.
 // Left to right is time, bottom to top is loudness. A line plays a stream of overlapping
 // grains (tiny slices of the note); a dot plays exactly one.
@@ -3674,6 +3778,58 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GhostScratchDSP;el
   }
 
 
+  // COLONY COLLAPSE screen: a honeycomb that zooms out as the Colony knob rises.
+  function combPanel(id,card){
+    const box=document.createElement('div'),glass=document.createElement('div'),canvas=document.createElement('canvas');
+    box.className='fxPanel';glass.className='fxWindow';canvas.className='comb';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Honeycomb. The cells shrink and multiply as Colony rises.');
+    glass.append(canvas);box.append(glass);card.append(box);
+    let shown=null,last=0,level=0,latest=null;
+    // The same cell always gets the same number, so dead cells stay put.
+    const chance=(a,b)=>{let n=Math.imul(a*374761393+b*668265263^0x5bf03635,1274126177);return ((n^n>>>16)>>>0)/4294967296;};
+    function paint(p,display,now=performance.now(),force=false){
+      latest=p;
+      const fresh=display?.data&&now-display.at<160&&now>=display.at&&card.classList.contains('wired')&&!fxReduced.matches;
+      const data=fresh?display.data:[0,0,0,0];
+      const goal=Math.min(1,Math.sqrt(data[0]*2.6));
+      const target=p.colony;
+      if(shown===null||fxReduced.matches)shown=target;
+      const moving=Math.abs(target-shown)>.002||Math.abs(goal-level)>.004||goal>0;
+      if(!force&&(!moving||now-last<30))return;
+      const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;
+      last=now;shown=Math.abs(target-shown)>.002&&!force?shown+(target-shown)*.3:force?shown+(target-shown)*.45:target;level+=(goal-level)*.4;
+      const dpr=Math.min(2,window.devicePixelRatio||1);
+      if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);}
+      const g=canvas.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+      g.fillStyle='#0d0702';g.fillRect(0,0,W,H);
+      // Radius of one cell: large at zero, tiny at full. Zooms about the centre.
+      const R=46*Math.pow(6.5/46,shown),dx=R*1.5,dy=R*Math.sqrt(3);
+      const cols=Math.ceil(W/2/dx)+1,rows=Math.ceil(H/2/dy)+1,reach=Math.hypot(W,H)/2;
+      const buzz=fresh?Math.sin(2*Math.PI*data[3])*p.wobble/25*2.2:0;
+      const sting=Math.min(1,data[2]*2),drone=Math.min(1,data[1]*2.5);
+      g.lineJoin='round';
+      for(let q=-cols;q<=cols;q++)for(let r=-rows-1;r<=rows+1;r++){
+        const col=q,odd=col&1,seed=chance(col+97,r+53);
+        let x=W/2+col*dx+buzz*(odd?1:-1),y=H/2+r*dy+(odd?dy/2:0);
+        if(x<-R||x>W+R||y<-R||y>H+R)continue;
+        const far=Math.hypot(x-W/2,y-H/2)/reach;
+        const dead=chance(col+11,r+29)<Math.max(0,p.collapse-.12)*.55;
+        if(dead){x+=(seed-.5)*R*.45*p.collapse;y+=p.collapse*R*.3*seed;}
+        const pulse=level*Math.max(0,1-Math.abs(far-level*.75)*2.4)+level*.35*seed;
+        g.beginPath();
+        for(let k=0;k<6;k++){const a=k*Math.PI/3,px=x+Math.cos(a)*R*.88,py=y+Math.sin(a)*R*.88;k?g.lineTo(px,py):g.moveTo(px,py);}
+        g.closePath();
+        if(dead){g.fillStyle='#050301';g.fill();g.strokeStyle='#5a3a16';g.lineWidth=Math.max(.7,R*.05);g.setLineDash([R*.45,R*.3]);g.stroke();g.setLineDash([]);continue;}
+        const light=Math.min(70,13+seed*14+pulse*48+drone*far*16);
+        g.fillStyle=`hsl(${36-drone*far*24} 92% ${light}%)`;g.fill();
+        g.strokeStyle=sting>.03?`hsl(50 100% ${62+sting*30}%)`:'#d99a2b';g.lineWidth=Math.max(.8,R*(.09+.05*sting));g.stroke();
+      }
+      const shade=g.createRadialGradient(W/2,H/2,reach*.25,W/2,H/2,reach);
+      shade.addColorStop(0,'#0000');shade.addColorStop(1,'#000c');g.fillStyle=shade;g.fillRect(0,0,W,H);
+    }
+    new ResizeObserver(()=>{if(latest)paint(latest,null,performance.now(),true);}).observe(canvas);
+    return {id,box,paint};
+  }
+
   const label=L.label;
   const color=id=>id==='source'?'#79e2d4':id==='drums'?'#ffa55b':L.types[id.split('-')[0]]?.color||'#f5f2ff';
   // Builds and rewires the real audio. It knows nothing about individual effects: see modules.js.
@@ -3686,8 +3842,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GhostScratchDSP;el
       this.sink.connect(this.gate).connect(this.limiter).connect(this.analyser).connect(this.destination);
       const code=`${window.GhostDSP.toString()}
 ${window.GhostScratchDSP.toString()}
+${window.GhostColonyDSP.toString()}
 class GhostLabProcessor extends AudioWorkletProcessor {
-  constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
+  constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='colony'?new GhostColonyDSP(sampleRate):options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
     this.port.onmessage=e=>{if(e.data.dispose)this.alive=false;else if(e.data.reset)this.dsp.reset();else this.dsp.set(e.data.params);};}
   process(inputs,outputs){this.dsp.process(inputs[0]||[],outputs[0]);const peaks=this.dsp.meter?.();if(peaks)this.port.postMessage(peaks);if(this.dsp.report&&(this.wait+=128)>=1536){this.wait=0;this.port.postMessage(this.dsp.report());}return this.alive;}
 }
@@ -3708,7 +3865,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
         unit={update:params=>node.port.postMessage({params}),reset:()=>node.port.postMessage({reset:true}),dispose:()=>{node.port.onmessage=null;node.port.postMessage({dispose:true});}};
         if(type==='scratch'){let last={heads:[]},when=0,length=params.length;const send=unit.update;unit.update=p=>{length=p.length;send(p);};node.port.onmessage=e=>{last=e.data;when=performance.now();};unit.report=()=>{const past=(performance.now()-when)/1000;return past>.4?{heads:[]}:{...last,heads:last.heads.map(h=>h+past/length)};};}
       }else{
-        node=c.createScriptProcessor(1024,2,2);const dsp=type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
+        node=c.createScriptProcessor(1024,2,2);const dsp=type==='colony'?new window.GhostColonyDSP(c.sampleRate):type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
         node.onaudioprocess=e=>{dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);const peaks=dsp.meter?.();if(peaks)sample(peaks);};
         unit={update:params=>dsp.set(params),reset:()=>dsp.reset(),report:dsp.report?()=>dsp.report():undefined,dispose:()=>{node.onaudioprocess=null;}};
       }
@@ -3791,7 +3948,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     buildRack(){
       this.rack.replaceChildren();this.instruments=new Map();
       const bay=document.getElementById('labIO');bay.querySelectorAll('.station').forEach(el=>el.remove());
-      const priority=m=>m.type==='flux'||m.type==='proton'?0:1;
+      const priority=m=>m.type==='flux'||m.type==='proton'?0:m.type==='colony'?.5:1;
       const ordered=this.state.modules.slice().sort((a,b)=>priority(a)-priority(b));
       for(const {id,type,params}of ordered){
         const def=L.types[type],card=document.createElement('section');card.className='lab-module';card.dataset.module=id;card.style.setProperty('--module-color',def.color);card.setAttribute('aria-label',label(id));
@@ -3808,6 +3965,10 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
           name.title=label(id);
           if(id!==type)name.textContent=def.name.split(' ')[0]+' '+id.split('-')[1];
           this.instruments.set(id,frontPanel(id,card,type));
+        }
+        if(type==='colony'){
+          card.classList.add('fxSpecial');port.dataset.fx=type;name.title=label(id);
+          this.instruments.set(id,combPanel(id,card));
         }
         const controls=document.createElement('div');controls.className='lab-sliders';
         const pair=document.createElement('div'),caption=document.createElement('span');

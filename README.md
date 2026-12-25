@@ -74,6 +74,10 @@ Try it on a sparse drum pattern. Switch **88 MPH** off, set **Time** to 250 ms a
 
 Switch **88 MPH** on to hear the early head play short slices at double speed and the late head play them backward. The center echo keeps its original pitch and direction. Pull **Mix** down to tuck the echoes behind the beat.
 
+### Colony Collapse · CC–6
+
+A hive of fuzz. **Colony** adds distortion and zooms the honeycomb out, **Collapse** is a ragged bit crush that drops out near the top, **Drone** and **Sting** add the octave below and above, and **Wobble** sways a detuned copy by up to 25 cents.
+
 ### Proton Drive · PX–84
 
 Hold a synth note and start with **Cyclotron** at 0.5 Hz. **Power** drives one beam into saturation and the other into wavefolding. Turn **Focus** to find a frequency you like. Raise **Arc** to sweep the beams in opposite directions across the stereo field. At zero, the distortion holds steady.
