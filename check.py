@@ -15,6 +15,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Tape time stretch': ['id="fitMode"', 'window.GhostStretch=', 'id="loadLoop"'],
     'Effects Lab': ['id="labPanel"', "type:'tape'", "type:'glitch'"],
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
+    'Flux Capacitor and Proton Drive': ["type:'flux'", "type:'proton'", 'function instrumentGlass'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     'Opens on the Studio': ["go('keys');go('home',true);"],

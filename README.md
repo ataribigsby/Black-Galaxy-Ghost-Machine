@@ -60,6 +60,18 @@ Click the television or the boombox on top of the sequencer and both come forwar
 
 Taping needs Chrome or Edge on a computer. In any other browser, press **Load a sound** to put an audio file on the boombox. Tape and share only material you have permission to use. The source is in [haunted-pair](haunted-pair/README.md).
 
+### Flux Capacitor · FC–88
+
+Try it on a sparse drum pattern. Switch **88 MPH** off, set **Time** to 250 ms and leave **Spacing** at 50%. Each hit now has echoes at 125, 250 and 375 ms. Watch the three tubes light up in turn. **Width** pans the early and late echoes apart. **Charge** feeds them back for more repeats.
+
+Switch **88 MPH** on to hear the early head play short slices at double speed and the late head play them backward. The center echo keeps its original pitch and direction. Pull **Mix** down to tuck the echoes behind the beat.
+
+### Proton Drive · PX–84
+
+Hold a synth note and start with **Cyclotron** at 0.5 Hz. **Power** drives one beam into saturation and the other into wavefolding. Turn **Focus** to find a frequency you like. Raise **Arc** to sweep the beams in opposite directions across the stereo field. At zero, the distortion holds steady.
+
+Press **Cross streams** to multiply the two distorted signals together. Listen for a metallic growl as the beams pass each other. The four red lamps show the sweep speed and the blue column follows the input level. Use **Mix** to bring back the clean attack.
+
 ## Keep a kit or share it
 
 | Action | What it keeps |

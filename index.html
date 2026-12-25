@@ -1406,6 +1406,166 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
 #leanIn .stack .tools button{flex:1 1 40%;margin-left:0}
 #leanIn .stack .tools b{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){.haunt-tube{animation:none}}
+/* The first pair uses half-width enclosures with a separate instrument window. */
+#labModules{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+#labModules>*{grid-column:span 2}
+#labModules .fxSpecial{
+  grid-column:span 3;display:grid;grid-template-columns:clamp(128px,12vw,184px) minmax(0,1fr);
+  grid-template-rows:auto auto 1fr;grid-template-areas:"glass name" "glass plug" "glass pots";
+  gap:10px clamp(12px,1.35vw,24px);padding:13px 15px 13px 13px;
+  background:var(--brushing),linear-gradient(142deg,#ffffff17,transparent 44%,#06060820),var(--case);
+  background-blend-mode:soft-light,normal,normal;
+  border:1px solid #0c0d0f;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -3px 2px #0005,0 3px 5px #0008;
+}
+#labModules [data-type=flux]{
+  --case:#899b9d;--mark:#233c42;--text:#101c20;--glass:#a3f7ff;--pilot:#4ce8ff;
+  background:var(--brushing),linear-gradient(128deg,#d6d8c7 1%,#a4b6b4 62%,#809499);
+  background-blend-mode:soft-light,normal
+}
+#labModules [data-type=proton]{--case:#38353a;--mark:#ffaf71;--text:#fff0da;--glass:#ffb061;--pilot:#ff7340}
+#labModules .fxSpecial header{grid-area:name;margin:0;padding:0 26px 0 0;border-bottom:0}
+.fxSpecial header:before{letter-spacing:.16em;font-size:clamp(9px,.75vw,11px)}
+.fxSpecial h3{margin:2px 0 0;font-size:clamp(16px,1.52vw,24px);letter-spacing:-.01em}
+.fxSpecial small{margin-top:2px;font-weight:550}
+.fxSpecial .module-remove{color:inherit;background:#100f0c0d}
+.fxSpecial[data-type=proton] .module-remove{border-color:#1a1715;background:#262329}
+[data-type=proton] h3{font-style:italic;letter-spacing:.01em}
+[data-type=flux] h3{text-shadow:0 1px #fff6}
+#labModules .fxSpecial .plug-pair{grid-area:plug;margin:0}
+#labModules .fxSpecial .lab-sliders{grid-area:pots;min-width:0;align-self:center;gap:4px}
+.fxSpecial .lab-sliders .control{--size:clamp(43px,4.05vw,66px);gap:4px}
+.fxSpecial .lab-sliders .control>span:first-child{min-height:1.2em;white-space:nowrap;font-weight:680;font-size:clamp(11px,.93vw,15px)}
+.fxSpecial .lab-sliders output{font-size:clamp(11px,.9vw,15px);font-weight:600}
+[data-type=flux] .dial{color:#132324}
+[data-type=flux] .dial b{box-shadow:0 3px 4px #0c151999,inset 0 1px #fffa}
+[data-type=flux] .dial b:before{background:radial-gradient(transparent 35%,#fffffe52 68%,#354248),repeating-radial-gradient(#23353922 0px,transparent .65px 1.7px),conic-gradient(from 20deg,#8eaaa9,#efebd9,#627579,#fefde4,#8eaaa9)}
+[data-type=flux] .dial i:after{background:#193437;box-shadow:0 0 0 1px #b7d6cf}
+[data-type=proton] .dial b:before{background:linear-gradient(135deg,#646063,#221e20 64%,#453f41);border-color:#171415;box-shadow:inset 0 1px #fff5,0 1px 2px #0008}
+[data-type=proton] .dial i:after{background:#ff9958}
+.fxPanel{grid-area:glass;min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:7px;justify-content:center;align-items:stretch}
+.fxWindow{
+  isolation:isolate;position:relative;overflow:hidden;background:#0a0b0c;
+  border-radius:7px;border:4px solid #1d1e1e;
+  box-shadow:0 1px 1px #fffd,0 -1px 2px #050505,0 0 0 1px #050505,inset 0 3px 5px 1px #000;
+  display:grid;align-items:center;flex:1;min-height:115px
+}
+.fxWindow:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(141deg,#fff1,transparent 36%,#ffffff0d 37%,#ffffff06 47%,transparent 48%);
+  box-shadow:inset 1px 2px 6px #000d,inset 0 -1px #fffc
+}
+.fxGlass{width:100%;height:auto;max-height:100%;display:block}
+.fxGlass .fluxPulse{filter:drop-shadow(0 0 3px #54dcff) drop-shadow(0 0 4px #53d6ff)}
+.fxGlass .orange{filter:drop-shadow(0 0 3px #ff4f00)}
+.fxGlass .blue{filter:drop-shadow(0 0 2px #196bff)}
+.fxGlass .beamCell{filter:drop-shadow(0 0 2px #00aaff)}
+.fxGlass .cyclotronLens{filter:drop-shadow(0 0 3px #ff3c00)}
+.fxSpecial:not(.wired) .fxGlass{filter:saturate(.84) brightness(.88)}
+#labModules .fxMode{
+  color:var(--glass);font-weight:720;min-height:33px;gap:7px;padding:3px 5px;
+  letter-spacing:.05em;font-size:clamp(11px,.89vw,14px);
+  border:1px solid #141413;border-radius:4px;
+  text-shadow:0 1px 1px #000;background:linear-gradient(#444343,#222221 80%,#333);
+  box-shadow:0 2px 1px #0009,inset 0 1px 1px #fff6,0 3px 0 #fff3
+}
+#labModules .fxMode:before{
+  content:"";background:#1d1c1a;box-shadow:0 1px 1px #fff4,inset 0 1px 2px #000;border-radius:3px;width:12px;height:5px
+}
+#labModules .fxMode[aria-pressed=true]{background:linear-gradient(#171818,#353435);box-shadow:inset 0 2px 3px #000a,0 1px 1px #fffa;text-shadow:0 0 8px var(--pilot)}
+#labModules .fxMode[aria-pressed=true]:before{background:var(--glass);box-shadow:0 0 4px 1px var(--pilot)}
+#labModules [data-type=flux] .fxMode{letter-spacing:.16em;font-size:14px}
+#labIO .station strong{text-overflow:ellipsis;overflow:hidden}
+#labIO .station[data-fx]{flex-basis:109px}
+@media(max-width:1180px){
+ #labModules{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #labModules>*{grid-column:span 1}
+ #labModules .fxSpecial{grid-column:span 1;grid-template-columns:clamp(102px,11.5vw,138px) minmax(0,1fr);padding:11px;gap:9px 11px}
+ #labModules .fxSpecial .lab-sliders{gap:2px}
+ #labModules .fxSpecial .control{--size:clamp(36px,3.86vw,45px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:10.7px}
+ #labModules .fxMode{letter-spacing:0;font-size:11px;gap:4px}
+ .fxSpecial header:before{letter-spacing:.11em}
+ #labIO strong{font-size:13px}
+}
+@media(max-width:1040px){
+ #labModules .fxSpecial{grid-column:span 2;grid-template-columns:165px minmax(0,1fr);gap:10px 20px;padding:14px}
+ #labModules .fxSpecial .control{--size:clamp(51px,7vw,66px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:13px}
+ #labModules .fxMode{font-size:13px}
+ .fxSpecial h3{font-size:20px}
+}
+@media(max-width:680px){
+ #labModules{grid-template-columns:minmax(0,1fr)}
+ #labModules .fxSpecial{grid-column:span 1;grid-template-columns:min(28vw,144px) minmax(0,1fr);gap:9px 12px;padding:11px}
+ .fxSpecial h3{font-size:16px}
+ #labModules .fxSpecial .control{--size:clamp(37px,7.4vw,46px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:11px}
+ #labModules .fxMode{font-size:11px}
+}
+@media(max-width:525px){
+ #labModules .fxSpecial{
+  grid-template-columns:min(32vw,135px) minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  grid-template-areas:"glass name" "glass plug" "pots pots";gap:10px 12px
+ }
+ #labModules .fxSpecial .plug-pair{display:grid;grid-template-columns:1fr 1fr;align-self:center;row-gap:5px}
+ .fxSpecial .plug-pair>span{grid-column:1/-1;padding-top:2px}
+ .fxSpecial header:before{font-size:8px;letter-spacing:.06em}
+ .fxSpecial h3{font-size:clamp(14px,4vw,17px)}
+ #labModules .fxSpecial header{padding-right:16px}
+ .fxSpecial small{font-size:11px}
+ #labModules .fxSpecial .module-remove{width:19px;height:20px;right:-4px;top:-2px}
+ #labModules .fxSpecial .control{--size:clamp(38px,12vw,58px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:clamp(10px,2.85vw,13px)}
+ #labModules .fxSpecial .plug-in{font-size:12px;padding-inline:3px;gap:4px;min-width:0}
+ #labIO .station[data-fx]{flex-basis:99px}
+}
+@media(max-width:365px){
+ #labModules .fxSpecial{gap:8px;grid-template-columns:108px minmax(0,1fr)}
+ #labModules .fxSpecial .plug-in:before{display:none}
+ #labModules .fxSpecial .fxMode{font-size:10px;letter-spacing:0}
+}
+
+@media(min-width:1041px) and (max-height:780px){
+  .lab-tools{margin-top:9px}
+  #labHint{margin:6px 0}
+  #labIO{padding-top:9px}
+  #labIO>div{padding-bottom:40px}
+  #labIO>div+div:before{bottom:45px}
+  #labModules{margin-top:11px}
+  #labModules .fxSpecial{padding-block:10px;row-gap:8px}
+}
+
+/* Keep the plug keys close at hand even when the board wraps to several rows. */
+#labBayToggle:after{
+  content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);margin:0 2px
+}
+#labBayToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#labCableTools{display:flex;flex-wrap:wrap;align-items:center;gap:inherit}
+@media(min-width:1041px) and (max-width:1220px){
+ #labIO>div{flex-basis:91px}
+ #labIO .station[data-fx]{flex-basis:105px}
+ #labIO .lab-terminal{flex-basis:70px}
+ #labIO strong{font-size:13px}
+ #labIO>div{padding-inline:2px}
+}
+@media(max-width:985px){
+ #labCableTools{order:1;flex-basis:100%}
+ .lab-tools .lab-source{margin-left:auto}
+}
+@media(max-width:520px){
+ .lab-tools .lab-source>span{display:none}
+ .lab-tools{gap:7px}
+ #labPanel .lab-tools button,#labPanel .lab-tools select,#labPanel .lab-tools .check{font-size:13px}
+ #labPanel .lab-tools select{max-width:38vw;padding-inline:5px}
+ #labPanel .lab-tools .check{gap:5px}
+ #labCableTools>button{flex:auto}
+}
+@media(max-width:370px){
+ #labPanel .lab-tools button{padding-inline:6px}
+ #labPanel .lab-tools button,#labPanel .lab-tools select,#labPanel .lab-tools .check{font-size:12px}
+}
+
 </style></head>
 <body data-view="home">
 <main id="app">
@@ -1613,10 +1773,11 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
       </div>
     </div>
     <section class="lab face" id="labPanel" aria-label="Effects Lab" hidden>
-      <header class="lab-head"><div class="heading-unit"><h1>Effects Lab <small>Patch bay</small></h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
+      <header class="lab-head"><div class="heading-unit"><h1>Effects Lab</h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
       <div class="lab-tools">
-        <button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button>
-        <label class="lab-source">Source<select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
+        <button id="labBayToggle" type="button" aria-controls="patchBoard labCableTools" aria-expanded="true">Patch bay</button>
+        <div id="labCableTools"><button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button></div>
+        <label class="lab-source"><span>Source</span><select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
         <label class="check"><input id="labBypass" type="checkbox"> Bypass</label>
       </div>
       <p id="labHint" role="status"></p>
@@ -1761,7 +1922,13 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
   <h3>Kit files</h3>
   <p>On the Drums panel, choose <b>Export kit</b> to download the current sounds as one <b>.s79kit</b> file. It includes the original sample files and names, empty slots and each row’s level, tuning and pan. You can export unsaved edits too. Check the samples before sharing.</p>
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
-  <h3>Effects Lab</h3><p>Synth and Drums each have an Out. Under <b>Plug in</b> on each effect, press <b>Synth</b>, <b>Drums</b> or both. Press a lit key again to unplug it. Shared effects follow the individual chains. On a hand-wired split, plugging in follows the module’s existing output cables. To separate a branch, start at the first shared effect. The starter chain treats the synth and sends drums directly to the speakers. Drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. Select Reset cables to hear the original mix.</p>
+  <h3>Effects Lab</h3><p>Press <b>Patch bay</b> to show or hide the cables. The connections keep working with the bay closed. Synth and Drums each have an Out. Under <b>Plug in</b> on each effect, press <b>Synth</b>, <b>Drums</b> or both. Press a lit key again to unplug it. Shared effects follow the individual chains. On a hand-wired split, plugging in follows the module’s existing output cables. To separate a branch, start at the first shared effect. The starter chain treats the synth and sends drums directly to the speakers. Drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. Select Reset cables to hear the original mix.</p>
+  <h3>Flux Capacitor</h3>
+  <p>Three heads play your sound back at different times. <b>Time</b> sets the center echo. <b>Spacing</b> moves the other two earlier and later. At 50%, you hear echoes at half, one and one-and-a-half times the center delay. <b>Charge</b> sends the echoes back through the circuit. <b>Width</b> spreads the outer heads left and right. Each glass tube lights up with its own echo.</p>
+  <p>The lit <b>88 MPH</b> switch sends the early echo forward at double speed and plays the late one backward. Switch it off for three clean echoes. Try plugging in Drums with a low Charge, then bring it up slowly. <b>Mix</b> blends the effect with the original sound.</p>
+  <h3>Proton Drive</h3>
+  <p>Two filters sweep in opposite directions. The orange beam rounds off the peaks. The blue beam folds them back to add brighter harmonics. <b>Power</b> drives both harder. <b>Focus</b> sets their center frequency. <b>Cyclotron</b> sets their speed, shown by the four red lamps. <b>Arc</b> widens their sweep and stereo motion. Set it to zero for steady distortion.</p>
+  <p>Press <b>Cross streams</b> to multiply the beams together for a metallic growl. Try it on a held synth note. Turn <b>Cyclotron</b> down to 0.5 Hz and turn <b>Arc</b> up to hear a slow sweep. <b>Mix</b> at zero gives you the dry sound. Double-click a knob to restore its starting value.</p>
   <h3>Scratch Your Name</h3><p>Plug it in, then click the module to open it. Every note sends a needle across the screen from left to right, and you hear it wherever the needle meets a scratch. Higher is louder. A rising line is a swell, a gap is silence, overlapping lines are overlapping echoes, and a tap is one small grain of the note. <b>Length</b> sets how long the crossing takes, <b>Grain</b> sets the size of each slice, <b>Colour</b> adds ghosts an octave down or up, and <b>Tail</b> lets it ring out. <b>Restart</b> plays the note from its beginning each time a line starts. <b>One long echo</b> keeps a single echo moving underneath, so a gap silences it and the next line picks it up further along. Your drawing is saved with the project.</p>
   <h3>Tape Deck</h3><p>To fit a loop to the song, press Load loop (or record one), trim it, and set Fit to song. Keep pitch changes only the length. Pitch follows speed works like real tape. Choose a source and press Record. In Whole passes the deck waits for the next downbeat. Stop finishes the current pattern, or the current bar of a song. Press Cancel while armed to cancel the take. Free starts and stops immediately. Adjust the amber handles, then press Loop. Send it through the Lab for another pass. If the sequencer is running, Whole passes launches your loop on the next downbeat. After a minute the deck finishes the current pattern. Free takes last up to one minute. A new take replaces the old one. Undo brings it back until your next edit. Export WAV saves the trimmed audio.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
@@ -2434,7 +2601,7 @@ window.GhostStretch=(()=>{
     s.dataset.knob='1';
     s.insertAdjacentHTML('afterend','<span class="dial" aria-hidden="true"><b><i></i></b></span>');
     const label=s.parentElement;label.insertBefore(label.lastChild,label.querySelector('output'));
-    const reset=s.value;
+    const reset=s.dataset.home??s.value;
     let hold;
     function update(v){s.value=v; s.dispatchEvent(new Event('input',{bubbles:true}));}
     s.onpointerdown=e=>{
@@ -2521,6 +2688,27 @@ window.GhostStretch=(()=>{
     }}},
     create:(audio,params)=>audio.dsp('scratch',params)});
 
+  register({type:'flux',name:'Flux Capacitor',tag:'Three-head time delay',color:'#9bdbff',maker:'Hill Valley  /  FC–88',
+    params:[
+      ['time','Time',60,720,1,264,'ms','Delay of the center head'],
+      ['spacing','Spacing',.1,.75,.01,.5,'%','Move the outer echoes away from the center head'],
+      ['charge','Charge',0,.88,.01,.48,'%','Feed the echoes back through the three heads'],
+      ['width','Width',0,1,.01,.86,'%','Spread the early and late echoes left and right'],
+      ['mix','Mix',0,1,.01,.41,'%','Balance the original signal and time echoes'],
+      ['jump','88 MPH',0,1,1,1,'switch','Time jump. Reverse the late echo and double the speed of the early echo']
+    ],
+    create:(audio,params)=>audio.dsp('flux',params)});
+  register({type:'proton',name:'Proton Drive',tag:'Twin-beam distortion',color:'#ff8062',maker:'Particle Works  /  PX–84',
+    params:[
+      ['power','Power',0,32,.5,14,'dB','Drive the saturator and wavefolder harder'],
+      ['focus','Focus',160,4800,10,960,'Hz','Set the center frequency where the beams meet'],
+      ['speed','Cyclotron',.1,12,.1,1.8,'Hz','Set how many times the beams sweep past each other per second'],
+      ['arc','Arc',0,1,.01,.62,'%','Widen the opposing filter sweeps and stereo movement. Zero holds both beams still'],
+      ['mix','Mix',0,1,.01,.56,'%','Balance the original signal and the beam distortion'],
+      ['cross','Cross streams',0,1,1,0,'switch','Multiply the two distorted beams together for a rougher metallic growl']
+    ],
+    create:(audio,params)=>audio.dsp('proton',params)});
+
   const api={types,register};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostModules=api;
 })(typeof window==='undefined'?globalThis:window);
@@ -2539,7 +2727,7 @@ window.GhostStretch=(()=>{
     if(id==='source')return 'Synth';if(id==='drums')return 'Drums';if(id==='output')return 'Speakers';
     const [type,number]=id.split('-');return types[type].name+(number?` ${number}`:'');
   }
-  function defaults(){return {bypass:false,connections:[{from:'source',to:'output'},{from:'drums',to:'output'}],modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
+  function defaults(){return {rackVersion:2,bypass:false,connections:[{from:'source',to:'output'},{from:'drums',to:'output'}],modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
   function validateConnections(edges,modules){
     if(!Array.isArray(edges)||edges.length>MAX_CABLES)throw new Error('Too many Lab cables.');
     const ids=new Set(modules.map(m=>m.id)),seen=new Set(),next=new Map();
@@ -2696,7 +2884,12 @@ window.GhostStretch=(()=>{
       return {id:m.id,type:m.type,params};
     });
     validateConnections(raw.connections,modules);
-    return {bypass:raw.bypass,connections:raw.connections.map(({from,to})=>({from,to})),modules};
+    if(raw.rackVersion===undefined){
+      for(const type of ['flux','proton']){
+        if(modules.length<MAX_MODULES&&!modules.some(m=>m.type===type))modules.push({id:type,type,params:starting(type)});
+      }
+    }
+    return {rackVersion:2,bypass:raw.bypass,connections:raw.connections.map(({from,to})=>({from,to})),modules};
   }
   function route(edges,start='source'){const seen=new Set();function walk(n){if(n==='output')return true;if(seen.has(n))return false;seen.add(n);return edges.filter(e=>e.from===n).some(e=>walk(e.to));}return walk(start);}
   const api={types,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,switchInsert,chain,find,label,route,clone};
@@ -2967,14 +3160,131 @@ window.GhostStretch=(()=>{
 class GhostDSP {
   constructor(type,sampleRate){
     this.type=type;this.sr=sampleRate;this.params={};this.smooth={};
-    this.size=Math.ceil(sampleRate*2);this.ring=[new Float32Array(this.size),new Float32Array(this.size)];
-    this.capture=[new Float32Array(Math.ceil(sampleRate*.25)),new Float32Array(Math.ceil(sampleRate*.25))];
+    this.instrument=type==='flux'||type==='proton';
+    this.size=type==='proton'?1:Math.ceil(sampleRate*2);this.ring=[new Float32Array(this.size),new Float32Array(this.size)];
+    this.capture=[new Float32Array(this.instrument?1:Math.ceil(sampleRate*.25)),new Float32Array(this.instrument?1:Math.ceil(sampleRate*.25))];
     this.reset();
   }
-  reset(){this.write=0;this.recorded=0;this.phase=1;this.held=[0,0];this.clock=0;this.cycle=0;this.sliceLength=1;this.repeatCount=2;this.reverse=false;this.engaged=false;this.low=[0,0];this.dc=[0,0];for(const r of this.ring)r.fill(0);for(const c of this.capture)c.fill(0);}
+  reset(){this.write=0;this.recorded=0;this.phase=1;this.held=[0,0];this.clock=0;this.cycle=0;this.sliceLength=1;this.repeatCount=2;this.reverse=false;this.engaged=false;this.low=[0,0];this.dc=[0,0];for(const r of this.ring)r.fill(0);for(const c of this.capture)c.fill(0);
+    if(this.instrument){this.initEffect();this.smooth={...this.params};}
+  }
   set(params){this.params={...params};if(!Object.keys(this.smooth).length)this.smooth={...params};}
+  // Both processors run here in the worklet and in the older browser path.
+  // Display values are peaks from the actual heads / beams, never audio samples.
+  initEffect(){
+    this.tail=false;this.silent=0;this.motion=0;this.peaks=new Float32Array(4);this.frames=0;
+    this.integrators=new Float64Array(8);this.prevA=[0,0];this.prevB=[0,0];
+    this.damping=1-Math.exp(-2*Math.PI*5700/this.sr);
+    this.blockDC=1-Math.exp(-2*Math.PI*25/this.sr);
+    this.glide=1-Math.exp(-1/(.014*this.sr));
+  }
+  meter(){
+    if(!this.peaks||this.frames<this.sr/32)return null;
+    this.frames=0;
+    const [a,b,c,input]=this.peaks;
+    this.peaks.fill(0);
+    if(!(a+b+c+input>.00001))return null;
+    return [a,b,c,input,this.motion];
+  }
+  tap(buffer,frames){
+    let pos=this.write-frames;
+    if(pos<0)pos+=this.size;
+    if(pos>=this.size)pos=0; // A nearly integral delay can round to the buffer end.
+    const index=pos|0,frac=pos-index;
+    return buffer[index]+frac*(buffer[index+1===this.size?0:index+1]-buffer[index]);
+  }
+  flux(input,output,count){
+    const s=this.smooth,p=this.params,k=this.glide,levels=this.peaks;
+    for(let i=0;i<count;i++){
+      s.time+=(p.time-s.time)*k;s.spacing+=(p.spacing-s.spacing)*k;
+      s.charge+=(p.charge-s.charge)*k;s.width+=(p.width-s.width)*k;
+      s.jump+=(p.jump-s.jump)*k;s.mix+=(p.mix-s.mix)*k;
+      const mid=s.time*this.sr*.001,near=mid*(1-s.spacing),far=mid*(1+s.spacing);
+      // Two overlapping Hann windows. The moving read points run at 2x
+      // and -1x respectively. Even the earliest grain stays behind the writer.
+      const span=Math.min(.09*this.sr,mid*.3),q=this.motion,q2=q<.5?q+.5:q-.5;
+      const w=.5-.5*Math.cos(2*Math.PI*q),jump=s.jump;
+      for(let c=0;c<output.length;c++){
+        const x=input[c]?.[i]??input[0]?.[i]??0,buf=this.ring[c];
+        let early=0,late=0;
+        if(jump<.999999){
+          early=(1-jump)*this.tap(buf,near);late=(1-jump)*this.tap(buf,far);
+        }
+        if(jump>.000001){
+          early+=jump*(w*this.tap(buf,near-(q-.5)*span)+(1-w)*this.tap(buf,near-(q2-.5)*span));
+          late+=jump*(w*this.tap(buf,far+(q-.5)*2*span)+(1-w)*this.tap(buf,far+(q2-.5)*2*span));
+        }
+        const center=this.tap(buf,mid),side=output.length===1?0:(c?-1:1)*s.width;
+        const wet=.3*((1+side)*early+(1-side)*late)+.4*center;
+        this.low[c]+=this.damping*(wet-this.low[c]);
+        buf[this.write]=x+s.charge*Math.tanh(this.low[c]);
+        output[c][i]=x+(wet-x)*s.mix;
+        levels[0]=Math.max(levels[0],Math.abs(early));levels[1]=Math.max(levels[1],Math.abs(center));
+        levels[2]=Math.max(levels[2],Math.abs(late));levels[3]=Math.max(levels[3],Math.abs(x));
+      }
+      this.motion+=1/span;if(this.motion>=1)this.motion-=1;
+      if(++this.write===this.size)this.write=0;
+    }
+    this.frames+=count;
+  }
+  // Topology-preserving state variable bandpass. Each channel has two
+  // independent filters, so mono input gets width without collapsing stereo.
+  beam(x,index,g){
+    const a=this.integrators,z1=a[index],z2=a[index+1];
+    const v1=(z1+g*(x-z2))/(1+g*(g+.72)),v2=z2+g*v1;
+    a[index]=2*v1-z1;a[index+1]=2*v2-z2;
+    return .72*v1;
+  }
+  proton(input,output,count){
+    const s=this.smooth,p=this.params,k=this.glide,levels=this.peaks;
+    const coeff=Math.PI/this.sr,limit=this.sr*.4;
+    let power,ga,gb,pan;
+    for(let i=0;i<count;i++){
+      s.power+=(p.power-s.power)*k;s.focus+=(p.focus-s.focus)*k;s.speed+=(p.speed-s.speed)*k;
+      s.arc+=(p.arc-s.arc)*k;s.mix+=(p.mix-s.mix)*k;s.cross+=(p.cross-s.cross)*k;
+      // Opposing sweeps orbit Focus. Calculate coefficients at control rate.
+      if(!(i&3)){
+        const bend=Math.sin(2*Math.PI*this.motion)*s.arc,ratio=2**(bend*2);
+        ga=Math.tan(coeff*Math.min(limit,s.focus*.89*ratio));
+        gb=Math.tan(coeff*Math.min(limit,s.focus*1.12/ratio));
+        power=10**(s.power*.05);pan=.31*bend;
+      }
+      for(let c=0;c<output.length;c++){
+        const x=input[c]?.[i]??input[0]?.[i]??0;
+        const v=(.52*x+1.65*this.beam(x,c*4,ga))*power;
+        const z=(.38*x+1.9*this.beam(x,c*4+2,gb))*power*.76;
+        // Warm saturation against sine folding, sampled at the midpoint too.
+        const a=.5*(Math.tanh(v)+Math.tanh((v+this.prevA[c])*.5));
+        const b=.5*(Math.sin(3.4*Math.tanh(z))+Math.sin(3.4*Math.tanh((z+this.prevB[c])*.5)));
+        this.prevA[c]=v;this.prevB[c]=z;
+        const side=output.length===1?0:c?-pan:pan;
+        const parallel=(.6+side)*a+(.4-side)*b;
+        const crossed=Math.tanh(.78*parallel+2.15*a*b);
+        const wet=.36*(parallel+s.cross*(crossed-parallel));
+        // Reject the DC component introduced by multiplying the two beams.
+        this.dc[c]+=this.blockDC*(wet-this.dc[c]);
+        this.low[c]+=this.damping*(wet-this.dc[c]-this.low[c]);
+        output[c][i]=x+(this.low[c]-x)*s.mix;
+        levels[0]=Math.max(levels[0],Math.abs(a));levels[1]=Math.max(levels[1],Math.abs(b));
+        levels[2]=Math.max(levels[2],Math.abs(this.low[c]));levels[3]=Math.max(levels[3],Math.abs(x));
+      }
+      this.motion+=s.speed/this.sr;if(this.motion>=1)this.motion-=1;
+    }
+    this.frames+=count;
+  }
   process(input,output){
-    const count=output[0]?.length||0,p=this.params,s=this.smooth,keys=Object.keys(p);
+    const count=output[0]?.length||0,p=this.params,s=this.smooth;
+    if(this.instrument){
+      if(!input[0]?.length&&!this.tail){for(const channel of output)channel.fill(0);return;}
+      if(input[0]?.length)this.tail=true;
+      if(this.type==='flux')this.flux(input,output,count);else this.proton(input,output,count);
+      if(!input[0]?.length){
+        this.silent=(this.silent||0)+count;
+        if(this.silent>this.sr*(this.type==='flux'?12:1)){this.tail=false;this.silent=0;this.reset();}
+      }else this.silent=0;
+      return;
+    }
+    const keys=Object.keys(p);
     for(let i=0;i<count;i++){
       for(const key of keys){if((key==='bits'||key==='repeats'||key==='reverse'))s[key]=p[key];else s[key]+=(p[key]-s[key])*.002;}
       const left=input[0]?.[i]||0,right=input[1]?.[i]??left;
@@ -3157,6 +3467,126 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GhostScratchDSP;el
 'use strict';
 (() => {
   const L=window.GhostLabModel;
+  // Individually numbered SVG parts let several copies live in the same rack.
+  const fxReduced=matchMedia('(prefers-reduced-motion: reduce)');
+  function instrumentGlass(id,flux){
+    const screw=(x,y)=>`<g transform="translate(${x} ${y})">
+      <circle r="3.4" fill="#090909" stroke="#ffffff36"/><circle r="2.6" fill="url(#@brass)"/>
+      <path d="M-1.6 1.5L1.6-1.5" stroke="#271101" stroke-width=".95"/></g>`;
+    const rim=`
+      <defs>
+        <linearGradient id="@brass" x2=".72" y2="1"><stop stop-color="#553728"/><stop offset=".34" stop-color="#ffc981"/><stop offset=".55" stop-color="#97704a"/><stop offset=".75" stop-color="#54331d"/><stop offset="1" stop-color="#dea75e"/></linearGradient>
+        <linearGradient id="@metal" x2=".32" y2="1"><stop stop-color="#aaa9a0"/><stop offset=".3" stop-color="#454745"/><stop offset=".43" stop-color="#25252a"/><stop offset=".73" stop-color="#111116"/><stop offset="1" stop-color="#797973"/></linearGradient>
+        <radialGradient id="@back"><stop stop-color="${flux?'#293e43':'#262329'}"/><stop offset=".8" stop-color="#13191d"/><stop offset="1" stop-color="#070a0d"/></radialGradient>
+        <radialGradient id="@ruby" cx=".36" cy=".26" r=".78"><stop stop-color="#ffb88f"/><stop offset=".32" stop-color="#ff4821"/><stop offset=".66" stop-color="#db1906"/><stop offset="1" stop-color="#681014"/></radialGradient>
+        <pattern id="@vent" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6" stroke="#878882" stroke-width=".9"/><path d="M0 3H6" stroke="#000" stroke-width="3"/></pattern>
+        <pattern id="@stripe" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="5.5" height="11" fill="#edb848"/></pattern>
+        <radialGradient id="@aura"><stop stop-color="#d4ffff"/><stop offset=".25" stop-color="#7beaff" stop-opacity=".8"/><stop offset="1" stop-color="#36a4ff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="170" height="150" rx="6" fill="url(#@back)"/>`;
+    const arms=[-53,180,53].map((angle,i)=>`
+      <g transform="translate(85 71) rotate(${angle})">
+        <rect x="-12" y="-64" width="24" height="33" rx="4" fill="#070608" stroke="#5f554b"/>
+        <rect x="-9" y="-62" width="18" height="29" rx="3" fill="url(#@brass)"/>
+        <rect x="-6" y="-56" width="12" height="23" fill="#60351e" stroke="#ffc37a"/>
+        <path d="M-6 -53H6M-6-50H6M-6-47H6M-6-44H6M-6-41H6M-6-38H6" stroke="#e79851" stroke-width="1.6"/>
+        <rect x="-6.4" y="-36" width="12.8" height="36" rx="6" fill="#0c151c" stroke="#71868f"/>
+        <path d="M-4-34V-5" stroke="#d6e8eb" opacity=".7"/>
+        <path d="M0 -35V-3" stroke="#568198" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 4"/>
+        <path d="M0 -35V-3" class="fluxPulse" stroke="#e7ffff" stroke-width="5.2" stroke-dasharray="2.5 4.5" stroke-linecap="round"/>
+        <circle cy="-61" r="7" fill="url(#@metal)" stroke="#12171a"/><circle cy="-61" r="3.5" fill="url(#@brass)"/>
+      </g>`).join('');
+    const circuit=`
+      <path d="M37 34 Q17 19 19 57 V94 Q14 123 85 132 M133 34Q157 11 152 69 T144 120 Q140 132 95 132" stroke="#140903" stroke-width="8" fill="none"/>
+      <path d="M37 34 Q17 19 19 57 V94 Q14 123 85 132 M133 34Q157 11 152 69 T144 120 Q140 132 95 132" stroke="#c04829" stroke-width="5" fill="none"/>
+      <path d="M37 33 Q17 18 18 56 V93 Q14 122 85 131 M133 33Q157 10 151 68 T143 119 Q139 131 95 131" stroke="#ffb189" stroke-width="1" fill="none"/>
+      <path d="M38 35Q85-10 132 35 M37 36Q31 100 81 126 M133 36Q134 120 85 133" stroke="#caa14c" stroke-width="3" fill="none"/>
+      <path d="M60 20H111M60 24H111" stroke="#303b40" stroke-width="2"/>
+      ${arms}
+      <circle cx="85" cy="71" r="29" class="fluxCore" fill="url(#@aura)"/>
+      <circle cx="85" cy="71" r="5.3" fill="#c7eeff" stroke="#54c9ff"/>
+      <path d="M7 68H31M139 68H161M6 75H30M138 75H160" stroke="url(#@metal)" stroke-width="4"/>
+      <rect x="26" y="133" width="35" height="7" fill="url(#@vent)"/><rect x="109" y="133" width="35" height="7" fill="url(#@vent)"/>`;
+    const pack=`
+      <rect x="8" y="12" width="33" height="83" rx="4" fill="#0a0f11" stroke="#3e474f"/>
+      ${Array.from({length:10},(_,i)=>`<rect x="14" y="${85-i*7.45}" width="21" height="4.6" rx=".8" class="beamCell" fill="#54dcff"/>`).join('')}
+      <path d="M43 76C47 99 136 104 140 78V35" fill="none" stroke="#631a0c" stroke-width="6"/>
+      <path d="M43 76C47 99 136 104 140 78V35" fill="none" stroke="#ef6744" stroke-width="2"/>
+      <rect x="132" y="15" width="29" height="81" rx="4" fill="#292c2f" stroke="#535556"/>
+      <rect x="136" y="18" width="21" height="54" fill="url(#@vent)"/>
+      <rect x="130" y="77" width="31" height="13" fill="#111"/><rect x="130" y="77" width="31" height="13" fill="url(#@stripe)"/>
+      <circle cx="87" cy="52" r="44" fill="url(#@metal)" stroke="#040609" stroke-width="2"/>
+      <circle cx="87" cy="52" r="40" fill="#101214" stroke="#45484b" stroke-width="2"/>
+      <circle cx="87" cy="52" r="37" fill="none" stroke="#38393b" stroke-width="4" stroke-dasharray="2 5"/>
+      ${[0,90,180,270].map(a=>`<g transform="rotate(${a} 87 52)"><circle cx="87" cy="26" r="11" fill="#09090a" stroke="url(#@metal)" stroke-width="2"/>
+        <circle cx="87" cy="26" r="8.2" fill="#541817"/>
+        <circle class="cyclotronLens" cx="87" cy="26" r="8.2" fill="url(#@ruby)"/></g>`).join('')}
+      <circle cx="87" cy="52" r="15.5" fill="url(#@metal)"/><circle cx="87" cy="52" r="12.5" fill="#141315"/>
+      <circle cx="87" cy="52" r="9" fill="url(#@vent)"/>
+      <rect x="8" y="102" width="154" height="38" rx="4" fill="#07070d" stroke="#464344" stroke-width="1.5"/>
+      <path d="M11 121H159" stroke="#625361" stroke-dasharray="1 4"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="stream orange" stroke="#ff872f" stroke-width="2.6"/>
+        <path class="stream blue" stroke="#87d5ff" stroke-width="1.8"/>
+        <path class="stream core" stroke="#fff1bd" stroke-width=".9"/>
+      </g>`;
+    return ('<svg class="fxGlass" viewBox="0 0 170 150" aria-hidden="true">'+rim+(flux?circuit:pack)+
+      screw(6,6)+screw(164,6)+screw(6,144)+screw(164,144)+'</svg>').replaceAll('@','lab-'+id+'-');
+  }
+  function frontPanel(id,card,type){
+    const flux=type==='flux',box=document.createElement('div'),glass=document.createElement('div');
+    box.className='fxPanel';glass.className='fxWindow';glass.innerHTML=instrumentGlass(id,flux);
+    box.append(glass);card.append(box);
+    const parts=selector=>[...glass.querySelectorAll(selector)];
+    const lamps=parts(flux?'.fluxPulse':'.cyclotronLens'),meter=parts('.beamCell');
+    const core=glass.querySelector('.fluxCore'),streams=parts('.stream');
+    const tau=Math.PI*2;
+    let last=0,wasLit=false;
+    function paint(p,display,now=0,force=false){
+      const fresh=display?.data&&now-display.at<145&&now>=display.at;
+      const live=fresh&&card.classList.contains('wired')&&!fxReduced.matches;
+      if(!force&&(!live&&!wasLit||now-last<27))return;
+      last=now;wasLit=live;
+      const [a,b,c,x,phase]=live?display.data:[0,0,0,0,.09];
+      const strength=Math.min(1,Math.sqrt(x*3.8));
+      if(flux){
+        const signals=[a,b,c],base=p.jump ? .43 : .23;
+        for(let i=0;i<3;i++){
+          const power=Math.min(1,Math.sqrt(signals[i]*5));
+          lamps[i].style.opacity=base+(1-base)*power;
+          lamps[i].setAttribute('stroke-dashoffset',live?String((i===2&&p.jump?1:-1)*7*phase):'0');
+        }
+        core.style.opacity=Math.min(1,.23+.18*p.charge+.42*strength+.8*Math.max(a,b,c));
+        return;
+      }
+      const energy=Math.min(1,Math.max(a,b,c)*1.25);
+      lamps.forEach((lamp,i)=>{
+        const shine=Math.pow(.5+.5*Math.cos(tau*(phase-i/4)),4);
+        lamp.style.opacity=live ? .21+.76*shine : .28+.45*shine;
+      });
+      meter.forEach((light,i)=>light.style.opacity=i<Math.round(strength*10) ? .98 : .19);
+      // Follow the opposing filter sweeps. At zero Arc only the rotor and level lamps move.
+      const angle=2.8*p.arc*Math.sin(tau*phase);
+      for(let j=0;j<2;j++){
+        const sign=j?-1:1;
+        let path='';
+        for(let n=0;n<=48;n++){
+          const t=n/48;
+          const travel=tau*t*(1.25+p.focus/3100)+angle;
+          const split=p.cross?8*Math.cos(t*tau*1.5-angle):5.7;
+          const shake=(Math.sin(17.2*n+angle*3+j)*.52+Math.sin(7.65*n+angle*2)*.48)*energy*p.arc*(1+p.power*.09);
+          const y=121+sign*split+(1.7+3.6*p.arc)*Math.sin(travel+sign*1.7)+shake;
+          path+=(n?' L':'M')+(13+t*144)+' '+y.toFixed(2);
+        }
+        streams[j].setAttribute('d',path);
+        streams[j].style.opacity=.61+.39*energy;
+        if(!j)streams[2].setAttribute('d',path);
+      }
+    }
+    return {id,box,paint};
+  }
+
+
   const label=L.label;
   const color=id=>id==='source'?'#79e2d4':id==='drums'?'#ffa55b':L.types[id.split('-')[0]]?.color||'#f5f2ff';
   // Builds and rewires the real audio. It knows nothing about individual effects: see modules.js.
@@ -3172,7 +3602,7 @@ ${window.GhostScratchDSP.toString()}
 class GhostLabProcessor extends AudioWorkletProcessor {
   constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
     this.port.onmessage=e=>{if(e.data.dispose)this.alive=false;else if(e.data.reset)this.dsp.reset();else this.dsp.set(e.data.params);};}
-  process(inputs,outputs){this.dsp.process(inputs[0]||[],outputs[0]);if(this.dsp.report&&(this.wait+=128)>=1536){this.wait=0;this.port.postMessage(this.dsp.report());}return this.alive;}
+  process(inputs,outputs){this.dsp.process(inputs[0]||[],outputs[0]);const peaks=this.dsp.meter?.();if(peaks)this.port.postMessage(peaks);if(this.dsp.report&&(this.wait+=128)>=1536){this.wait=0;this.port.postMessage(this.dsp.report());}return this.alive;}
 }
 registerProcessor('ghost-lab',GhostLabProcessor);`;
       let url;
@@ -3183,17 +3613,20 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     // Runs one of the sample-by-sample effects in dsp.js, wrapped in the standard socket.
     dsp(type,params){
       const c=this.ctx,input=c.createGain(),output=c.createGain();let node,unit;
+      const display={at:-Infinity,data:null};
+      const sample=data=>{display.data=data;display.at=performance.now();};
       if(this.worklet){
         node=new AudioWorkletNode(c,'ghost-lab',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,processorOptions:{type,params}});
-        unit={update:params=>node.port.postMessage({params}),reset:()=>node.port.postMessage({reset:true}),dispose:()=>node.port.postMessage({dispose:true})};
+        node.port.onmessage=e=>sample(e.data);
+        unit={update:params=>node.port.postMessage({params}),reset:()=>node.port.postMessage({reset:true}),dispose:()=>{node.port.onmessage=null;node.port.postMessage({dispose:true});}};
         if(type==='scratch'){let last={heads:[]},when=0,length=params.length;const send=unit.update;unit.update=p=>{length=p.length;send(p);};node.port.onmessage=e=>{last=e.data;when=performance.now();};unit.report=()=>{const past=(performance.now()-when)/1000;return past>.4?{heads:[]}:{...last,heads:last.heads.map(h=>h+past/length)};};}
       }else{
         node=c.createScriptProcessor(1024,2,2);const dsp=type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
-        node.onaudioprocess=e=>dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);
+        node.onaudioprocess=e=>{dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);const peaks=dsp.meter?.();if(peaks)sample(peaks);};
         unit={update:params=>dsp.set(params),reset:()=>dsp.reset(),report:dsp.report?()=>dsp.report():undefined,dispose:()=>{node.onaudioprocess=null;}};
       }
       input.connect(node).connect(output);const {dispose}=unit;
-      return {...unit,input,output,dispose(){dispose();input.disconnect();node.disconnect();}};
+      return {...unit,input,output,display,dispose(){dispose();input.disconnect();node.disconnect();}};
     }
     update(id,params){this.units.get(id)?.update(params);}
     // Make the audio match the Lab: build new modules, rewire during a brief fade, retire removed ones.
@@ -3222,8 +3655,24 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     constructor({onChange,onBeforeChange,onPatch,status}){
       this.onPatch=onPatch;this.onChange=onChange;this.onBeforeChange=onBeforeChange;this.status=status;this.state=L.defaults();this.pending=null;this.engine=null;
       this.board=document.getElementById('patchBoard');this.svg=document.getElementById('patchCables');this.list=document.getElementById('cableList');
+      const toggle=document.getElementById('labBayToggle');
+      const compact=matchMedia('(max-width: 1130px), (max-height: 680px)');
+      const showBay=open=>{
+        toggle.setAttribute('aria-expanded',String(open));
+        this.board.hidden=document.getElementById('labCableTools').hidden=document.getElementById('labHint').hidden=!open;
+        if(!open&&this.pending){this.pending=null;this.drag=null;this.render();}
+        if(open)requestAnimationFrame(()=>this.draw());
+      };
+      const fitBay=()=>showBay(!compact.matches);
+      compact.addEventListener('change',fitBay);
+      toggle.onclick=()=>{
+        compact.removeEventListener('change',fitBay);
+        showBay(this.board.hidden);
+      };
+      fitBay();
       this.build();this.panel=new window.GhostScratchPanel(this);this.render();
       new ResizeObserver(()=>{this.draw();this.panel.thumbs();}).observe(this.board);
+      new ResizeObserver(()=>this.panel.thumbs()).observe(document.getElementById('labModules'));
       document.getElementById('labBypass').addEventListener('change',e=>{this.onBeforeChange();this.state.bypass=e.target.checked;this.changed();});
       document.getElementById('labDirect').addEventListener('click',()=>this.preset('direct'));
       document.getElementById('labStarter').addEventListener('click',()=>this.preset('starter'));
@@ -3253,18 +3702,26 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       this.rack=document.getElementById('labModules');this.makeJack=makeJack;this.buildRack();
     }
     buildRack(){
-      this.rack.replaceChildren();
+      this.rack.replaceChildren();this.instruments=new Map();
       const bay=document.getElementById('labIO');bay.querySelectorAll('.station').forEach(el=>el.remove());
-      for(const {id,type,params}of this.state.modules){
+      const priority=m=>m.type==='flux'||m.type==='proton'?0:1;
+      const ordered=this.state.modules.slice().sort((a,b)=>priority(a)-priority(b));
+      for(const {id,type,params}of ordered){
         const def=L.types[type],card=document.createElement('section');card.className='lab-module';card.dataset.module=id;card.style.setProperty('--module-color',def.color);card.setAttribute('aria-label',label(id));
         const header=document.createElement('header'),title=document.createElement('h3'),tag=document.createElement('small'),remove=document.createElement('button');
         title.textContent=label(id);tag.textContent=def.tag;
         remove.type='button';remove.className='module-remove';remove.textContent='×';remove.title='Remove module';remove.setAttribute('aria-label',`Remove ${label(id)}`);remove.addEventListener('click',()=>this.remove(id));
         header.append(title,tag,remove);
         card.dataset.type=type;
-        header.dataset.maker=({drive:'Vulcan  •  OD–3',crusher:'Hexa  /  08',lofi:'Lark Audio',tape:'Meridian  •  T4',glitch:'Parallax  //  μ5',scratch:'Séance  ·  No. 9'})[type]||'Auxiliary';
+        header.dataset.maker=def.maker||({drive:'Vulcan  •  OD–3',crusher:'Hexa  /  08',lofi:'Lark Audio',tape:'Meridian  •  T4',glitch:'Parallax  //  μ5',scratch:'Séance  ·  No. 9'})[type]||'Auxiliary';
         const jacks=document.createElement('div');jacks.className='module-jacks';jacks.append(this.makeJack(id,'input'),this.makeJack(id,'output'));const port=document.createElement('div'),name=document.createElement('strong');
         port.className='station';port.dataset.module=id;port.style.setProperty('--module-color',def.color);name.textContent=def.short?label(id).replace(def.name,def.short):label(id);port.append(name,jacks);bay.insertBefore(port,bay.lastElementChild);card.append(header);
+        if(type==='flux'||type==='proton'){
+          card.classList.add('fxSpecial');port.dataset.fx=type;
+          name.title=label(id);
+          if(id!==type)name.textContent=def.name.split(' ')[0]+' '+id.split('-')[1];
+          this.instruments.set(id,frontPanel(id,card,type));
+        }
         const controls=document.createElement('div');controls.className='lab-sliders';
         const pair=document.createElement('div'),caption=document.createElement('span');
         pair.className='plug-pair';pair.setAttribute('role','group');pair.setAttribute('aria-label','Plug in to '+label(id));
@@ -3277,13 +3734,27 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
         card.append(pair);
         for(const type of ['pointerenter','focusin'])card.addEventListener(type,()=>{this.traced=id;this.draw();});
         for(const type of ['pointerleave','focusout'])card.addEventListener(type,()=>{this.traced=null;this.draw();});
-        for(const [key,name,min,max,step,,unit]of def.params){
+        for(const [key,name,min,max,step,initial,unit,help]of def.params){
           if(def.card&&!def.card.includes(key))continue;
+          const panel=this.instruments.get(id);
+          if(unit==='switch'){
+            const mode=document.createElement('button');
+            mode.type='button';mode.id='lab-'+id+'-'+key;mode.className='fxMode';mode.textContent=name;mode.title=help;
+            mode.setAttribute('aria-label',label(id)+' '+name);mode.setAttribute('aria-description',help);
+            mode.onclick=()=>{
+              const live=L.find(this.state,id).params;
+              this.onBeforeChange();live[key]=live[key]?0:1;
+              mode.setAttribute('aria-pressed',String(!!live[key]));
+              this.engine?.update(id,live);panel.paint(live,null,0,true);this.onChange();
+            };
+            panel.box.append(mode);continue;
+          }
           const wrap=document.createElement('label'),text=document.createElement('span'),output=document.createElement('output'),slider=document.createElement('input');
+          if(help){wrap.title=help+'. Double-click to reset.';slider.setAttribute('aria-description',help);slider.dataset.home=initial;}
           wrap.className='control';text.textContent=name;output.id=`lab-${id}-${key}-value`;
           Object.assign(slider,{id:`lab-${id}-${key}`,type:'range',min,max,step,value:params[key]});slider.setAttribute('aria-label',`${label(id)} ${name}`);wrap.htmlFor=slider.id;output.htmlFor=slider.id;
           slider.addEventListener('pointerdown',()=>this.onBeforeChange());slider.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(e.key))this.onBeforeChange();});
-          slider.addEventListener('input',()=>{const live=L.find(this.state,id).params;live[key]=Number(slider.value);output.value=this.format(live[key],unit);if(this.engine)this.engine.update(id,live);this.onChange();});
+          slider.addEventListener('input',()=>{const live=L.find(this.state,id).params;live[key]=Number(slider.value);output.value=this.format(live[key],unit);if(this.engine)this.engine.update(id,live);if(panel)panel.paint(live,null,0,true);this.onChange();});
           wrap.append(text,output,slider);controls.append(wrap);
         }
         if(def.screen){
@@ -3324,7 +3795,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       const index=this.state.connections.findLastIndex(e=>e.to===id);if(index<0){this.status(`Nothing is plugged into ${label(id)}. Pick an Out first.`);return;}
       this.onBeforeChange();const [edge]=this.state.connections.splice(index,1);this.changed();this.status(`${label(edge.from)} unplugged from ${label(id)}.`);
     }
-    format(value,unit){return unit==='octave'?(Math.abs(value)<.01?'Natural':`${Math.round(Math.abs(value)*100)}% ${value<0?'low':'high'}`):unit==='dB'?`${value>0?'+':''}${value} dB`:unit==='%'?`${Math.round(value*100)}%`:unit==='bool'?(value?'ON':'OFF'):unit==='Hz'?(value>=1000?`${(value/1000).toFixed(1)} kHz`:`${value} Hz`):`${Number(value.toFixed(1))} ${unit}`;}
+    format(value,unit){return unit==='octave'?(Math.abs(value)<.01?'Natural':`${Math.round(Math.abs(value)*100)}% ${value<0?'low':'high'}`):unit==='dB'?`${value>0?'+':''}${value} dB`:unit==='%'?`${Math.round(value*100)}%`:unit==='bool'?(value?'ON':'OFF'):unit==='Hz'?(value>=1000?`${(value/1000).toFixed(value%100?2:1)} kHz`:`${value} Hz`):`${Number(value.toFixed(1))} ${unit}`;}
     connect(from,to){
       try{const next=L.connect(this.state,from,to);this.onBeforeChange();this.state=next;this.pending=null;this.changed();this.onPatch();this.status(`${label(from)} connected to ${label(to)}.`);}catch(e){this.status(e.message);this.pending=null;this.render();}
     }
@@ -3352,6 +3823,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       this.rack.querySelectorAll('.lab-module').forEach(card=>{
         const id=card.dataset.module;
         card.classList.toggle('idle',!edges.some(e=>e.from===id||e.to===id));
+        card.classList.toggle('wired',!this.state.bypass&&['source','drums'].some(bus=>L.reaches(edges,bus,id)));
         card.querySelectorAll('.plug-in').forEach(plug=>{
           const target=plug.dataset.targetBus,on=L.reaches(edges,target,id);
           plug.setAttribute('aria-pressed',String(on));
@@ -3360,7 +3832,15 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       });
       document.getElementById('labCancel').hidden=!this.pending;
       this.board.dispatchEvent(new Event('rackchange'));this.board.classList.toggle('lab-bypassed',this.state.bypass);
-      for(const {id,type,params}of this.state.modules)for(const [key,,,,,,unit]of L.types[type].params){const value=params[key];if(!document.getElementById(`lab-${id}-${key}`))continue;document.getElementById(`lab-${id}-${key}`).value=value;document.getElementById(`lab-${id}-${key}-value`).value=this.format(value,unit);}
+      for(const {id,type,params}of this.state.modules)for(const [key,,,,,,unit]of L.types[type].params){
+        const value=params[key];
+        if(unit==='switch'){
+          document.getElementById('lab-'+id+'-'+key).setAttribute('aria-pressed',String(!!value));
+          this.instruments.get(id).paint(params,null,0,true);
+          continue;
+        }
+        if(!document.getElementById(`lab-${id}-${key}`))continue;
+        document.getElementById(`lab-${id}-${key}`).value=value;document.getElementById(`lab-${id}-${key}-value`).value=this.format(value,unit);}
       window.syncDials(this.rack);this.board.querySelectorAll('.patch-jack').forEach(j=>{const on=this.state.connections.some(e=>e[j.dataset.kind==='input'?'to':'from']===j.dataset.module);j.classList.toggle('patched',on);j.classList.toggle('selected',this.pending===j.dataset.module&&j.dataset.kind==='output');j.setAttribute('aria-pressed',String(j.classList.contains('selected')));});
       this.list.replaceChildren();
       this.state.connections.forEach((edge,index)=>{const row=document.createElement('div');row.className='cable-row';row.style.setProperty('--cable-color',color(edge.from));const text=document.createElement('span');text.textContent=`${label(edge.from)} → ${label(edge.to)}`;const remove=document.createElement('button');remove.textContent='Unplug';remove.setAttribute('aria-label',`Unplug ${label(edge.from)} to ${label(edge.to)}`);remove.addEventListener('click',()=>{this.onBeforeChange();this.state.connections.splice(index,1);this.changed();});row.append(text,remove);this.list.append(row);});
@@ -3387,6 +3867,10 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     }
     tick(){
       if(!this.engine||document.getElementById('labPanel').hidden)return;
+      const now=performance.now();
+      for(const [id,panel] of this.instruments){
+        panel.paint(L.find(this.state,id).params,this.engine.units.get(id)?.display,now);
+      }
       const peak=this.engine.level(),db=20*Math.log10(Math.max(peak,1e-5));
       document.getElementById('labMeterFill').style.width=`${Math.max(0,Math.min(100,(db+60)/60*100))}%`;
       document.getElementById('labMeterValue').textContent=db<=-60?'−∞ dB':`${Math.round(db)} dB`;
