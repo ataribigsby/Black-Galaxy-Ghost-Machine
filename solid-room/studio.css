@@ -1,0 +1,8 @@
+/* SOLID ROOM: the Studio view as solid objects you can lean around. The painting waits underneath and shows if the 3D room cannot. */
+#solidRoom{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s;pointer-events:none}
+#scene.solid-on #solidRoom{opacity:1}
+#scene.solid-on :is(#wideGear,#hauntPair){opacity:0}
+#tiltKey{position:absolute;z-index:3;left:50%;top:88px;translate:-50% 0;font:650 17px/1 var(--body);color:#1c0e04;background:linear-gradient(#f7a35a,#d8702a);border:1px solid #5a2a0c;border-radius:8px;min-height:48px;padding:0 20px;box-shadow:0 4px 18px #000a}
+#tiltKey[hidden],body:not([data-view=home]) #tiltKey,body.haunt-open #tiltKey{display:none}
+@media (max-width:680px) and (orientation:portrait),(max-aspect-ratio: 3/4){#solidRoom,#tiltKey{display:none}#scene.solid-on :is(#wideGear,#hauntPair){opacity:1}}
+@media (max-height:520px){#tiltKey{top:64px;min-height:44px;font-size:16px}}

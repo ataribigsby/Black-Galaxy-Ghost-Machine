@@ -123,5 +123,9 @@ bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > .9 or f.normal.z 
 
 area((X + .9, -1.1, .2), (X * .6, 0, .7), .7, 24, (1, .45, .13)); area((X * .2, -2.8, 2.7), (X / 2, 0, 1.0), 1.6, 44, (1, .76, .55)); area((-1.4, -1.0, 2.4), (.1, .2, 1.2), 1.0, 5, (1, .68, .46)); area((X / 2, 2.5, 3.4), (X / 2, .3, Hh), 1.5, 6, (.55, .72, .85)); world((.055, .04, .03), .5)
 desk = block('desk', (-4, -4, -.1), (6, 4, 0)); desk.data.materials.append(mat('desk', (.13, .05, .02), rough=.4)); place.camera(S); desk.visible_camera = False
+def live():                                             # where the needles and the record lamp go
+    at = lambda s, t, n: [round(v, 5) for v in place.page((s, -n, t))]; box = lambda q, n: [at(q[0], q[1], n), at(q[2], q[1], n), at(q[2], q[3], n), at(q[0], q[3], n)]
+    return {'spots': {'left': box(faces[0], .011), 'right': box(faces[1], .011)}, 'glows': [{'at': at(*LAMP, .04), 'r': .018, 'of': 'record'}]}
+if MODE == 'spots': f = ART / 'tape-deck-3d.json'; j = json.loads(f.read_text()); j.update(live()); f.write_text(json.dumps(j)); sys.exit()
 if MODE == 'preview': preview(TMP / 'preview.png', (0, 180, 450, 760), N)
-else: bake([body, *REELS], 2560, N, TMP, REELS); export([body, *REELS], place, ART / 'tape-deck-3d', turning); pack(TMP, ART / 'tape-deck-3d.webp', .24)
+else: bake([body, *REELS], 2560, N, TMP, REELS); export([body, *REELS], place, ART / 'tape-deck-3d', turning, live()); pack(TMP, ART / 'tape-deck-3d.webp', .24)

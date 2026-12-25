@@ -14,15 +14,15 @@ class Place:
     """Where an object stands. The painter gave each piece its own lens, so an object is placed with
     that lens (focal length in painting pixels, and the pixel it looks at), then carried into the
     room by a straight stretch that keeps every point on the same spot of the painting."""
-    def __init__(self, at, turn, focal=F * H / 2, aim=(W / 2, H / 2), near=None):
-        c, s = math.cos(turn), math.sin(turn); self.at = Vector(at); self.ex, self.ey, self.ez = Vector((c, 0, s)), Vector((-s, 0, c)), Vector((0, 1, 0))
+    def __init__(self, at, turn, focal=F * H / 2, aim=(W / 2, H / 2), near=None, lean=0, drop=0):    # lean: rides a surface that climbs as it goes back
+        self.lean, self.drop = lean, drop; c, s = math.cos(turn), math.sin(turn); self.at = Vector(at); self.ex, self.ey, self.ez = Vector((c, 0, s)), Vector((-s, 0, c)), Vector((0, 1, 0))
         self.focal, self.aim, self.k = focal, aim, (near / at[2] if near else 1); self.eye = self.local(Vector((0, 0, 0)))
     def local(self, p): d = Vector(p) - self.at; return Vector((d.dot(self.ex), d.dot(self.ey), d.dot(self.ez)))
     def own(self, p): return self.at + self.ex * p[0] + self.ey * p[1] + self.ez * p[2]
     def carry(self, q):                         # lens space -> room; straight lines stay straight
         z = q[2] * self.k; g = F * H / 2
-        return Vector(((self.focal * q[0] + (self.aim[0] - W / 2) * q[2]) * self.k / g, (self.focal * q[1] - (self.aim[1] - H / 2) * q[2]) * self.k / g, z))
-    def page(self, p): return self.carry(self.own(p))
+        return Vector(((self.focal * q[0] + (self.aim[0] - W / 2) * q[2]) * self.k / g, (self.focal * q[1] - (self.aim[1] - H / 2) * q[2]) * self.k / g + z * self.lean, z))
+    def page(self, p): return self.carry(self.own(p)) - Vector((0, self.drop, 0))
     def st(self, u, v, n=0):                    # painting pixel -> spot on the front, n out from it
         d = Vector(((u - self.aim[0]) / self.focal, -(v - self.aim[1]) / self.focal, 1)); r = Vector((d.dot(self.ex), d.dot(self.ey), d.dot(self.ez)))
         k = (-n - self.eye.y) / r.y; p = self.eye + r * k; return p.x, p.z

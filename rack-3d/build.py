@@ -123,7 +123,12 @@ bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.y > .92 and f.calc_ce
 
 area((-.9, -1.2, .5), (X * .4, 0, .7), .7, 11, (1, .47, .15)); area((X * .75, -2.8, 2.5), (X / 2, 0, .8), 1.6, 29, (1, .72, .5)); area((X + 1.3, -.9, 1.9), (X, .2, 1.0), 1.0, 5, (1, .62, .4)); area((X / 2, 2.5, 3.0), (X / 2, .3, Hh), 1.5, 5, (.55, .72, .85)); world((.055, .04, .03), .5)
 desk = block('desk', (-4, -4, -.1), (6, 4, 0)); desk.data.materials.append(mat('desk', (.13, .05, .02), rough=.4)); place.camera(S); desk.visible_camera = False
+def live():                                             # the lamps, by effect, and the needle
+    at = lambda s, t, n: [round(v, 5) for v in place.page((s, -n, t))]; q = f2
+    return {'glows': [{'at': [round(x, 4) for x in place.page(g[:3])], 'r': round(g[3] * FOC / FAR / (H / 2) / F * 3.3, 4), 'of': k} for g, k in zip(GLOW, ('proton', 'proton', 'colony', 'colony', 'scratch', 'scratch'))],
+        'spots': {'both': [at(q[0], q[1], .01), at(q[2], q[1], .01), at(q[2], q[3], .01), at(q[0], q[3], .01)]}}
+if MODE == 'spots': f = ART / 'rack-3d.json'; j = json.loads(f.read_text()); j.update(live()); f.write_text(json.dumps(j)); sys.exit()
 if MODE == 'preview': preview(TMP / 'preview.png', (1290, 190, 1672, 740), N)
 else:
-    bake([body], 2560, N, TMP); g = [{'at': [round(x, 4) for x in place.page(q[:3])], 'r': round(q[3] * FOC / FAR / (H / 2) / F * 3.3, 4)} for q in GLOW]
-    export([body], place, ART / 'rack-3d', (), {'glows': g}); pack(TMP, ART / 'rack-3d.webp', .17, (1.17, 1.12, 1.07))
+    bake([body], 2560, N, TMP)
+    export([body], place, ART / 'rack-3d', (), live()); pack(TMP, ART / 'rack-3d.webp', .17, (1.17, 1.12, 1.07))

@@ -199,6 +199,13 @@ dm = mat('desk', (.13, .05, .02), rough=.4); d = block('desk', (0, 1, -.05), (9,
 cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); S.collection.objects.link(cam); S.camera = cam; cd.sensor_width = 36; cd.lens = 18 / (W / H / F)
 fw = Vector((0, .988, -.1543)); up = Vector((0, .1543, .988)); cam.matrix_world = Matrix((( 1, 0, 0, EYE.x), (0, up.y, -fw.y, EYE.y), (0, up.z, -fw.z, EYE.z), (0, 0, 0, 1)))
 S.render.engine = 'CYCLES'; S.cycles.samples = N; S.cycles.use_denoising = True; S.view_settings.view_transform = 'Standard'; S.render.threads_mode = 'AUTO'; S.cycles.max_bounces = 5
+if MODE == 'spots':                                      # where the live screen, needles and lamp go; quick, no baking
+    at = lambda s, t, n: [round(v, 5) for v in page(PL @ Vector((s, t, n)))]
+    box = lambda q, n, g=0: [at(q[0] - g, q[1] - g, n), at(q[2] + g, q[1] - g, n), at(q[2] + g, q[3] + g, n), at(q[0] - g, q[3] + g, n)]
+    out = HERE.parent / 'look-around/art'; d = (out / 'sequencer-3d.bin').read_bytes(); nv, ni, *b = struct.unpack('<2I6f', d[:32])
+    json.dump({'parts': [{'name': 'sequencer', 'at': 32, 'corners': nv, 'n': ni, 'lo': [round(v, 5) for v in b[:3]], 'size': [round(v, 5) for v in b[3:]]}],
+        'spots': {'screen': box(SCREEN, -pit + .006, -.02), 'left': box((METERS[0][0] + .02, METERS[0][1] + .055, METERS[0][2] - .02, METERS[0][3] - .02), .012), 'right': box((METERS[1][0] + .02, METERS[1][1] + .055, METERS[1][2] - .02, METERS[1][3] - .02), .012)},
+        'glows': [{'at': at(*LAMP, .03), 'r': .02, 'of': 'step'}]}, open(out / 'sequencer-3d.json', 'w')); sys.exit()
 if MODE == 'preview':
     S.render.resolution_x, S.render.resolution_y = W, H; S.render.film_transparent = True; d.visible_camera = False
     S.render.use_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = .27, .82, .2, .53
