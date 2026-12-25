@@ -61,8 +61,8 @@ window.SolidStudio=(()=>{'use strict';
     room.draw({up:at[0],side:at[1],w:Math.max(1,Math.round(box[0]*size)),h:Math.max(1,Math.round(box[1]*size)),k:room.fit.map(x=>x*lean),turn:spun,hubs:-spun*1.4,low:push,high:flick,boom:push,
       lamp:(of,i)=>of==='record'?(studio.recording?(Math.sin(t/160)>0?1.2:.7):.08):of==='step'?beat:i<lamps?.85+level*.75:.16,
       tube:still?.95:.9+.1*Math.sin(t/470)*Math.sin(t/143)+level*.3,pair:!document.body.classList.contains('haunt-open'),lift:over?1.28:1});
-    // Too slow for this machine? Use a slightly smaller picture.
-    if(dt>0&&running){frames++;if(dt>.034)slow++;if(frames>=90){if(slow>45&&quality>.5)quality*=.8;frames=slow=0;}}
+    // Too slow for this machine? Use a slightly smaller picture. Longer gaps mean a hidden tab, not a slow machine.
+    if(dt>0&&dt<.1&&running){frames++;if(dt>.034)slow++;if(frames>=90){if(slow>45&&quality>.5)quality*=.8;frames=slow=0;}}
   }
   return {
     attach(s){studio=s;const go=()=>setTimeout(open,60);document.readyState==='complete'?go():addEventListener('load',go);upright.addEventListener('change',()=>open());},
