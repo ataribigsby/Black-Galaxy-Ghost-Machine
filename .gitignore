@@ -2,3 +2,8 @@
 *.s79kit
 studio-79-project*.json
 ghost-machine-loop*.wav
+seance-cabinet/*.npz
+seance-cabinet/*.png
+seance-cabinet/art.js
+seance-cabinet/L/
+__pycache__/
