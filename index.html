@@ -454,6 +454,7 @@ dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right
 #times{display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin:0 -6px}
 #tapeHint{font-size:14px;color:var(--muted);min-height:2.8em}
 .tape-actions{justify-content:flex-end;gap:11px}
+.fit-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}#fitInfo{flex-basis:100%;font-size:14px;color:var(--mint)}#loadLoop{font-size:14px;padding:6px 12px}
 
 #moreSound,#labModules,.lab-module,#grid,#patternPanel,.sound,#songPanel{min-width:0}
 .tape-actions label{margin-right:auto}
@@ -1571,7 +1572,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
           <div class="head-block"><i></i><span>Orpheus</span><i></i></div>
         </div>
         <div class="tape-controls">
-          <div class="source-row"><label>Record from<select id="takeFrom"></select></label><div id="counter">00.00</div></div>
+          <div class="source-row"><label>Record from<select id="takeFrom"></select></label><button id="loadLoop">Load loop</button><input id="loopFile" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff" hidden><div id="counter">00.00</div></div>
           <div class="tape-buttons"><button id="record"><i></i>Record</button><button id="endTape" data-icon="stop" disabled>Stop</button><button id="audition" data-icon="play" disabled>Loop</button></div>
           <div class="glass waveform">
             <div id="track"><canvas id="waveform" width="1200" height="190"></canvas><div id="trimArea" hidden><i id="head"></i></div>
@@ -1580,6 +1581,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
             </div>
             <div id="times"><span id="inTime">IN 0.00</span><span id="tapeLength">Empty reel</span><span id="outTime">OUT 0.00</span></div>
           </div>
+          <div class="fit-row"><label>Fit to song<select id="fitMode"><option value="">Off</option><option value="keep">Keep pitch</option><option value="pitch">Pitch follows speed</option></select></label><label>Length<select id="fitBeats"></select></label><output id="fitInfo"></output></div>
           <div class="routing"><label class="check"><input type="checkbox" id="snap"> Snap to beat</label><label>Send to <select id="sendTo"><option value="direct">Speakers</option><option value="rack">Synth path</option><option value="drums">Drum path</option></select></label></div>
           <div class="tape-actions"><label>Capture<select id="sync"><option value="bar">Whole passes</option><option value="free">Free</option></select></label><button id="wav" data-icon="save" disabled>Export WAV</button><button id="erase" disabled>Erase</button></div>
           <p id="tapeHint">Record starts on the next downbeat. Stop finishes the entire pattern, including every bar. Choose Free to capture a fragment.</p>
@@ -1700,7 +1702,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
   <h3>Effects Lab</h3><p>Synth and Drums each have an Out. Under <b>Plug in</b> on each effect, press <b>Synth</b>, <b>Drums</b> or both. Press a lit key again to unplug it. Shared effects follow the individual chains. On a hand-wired split, plugging in follows the module’s existing output cables. To separate a branch, start at the first shared effect. The starter chain treats the synth and sends drums directly to the speakers. Drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. Select Reset cables to hear the original mix.</p>
   <h3>Scratch Your Name</h3><p>Plug it in, then click the module to open it. Every note sends a needle across the screen from left to right, and you hear it wherever the needle meets a scratch. Higher is louder. A rising line is a swell, a gap is silence, overlapping lines are overlapping echoes, and a tap is one small grain of the note. <b>Length</b> sets how long the crossing takes, <b>Grain</b> sets the size of each slice, <b>Colour</b> adds ghosts an octave down or up, and <b>Tail</b> lets it ring out. <b>Restart</b> plays the note from its beginning each time a line starts. <b>One long echo</b> keeps a single echo moving underneath, so a gap silences it and the next line picks it up further along. Your drawing is saved with the project.</p>
-  <h3>Tape Deck</h3><p>Choose a source and press Record. In Whole passes the deck waits for the next downbeat. Stop finishes the current pattern, or the current bar of a song. Press Cancel while armed to cancel the take. Free starts and stops immediately. Adjust the amber handles, then press Loop. Send it through the Lab for another pass. If the sequencer is running, Whole passes launches your loop on the next downbeat. After a minute the deck finishes the current pattern. Free takes last up to one minute. A new take replaces the old one. Undo brings it back until your next edit. Export WAV saves the trimmed audio.</p>
+  <h3>Tape Deck</h3><p>To fit a loop to the song, press Load loop (or record one), trim it, and set Fit to song. Keep pitch changes only the length. Pitch follows speed works like real tape. Choose a source and press Record. In Whole passes the deck waits for the next downbeat. Stop finishes the current pattern, or the current bar of a song. Press Cancel while armed to cancel the take. Free starts and stops immediately. Adjust the amber handles, then press Loop. Send it through the Lab for another pass. If the sequencer is running, Whole passes launches your loop on the next downbeat. After a minute the deck finishes the current pattern. Free takes last up to one minute. A new take replaces the old one. Undo brings it back until your next edit. Export WAV saves the trimmed audio.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
   <p>The browser remembers the current project when storage is available. <b>Save</b> downloads a project, including any tape. Use <b>Open</b> to bring it back.</p>
 </dialog>
@@ -2282,6 +2284,61 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
     debug:{E,being,flowers,moths,reach,spec,fx:()=>fxCache,forms,step,render:()=>render(),state:()=>({ready,failed,quality,idle,frameTime}),set(q){quality=q;api.fixed=true;},hold(){api.held=true;canvas.style.opacity=1;canvas.style.transition='none';},turn(v){turn=v;},dt(v){frameTime=v;},page(i){page=i;}}
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wake);else wake();
+})();
+</script>
+<script>
+/* TAPE STRETCH: makes a loop exactly as long as a chosen number of beats. */
+window.GhostStretch=(()=>{
+  const BEATS=[1,2,3,4,6,8,12,16,24,32,64];
+  const guess=(seconds,bpm)=>{const want=Math.log2(seconds*bpm/60);return [1,2,4,8,16,32,64].reduce((a,b)=>Math.abs(Math.log2(b)-want)<Math.abs(Math.log2(a)-want)?b:a);};
+  const mod=(x,n)=>(x%n+n)%n;
+  // Pitch follows speed: read the tape faster or slower.
+  function resample(x,m){
+    const n=x.length,y=new Float32Array(m);
+    for(let i=0;i<m;i++){
+      const t=i*n/m,j=Math.floor(t),f=t-j,a=x[mod(j-1,n)],b=x[j%n],c=x[(j+1)%n],d=x[(j+2)%n];
+      y[i]=b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)));
+    }
+    return y;
+  }
+  // Keep pitch: overlap short slices, nudging each one until its wave lines up
+  // with the one before. Everything wraps round, so the loop has no seam.
+  function stretch(channels,m,sr){
+    const n=channels[0].length;
+    if(m===n)return channels.map(c=>c.slice());
+    const size=Math.max(64,2*Math.min(Math.floor(sr*.023),Math.floor(n/2))),half=size/2;
+    const count=Math.max(1,Math.round(m/half)),seek=Math.min(Math.floor(sr*.012),Math.floor(n/4));
+    const mono=new Float32Array(n);
+    for(const c of channels)for(let i=0;i<n;i++)mono[i]+=c[i]/channels.length;
+    const win=new Float32Array(size);for(let i=0;i<size;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/size);
+    const out=channels.map(()=>new Float32Array(m)),weight=new Float32Array(m);
+    let last=0,lastAt=0;
+    for(let k=0;k<count;k++){
+      const at=Math.round(k*m/count),ideal=Math.round(k*n/count);
+      let from=0;
+      if(k){
+        const next=last+at-lastAt,wrap=k===count-1;
+        const score=d=>{
+          let dot=0,power=1e-9;
+          for(let i=0;i<half;i+=4){const v=mono[mod(ideal+d+i,n)];dot+=v*mono[mod(next+i,n)];power+=v*v;}
+          if(wrap)for(let i=half;i<size;i+=4){const v=mono[mod(ideal+d+i,n)];dot+=v*mono[mod(at+i-m,n)];power+=v*v;}
+          return dot/Math.sqrt(power);
+        };
+        let best=0,top=score(0);
+        for(let d=-seek;d<=seek;d+=4){const v=score(d);if(v>top){top=v;best=d;}}
+        for(let d=best-3,c=best+3;d<=c;d++){const v=score(d);if(v>top){top=v;best=d;}}
+        from=mod(ideal+best,n);
+      }
+      for(let i=0;i<size;i++){
+        const o=(at+i)%m,j=(from+i)%n;weight[o]+=win[i];
+        for(let ch=0;ch<out.length;ch++)out[ch][o]+=win[i]*channels[ch][j];
+      }
+      last=from;lastAt=at;
+    }
+    for(const c of out)for(let i=0;i<m;i++)if(weight[i]>1e-6)c[i]/=weight[i];
+    return out;
+  }
+  return {BEATS,guess,resample,stretch};
 })();
 </script>
 <script>
@@ -4386,7 +4443,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function persist(){
     syncConsole();
     if(bootingKit)return;
-    try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&{a:reel.a,b:reel.b}}));}
+    try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&{a:reel.a,b:reel.b,fit:reel.fit,beats:reel.beats,manual:reel.manual}}));}
     catch{status('Browser storage unavailable. Use Save to keep your work.');}
   }
   function validatePatch(p){return M.normalize(p,definitions);}
@@ -5469,6 +5526,7 @@ syncConsole();
     hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
     try {await Promise.all([ensureAudio(),kitRestore]);if(token!==startToken)return;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+.05;schedule();timer=setInterval(schedule,25);
       $('play').setAttribute('aria-pressed','true');syncConsole();
+      if(reel?.fit&&loopNode)playLoop();
     }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
   }
   function stop(){
@@ -5483,6 +5541,63 @@ syncConsole();
   // A silent tap copies the user's existing signal and stamps it with the
   // AudioContext frame number. Scheduled note times and cuts share this clock.
   let capture=null,reel=null,loopNode=null,loopStarted=0,tapReady=null;
+  let loopLength=0,loopBpm=0,fitCache=null,fitShown=0,fitTimer=0;
+  const oldLoops=new Set();
+  const fitFrames=()=>Math.round(reel.beats*60/bpm*reel.buffer.sampleRate);
+  function fitted(){
+    const sr=reel.buffer.sampleRate,from=Math.round(reel.a*sr),to=Math.round(reel.b*sr),m=fitFrames();
+    const key=[reel.key,reel.fit,from,to,m].join();
+    if(fitCache?.key!==key){
+      const parts=[0,1].map(ch=>reel.buffer.getChannelData(ch).subarray(from,to));
+      const data=reel.fit==='pitch'?parts.map(c=>GhostStretch.resample(c,m)):GhostStretch.stretch(parts,m,sr);
+      const buffer=new AudioBuffer({numberOfChannels:2,length:m,sampleRate:sr});
+      data.forEach((c,ch)=>buffer.copyToChannel(c,ch));
+      fitCache={key,buffer};
+    }
+    return fitCache.buffer;
+  }
+  function updateFitUI(){
+    fitShown=bpm;
+    for(const id of ['fitMode','fitBeats'])$(id).disabled=!reel||!!capture||deckBusy;
+    $('loadLoop').disabled=!!capture||deckBusy;
+    $('fitMode').value=reel?.fit||'';
+    if(reel?.beats)$('fitBeats').value=reel.beats;
+    $('fitBeats').disabled=$('fitBeats').disabled||!reel?.fit;
+    let text='';
+    if(reel?.fit){
+      const rate=(reel.b-reel.a)/(reel.beats*60/bpm),semi=12*Math.log2(rate);
+      text=reel.beats+(reel.beats===1?' beat':' beats')+' at '+bpm+' BPM · '+rate.toFixed(2)+'× speed · '+(reel.fit==='keep'?'pitch kept':'pitch '+(semi>=0?'+':'')+semi.toFixed(1)+' semitones');
+    }
+    $('fitInfo').textContent=text;
+  }
+  function setFit(change){
+    if(!reel||capture)return;
+    remember();
+    const next={...reel,...change};
+    if(next.fit&&(!next.beats||!next.manual))next.beats=GhostStretch.guess(next.b-next.a,bpm);
+    reel=next;saveTrim();updateReelUI();if(loopNode)playLoop();
+  }
+  for(const n of GhostStretch.BEATS)$('fitBeats').add(new Option(n+(n===1?' beat':' beats'),n));
+  $('fitMode').onchange=()=>setFit({fit:$('fitMode').value});
+  $('fitBeats').onchange=()=>setFit({beats:+$('fitBeats').value,manual:true});
+  $('loadLoop').onclick=()=>$('loopFile').click();
+  $('loopFile').onchange=async()=>{
+    const file=$('loopFile').files[0];$('loopFile').value='';
+    if(!file||capture||deckBusy)return;
+    deckBusy=true;updateReelUI();
+    try{
+      await ensureAudio();
+      if(file.size>60000000)throw new Error('too big');
+      const audio=await ctx.decodeAudioData(await file.arrayBuffer());
+      if(audio.duration>60||audio.duration<.05)throw new Error('length');
+      const buffer=ctx.createBuffer(2,audio.length,audio.sampleRate);
+      for(let ch=0;ch<2;ch++)buffer.copyToChannel(audio.getChannelData(Math.min(ch,audio.numberOfChannels-1)),ch);
+      remember();stopLoop();$('snap').checked=false;
+      setReel({buffer,a:0,b:buffer.duration,beat:60/bpm,fit:'keep',beats:GhostStretch.guess(buffer.duration,bpm),manual:false});
+      status('Loop loaded and fitted to the song. Trim if needed, then press Loop.');
+    }catch(e){status('Could not load that. Use an audio file between 0.05 and 60 seconds.');}
+    finally{deckBusy=false;updateReelUI();}
+  };
   let deckBusy=false,lastPaint=-1,loopTicket=0,tapeQueue=Promise.resolve();
   const frame=t=>Math.round(t*ctx.sampleRate);
   async function makeTap(){
@@ -5522,7 +5637,7 @@ syncConsole();
     $('audition').lastChild.textContent=loopNode?'Looping':'Loop';
     $('record').lastChild.textContent=capture&&armed?'Armed':capture&&finishing?'Ending':capture?'Recording':'Record';
     $('display').classList.toggle('recording',!!capture);
-    $('trimArea').hidden=!reel||!!capture;$('head').hidden=!loopNode;
+    $('trimArea').hidden=!reel||!!capture;$('head').hidden=!loopNode;updateFitUI();
     if(capture){
       $('program').textContent=armed?'Armed':finishing?'Finishing':'Recording';
       $('title').textContent=armed?'Next downbeat':finishing?'Finishing pass…':capture.sync?'Pass '+Math.max(1,capture.pass):'Free capture';
@@ -5646,6 +5761,7 @@ syncConsole();
   function stopLoop(){
     loopTicket++;
     if(loopNode){loopNode.stop();loopNode.disconnect();loopNode=null;}
+    for(const n of oldLoops){n.stop();n.disconnect();}oldLoops.clear();clearTimeout(fitTimer);
     updateReelUI();
   }
   async function playLoop(){
@@ -5654,22 +5770,27 @@ syncConsole();
     try{
       await ensureAudio();
       if(ticket!==loopTicket||!reel||capture)return;
-      if(loopNode){loopNode.stop();loopNode.disconnect();}
-      loopNode=ctx.createBufferSource();loopNode.buffer=reel.buffer;loopNode.loop=true;
-      loopNode.loopStart=reel.a;loopNode.loopEnd=reel.b;
+      const fit=!!reel.fit,buffer=fit?fitted():reel.buffer,offset=fit?0:reel.a,old=loopNode;
+      loopNode=ctx.createBufferSource();loopNode.buffer=buffer;loopNode.loop=true;
+      loopNode.loopStart=offset;loopNode.loopEnd=fit?buffer.duration:reel.b;
+      loopLength=loopNode.loopEnd-offset;loopBpm=bpm;
       loopNode.connect($('sendTo').value==='rack'?compressor:$('sendTo').value==='drums'?drumInput:master);
       loopStarted=ctx.currentTime;
-      if(playing&&$('sync').value==='bar'&&!scheduleDone){
+      if(playing&&($('sync').value==='bar'||fit)&&!scheduleDone){
         const queued=queue.find(q=>q.step===0&&q.time>=ctx.currentTime);
         loopStarted=queued?.time??nextTime;
         if(!queued&&step!==0)for(let i=step;i<passSteps;i++)loopStarted+=60/bpm/4*(i%2===0?1+settings.swing:1-settings.swing);
         if(loopStarted>ctx.currentTime+.12)status('Loop starts on the next downbeat.');
       }
-      loopNode.start(loopStarted,reel.a);
+      loopNode.start(loopStarted,offset);
+      // A refitted loop keeps sounding until the new one takes over.
+      if(old){oldLoops.add(old);old.onended=()=>{old.disconnect();oldLoops.delete(old);};old.stop(fit?loopStarted:0);}
       updateReelUI();
     }catch(e){status(e.message);}
   }
   function tapeTick(){
+    if(fitShown!==bpm)updateFitUI();
+    if(loopNode&&reel?.fit&&loopBpm!==bpm){loopBpm=bpm;clearTimeout(fitTimer);fitTimer=setTimeout(()=>{if(loopNode)playLoop();},350);}
     if(!ctx||(!capture&&!loopNode)||performance.now()-lastPaint<36)return;
     lastPaint=performance.now();
     const c=capture, now=frame(ctx.currentTime);
@@ -5683,8 +5804,7 @@ syncConsole();
       }
     }else if(loopNode&&reel){
       t=Math.max(0,ctx.currentTime-loopStarted);
-      const offset=t%(reel.b-reel.a);
-      $('head').style.left=100*offset/(reel.b-reel.a)+'%';
+      $('head').style.left=100*(t%loopLength)/loopLength+'%';
     }
     $('counter').textContent=t.toFixed(2).padStart(5,'0');
 
@@ -5702,8 +5822,10 @@ syncConsole();
     const cut=$('snap').checked?Math.round(val/beat)*beat:val;
     const min=Math.min(.02,d);
     reel={...reel,[which]:which==='a'?Math.min(b-min,Math.max(0,cut)):Math.max(a+min,Math.min(d,cut))};
+    if(reel.fit&&!reel.manual)reel.beats=GhostStretch.guess(reel.b-reel.a,bpm);
     updateReelUI();
-    if(loopNode){loopNode.loopStart=reel.a;loopNode.loopEnd=reel.b;}
+    // A fitted loop is rebuilt when the handle is let go.
+    if(loopNode&&!reel.fit){loopNode.loopStart=reel.a;loopNode.loopEnd=reel.b;}
   }
   for(const [id,key] of [['trimIn','a'],['trimOut','b']]){
     const range=$(id);range.onpointerdown=remember;
@@ -6047,7 +6169,8 @@ syncConsole();
       const d=buffer.getChannelData(ch);
       for(let i=0;i<n;i++)d[i]=data.getInt16(44+i*4+ch*2,true)/32768;
     }
-    return {buffer,a,b,beat,key:t.key};
+    const beats=GhostStretch.BEATS.includes(t.beats)?t.beats:0,fit=beats&&['keep','pitch'].includes(t.fit)?t.fit:'';
+    return {buffer,a,b,beat,key:t.key,fit,beats,manual:!!t.manual};
   }
   function setReel(data){
     reel=data?{...data,key:crypto.randomUUID()}:null;
@@ -6058,7 +6181,7 @@ syncConsole();
   }
   function saveTrim(){persist();}
   $('wav').onclick=()=>{
-    if(reel)download(new Blob([waveFile(reel.buffer,reel.a,reel.b)],{type:'audio/wav'}),'ghost-machine-loop.wav');
+    if(reel)download(new Blob([reel.fit?waveFile(fitted()):waveFile(reel.buffer,reel.a,reel.b)],{type:'audio/wav'}),'ghost-machine-loop.wav');
   };
   $('undo').onclick=()=>{
     if(!undoProject||capture||deckBusy||kitBusy){if(capture)status('Finish the take before undoing.');return;}
@@ -6080,7 +6203,7 @@ syncConsole();
     patch.kitInitialized=true;
     if(kitRef?.name)patch.kitName=kitRef.name;
     patch.samples=kit.map(s=>s&&{name:s.name,audio:encode(s.bytes)});
-    if(reel)patch.tape={a:reel.a,b:reel.b,beat:reel.beat,wav:encode(waveFile(reel.buffer))};
+    if(reel)patch.tape={a:reel.a,b:reel.b,beat:reel.beat,fit:reel.fit,beats:reel.beats,manual:reel.manual,wav:encode(waveFile(reel.buffer))};
     const blob=new Blob([JSON.stringify(patch)],{type:'application/json'});
     if(blob.size>350000000){status('This project is too large. Export the tape and use shorter samples.');return;}
     download(blob,'studio-79-project.json');

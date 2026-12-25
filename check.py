@@ -12,6 +12,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Space bar plays': ["Space is always Play and Stop"],
     'Synth controls': ['id="moreSound"', 'Walnut Bass'],
     'Tape Deck': ['id="tape"', 'id="waveform"'],
+    'Tape time stretch': ['id="fitMode"', 'window.GhostStretch=', 'id="loadLoop"'],
     'Effects Lab': ['id="labPanel"', "type:'tape'", "type:'glitch'"],
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
