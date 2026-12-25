@@ -20,7 +20,7 @@ button{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius
 <script>
 // Each layer: picture, then its distance from your eye as [height in the painting, distance] pairs.
 // One pair stands upright. Two pairs lean or lie flat, like the desk.
-const LAYERS=[['sky',[[0,60]],[-420,-420,2092,1201]],['SOLID','room-window'],['SOLID','room-shelves'],['SOLID','speaker-3d'],['SOLID','room-desk'],
+const LAYERS=[['sky',[[0,60]],[-420,-420,2092,1201]],['SOLID','room-wall'],['SOLID','room-shelf-left'],['SOLID','room-shelf-right'],['SOLID','speaker-3d'],['SOLID','room-desk'],
   ['SOLID','tape-deck-3d'],['SOLID','sequencer-3d'],['SOLID','room-chair'],['SOLID','rack-3d'],['pair',[[0,3.74]]]];
 const W=1672,H=941,FOCAL=1.5,PIVOT=3.3,ZOOM=1.1,ROWS=60;
 const $=id=>document.getElementById(id),canvas=$('c'),look={alpha:false,antialias:true,depth:true},gl2=canvas.getContext('webgl2',look),gl=gl2||canvas.getContext('webgl',look);
@@ -35,7 +35,7 @@ t=(t-box.xy)*box.zw;gl_FragColor=texture2D(s,t);}`));
 gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);gl.useProgram(P);
 const U=n=>gl.getUniformLocation(P,n),k=U('k'),a=U('a'),o=U('o'),m=U('m'),box=U('box');gl.uniform1f(U('piv'),PIVOT);
 gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-// SOLID OBJECTS: the sequencer and the tape deck, built in Blender with their colours baked on.
+// SOLID OBJECTS: the room and its gear, built in Blender with their colours baked on.
 // A reel turns about its own middle ('hub', and its three directions in 'B'). Its shine is worked out here,
 // after the turn, so the metal spins under the light instead of carrying the light around with it.
 const P3=gl.createProgram();
@@ -57,7 +57,9 @@ gl.bindAttribLocation(P3,0,'p');gl.bindAttribLocation(P3,1,'t');gl.linkProgram(P
 async function solid(name){
   const img=new Image(),get=(x,how)=>fetch('art/'+name+x).then(r=>{if(!r.ok)throw r.status;return r[how]();});img.src='art/'+name+'.webp';
   const [d,info]=await Promise.all([get('.bin','arrayBuffer'),name==='sequencer-3d'?null:get('.json','json'),img.decode()]),t=gl.createTexture();
-  const size=gl2&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?img.width:2048,c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,0,0,size,size);
+  // Phones have less picture memory, so they get smaller copies.
+  const phone=matchMedia('(pointer:coarse)').matches,small=name==='room-wall'||name==='room-chair';
+  const size=phone?(small?1024:Math.min(2048,img.width)):gl2&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?img.width:2048,c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,0,0,size,size);
   gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8);
