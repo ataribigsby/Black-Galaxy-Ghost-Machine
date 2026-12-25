@@ -730,13 +730,12 @@ body.backstep #screen{pointer-events:none}
 #grid[data-drag="velocity"]{cursor:ns-resize}
 #grid[data-drag] *{cursor:inherit!important}
 #noteStrip{
-  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto auto;align-items:center;
+  display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:center;
   column-gap:clamp(9px,1.2vw,22px);margin-top:13px;padding-inline:2px;user-select:none
 }
 #noteStrip button{height:39px;min-width:41px;padding:5px 9px}
 #noteStrip #hearNote{min-width:80px;font-size:17px;color:#ffd69b;gap:6px}
 #noteStrip #hearNote svg{color:#ffb05d;width:18px}
-#noteStrip #removeNote{color:#ffccaf}
 #noteStrip .noteFader{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 4px;min-width:0}
 .noteFader label{
   text-transform:uppercase;font-size:clamp(11px,.88vw,14px);letter-spacing:.13em;
@@ -771,7 +770,7 @@ body.backstep #screen{pointer-events:none}
   #noteStrip{margin-top:10px}
 }
 @media(max-width:680px){
-  #noteStrip{grid-template-columns:auto 1fr 1fr auto;gap:6px 8px;padding:0;margin-top:10px}
+  #noteStrip{grid-template-columns:auto 1fr 1fr;gap:6px 8px;padding:0;margin-top:10px}
   #noteStrip #hearNote{min-width:48px;flex-direction:column;gap:1px;font-size:14px}
   #noteStrip button{min-width:36px;height:43px;padding:3px}
   #noteStrip #hearNote svg{height:16px}
@@ -1414,14 +1413,13 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
               <output for="noteVelocity" id="velocityValue">100</output>
               <input type="range" id="noteVelocity" min="1" max="127" step="1" value="100">
             </div>
-            <button type="button" id="removeNote" data-icon="trash" aria-label="Delete selected note" title="Delete selected note"></button>
             <div id="synthBarKeys" class="barKeys" role="group" aria-label="Synth bar">
               <button type="button" id="copySynthBar">Copy bar</button>
               <span id="synthBarMemory" class="barMemory" title="Copied synth bar" role="img" aria-label="No synth bar copied">– –</span>
               <button type="button" class="pasteKey" id="pasteSynthBar" disabled>Paste bar</button>
             </div>
           </div>
-          <p class="caption"><span id="gestureHint" role="status" aria-atomic="true">Drag a note’s edge for length, or move it up and down for velocity.</span><span id="noteCount"></span></p>
+          <p class="caption"><span id="gestureHint" role="status" aria-atomic="true">Click to add or remove. Drag a note’s edge for length, or up and down for velocity.</span><span id="noteCount"></span></p>
           </div>
           <div id="drumFace" hidden>
             <div class="matrix glass" id="beatMatrix">
@@ -1638,11 +1636,11 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
   <p>Looking ahead leaves the loop alone. Draw in a later bar to include it, or set the number of bars with <b>Loop</b>. Shorten the loop and later notes stay on the glass for when you extend it again. <b>Clear notes</b> clears all bars and octaves of this pattern.</p>
-  <p>Length and velocity carry over to new notes, even in another bar or octave. Select a note to edit it. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
-  <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to select it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
+  <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to edit it, and it stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
+  <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
   <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Drag the note up for a stronger strike or down for a softer one. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
-  <p>Use the bin or Delete to erase a selected note. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Space to add or select, Shift + left or right for length and Shift + up or down for velocity.</p>
+  <p>Click a note again to remove it, or press Delete. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Space to add or remove, Shift + left or right for length and Shift + up or down for velocity.</p>
   <p><b>Copy bar</b> takes every synth note that starts in the displayed bar from C1 to C7, with its exact length and velocity. Choose another bar and press <b>Paste bar</b>. This replaces note starts across all octaves and leaves the drums alone. An empty copy clears those starts. Each instrument has its own copy, available across patterns until you replace it or reload.</p>
   <p>Notes that ring across a bar line belong to the bar where they begin. A paste can extend the loop. If a note would run past step 128 or overlap the next note of the same pitch, choose <b>Fit and paste</b> to shorten the conflicting notes or <b>Cancel</b> to leave everything alone. The copy keeps the full lengths. <b>Undo</b> restores your last edit.</p>
   <p>The studio opens earlier projects. For a portable backup of the entire session, use Save in the main toolbar.</p>
@@ -4620,7 +4618,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     $('pageRight').disabled=page===M.PAGES-1;
     $('stepRange').value=rangeText(page);
     $('barCount').value=p.bars;
-    $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Space selects or adds. Shift and arrows adjust length and velocity. Delete erases.');
+    $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Space adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
     const notes=M.barMap(p,drumPanel?'drums':'synth');
     barButtons.forEach((b,i)=>{
       const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
@@ -4703,7 +4701,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function updateStrip(){
     const selected=keyAtSelection(),key=selected||noteDefaults;
     const length=$('noteLength'),velocity=$('noteVelocity'),hear=$('hearNote');
-    hear.disabled=$('removeNote').disabled=!selected;
+    hear.disabled=!selected;
     $('noteStrip').setAttribute('aria-label',selected?'Selected note':'Next note');
     $('pitchDisplay').textContent=selected?pitchName(chosen.r):'Next';
     hear.title=selected?'Hear '+pitchName(chosen.r)+' at step '+(chosen.c+1):'Set the next note with the faders';
@@ -4724,7 +4722,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       p.page>=p.bars?
       'Outside loop. Draw here to extend it to '+barText(p.page+1)+'.':
       selected?'Next note  ·  '+stepText(noteDefaults.length)+'  ·  velocity '+noteDefaults.velocity:
-      'Set length and velocity for your next note, then draw on the glass.';
+      'Click to add or remove. Drag a note’s edge for length, or up and down for velocity.';
   }
   function chooseNote(r,c){
     const old=chosen;
@@ -5648,6 +5646,8 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     gesture=null;
     if(gridPane.hasPointerCapture(g.id))gridPane.releasePointerCapture(g.id);
     gridPane.removeAttribute('data-drag');
+    // A click without a drag switches an existing note off.
+    if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind='erase';paintCell(g,g.cell);}
     if(g.changed)saveGesture();
     if(e?.type==='pointerup'&&g.kind!=='erase')audition();
   }
@@ -5657,7 +5657,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     e.preventDefault();focusCell(cell);
     const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
     const kind=e.shiftKey?'erase':start<0?'paint':'edit';
-    const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,kind,width:cell.getBoundingClientRect().width};
+    const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,kind,cell,width:cell.getBoundingClientRect().width};
     gridPane.setPointerCapture(g.id);
     if(kind!=='edit'){paintCell(g,cell);return;}
     chooseNote(r,start);
@@ -5675,8 +5675,9 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       return;
     }
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.moved&&Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+    g.moved=true;
     if(!g.axis){
-      if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
       g.axis=Math.abs(dx)>Math.abs(dy)?'length':'velocity';
     }
     gridPane.dataset.drag=g.axis;
@@ -5692,9 +5693,8 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     const cell=e.target.closest('.cell');
     if(!cell)return;
     const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
-    if(start<0){paintCell({kind:'paint'},cell);persist();}
-    else chooseNote(r,start);
-    audition();
+    paintCell({kind:start<0?'paint':'erase'},cell);persist();
+    if(start<0)audition();
   });
   gridPane.addEventListener('keydown',e=>{
     const cell=e.target.closest('.cell');
@@ -5774,7 +5774,6 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   $('pasteSynthBar').onclick=()=>pasteSynth();
   $('fitCancel').onclick=()=>$('fitDialog').close();
   $('fitCommit').onclick=()=>{$('fitDialog').close();pasteSynth(true);};
-  $('removeNote').onclick=removeSelected;
   $('hearNote').onclick=()=>{
     if(playing||starting)status('Stop the sequencer to hear this note on its own.');
     else audition();
