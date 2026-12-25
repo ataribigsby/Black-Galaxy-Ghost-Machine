@@ -1253,10 +1253,9 @@ body.backstep #screen{pointer-events:none}
 /* Ghost Veil */
 #ghostVeil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .9s}
 body:not([data-view=home]) #ghostVeil{visibility:hidden}
-#veilKey{position:absolute;z-index:3;top:clamp(24px,2.6vw,50px);left:50%;translate:-50% 0;min-height:44px;gap:.65em;padding:0 18px;font:600 clamp(14px,1.12vw,18px)/1 var(--body);color:#f9f1e4;border:1px solid #bea17c80;border-radius:7px;background:linear-gradient(#31291fd9,#120f0cd9);text-shadow:0 1px 4px #000;box-shadow:0 3px 10px #0008}
-#veilKey i{width:.6em;aspect-ratio:1;border-radius:50%;background:#3b3a38;box-shadow:inset 0 1px 2px #000}
-#veilKey.lit i{background:conic-gradient(#8ff3e4,#c9a6ff,#ff9fce,#ffd98f,#8ff3e4);box-shadow:0 0 9px 1px #9fdcffb0}
-#veilKey[aria-expanded=true]{border-color:#a9f0e6}
+.files #veilKey{min-width:36px;margin-left:clamp(-22px,-1vw,-6px);opacity:.42;transition:opacity .2s}
+.files #veilKey svg{width:19px;height:19px}
+.files #veilKey:is(:hover,:focus-visible,[aria-expanded=true]){opacity:1;color:#a9f0e6}
 body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 #scene.codex #stations{visibility:hidden}
 #veilPlate{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:clamp(10px,2.4vh,30px);width:min(960px,94%);display:grid;grid-template-columns:48px minmax(0,1fr) 48px auto 44px;align-items:center;gap:clamp(8px,1.4vw,20px);padding:14px 16px;border:1px solid #bea17c99;border-radius:9px;background:linear-gradient(#2b251df2,#120f0cf2);box-shadow:0 8px 30px #000b,inset 0 1px #fff3;color:#fff3e0}
@@ -1270,8 +1269,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 .veilSet input{width:104px}
 #veilOn{min-width:74px;min-height:34px;border-radius:5px;background:#0006;border:1px solid #bea17c88;font-weight:650}
 #veilOn[aria-checked=true]{background:linear-gradient(#b5f2da,#67bdab);color:#10271f}
-@media(max-width:760px){#veilPlate{grid-template-columns:44px minmax(0,1fr) 44px;padding:12px 10px}#veilPlate #veilClose{position:absolute;top:2px;right:2px;height:36px;width:36px}.veilSet{grid-column:1/-1;border:0;padding:0;display:flex;justify-content:center;gap:12px}.veilText{padding-right:8px}#veilName{padding-right:20px}#veilKey{top:6px;min-height:40px;font-size:14px;padding:0 13px}}
-[data-view=home] .top{pointer-events:none}[data-view=home] .top>*{pointer-events:auto}
+@media(max-width:760px){#veilPlate{grid-template-columns:44px minmax(0,1fr) 44px;padding:12px 10px}#veilPlate #veilClose{position:absolute;top:2px;right:2px;height:36px;width:36px}.veilSet{grid-column:1/-1;border:0;padding:0;display:flex;justify-content:center;gap:12px}.veilText{padding-right:8px}#veilName{padding-right:20px}}
 </style></head>
 <body data-view="home">
 <main id="app">
@@ -1303,7 +1301,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <div class="cabinet" id="screen" data-mode="pattern">
     <div class="studio face" id="studio" hidden>
       <div class="studio-bar">
-        <div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Sequencer <small>BG–16</small></h1></div>
+        <div class="heading-unit"><h1>Sequencer <small>BG–16</small></h1></div>
         <div class="tabs" role="tablist" aria-label="Compose">
           <button id="patternMode" role="tab" aria-selected="true" aria-controls="patternPanel">Pattern</button>
           <button id="songMode" role="tab" aria-selected="false" aria-controls="songPanel" tabindex="-1">Song</button>
@@ -1477,7 +1475,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       </div>
     </div>
     <section class="lab face" id="labPanel" aria-label="Effects Lab" hidden>
-      <header class="lab-head"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Effects Lab <small>Patch bay</small></h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
+      <header class="lab-head"><div class="heading-unit"><h1>Effects Lab <small>Patch bay</small></h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
       <div class="lab-tools">
         <button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button>
         <label class="lab-source">Source<select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
@@ -1488,7 +1486,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       <div id="labModules"></div><details class="patch-list"><summary>All cables</summary><p id="labPath"></p><div id="cableList"></div></details><p id="labEngine"></p>
     </section>
     <section id="tape" class="face" aria-label="Tape Deck" hidden>
-      <header class="tape-top"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Tape Deck <small>Reel to reel</small></h1></div><div class="maker">Orpheus <b>RT–7</b></div></header>
+      <header class="tape-top"><div class="heading-unit"><h1>Tape Deck <small>Reel to reel</small></h1></div><div class="maker">Orpheus <b>RT–7</b></div></header>
       <div class="tape-body">
         <div class="reel-block" aria-hidden="true">
           <svg viewBox="0 0 600 402" class="tape-path"><path d="M68 183 L105 343 Q106 354 118 354 H482 Q494 354 495 343 L538 183" fill="none" stroke="#210f08" stroke-width="7"/></svg>
@@ -1588,7 +1586,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
-  <p>Press <b>Play</b> to hear Night Transmission. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> beside the machine’s name or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
+  <p>Press <b>Play</b> to hear Night Transmission. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
@@ -2164,14 +2162,15 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   function mountUI(){
     const scene=$('scene'),photo=$('wideGear').parentNode;
     canvas=document.createElement('canvas');canvas.id='ghostVeil';canvas.setAttribute('aria-hidden','true');photo.append(canvas);
-    const key=document.createElement('button');key.type='button';key.id='veilKey';key.innerHTML='<i></i>Apparitions';key.setAttribute('aria-expanded','false');key.setAttribute('aria-controls','veilPlate');
-    const plate=document.createElement('section');plate.id='veilPlate';plate.hidden=true;plate.setAttribute('aria-label','Apparitions');
+    const key=document.createElement('button');key.type='button';key.id='veilKey';key.title='Holograms';key.setAttribute('aria-label','Holograms');
+    key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M15.5 3.6a8.9 8.9 0 1 0 5 12.3A7.6 7.6 0 0 1 15.5 3.6Z"/></svg>';key.setAttribute('aria-expanded','false');key.setAttribute('aria-controls','veilPlate');
+    const plate=document.createElement('section');plate.id='veilPlate';plate.hidden=true;plate.setAttribute('aria-label','Holograms');
     plate.innerHTML=`<button type="button" id="veilPrev" aria-label="Previous apparition">${svg('left')}</button>
       <div class="veilText" aria-live="polite"><span id="veilCount"></span><strong id="veilName"></strong><p id="veilCall"></p></div>
       <button type="button" id="veilNext" aria-label="Next apparition">${svg('right')}</button>
       <div class="veilSet"><button type="button" id="veilOn" role="switch"></button><label for="veilPower">Strength</label><input id="veilPower" type="range" min="0.1" max="1" step="0.01"></div>
       <button type="button" id="veilClose" aria-label="Close">${svg('close')}</button>`;
-    scene.append(key,plate);
+    scene.append(plate);$('help').after(key);
     const show=()=>{const [k,n,c]=CODEX[page];$('veilCount').textContent=(page+1)+' of '+CODEX.length;$('veilName').textContent=n;$('veilCall').textContent=c;shownAt=performance.now();shownClock=clock;};
     const lamp=()=>{$('veilOn').setAttribute('aria-checked',prefs.on);$('veilOn').textContent=prefs.on?'On':'Off';key.classList.toggle('lit',prefs.on);};
     const toggle=v=>{open=v;plate.hidden=!v;key.setAttribute('aria-expanded',v);scene.classList.toggle('codex',v);if(v)show();};

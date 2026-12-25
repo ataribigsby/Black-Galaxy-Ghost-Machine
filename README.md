@@ -42,7 +42,7 @@ Each paste replaces the drums in the visible bar and leaves synth notes and kit 
 
 ## Meet the ghosts
 
-Press **Play** in the Studio view. The Ghost Veil fills the room with holograms that answer the music. Press **Apparitions** to see all 15, learn what calls each one, set their strength or turn them off. They never change your sounds or saved projects. The source is in [ghost-veil](ghost-veil/README.md).
+Press **Play** in the Studio view. The Ghost Veil fills the room with holograms that answer the music. Press the small crescent moon at the top right to see all 15, learn what calls each one, set their strength or turn them off. They never change your sounds or saved projects. The source is in [ghost-veil](ghost-veil/README.md).
 
 ## Keep a kit or share it
 

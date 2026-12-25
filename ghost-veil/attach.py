@@ -13,10 +13,12 @@ def once(anchor,new):
 once("    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n","    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n    window.GhostVeil?.note(midi,time,gate,velocity);\n")
 once("    node.start(time);\n  }\n  async function previewHit","    node.start(time);\n    window.GhostVeil?.hit(r,velocity,time);\n  }\n  async function previewHit")
 once("    ++startToken;playing=false;clearInterval(timer);queue=[];","    window.GhostVeil?.hush();\n    ++startToken;playing=false;clearInterval(timer);queue=[];")
-# The step-back button is called Studio.
-for old,new in(('aria-label="Zoom out to wide view" title="Zoom out to wide view (Esc)">Wide view</button>','aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button>'),('Select <b>Wide view</b>','Select <b>Studio</b>')):
-    if old not in src: print('Note: did not find',old[-30:])
-    src=src.replace(old,new)
+# The top menu's Studio key is the way back, so the machines don't need their own.
+import re
+src,n=re.subn(r'<button type="button" class="wide-button"[^>]*>[^<]*</button>','',src)
+if n!=3: print('Note: expected 3 Wide view buttons, removed',n)
+if 'Select <b>Wide view</b> beside the machine’s name' in src: src=src.replace('Select <b>Wide view</b> beside the machine’s name','Select <b>Studio</b> in the top menu')
+else: print('Note: the field guide wording has moved')
 # Open on the wide Studio view. Stepping through the Sequencer first finishes the normal setup.
 if src.count("\n  go('keys');\n")==1: src=src.replace("\n  go('keys');\n","\n  go('keys');go('home',true);\n")
 else: print('Note: could not find the opening view, so it was left alone.')

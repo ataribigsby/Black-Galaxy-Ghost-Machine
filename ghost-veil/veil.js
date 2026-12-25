@@ -534,14 +534,15 @@
   function mountUI(){
     const scene=$('scene'),photo=$('wideGear').parentNode;
     canvas=document.createElement('canvas');canvas.id='ghostVeil';canvas.setAttribute('aria-hidden','true');photo.append(canvas);
-    const key=document.createElement('button');key.type='button';key.id='veilKey';key.innerHTML='<i></i>Apparitions';key.setAttribute('aria-expanded','false');key.setAttribute('aria-controls','veilPlate');
-    const plate=document.createElement('section');plate.id='veilPlate';plate.hidden=true;plate.setAttribute('aria-label','Apparitions');
+    const key=document.createElement('button');key.type='button';key.id='veilKey';key.title='Holograms';key.setAttribute('aria-label','Holograms');
+    key.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M15.5 3.6a8.9 8.9 0 1 0 5 12.3A7.6 7.6 0 0 1 15.5 3.6Z"/></svg>';key.setAttribute('aria-expanded','false');key.setAttribute('aria-controls','veilPlate');
+    const plate=document.createElement('section');plate.id='veilPlate';plate.hidden=true;plate.setAttribute('aria-label','Holograms');
     plate.innerHTML=`<button type="button" id="veilPrev" aria-label="Previous apparition">${svg('left')}</button>
       <div class="veilText" aria-live="polite"><span id="veilCount"></span><strong id="veilName"></strong><p id="veilCall"></p></div>
       <button type="button" id="veilNext" aria-label="Next apparition">${svg('right')}</button>
       <div class="veilSet"><button type="button" id="veilOn" role="switch"></button><label for="veilPower">Strength</label><input id="veilPower" type="range" min="0.1" max="1" step="0.01"></div>
       <button type="button" id="veilClose" aria-label="Close">${svg('close')}</button>`;
-    scene.append(key,plate);
+    scene.append(plate);$('help').after(key);
     const show=()=>{const [k,n,c]=CODEX[page];$('veilCount').textContent=(page+1)+' of '+CODEX.length;$('veilName').textContent=n;$('veilCall').textContent=c;shownAt=performance.now();shownClock=clock;};
     const lamp=()=>{$('veilOn').setAttribute('aria-checked',prefs.on);$('veilOn').textContent=prefs.on?'On':'Off';key.classList.toggle('lit',prefs.on);};
     const toggle=v=>{open=v;plate.hidden=!v;key.setAttribute('aria-expanded',v);scene.classList.toggle('codex',v);if(v)show();};
