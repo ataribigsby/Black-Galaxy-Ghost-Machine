@@ -367,23 +367,9 @@ dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right
   #studio #synthTools button svg{display:none}
 }
 
-.song-head{margin:1px 0 12px}.song-head h2{font:540 17px var(--letters);margin-right:auto}.song-head span{color:#e3d6be}
+.song-head{margin:1px 0 12px}.song-head>span{color:#f0e4cc;font-weight:600;font-size:16px;margin-right:auto}
 .check{gap:7px;cursor:pointer}
 .check input{width:18px;height:18px;cursor:pointer}
-.song-bank,.song-timeline{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));margin-bottom:25px;max-height:270px;overflow:auto;padding:4px}
-.song-timeline{grid-template-columns:repeat(auto-fill,minmax(min(175px,100%),1fr));max-height:none}
-.bank-card,.song-bar,.empty-song{position:relative;background:#121d1b;box-shadow:0 1px #fff4,inset 0 1px 2px #000c;border:1px solid #0d0f0e;padding:12px;color:var(--mint);display:flex;align-items:stretch;flex-direction:column;text-align:left;gap:4px;border-radius:4px;min-width:0}
-.bank-card{padding-right:35px}
-.add-mark{position:absolute;right:12px;font-size:23px}
-.song-bank strong,.song-bar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-number,.bank-card small,.empty-song span{color:var(--muted)}
-.mini-pattern{width:100%;background:#091211}
-.bar-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:4px 0}
-.bar-actions button{padding:5px!important;font-size:13px!important}
-.song-bar.is-playing,.song-bar.drag-over{border-color:var(--amber)}
-.song-bar{cursor:grab}
-.bar-progress{background:var(--amber);height:3px;width:var(--progress,0%)}
-.empty-song{grid-column:1/-1;padding:30px}
 
 .lab-head,.lab-meter,.lab-tools,.lab-module header,.cable-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .lab-tools{justify-content:flex-start;margin-top:18px;gap:9px}
@@ -1316,6 +1302,37 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 [data-kind=port] .scratch-knob{width:calc(200*var(--u))!important;grid-template-columns:1fr!important;row-gap:calc(6*var(--u))!important;grid-template-rows:var(--size) auto auto!important;justify-items:center;text-align:center}
 [data-kind=port] .scratch-knob .dial{grid-column:1}[data-kind=port] .scratch-knob>span:not(.dial){margin-top:calc(16*var(--u))}[data-kind=port] .scratch-knob output{grid-row:3}
 @media(prefers-reduced-motion:reduce){.scratch-face{animation:none}}
+/* The song arranger */
+.song-wide .console{grid-template-columns:minmax(0,1fr)}.song-wide #clear{margin-left:auto!important}.song-wide .sound,.song-wide #panelSwitch,.song-wide #kitFiles{display:none!important}
+#songSound[aria-pressed=true]{background:linear-gradient(#b5f2da,#67bdab)!important;color:#10271f!important;text-shadow:none}
+#arranger{--label:clamp(140px,15vw,220px);--row:clamp(50px,6.4vh,62px);overflow:auto;overscroll-behavior:contain;height:clamp(290px,calc(100svh - var(--deck) - var(--header) - 235px),620px);border:6px solid #101211;border-radius:14px;padding:0;user-select:none;scrollbar-color:#5f8c82 #0b1614}
+#arranger:after{display:none}
+#arrSheet{position:relative;width:calc(var(--label) + var(--bar)*var(--bars));min-height:100%;--grid:repeating-linear-gradient(90deg,#9ff5e455 0 1px,transparent 1px calc(var(--bar)*4)),repeating-linear-gradient(90deg,#72c8bd2b 0 1px,transparent 1px var(--bar))}
+#arrTop,.arr-row{display:flex}
+#arrTop{position:sticky;top:0;z-index:4;height:34px;background:#0c1c19;box-shadow:0 1px #000,0 2px #79d0bb33}
+#arrTop>span,.arr-name{position:sticky;left:0;z-index:3;flex:none;width:var(--label);background:#14211e;box-shadow:1px 0 #000,2px 0 #79d0bb2e}
+#arrTop>span{display:flex;align-items:center;padding-left:14px;font-weight:620;font-size:14px;color:#a9cfc6}
+#arrRuler{display:flex}
+#arranger #arrRuler button{background:none;border:0;box-shadow:none;border-radius:0;min-height:0;height:100%;text-shadow:none;flex:none;width:var(--bar);justify-content:flex-start;padding-left:6px;font:600 14px/1 var(--body);color:#7fa89f;position:relative}
+#arranger #arrRuler .four{color:#d2f7ec}#arranger #arrRuler button:hover{background:#7be0c31f}
+#arranger #arrRuler .cue{color:#ffc68c}#arrRuler .cue:after{content:'';position:absolute;left:0;bottom:0;border:6px solid transparent;border-left-color:#ff9a4a;border-bottom-color:#ff9a4a}
+.arr-row{height:var(--row);border-bottom:1px solid #06100e}
+#arranger button.arr-name{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-content:stretch;justify-items:start;box-shadow:1px 0 #000,2px 0 #79d0bb2e;text-shadow:none;gap:1px;height:auto;min-height:0;padding:0 12px 0 16px;border:0;border-radius:0;text-align:left;color:#f3ead6;background:linear-gradient(90deg,var(--tone) 0 5px,#1a2926 5px,#14211e)}
+.arr-name strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:620}.arr-name small{font-size:13px;color:#9fbab3;font-weight:520}
+.arr-name:hover strong{text-decoration:underline;text-underline-offset:3px}
+.arr-row.sounding .arr-name strong{color:var(--tone);text-shadow:0 0 10px var(--tone)}
+.arr-lane{position:relative;flex:none;width:calc(var(--bar)*var(--bars));background:var(--grid);cursor:cell;touch-action:pan-y;outline-offset:-2px}
+.arr-row:nth-child(even) .arr-lane{background:var(--grid),#7be0c30a}
+.arr-lane:focus-visible{outline:2px solid #72e5ff}
+.arr-lane u{display:none;position:absolute;inset-block:3px;width:var(--bar);border:2px solid #fff3c2;border-radius:5px;pointer-events:none}.arr-lane:focus-visible u{display:block}
+.arr-block{position:absolute;inset-block:4px;padding-right:2px;cursor:grab}
+.arr-block b{display:block;height:100%;border-radius:5px;background:var(--ink) 0 50%/var(--tile) 86% repeat-x,linear-gradient(#fff5,transparent 42%,#0002),var(--tone);box-shadow:inset 0 1px #fff9,inset -4px 0 0 #0003,0 1px 4px #000a}
+.arr-block:after{content:'';position:absolute;inset:0 0 0 auto;width:min(11px,30%);cursor:ew-resize}
+.arr-block:hover b{filter:brightness(1.1)}.arr-lane[data-drag=move] *{cursor:grabbing}.arr-lane[data-drag=length] *{cursor:ew-resize}
+.arr-row.sounding .arr-block b{box-shadow:inset 0 1px #fff9,inset -4px 0 0 #0003,0 0 11px -1px var(--tone)}
+#arranger #arrNew{position:sticky;left:0;width:var(--label);min-height:44px;justify-content:flex-start;padding:0 14px;color:#bfe9de;background:none;border:0;box-shadow:none;font-size:15px}
+#arrHead{position:absolute;z-index:2;top:34px;bottom:0;left:var(--label);width:2px;background:#ffd08f;box-shadow:0 0 9px 1px #ff9b3f;pointer-events:none}
+@media(max-width:680px){#arranger{--label:112px;--row:52px;border-width:3px;border-radius:7px;height:clamp(280px,52svh,460px)}.arr-name strong{font-size:14px}#arranger button.arr-name{padding:0 6px 0 11px}#arranger #arrNew{font-size:14px;padding:0 8px}}
 /* Vertical keyboard beside the synth grid */
 #noteLabels{--keys:clamp(56px,5.3vw,88px);display:block;position:relative;width:var(--keys);height:100%;cursor:pointer;touch-action:none;border-radius:3px 4px 4px 3px;background:#050807;box-shadow:0 0 0 2px #050807,0 2px 5px 1px #000}
 #noteLabels>i{position:absolute;left:0;box-sizing:border-box;font-style:normal}
@@ -1411,7 +1428,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
             </div>
           </div>
           <div id="synthFace">
-          <div class="matrix glass"><div id="noteLabels" aria-hidden="true"></div><div id="grid" role="group" aria-label="13 notes by 16 steps. Select or add a note with Space or click. Move with arrows. Shift and arrows change length or velocity. Delete removes a note."></div><div id="stepLabels" aria-hidden="true"></div></div>
+          <div class="matrix glass"><div id="noteLabels" aria-hidden="true"></div><div id="grid" role="group" aria-label="13 notes by 16 steps. Add or remove a note with Enter or a click. Move with arrows. Shift and arrows change length or velocity. Delete removes a note."></div><div id="stepLabels" aria-hidden="true"></div></div>
           <div id="noteStrip" role="group" aria-label="Selected note">
             <button id="hearNote" type="button" data-icon="monitor" aria-label="Audition selected note" title="Hear the selected note"><span id="pitchDisplay">—</span></button>
             <div class="noteFader">
@@ -1460,11 +1477,14 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 
         </section>
         <section id="songPanel" role="tabpanel" aria-labelledby="songMode" hidden>
-        <div class="song-head"><h2>Add a pattern</h2><span id="bankCount"></span></div>
-        <div id="songBank" class="song-bank" role="group" aria-label="Add patterns to song"></div>
-        <div class="song-head"><h2>Your song</h2><span id="songPosition" aria-live="off">0 bars</span><label class="check"><input id="songLoop" type="checkbox" checked> Loop</label></div>
-        <div id="songTimeline" class="song-timeline" role="list" aria-label="Song arrangement"></div>
-        <p class="caption">Each card plays its full pattern. Drag cards to rearrange them.</p>
+        <div class="song-head"><span id="songPosition" aria-live="off"></span><button type="button" id="songSound" aria-pressed="false" title="Show the synth and drum sound controls beside the song">Sound</button><label class="check"><input id="songLoop" type="checkbox" checked> Loop</label></div>
+        <div id="arranger" class="glass" role="group" aria-label="Song arrangement"><div id="arrSheet">
+          <div id="arrTop"><span>Patterns</span><div id="arrRuler" title="Click a bar to play from there"></div></div>
+          <div id="arrRows"></div>
+          <button type="button" id="arrNew" data-icon="plus">New pattern</button>
+          <i id="arrHead" hidden></i>
+        </div></div>
+        <p class="caption"><span>Click a bar to place a pattern. Drag to paint. Click a block to remove it, drag it to move, or drag its right edge to change its length.</span></p>
       </section>
 
       
@@ -1652,10 +1672,13 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
   <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Drag the note up for a stronger strike or down for a softer one. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
-  <p>Click a note again to remove it, or press Delete. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Space to add or remove, Shift + left or right for length and Shift + up or down for velocity.</p>
+  <p>Click a note again to remove it, or press Delete. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Enter to add or remove, Shift + left or right for length and Shift + up or down for velocity.</p>
   <p><b>Copy bar</b> takes every synth note that starts in the displayed bar from C1 to C7, with its exact length and velocity. Choose another bar and press <b>Paste bar</b>. This replaces note starts across all octaves and leaves the drums alone. An empty copy clears those starts. Each instrument has its own copy, available across patterns until you replace it or reload.</p>
   <p>Notes that ring across a bar line belong to the bar where they begin. A paste can extend the loop. If a note would run past step 128 or overlap the next note of the same pitch, choose <b>Fit and paste</b> to shorten the conflicting notes or <b>Cancel</b> to leave everything alone. The copy keeps the full lengths. <b>Undo</b> restores your last edit.</p>
   <p>The studio opens earlier projects. For a portable backup of the entire session, use Save in the main toolbar.</p>
+  <h3>Song</h3>
+  <p>Every pattern has its own row, with bars running from left to right. Click a bar to place the pattern there, or drag to paint several. Blocks in the same column play together, so you can stack a beat, a bass line and a melody.</p>
+  <p>Click a block to remove it. Drag it to move it. Drag its right edge to cut it short or let it repeat. Hold Shift and drag to erase several. Click a bar number to play from there, and a pattern’s name to edit it. You can change the song while it plays.</p>
   <h3>Synth controls</h3>
   <p>The green window above <b>Oscillator A</b> holds eight presets. Try <b>Walnut Bass</b> for low end or <b>String Room</b> for a slow swell. Choose <b>Studio ’79</b> to return to the original sound. Changing presets keeps your notes, drum kit, swing, routing and mix. The window reads <b>Custom</b> when you shape a new sound. Use <b>Save</b> in the top bar to keep it with the project.</p>
   <p>Open <b>Synth controls</b> while a pattern plays, or use <b>Audition</b> when stopped. The button plays the selected pitch or the lower C in your current octave. Use <b>Grid</b> or <b>Song</b> to return. Drag a knob up or down, hold Shift for fine adjustments and double-click to reset.</p>
@@ -1668,7 +1691,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p><b>Dust ’79</b> comes loaded with 13 lo-fi one-shots, including a clap and rim click on the two auxiliary rows. Click a triangle to listen. Click the drum name to choose your own file. <b>Original</b> restores just the selected sample. Eject leaves the row silent. Your hits stay in place. Level, Tune and Pan affect the selected sound. Drum mix controls the whole kit.</p>
   <p>Use <b>Save kit</b> to name the current sounds. Pick <b>Dust ’79</b> or a saved name from the Kit menu above the drum rows. Kits remember empty slots and each drum’s Level, Tune and Pan. The pattern, Drum mix, mutes and cables stay put. A lit Save kit key means you have unsaved changes.</p>
   <p>Save under a different name to keep a variation. To replace a saved kit, use the same name and confirm. Remove saved kit leaves the sounds in your current project. Your library lives in this browser. Use <b>Save</b> in the main toolbar for a complete project.</p>
-  <p>Tap a step to add or remove a hit. Drag to paint, or drag a lit step up and down to change its velocity. Shift and drag erases. Arrow keys move, Space toggles, and Shift with up or down adjusts a hit. The hats cut one another off.</p>
+  <p>Tap a step to add or remove a hit. Drag to paint, or drag a lit step up and down to change its velocity. Shift and drag erases. Arrow keys move, Enter toggles, and Shift with up or down adjusts a hit. The hats cut one another off.</p>
   <p>Kick is at the bottom, just below Snare. The lights below the bar numbers follow the selected instrument. Switch to Drums to see where you already have hits.</p>
   <p>Press <b>Copy bar</b> to take all 16 steps of the drum bar on the screen, including rests and velocities. Its number stays lit between the keys. Choose another bar with the numbered keys or step arrows and press <b>Paste bar</b>. Repeat for as many bars as you like, even in another pattern. Each paste replaces just that bar’s drums. Pasting an empty bar clears them. <b>Undo</b> restores the last edit.</p>
   <p>Every pattern has its own hits. Both instruments share the loop length and the kit follows you between patterns. The <b>Copy</b> key beside New duplicates both grids. Clear hits leaves your synth notes and samples alone. Save includes copies of your sound files.</p>
@@ -1677,8 +1700,8 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
   <h3>Effects Lab</h3><p>Synth and Drums each have an Out. Under <b>Plug in</b> on each effect, press <b>Synth</b>, <b>Drums</b> or both. Press a lit key again to unplug it. Shared effects follow the individual chains. On a hand-wired split, plugging in follows the module’s existing output cables. To separate a branch, start at the first shared effect. The starter chain treats the synth and sends drums directly to the speakers. Drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. Select Reset cables to hear the original mix.</p>
   <h3>Scratch Your Name</h3><p>Plug it in, then click the module to open it. Every note sends a needle across the screen from left to right, and you hear it wherever the needle meets a scratch. Higher is louder. A rising line is a swell, a gap is silence, overlapping lines are overlapping echoes, and a tap is one small grain of the note. <b>Length</b> sets how long the crossing takes, <b>Grain</b> sets the size of each slice, <b>Colour</b> adds ghosts an octave down or up, and <b>Tail</b> lets it ring out. <b>Restart</b> plays the note from its beginning each time a line starts. <b>One long echo</b> keeps a single echo moving underneath, so a gap silences it and the next line picks it up further along. Your drawing is saved with the project.</p>
-  <h3>Tape Deck</h3><p>Choose a source and press Record. In Whole passes the deck waits for the next downbeat. Stop finishes the current pattern. Press Cancel while armed to cancel the take. Free starts and stops immediately. Adjust the amber handles, then press Loop. Send it through the Lab for another pass. If the sequencer is running, Whole passes launches your loop on the next downbeat. After a minute the deck finishes the current pattern. Free takes last up to one minute. A new take replaces the old one. Undo brings it back until your next edit. Export WAV saves the trimmed audio.</p>
-  <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. Space toggles playback away from controls. The square Stop key stops everything.</p>
+  <h3>Tape Deck</h3><p>Choose a source and press Record. In Whole passes the deck waits for the next downbeat. Stop finishes the current pattern, or the current bar of a song. Press Cancel while armed to cancel the take. Free starts and stops immediately. Adjust the amber handles, then press Loop. Send it through the Lab for another pass. If the sequencer is running, Whole passes launches your loop on the next downbeat. After a minute the deck finishes the current pattern. Free takes last up to one minute. A new take replaces the old one. Undo brings it back until your next edit. Export WAV saves the trimmed audio.</p>
+  <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
   <p>The browser remembers the current project when storage is available. <b>Save</b> downloads a project, including any tape. Use <b>Open</b> to bring it back.</p>
 </dialog>
 </main>
@@ -2726,7 +2749,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       if(!validHits(pattern.hits))fail();
       ids.add(pattern.id);pattern.name=pattern.name.trim();
     }
-    if(!ids.has(p.selectedId)||!Array.isArray(p.song)||p.song.length>MAX_BARS||p.song.some(id=>!ids.has(id))||!['pattern','song','lab'].includes(p.mode)||!['pattern','song'].includes(p.sourceMode)||typeof p.loop!=='boolean')fail();
+    if(!ids.has(p.selectedId)||!Array.isArray(p.song)||!['pattern','song','lab'].includes(p.mode)||!['pattern','song'].includes(p.sourceMode)||typeof p.loop!=='boolean')fail();
     if(!Number.isInteger(p.bpm)||p.bpm<30||p.bpm>300||!['sine','triangle','square','sawtooth'].includes(p.wave))fail();
     if(!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings))fail();
     for(const [id,,min,max,,initial,group]of definitions){
@@ -2740,6 +2763,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       if(!allowed.includes(p.settings[id]))fail();
     }
     if(p.settings.interval!==undefined&&!Number.isInteger(p.settings.interval))fail();
+    p.song=readSong(p.song,p.patterns);if(!p.song)fail();
     if(p.mode!=='lab')p.sourceMode=p.mode;
     if(p.version<6)p.noteDefaults=makeNote();
     if(!validNote(p.noteDefaults))fail();
@@ -2752,9 +2776,63 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
     p.version=7;
     return p;
   }
-  function moveBar(song,from,to){
-    if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=song.length||to>=song.length)return song.slice();
-    const copy=song.slice(),[id]=copy.splice(from,1);copy.splice(to,0,id);return copy;
+  // THE SONG. A list of blocks: {id: which pattern, at: first bar, bars: how long, of: the
+  // pattern's own length when the block was last fitted}. Blocks on different rows may overlap.
+  const MAX_SONG=2048,MAX_BLOCKS=4096;
+  const songLength=song=>song.reduce((n,b)=>Math.max(n,b.at+b.bars),0);
+  const songRow=(song,id)=>song.filter(b=>b.id===id).sort((a,b)=>a.at-b.at);
+  function readSong(raw,patterns){
+    const known=new Map(patterns.map(p=>[p.id,p]));
+    if(raw.every(id=>typeof id==='string')){                    // projects saved when a song was one long chain
+      if(raw.length>256||raw.some(id=>!known.has(id)))return null;
+      let at=0;return raw.map(id=>{const bars=known.get(id).bars,b={id,at,bars,of:bars};at+=bars;return b;});
+    }
+    if(raw.length>MAX_BLOCKS)return null;
+    const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max,out=[];
+    for(const b of raw){
+      if(!b||!known.has(b.id)||!whole(b.at,0,MAX_SONG-1)||!whole(b.bars,1,MAX_SONG)||b.at+b.bars>MAX_SONG||!whole(b.of,1,PAGES))return null;
+      out.push({id:b.id,at:b.at,bars:b.bars,of:b.of});
+    }
+    for(const id of known.keys()){const row=songRow(out,id);for(let i=1;i<row.length;i++)if(row[i].at<row[i-1].at+row[i-1].bars)return null;}
+    return out;
+  }
+  // Bars free from here to the next block on the same row. 0 means the bar is taken.
+  function roomAt(song,id,at,skip){
+    let room=MAX_SONG-at;if(at<0)return 0;
+    for(const b of song){if(b.id!==id||b===skip)continue;if(at>=b.at&&at<b.at+b.bars)return 0;if(b.at>at)room=Math.min(room,b.at-at);}
+    return room;
+  }
+  // When a pattern grows or shrinks, a run of its whole blocks keeps its place in the song
+  // and is laid out again at the new length. Blocks you cut or stretched stay as they are.
+  function fitSong(song,patterns){
+    if(song.every(b=>patterns.find(p=>p.id===b.id)?.bars===b.of))return song;
+    const out=[];
+    for(const p of patterns){
+      const row=songRow(song,p.id);
+      for(let i=0;i<row.length;i++){
+        const b=row[i];
+        if(b.of===p.bars||b.bars!==b.of){out.push({...b,of:p.bars});continue;}
+        let end=b.at+b.bars;
+        while(row[i+1]&&row[i+1].at===end&&row[i+1].bars===b.of&&row[i+1].of===b.of){i++;end+=b.of;}
+        const wall=row[i+1]?.at??MAX_SONG;
+        for(let at=b.at;at<end;at+=p.bars)out.push({id:p.id,at,bars:Math.min(p.bars,wall-at),of:p.bars});
+      }
+    }
+    return out;
+  }
+  // Everything that starts on one step of the song. Two patterns striking the same
+  // note or drum together make one strike, the stronger of the two.
+  function songStep(song,patterns,bar,step){
+    const notes=new Map(),hits=new Map(),pos=bar*COLS+step;
+    for(const b of song){
+      if(bar<b.at||bar>=b.at+b.bars)continue;
+      const p=patterns.find(p=>p.id===b.id);if(!p)continue;
+      const span=p.bars*COLS,local=(pos-b.at*COLS)%span,left=Math.min(span-local,(b.at+b.bars)*COLS-pos);
+      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const old=notes.get(r);
+        notes.set(r,{length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
+      p.hits.forEach((row,r)=>{if(row[local])hits.set(r,Math.max(hits.get(r)||0,row[local]));});
+    }
+    return {notes,hits};
   }
   function advance(step,bar,mode,songLength,loop,steps=COLS){
     if(step<steps-1)return {step:step+1,bar,done:false};
@@ -2762,7 +2840,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
     if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
     return {step:0,bar:0,done:!loop};
   }
-  const api={drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,moveBar,advance};
+  const api={drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
 })(typeof window==='undefined'?globalThis:window);
 
@@ -3404,7 +3482,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   const defaults = Object.fromEntries(definitions.map(d => [d[0],d[5]]));
   Object.assign(defaults,{waveB:'sawtooth',lfoShape:'sine',filterMode:'lowpass'});
   let pattern = emptyGrid(), settings = {...defaults}, bpm = 112, octave = 3, wave = 'triangle';
-  let patterns=[{id:'first',name:'Night Transmission',grid:pattern,hits:M.emptyHits(),octave,page:0,bars:1}],selectedId='first',song=['first'],mode='pattern',loop=true;
+  let patterns=[{id:'first',name:'Night Transmission',grid:pattern,hits:M.emptyHits(),octave,page:0,bars:1}],selectedId='first',song=[{id:'first',at:0,bars:1,of:1}],mode='pattern',loop=true;
   let sourceMode='pattern',audioReady;
   let songBar=0, displayedBar=-1, scheduleDone=false, startToken=0;
   let undoProject = null, playing = false, starting = false, timer, step = 0, nextTime = 0, queue = [], displayedStep = -1;
@@ -4286,9 +4364,14 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function syncConsole(){
     syncDials($('studio'));syncDials($('volumeControls'));updateClock();
     if(capture)return;
-    let id=sourceMode==='song'?song[Math.max(0,displayedBar)]:selectedId;
-    $('title').textContent=patterns.find(p=>p.id===id)?.name||'Empty song';
-    $('program').textContent=(sourceMode==='song'?'Song • Bar ':'Pattern ')+String(sourceMode==='song'?playingBar():patterns.findIndex(p=>p.id===id)+1).padStart(2,'0');
+    if(sourceMode==='song'){
+      const bar=playing&&displayedBar>=0?displayedBar:songCue,on=patterns.filter(p=>song.some(b=>b.id===p.id&&bar>=b.at&&bar<b.at+b.bars));
+      $('title').textContent=!song.length?'Empty song':on.map(p=>p.name).join(' + ')||'Silence';
+      $('program').textContent='Song • Bar '+String(bar+1).padStart(2,'0');
+      return;
+    }
+    $('title').textContent=currentPattern()?.name;
+    $('program').textContent='Pattern '+String(patterns.findIndex(p=>p.id===selectedId)+1).padStart(2,'0');
   }
 
   function cutoffHz(v) { return 60 * Math.pow(300,v); }
@@ -4299,7 +4382,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   }
   function currentPattern(){return patterns.find(p=>p.id===selectedId);}
   function syncPattern(){const p=currentPattern();p.grid=pattern;p.octave=octave;}
-  function snapshot(){syncPattern();return M.clone({version:7,mixer,noteDefaults,patterns,selectedId,song,mode,sourceMode,loop,settings,bpm,wave,lab:lab.getState()});}
+  function snapshot(){syncPattern();song=M.fitSong(song,patterns);return M.clone({version:7,mixer,noteDefaults,patterns,selectedId,song,mode,sourceMode,loop,settings,bpm,wave,lab:lab.getState()});}
   function persist(){
     syncConsole();
     if(bootingKit)return;
@@ -4428,7 +4511,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function renderHits(){
     const p=currentPattern(),first=columnStart();
     if(selectedHit&&(selectedHit.owner!==p||selectedHit.step<first||selectedHit.step>=first+COLS||!rowHits(activeDrum)[selectedHit.step]))selectedHit=null;
-    padGrid.setAttribute('aria-label','Drum steps '+rangeText(p.page)+'. Space toggles a hit. Shift and up or down change velocity.');
+    padGrid.setAttribute('aria-label','Drum steps '+rangeText(p.page)+'. Enter toggles a hit. Shift and up or down change velocity.');
     drumSteps.forEach((label,i)=>label.textContent=first+i+1);
     $('beatSteps').classList.toggle('threeDigits',first+COLS>=100);
     pads.forEach((b,i)=>{
@@ -4630,7 +4713,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     $('pageRight').disabled=page===M.PAGES-1;
     $('stepRange').value=rangeText(page);
     $('barCount').value=p.bars;
-    $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Space adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
+    $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
     const notes=M.barMap(p,drumPanel?'drums':'synth');
     barButtons.forEach((b,i)=>{
       const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
@@ -4810,6 +4893,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     $('clear').title=songView?'Clear the arrangement':drumPanel?'Clear all hits in this pattern, keeping samples':'Clear synth notes across all octaves and bars';
     $('clear').hidden=synthOpen;
     $('demo').hidden=songView||drumPanel||synthOpen;$('clear').textContent=songView?'Clear song':drumPanel?'Clear hits':'Clear notes';
+    $('screen').classList.toggle('song-wide',songView&&!songSound);$('songSound').setAttribute('aria-pressed',String(songSound));
     $('songLoop').checked=loop;$('labSource').value=sourceMode;
     if(view==='lab')requestAnimationFrame(()=>lab.draw());
   }
@@ -4844,8 +4928,8 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(next!=='home')document.body.style.setProperty('--focus',({tape:'14% 56%',keys:'51% 70%',lab:'88% 56%'})[next]);
     mode=next==='lab'?'lab':sourceMode;
     if(view==='tape'){refreshSources();drawTape();}
-    if(view==='keys'&&sourceMode==='song'&&!playing)renderSong();
-    updateMode();syncConsole();
+    updateMode();if(view==='keys'&&sourceMode==='song')renderSong();
+syncConsole();
     if(next==='lab')requestAnimationFrame(()=>lab.draw());
     if(document.activeElement!==document.body&&document.activeElement?.offsetParent===null)(next==='home'?document.querySelector('#stations [data-target='+prior+']'):$('nav').querySelector('[aria-current=page]')).focus({preventScroll:true});
   }
@@ -4853,8 +4937,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(synthOpen)toggleSynth(false);
     if(sourceMode===next)return;
     endPaint();syncPattern();stop();sourceMode=mode=next;
-    if(mode==='song')renderSong();
-    updateMode();persist();
+    updateMode();if(mode==='song')renderSong();persist();
   }
   function editName(first=false){
     if(first!==true)remember();$('patternName').hidden=false;$('patternSelect').hidden=$('rename').hidden=true;
@@ -4873,21 +4956,6 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     const id=crypto.randomUUID(),name=copy?`${currentPattern().name.slice(0,33)} copy`:`Pattern ${patterns.length+1}`;
     patterns.push({id,name,grid:copy?M.clone(pattern):emptyGrid(),hits:copy?M.clone(currentPattern().hits):M.emptyHits(),octave,bars:copy?currentPattern().bars:1,page:copy?currentPattern().page:0});selectPattern(id);
     editName(true);status(copy?'Pattern copied. Give it a name and make it your own.':'New pattern ready. Give it a name and add some notes.');
-  }
-  function mutateSong(action,message){remember();stop();syncPattern();action();renderSong();persist();status(message);}
-  function addBar(id){if(song.length>=M.MAX_BARS){status('The song has reached 256 patterns.');return;}mutateSong(()=>song.push(id),'Pattern added to the end of your song.');}
-  function songSource(i){return patterns.find(p=>p.id===song[i]);}
-  function barsBefore(index){
-    let count=0;
-    for(let i=0;i<index;i++)count+=songSource(i)?.bars||0;
-    return count;
-  }
-  function barLabel(index){
-    const first=barsBefore(index)+1,n=songSource(index).bars;
-    return n===1?'Bar '+first:'Bars '+first+'–'+(first+n-1);
-  }
-  function playingBar(){
-    return barsBefore(Math.max(0,displayedBar))+1+Math.floor(Math.max(0,displayedStep)/COLS);
   }
   function starMap(p){
     const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
@@ -4919,37 +4987,132 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     });
     return svg;
   }
-  function renderSong(){
-    $('songBank').replaceChildren();$('songTimeline').replaceChildren();
-    $('bankCount').textContent=`${patterns.length} ${patterns.length===1?'pattern':'patterns'}`;
-    $('songPosition').textContent=barText(barsBefore(song.length));
-    for(const p of patterns){
-      const button=document.createElement('button');button.className='bank-card';button.setAttribute('aria-label',`Add ${p.name} to song`);button.disabled=song.length>=M.MAX_BARS;
-      const name=document.createElement('strong');name.textContent=p.name;
-      const detail=document.createElement('small');detail.textContent=barText(p.bars)+' · '+M.count(p.grid)+' notes · '+M.count(p.hits)+' hits';
-      const plus=document.createElement('span');plus.className='add-mark';plus.textContent='+';plus.setAttribute('aria-hidden','true');
-      button.append(name,detail,plus);button.addEventListener('click',()=>addBar(p.id));$('songBank').append(button);
-    }
-    if(!song.length){const empty=document.createElement('div');empty.className='empty-song';const title=document.createElement('strong');title.textContent='Your song is empty';const hint=document.createElement('span');hint.textContent='Choose a pattern above to add the first bar.';empty.append(title,hint);$('songTimeline').append(empty);return;}
-    song.forEach((id,index)=>{
-      const p=patterns.find(p=>p.id===id),card=document.createElement('div');card.className='song-bar';card.draggable=true;card.dataset.index=index;card.setAttribute('role','listitem');card.setAttribute('aria-label',barLabel(index)+' · '+p.name);
-      const number=document.createElement('span');number.className='bar-number';number.textContent=barLabel(index);
-      const name=document.createElement('strong');name.textContent=p.name;name.title=p.name;
-      const mini=starMap(p);
-      const actions=document.createElement('div');actions.className='bar-actions';
-      const action=(text,label,disabled,fn)=>{const b=document.createElement('button');b.textContent=text;b.setAttribute('aria-label',label+' '+barLabel(index).toLowerCase());b.disabled=disabled;b.addEventListener('click',fn);actions.append(b);};
-      action('Earlier','Move earlier',index===0,()=>move(index,index-1));action('Later','Move later',index===song.length-1,()=>move(index,index+1));
-      action('Repeat','Repeat',song.length>=M.MAX_BARS,()=>mutateSong(()=>song.splice(index+1,0,id),'Pattern repeated.'));
-      action('Remove','Remove',false,()=>mutateSong(()=>song.splice(index,1),'Removed this pattern from the song. The original is still in the bank.'));
-      const progress=document.createElement('div');progress.className='bar-progress';card.append(number,name,mini,actions,progress);
-      card.addEventListener('dragstart',e=>{if(e.target.closest('button')){e.preventDefault();return;}e.dataTransfer.setData('text/plain',String(index));e.dataTransfer.effectAllowed='move';draggedBar=index;});
-      card.addEventListener('dragover',e=>{if(draggedBar===null)return;e.preventDefault();e.dataTransfer.dropEffect='move';card.classList.add('drag-over');});
-      card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
-      card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-over');if(draggedBar!==null&&draggedBar!==index)move(draggedBar,index);draggedBar=null;});
-      card.addEventListener('dragend',()=>{draggedBar=null;document.querySelectorAll('.drag-over').forEach(c=>c.classList.remove('drag-over'));});
-      $('songTimeline').append(card);
-    });
+  // THE ARRANGER. One row per pattern, bars from left to right. Blocks in the same column play together.
+  let songCue=0,songSound=false,barWide=48,arrBars=16,arrDrag=null;
+  const tones=['#83dccb','#f4ab62','#dd8f86','#d6c27c','#93bfe0','#b9a3d8'];
+  function restSong(){
+    const n=M.songLength(song),seconds=Math.round(n*COLS*60/bpm/4);
+    $('songPosition').textContent=n?barText(n)+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Nothing placed yet';
+    $('arrHead').hidden=true;document.querySelectorAll('.arr-row.sounding').forEach(el=>el.classList.remove('sounding'));
   }
+  function renderSong(){
+    if(arrDrag)return;
+    song=M.fitSong(song,patterns);
+    const n=M.songLength(song),box=$('arranger'),label=parseFloat(getComputedStyle(box).getPropertyValue('--label'))||170;
+    arrBars=Math.min(M.MAX_SONG,Math.max(16,Math.ceil((n+4)/8)*8));
+    barWide=Math.max(matchMedia('(max-width:680px)').matches?34:38,Math.floor(((box.clientWidth||900)-label)/arrBars*100)/100);
+    $('arrSheet').style.setProperty('--bar',barWide+'px');$('arrSheet').style.setProperty('--bars',arrBars);
+    const ruler=$('arrRuler');ruler.replaceChildren();
+    for(let i=0;i<arrBars;i++){
+      const mark=document.createElement('button');mark.type='button';mark.textContent=i+1;mark.dataset.bar=i;mark.tabIndex=-1;
+      mark.className=i%4?'':'four';mark.setAttribute('aria-label','Play from bar '+(i+1));ruler.append(mark);
+    }
+    $('arrRows').replaceChildren(...patterns.map((p,i)=>{
+      const row=document.createElement('div'),name=document.createElement('button'),lane=document.createElement('div');
+      row.className='arr-row';row.dataset.id=p.id;row.style.setProperty('--tone',tones[i%tones.length]);
+      const ink=starMap(p);ink.setAttribute('preserveAspectRatio','none');ink.setAttribute('width',160);ink.setAttribute('height',58);
+      const art=new XMLSerializer().serializeToString(ink).replaceAll('#86f4df','#0a1f1a').replaceAll('#ffad60','#4c1c06').replaceAll('#21403d','#0004');
+      row.style.setProperty('--ink','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
+      name.type='button';name.className='arr-name';name.title='Open '+p.name+' to edit it';
+      const title=document.createElement('strong'),size=document.createElement('small');title.textContent=p.name;size.textContent=barText(p.bars);name.append(title,size);
+      name.onclick=()=>{switchMode('pattern');if(selectedId!==p.id)selectPattern(p.id);};
+      lane.className='arr-lane';lane.tabIndex=0;lane.setAttribute('role','group');lane.dataset.cursor=0;
+      row.append(name,lane);paintLane(row);return row;
+    }));
+    $('arrNew').disabled=patterns.length>=M.MAX_PATTERNS;
+    markCue();if(playing&&displayedBar>=0)moveHead(displayedBar,Math.max(0,displayedStep));else restSong();
+  }
+  function paintLane(row){
+    const p=patterns.find(p=>p.id===row.dataset.id),lane=row.lastElementChild,mine=M.songRow(song,p.id);
+    lane.replaceChildren(...mine.map(b=>{
+      const el=document.createElement('i');el.className='arr-block';el.dataset.at=b.at;
+      el.style.left=b.at*barWide+'px';el.style.width=b.bars*barWide+'px';el.style.setProperty('--tile',p.bars*barWide+'px');
+      el.append(document.createElement('b'));return el;
+    }));
+    const cursor=document.createElement('u');cursor.style.left=lane.dataset.cursor*barWide+'px';lane.append(cursor);
+    lane.setAttribute('aria-label',p.name+'. '+(mine.length?'Plays at bar '+mine.slice(0,24).map(b=>b.bars>1?(b.at+1)+' to '+(b.at+b.bars):b.at+1).join(', '):'Not in the song yet')+
+      '. Bar '+(+lane.dataset.cursor+1)+' chosen. Arrow keys choose a bar, Enter places or removes a block.');
+  }
+  function markCue(){$('arrRuler').querySelectorAll('.cue').forEach(m=>m.classList.remove('cue'));$('arrRuler').children[songCue]?.classList.add('cue');}
+  const blockAt=(id,bar)=>song.find(b=>b.id===id&&bar>=b.at&&bar<b.at+b.bars);
+  function songEdit(g){if(!g.changed){remember();g.changed=true;}}
+  function placeBlock(g,id,at){
+    const room=M.roomAt(song,id,at),p=patterns.find(p=>p.id===id);
+    if(!room||song.length>=M.MAX_BLOCKS)return;
+    songEdit(g);song.push({id,at,bars:Math.min(p.bars,room),of:p.bars});
+  }
+  function finishSong(g){
+    if(!g.changed)return;
+    if(!song.length&&playing)stop();
+    renderSong();persist();if(!playing)syncConsole();
+  }
+  $('arrRows').addEventListener('pointerdown',e=>{
+    const lane=e.target.closest('.arr-lane');if(!lane||e.button!==0||!e.isPrimary||arrDrag)return;
+    const row=lane.parentElement,id=row.dataset.id,x=e.clientX-lane.getBoundingClientRect().left,bar=Math.max(0,Math.min(arrBars-1,Math.floor(x/barWide)));
+    if(e.pointerType==='mouse')e.preventDefault();lane.focus({preventScroll:true});lane.dataset.cursor=bar;
+    const block=blockAt(id,bar),edge=block&&(block.at+block.bars)*barWide-x<Math.min(11,barWide*.3);
+    const g=arrDrag={pid:e.pointerId,lane,row,id,bar,x:e.clientX,block,kind:e.shiftKey?'erase':!block?'paint':edge?'length':'move',size:patterns.find(p=>p.id===id).bars,from:block&&{...block}};
+    lane.setPointerCapture(e.pointerId);
+    if(e.pointerType==='mouse'){if(g.kind==='paint')placeBlock(g,id,bar);if(g.kind==='erase')eraseBlock(g,bar);}
+    paintLane(row);
+  });
+  function eraseBlock(g,bar){const b=blockAt(g.id,bar);if(b){songEdit(g);song.splice(song.indexOf(b),1);}}
+  $('arrRows').addEventListener('pointermove',e=>{
+    const g=arrDrag;if(!g||g.pid!==e.pointerId)return;
+    if(!g.moved&&Math.abs(e.clientX-g.x)<5)return;
+    g.moved=true;
+    const bar=Math.max(0,Math.min(arrBars-1,Math.floor((e.clientX-g.lane.getBoundingClientRect().left)/barWide))),shift=Math.round((e.clientX-g.x)/barWide);
+    if(g.kind==='paint'){const way=bar<g.bar?-1:1;for(let at=g.bar;way>0?at<=bar:at+g.size>bar&&at>=0;at+=way*g.size)placeBlock(g,g.id,at);}
+    else if(g.kind==='erase'){for(let b=Math.min(g.last??g.bar,bar);b<=Math.max(g.last??g.bar,bar);b++)eraseBlock(g,b);g.last=bar;}
+    else if(g.kind==='length'){
+      const bars=Math.max(1,Math.min(g.from.bars+shift,M.roomAt(song,g.id,g.from.at,g.block)));
+      if(bars!==g.block.bars){songEdit(g);if(!song.includes(g.block))return;g.block.bars=bars;}
+    }else{
+      const at=Math.max(0,g.from.at+shift);
+      if(at!==g.block.at&&at+g.block.bars<=arrBars&&M.roomAt(song,g.id,at,g.block)>=g.block.bars){songEdit(g);g.block.at=at;}
+    }
+    g.lane.dataset.drag=g.kind;paintLane(g.row);
+  });
+  function endSong(e){
+    const g=arrDrag;if(!g||g.pid!==e.pointerId)return;
+    arrDrag=null;delete g.lane.dataset.drag;
+    if(e.type==='pointerup'&&!g.moved){
+      if(g.kind==='paint')placeBlock(g,g.id,g.bar);             // a finger places its block when it lifts, so scrolling is safe
+      else eraseBlock(g,g.bar);
+    }
+    if(g.changed)finishSong(g);else paintLane(g.row);
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])$('arrRows').addEventListener(type,endSong);
+  $('arrRows').addEventListener('keydown',e=>{
+    const lane=e.target.closest('.arr-lane');if(!lane||arrDrag)return;
+    const row=lane.parentElement,id=row.dataset.id,bar=+lane.dataset.cursor,g={},block=blockAt(id,bar);
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      const d=e.key==='ArrowLeft'?-1:1;
+      if(e.shiftKey&&block){const bars=Math.max(1,Math.min(block.bars+d,M.roomAt(song,id,block.at,block)));if(bars!==block.bars){songEdit(g);block.bars=bars;}}
+      else lane.dataset.cursor=Math.max(0,Math.min(arrBars-1,bar+d));
+    }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+      const next=e.key==='ArrowUp'?row.previousElementSibling:row.nextElementSibling;
+      if(next){next.lastElementChild.dataset.cursor=bar;paintLane(next);next.lastElementChild.focus();}
+    }else if(e.key==='Enter'){if(block)eraseBlock(g,bar);else placeBlock(g,id,bar);}
+    else if((e.key==='Delete'||e.key==='Backspace')&&block)eraseBlock(g,bar);
+    else return;
+    e.preventDefault();paintLane(row);
+    if(g.changed){
+      if(!song.length&&playing)stop();
+      persist();if(!playing){restSong();syncConsole();}
+      if(M.songLength(song)+2>arrBars){renderSong();const again=[...$('arrRows').children].find(r=>r.dataset.id===id).lastElementChild;again.dataset.cursor=bar;paintLane(again.parentElement);again.focus();}
+    }
+  });
+  $('arrRuler').onclick=e=>{
+    const mark=e.target.closest('button');if(!mark)return;
+    if(capture){status('Finish recording before moving to another bar.');return;}
+    const bar=+mark.dataset.bar;if(bar>=M.songLength(song)){status('That bar is past the end of your song.');return;}
+    songCue=bar;markCue();
+    if(playing){stop();start();}else syncConsole();
+  };
+  $('arrNew').onclick=()=>{switchMode('pattern');makePattern(false);};
+  $('songSound').onclick=()=>{songSound=!songSound;if(!songSound)synthOpen=false;updateMode();renderSong();};
+  new ResizeObserver(()=>{if(sourceMode==='song'&&view==='keys'&&!arrDrag&&Math.abs(($('arranger').clientWidth||0)-(+$('arranger').dataset.w||0))>2){$('arranger').dataset.w=$('arranger').clientWidth;renderSong();}}).observe($('arranger'));
   const voiceChoices=[['triangle','Velvet','M2 16 12 4 34 28 44 16'],['sine','Pure','M2 16C9 0 16 0 23 16S37 32 44 16'],['sawtooth','Golden','M2 26 22 6V26L44 6V26'],['square','Electric','M2 26V6H23V26H44V6']];
   // Factory patches contain sound settings only. Level, master volume and swing stay put.
   const patchKeys=Object.keys(defaults).filter(k=>!['volume','synthLevel','swing'].includes(k));
@@ -5066,14 +5229,16 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
       const b=all[(i+d+all.length)%all.length];b.click();b.focus();
     };
   }
-  let draggedBar=null;
-  function move(from,to){mutateSong(()=>song=M.moveBar(song,from,to),'Song order updated.');}
+  function moveHead(bar,s){
+    $('arrHead').hidden=false;$('arrHead').style.translate=(bar+s/COLS)*barWide+'px 0';
+    if(s%COLS===0||!$('arrRows').querySelector('.sounding'))for(const row of $('arrRows').children)row.classList.toggle('sounding',!!blockAt(row.dataset.id,bar));
+  }
   function showSongPosition(bar,s){
-    if(displayedBar!==bar){
-      document.querySelectorAll('.song-bar').forEach((card,i)=>{card.classList.toggle('is-playing',i===bar);card.style.setProperty('--progress','0%');});displayedBar=bar;
-    }
-    const card=$('songTimeline').children[bar];if(card)card.style.setProperty('--progress',`${(s+1)/M.span(songSource(bar))*100}%`);
-    syncConsole();$('songPosition').textContent=`Playing bar ${playingBar()} of ${barsBefore(song.length)}`;
+    const fresh=displayedBar!==bar;displayedBar=bar;moveHead(bar,s);
+    if(!fresh)return;
+    $('songPosition').textContent='Bar '+(bar+1)+' of '+M.songLength(song);syncConsole();
+    const box=$('arranger'),label=$('arrTop').firstElementChild.offsetWidth,x=bar*barWide;
+    if(!arrDrag&&view==='keys'&&(x<box.scrollLeft||x+barWide>box.scrollLeft+box.clientWidth-label))box.scrollLeft=Math.max(0,x-barWide);
   }
   $('patternMode').addEventListener('click',()=>switchMode('pattern'));
   $('songMode').addEventListener('click',()=>switchMode('song'));
@@ -5085,8 +5250,8 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   $('patternName').addEventListener('input',()=>{const value=$('patternName').value.trim();if(value){currentPattern().name=value;$('patternSelect').selectedOptions[0].textContent=value;persist();}});
   $('patternName').addEventListener('blur',()=>{$('patternName').value=currentPattern().name;endName();});
   $('newPattern').addEventListener('click',()=>makePattern(false));$('duplicatePattern').addEventListener('click',()=>makePattern(true));
-  $('deletePattern').addEventListener('click',()=>{if(patterns.length===1)return;remember();stop();const old=selectedId;patterns=patterns.filter(p=>p.id!==old);song=song.filter(id=>id!==old);selectedId=patterns[0].id;pattern=currentPattern().grid;octave=currentPattern().octave;labelNotes();render();renderBank();renderSong();persist();status('Pattern and its song placements removed. Undo restores them.');});
-  $('songLoop').addEventListener('change',()=>{remember();stop();loop=$('songLoop').checked;persist();status(loop?'Song looping enabled.':'Song will play once, then stop.');});
+  $('deletePattern').addEventListener('click',()=>{if(patterns.length===1)return;remember();stop();const old=selectedId;patterns=patterns.filter(p=>p.id!==old);song=song.filter(b=>b.id!==old);selectedId=patterns[0].id;pattern=currentPattern().grid;octave=currentPattern().octave;labelNotes();render();renderBank();renderSong();persist();status('Pattern and its song placements removed. Undo restores them.');});
+  $('songLoop').addEventListener('change',()=>{remember();loop=$('songLoop').checked;persist();status(loop?'Song looping enabled.':'Song will play once, then stop.');});
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
     const b=document.createElement('button');b.type='button';b.className=`cell${Math.floor(c/4)%2?' alt':''}${noteNames[(ROWS-1-r)%12].includes('♯')?' sharp':''}`;
     b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===ROWS-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
@@ -5237,23 +5402,29 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(nextTime<ctx.currentTime-.1){nextTime=ctx.currentTime+.02;queue=[];}
     while(nextTime<ctx.currentTime+.1){
       if(capture?.stopAll&&capture.end&&frame(nextTime)>=capture.end)return;
-      const source=sourceMode==='song'?patterns.find(p=>p.id===song[songBar]):currentPattern();
-      if(!source){stop();return;}
+      const inSong=sourceMode==='song',source=currentPattern();
+      if(inSong&&!song.length){stop();return;}
+      if(inSong&&songBar>=M.songLength(song)){songBar=0;step=0;}
       // During a synchronized take, finish the pass at the boundary it started with.
-      if(step===0||!capture?.sync)passSteps=M.span(source);
+      if(step===0||!capture?.sync)passSteps=inSong?COLS:M.span(source);
       if(step>=passSteps)step=0;
       const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
-      for(let r=0;r<M.HEIGHT;r++){
+      if(inSong){
+        const now=M.songStep(song,patterns,songBar,step);
+        for(const [r,key] of now.notes)note(r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity);
+        for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime);
+      }
+      for(let r=0;!inSong&&r<M.HEIGHT;r++){
         const key=source.grid[r][step];
         if(key)note(r,nextTime,M.gate(Math.min(key.length,passSteps-step),step,bpm,settings.swing),M.HIGH,key.velocity);
       }
-      for(let r=source.hits.length-1;r>=0;r--){
+      for(let r=source.hits.length-1;!inSong&&r>=0;r--){
         const velocity=source.hits[r][step];if(velocity)triggerHit(r,velocity,nextTime);
       }
       if(step===0)notifyStart(nextTime);
       queue.push({step,bar:songBar,time:nextTime});nextTime+=duration;
       if(step===passSteps-1)notifyEnd(nextTime);
-      const cursor=M.advance(step,songBar,sourceMode,song.length,loop,passSteps);
+      const cursor=M.advance(step,songBar,sourceMode,M.songLength(song),loop,passSteps);
       step=cursor.step;songBar=cursor.bar;
       if(cursor.done){
         if(capture?.sync&&capture.start){capture.end=frame(nextTime);capture.stopping=true;}
@@ -5262,8 +5433,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     }
   }
   function updateClock(){
-    const source=sourceMode==='song'?songSource(Math.max(0,displayedBar)):currentPattern();
-    $('clock').textContent=stepNumber(Math.max(1,displayedStep+1))+' / '+M.span(source);
+    $('clock').textContent=stepNumber(Math.max(1,displayedStep+1))+' / '+(sourceMode==='song'?COLS:M.span(currentPattern()));
   }
   function paintPlayhead(){
     const local=displayedStep-columnStart();
@@ -5295,9 +5465,9 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   }
   async function start(){
     if(playing||starting)return;
-    if(sourceMode==='song'&&!song.length){status('Add a pattern to the song before pressing play.');return;}
+    if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
     hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
-    try {await Promise.all([ensureAudio(),kitRestore]);if(token!==startToken)return;syncPattern();playing=true;step=0;songBar=0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+.05;schedule();timer=setInterval(schedule,25);
+    try {await Promise.all([ensureAudio(),kitRestore]);if(token!==startToken)return;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+.05;schedule();timer=setInterval(schedule,25);
       $('play').setAttribute('aria-pressed','true');syncConsole();
     }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
   }
@@ -5306,8 +5476,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     stopHits();previewToken++;previewVoice=null;
     window.GhostVeil?.hush();
     ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
-    document.querySelectorAll('.song-bar').forEach(card=>{card.classList.remove('is-playing');card.style.setProperty('--progress','0%');});
-    $('songPosition').textContent=barText(barsBefore(song.length));
+    restSong();
     if(ctx)for(const voice of voices)releaseVoice(voice);
     $('play').setAttribute('aria-pressed','false');
   }
@@ -5408,7 +5577,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(capture){finishCapture();return;}
     if(deckBusy)return;
     const sync=$('sync').value==='bar';
-    if(sync&&sourceMode==='song'&&!song.length){status('Add a bar to the song or choose Free capture.');return;}
+    if(sync&&sourceMode==='song'&&!song.length){status('Place a pattern in the song or choose Free capture.');return;}
     // The previous take is kept for Undo until the next edit.
     deckBusy=true;updateReelUI();
     try{
@@ -5568,7 +5737,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(capture?.sync&&capture.start&&!capture.stopping){capture.stopAll=true;finishCapture();if(capture)return;}
     finishCapture(true);stop();
   };
-  $('rewind').onclick=()=>{const resume=playing;stop();if(resume)start();if(loopNode)playLoop();status('Back to the start.');};
+  $('rewind').onclick=()=>{const resume=playing;songCue=0;stop();if(resume)start();if(loopNode)playLoop();status('Back to the start.');};
   function toggleSynth(open){
     if(drumPanel||synthOpen===open)return;
     endPaint();finishFader();synthOpen=open;updateMode();
@@ -5812,14 +5981,20 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(playing||starting)status('Stop the sequencer to hear this note on its own.');
     else audition();
   };
-  document.addEventListener('keydown',e=>{if(!document.querySelector('dialog[open]')&&e.code==='Space'&&!e.repeat&&!e.target.closest('input,select,button,textarea')){e.preventDefault();$('play').click();}});
+  // Space is always Play and Stop, whatever was clicked last. It only types a space in a text box.
+  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+    if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
+       e.target.closest?.('textarea,input:not([type=range],[type=checkbox],[type=number],[type=file]),[contenteditable=true]'))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    if(type==='keydown'&&!e.repeat)$('play').click();
+  },true);
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||loopNode||capture)){finishCapture(true);stop();stopLoop();status('Playback paused while the page is hidden. Press play to resume.');}});
   $('tempo').addEventListener('focus',remember);$('tempo').addEventListener('input',()=>{const n=Number($('tempo').value);if(Number.isFinite(n)&&n>=30&&n<=300){bpm=Math.round(n);updateAudio();persist();}});
   function commitTempo(){const n=Number($('tempo').value);bpm=$('tempo').value!==''&&Number.isFinite(n)?Math.max(30,Math.min(300,Math.round(n))):bpm;$('tempo').value=bpm;updateAudio();persist();}
   $('tempo').addEventListener('change',commitTempo);$('tempo').addEventListener('blur',commitTempo);
   $('clear').addEventListener('click',()=>{
     remember();
-    if(mode==='song'){stop();song=[];renderSong();status('Song arrangement cleared. Undo brings it back.');}
+    if(mode==='song'){stop();song=[];songCue=0;renderSong();status('Song arrangement cleared. Undo brings it back.');}
     else if(drumPanel){
       stopHits();currentPattern().hits=M.emptyHits();selectedHit=null;render(false);status('Drum hits cleared. Samples and synth notes kept.');
     }
