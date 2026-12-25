@@ -47,7 +47,7 @@ def out(n,img,a,q=88):
     a=cv2.GaussianBlur(a,(0,0),.7)
     Image.fromarray(np.dstack([img[...,::-1],a])).save(f'/tmp/cutart/{n}.webp',quality=q,method=6)
 deskI=(deskI*(1-.75*foot[...,None])*(1-.8*under[...,None])).astype(np.uint8)
-out('sky',skyimg,full);out('wall',wall,sub(full,sky));out('speakers',spkI,spkA);out('desk',deskI,deskA)
+out('sky',skyimg,full);out('wall',wall,sub(full,sky));out('desk',deskI,deskA)
 out('chair',R,chair)
 b=[0.32924641148325356,0.08767268862911792,0.7532894736842105,0.5074388947927737]
 p=Image.open('/home/claude/black-galaxy-ghost-machine/haunted-pair/art/room-trim.webp').convert('RGBA')

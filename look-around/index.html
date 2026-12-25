@@ -18,7 +18,7 @@ button{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius
 <script>
 // Each layer: picture, then its distance from your eye as [height in the painting, distance] pairs.
 // One pair stands upright. Two pairs lean or lie flat, like the desk.
-const LAYERS=[['sky',[[0,60]]],['wall',[[0,5.4]]],['speakers',[[0,4.5]]],['desk',[[600,4.4],[815,2.32],[816,2.32],[941,2.32]]],
+const LAYERS=[['sky',[[0,60]]],['wall',[[0,5.4]]],['SOLID','speaker-3d'],['desk',[[600,4.4],[815,2.32],[816,2.32],[941,2.32]]],
   ['SOLID','rack-3d'],['SOLID','tape-deck-3d'],['SOLID','sequencer-3d'],['pair',[[0,3.74]]],['chair',[[0,1.75]]]];
 const W=1672,H=941,FOCAL=1.5,PIVOT=3.3,ZOOM=1.1,ROWS=60;
 const $=id=>document.getElementById(id),canvas=$('c'),look={alpha:false,antialias:true,depth:true},gl2=canvas.getContext('webgl2',look),gl=gl2||canvas.getContext('webgl',look);
@@ -38,13 +38,15 @@ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(g
 // A reel turns about its own middle ('hub', and its three directions in 'B'). Its shine is worked out here,
 // after the turn, so the metal spins under the light instead of carrying the light around with it.
 const P3=gl.createProgram();
-gl.attachShader(P3,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec2 t;uniform vec2 k;uniform float a,o,piv,turn;uniform vec3 lo,sz,hub;uniform mat3 B,Bi;varying vec2 v;varying vec2 w;
-void main(){v=t;w=vec2(0);vec3 r=lo+p*sz;
+gl.attachShader(P3,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec2 t;uniform vec2 k;uniform float a,o,piv,turn;uniform vec3 lo,sz,hub,push;uniform vec2 twin;uniform mat3 B,Bi;varying vec2 v;varying vec2 w;varying float lift;
+void main(){v=t;w=vec2(0);lift=0.;vec3 r=lo+p*sz;
+if(push.z>0.){vec3 e=Bi*(r-hub);lift=1.-smoothstep(push.y,push.z,length(e.xy));e.z+=push.x*lift;r=hub+B*e;} // a cone: free in the middle, held at its rim
 if(turn>-1.){vec3 e=Bi*(r-hub);float c=cos(turn),s=sin(turn);e=vec3(c*e.x-s*e.y,s*e.x+c*e.y,e.z);w=e.xy;r=hub+B*e;}
+if(twin.x>0.)r.x=twin.y*r.z-r.x; // the other speaker, reflected
 vec3 q=r-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);gl_Position=vec4(q.xy*k,q.z*1.001-.2001,q.z);}`));
-gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;varying vec2 w;uniform sampler2D s;uniform float shine,lamp,tip;
+gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;varying vec2 w;varying float lift;uniform sampler2D s;uniform float shine,lamp,tip,beat;
 float ray(float x,float c,float n){return pow(max(0.,cos(x-c)),n);}
-void main(){vec3 c=texture2D(s,v).rgb;
+void main(){vec3 c=texture2D(s,v).rgb*(1.+beat*lift);
 if(shine>0.){float x=atan(w.y,w.x),r=length(w),lum=dot(c,vec3(.33));
   vec3 l=vec3(.50,.40,.325)+vec3(.44,.41,.38)*(ray(x,2.15+tip,22.)+.55*ray(x,2.15+tip,5.))+vec3(.34,.29,.24)*ray(x,-1.05+tip,14.)+vec3(.58,.33,.11)*ray(x,lamp+tip*.6,16.);
   l*=1.+.035*sin(r*310.)+.03*sin(r*137.+1.);
@@ -68,7 +70,7 @@ async function solid(name){
       q.B=[...a,...b2,...c2];q.Bi=[0,1,2].flatMap(i=>r.map(u=>u[i]/det));
     }
     return {...q,b,e};});
-  return {solid:true,t,parts,glows:info?.glows};
+  return {solid:true,t,parts,glows:info?.glows,twin:info?.mirror};
 }
 // LAMP GLOW: a soft halo of light in front of each lamp. They breathe a little, each in its own time.
 const PG=gl.createProgram();
@@ -84,6 +86,11 @@ function halo(l,k2,A,O,h){
 }
 // THE REELS. The right one holds less tape, so it has to turn faster to keep up.
 let reels=load0('reels')!=='off',pace=0,spun=0;
+// THE SPEAKERS. A stand-in beat for now: a kick on every beat at 100 BPM, a hat in between. The cone jumps
+// forward, swings back past its resting place, and settles, as a real one does.
+let thump=0,tick=0,beatAt=0;
+const jump=(t,len,ring)=>t<0?0:Math.exp(-t/len)*Math.cos(t*ring)*(1-Math.exp(-t/.006));
+function play(dt){beatAt+=dt;const b=60/100,t=beatAt%b,h=(beatAt+b/2)%b,on=Math.min(1,pace/1.5);thump=jump(t,.13,21)*on;tick=(jump(t,.03,60)*.6+jump(h,.03,60))*on;}
 function load0(n){try{return localStorage.getItem('lid-'+n)}catch{return null}}
 const showReels=()=>$('reels').textContent=reels?'Stop tape':'Play tape';showReels();
 $('reels').onclick=()=>{reels=!reels;showReels();save('reels',reels?'on':'off');};
@@ -98,7 +105,7 @@ const ready=Promise.all(LAYERS.map(async([name,z])=>{
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
   const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
   for(const [n,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,n,x);
-  return {b,t,mirror:true};}));
+  return {name,b,t,mirror:true};}));
 // up: + looks from below. side: + looks from the left. Both in degrees, before the range limit.
 let lid=null,home=109,want=[0,0],now=[0,0],sign=1,mode='mouse';
 const save=(n,x)=>{try{localStorage.setItem('lid-'+n,x)}catch{}},load=n=>{try{return localStorage.getItem('lid-'+n)}catch{return null}};
@@ -142,26 +149,27 @@ function draw(deg,side=0){
   gl.viewport(0,0,w,h);gl.clearColor(.03,.02,.015,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const cover=Math.max(1,w/h*H/W),f=FOCAL*ZOOM*cover;const A=deg*Math.PI/180,O=side*Math.PI/180;
   gl.useProgram(P);gl.uniform2f(k,f*h/w,f);gl.uniform1f(a,A);gl.uniform1f(o,O);gl.uniform2f(m,FOCAL*H/W/2,FOCAL/2);
-  let after=false; // the TV and boombox stand on the sequencer, so they check whether it hides them
-  for(const l of layers){
+    for(const l of layers){
     gl.bindTexture(gl.TEXTURE_2D,l.t);
     if(l.solid){
       gl.useProgram(P3);gl.uniform2f(U3('k'),f*h/w,f);gl.uniform1f(U3('a'),A);gl.uniform1f(U3('o'),O);gl.uniform1f(U3('piv'),PIVOT);gl.uniform1f(U3('tip'),O*2.2-A*1.4);
       gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enableVertexAttribArray(0);gl.enableVertexAttribArray(1);
-      l.parts.forEach((q,i)=>{
-        gl.uniform3f(U3('lo'),...q.lo);gl.uniform3f(U3('sz'),...q.size);gl.uniform1f(U3('shine'),q.pivot?1:0);gl.uniform1f(U3('turn'),q.pivot?spun*(i>1?1.3:1)%(2*Math.PI):-9);
+      for(const side of l.twin?[0,1]:[0]){gl.uniform2f(U3('twin'),side,l.twin||0);l.parts.forEach((q,i)=>{
+        const turns=q.pivot&&!q.push,kick=q.push?(q.name==='woofer'?thump*.042:tick*.012):0;
+        gl.uniform3f(U3('lo'),...q.lo);gl.uniform3f(U3('sz'),...q.size);gl.uniform1f(U3('shine'),turns?1:0);gl.uniform1f(U3('turn'),turns?spun*(i>1?1.3:1)%(2*Math.PI):-9);
+        gl.uniform3f(U3('push'),kick,...(q.push||[0,0]));gl.uniform1f(U3('beat'),q.name==='woofer'?thump*.45:0);
         if(q.pivot){gl.uniform3f(U3('hub'),...q.pivot);gl.uniformMatrix3fv(U3('B'),false,q.B);gl.uniformMatrix3fv(U3('Bi'),false,q.Bi);gl.uniform1f(U3('lamp'),i>1?Math.PI:0);}
         gl.bindBuffer(gl.ARRAY_BUFFER,q.b);gl.vertexAttribPointer(0,3,gl.UNSIGNED_SHORT,true,12,0);gl.vertexAttribPointer(1,2,gl.UNSIGNED_SHORT,true,12,6);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.e);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_SHORT,0);});
-      gl.disableVertexAttribArray(1);gl.enable(gl.BLEND);gl.depthMask(false);if(l.glows)halo(l,[f*h/w,f],A,O,h);gl.useProgram(P);after=true;continue;
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,q.e);gl.drawElements(gl.TRIANGLES,q.n,gl.UNSIGNED_SHORT,0);});}
+      gl.disableVertexAttribArray(1);gl.enable(gl.BLEND);gl.depthMask(false);if(l.glows)halo(l,[f*h/w,f],A,O,h);gl.useProgram(P);continue;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER,l.b);
-    if(after)after=false;else gl.disable(gl.DEPTH_TEST);
+    if(l.name!=='pair')gl.disable(gl.DEPTH_TEST);else gl.enable(gl.DEPTH_TEST); // the TV and boombox stand on the sequencer, so they check whether it hides them
     gl.uniform1f(mir,l.mirror?1:0);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,ROWS*6);}
 }
 let layers,last=0;
 ready.then(l=>{layers=l;window.drawAt=draw;requestAnimationFrame(function loop(t){
-  const dt=Math.min(.1,(t-last)/1000);last=t;pace+=((reels?1.5:0)-pace)*(1-Math.exp(-dt*2.2));spun+=pace*dt;const to=target(),ease=1-Math.exp(-dt*(mode==='tilt'?14:9));now=now.map((x,i)=>x+(to[i]-x)*ease);if(!window.hold)draw(...now);requestAnimationFrame(loop);});});
+  const dt=Math.min(.1,(t-last)/1000);last=t;pace+=((reels?1.5:0)-pace)*(1-Math.exp(-dt*2.2));spun+=pace*dt;play(dt);const to=target(),ease=1-Math.exp(-dt*(mode==='tilt'?14:9));now=now.map((x,i)=>x+(to[i]-x)*ease);if(!window.hold)draw(...now);requestAnimationFrame(loop);});});
 // THE LID. Only the copy on Fabian's Mac has a program (server.py) that can read it.
 if(location.hostname==='127.0.0.1'&&location.port==='5811'){
   const feed=new EventSource('lid');

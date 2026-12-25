@@ -97,7 +97,7 @@ def tunnel(name, rings):
     for a, b in zip(vs, vs[1:]):
         for i in range(k): bm.faces.new((a[i], a[(i + 1) % k], b[(i + 1) % k], b[i]))
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
-def turned(name, c, prof, seg=48, flute=0, between=(0, 0)):
+def turned(name, c, prof, seg=48, flute=0, between=(0, 0), lid=True):
     bm = bmesh.new(); vs = []
     for r, z in prof:
         ring = []
@@ -106,7 +106,7 @@ def turned(name, c, prof, seg=48, flute=0, between=(0, 0)):
         vs.append(ring)
     for a, b in zip(vs, vs[1:]):
         for i in range(seg): bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
-    if prof[-1][0] > .0005: bm.faces.new(vs[-1])
+    if lid and prof[-1][0] > .0005: bm.faces.new(vs[-1])
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(name, me); bpy.context.scene.collection.objects.link(o); return o
 def strip(name, a, b, wide, n):                 # a length of tape, on edge
     bm = bmesh.new(); d = (Vector(b) - Vector(a)).normalized(); p = Vector((-d.y, d.x)) * .0025
@@ -173,7 +173,7 @@ def bake(objs, size, n, tmp, plain=()):         # objs share one picture; 'plain
         S.cycles.samples = 1; c = run(list(plain), type='DIFFUSE', pass_filter={'COLOR'}); S.cycles.samples = 48; ao = run(list(plain), type='AO')[..., :1]
         a = np.where(c[..., :3].sum(-1, keepdims=True) > 1e-5, c[..., :3] * (.25 + .75 * ao), a)
     np.save(tmp / 'bake.npy', a.astype(np.float16))
-def export(objs, place, path, turning=(), more=None):      # turning: {name: (pivot, axis) in own frame}
+def export(objs, place, path, turning=(), more=None, pushing=()):    # pushing: {name: (moves fully inside this radius, not at all past this one)}      # turning: {name: (pivot, axis) in own frame}
     out, meta = b'', []
     for o in objs:
         me = o.data; me.calc_loop_triangles(); uv = me.uv_layers['bake'].data; seen, V, I = {}, [], []
@@ -186,6 +186,7 @@ def export(objs, place, path, turning=(), more=None):      # turning: {name: (pi
         q = np.round((V[:, :3] - lo) / (hi - lo) * 65535).astype(np.uint16); t = np.round(np.clip(V[:, 3:], 0, 1) * 65535).astype(np.uint16)
         d = {'name': o.name, 'at': len(out), 'corners': len(V), 'n': len(I), 'lo': [round(float(x), 5) for x in lo], 'size': [round(float(x), 5) for x in hi - lo]}
         if o.name in turning: d['pivot'] = [round(x, 5) for x in place.page(turning[o.name])]; d.update({k: [round(x, 5) for x in place.carry(v)] for k, v in (('x', place.ex), ('y', place.ez), ('out', -place.ey))})
+        if o.name in pushing: d['push'] = [round(x, 5) for x in pushing[o.name]]
         out += np.hstack([q, t, np.zeros((len(q), 1), np.uint16)]).astype('<u2').tobytes() + np.array(I, '<u2').tobytes(); out += b'\0' * (-len(out) % 4); meta.append(d); print(d['name'], 'corners', len(V), 'triangles', len(I) // 3)
     path.with_suffix('.bin').write_bytes(out); path.with_suffix('.json').write_text(json.dumps({'parts': meta, **(more or {})}))
 def pack(tmp, out, deepen=.16, tone=(1.03, .985, .95), quality=86):
