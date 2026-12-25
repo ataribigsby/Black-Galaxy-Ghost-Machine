@@ -26,6 +26,7 @@ full=np.full((H,W),255,np.uint8)
 skyimg=fill(R,U(sub(full,sky),spk),13)
 wall=fill(R,U(spk,tape,rack,con,chair,desk))
 foot=cv2.GaussianBlur(cv2.dilate(poly([(505,690),(1310,690),(1330,731),(484,731)]),np.ones((5,5),np.uint8)),(0,0),13)/255.
+under=cv2.GaussianBlur(poly([(0,640),(424,640),(428,684),(25,732),(0,728)]),(0,0),9)/255.      # the tape deck's shadow
 spkI=fill(R,U(tape,rack))
 deskI=fill(R,U(tape,rack,con,chair))
 # What the sequencer and chair hide: carry each row of desk across from side to side, then add grain.
@@ -45,9 +46,9 @@ deskA=U(desk,poly([(0,600),(1672,600),(1672,941),(0,941)]))
 def out(n,img,a,q=88):
     a=cv2.GaussianBlur(a,(0,0),.7)
     Image.fromarray(np.dstack([img[...,::-1],a])).save(f'/tmp/cutart/{n}.webp',quality=q,method=6)
-deskI=(deskI*(1-.75*foot[...,None])).astype(np.uint8)
+deskI=(deskI*(1-.75*foot[...,None])*(1-.8*under[...,None])).astype(np.uint8)
 out('sky',skyimg,full);out('wall',wall,sub(full,sky));out('speakers',spkI,spkA);out('desk',deskI,deskA)
-out('decks',R,cv2.erode(U(tape,rack),np.ones((2,2),np.uint8)));out('chair',R,chair)
+out('rack',R,cv2.erode(rack,np.ones((2,2),np.uint8)));out('chair',R,chair)
 b=[0.32924641148325356,0.08767268862911792,0.7532894736842105,0.5074388947927737]
 p=Image.open('/home/claude/black-galaxy-ghost-machine/haunted-pair/art/room-trim.webp').convert('RGBA')
 c=Image.new('RGBA',(W*2,H*2));w,h=round((b[2]-b[0])*W*2),round((b[3]-b[1])*H*2);c.paste(p.resize((w,h),Image.LANCZOS),(round(b[0]*W*2),round(b[1]*H*2)));c.save('art/pair.webp',quality=88,method=6)
