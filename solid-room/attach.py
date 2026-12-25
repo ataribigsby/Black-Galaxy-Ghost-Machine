@@ -28,4 +28,7 @@ swap('window.GhostVeil?.attach({', """window.SolidStudio?.attach({get ctx(){retu
       return {steps:COLS,step:displayedStep>=0?displayedStep-first:-1,notes,hits};
     }});
   window.GhostVeil?.attach({""")
+# The holograms' camera leans with the room, and the window frame and screen that hide them stay lined up.
+swap('D=15,V=M4.mul(M4.persp(2*Math.atan(ah/2/D),aw/ah,1,60),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-D,1]));', 'D=15,flat=M4.mul(M4.persp(2*Math.atan(ah/2/D),aw/ah,1,60),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-D,1])),lean=window.SolidStudio?.lean,V=lean?M4.mul(flat,lean):flat;')
+swap('gl.uniform1i(U.uMask,portrait.matches?0:o.mask);', 'gl.uniform1i(U.uMask,portrait.matches?0:o.mask);const slip=o.mask&&window.SolidStudio?.slip(o.mask);if(slip)gl.uniform4f(U.uArt,slip[0],slip[1],S.w/targets.w,S.h/targets.h);')
 pathlib.Path(out).write_text(s); print('Joined:', out)

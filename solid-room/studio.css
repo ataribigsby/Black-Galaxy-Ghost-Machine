@@ -6,3 +6,21 @@
 #tiltKey[hidden],body:not([data-view=home]) #tiltKey,body.haunt-open #tiltKey{display:none}
 @media (max-width:680px) and (orientation:portrait),(max-aspect-ratio: 3/4){#solidRoom,#tiltKey{display:none}#scene.solid-on :is(#wideGear,#hauntPair){opacity:1}}
 @media (max-height:520px){#tiltKey{top:64px;min-height:44px;font-size:16px}}
+.files #roomKey{min-width:36px;margin-left:clamp(-22px,-1vw,-6px);opacity:.42;transition:opacity .2s}
+.files #roomKey svg{width:20px;height:20px}
+.files #roomKey:is(:hover,:focus-visible,[aria-expanded=true]){opacity:1;color:#ffc48a}
+#scene:has(#roomPlate:not([hidden])) #stations{visibility:hidden}
+body:not([data-view=home]) :is(#roomKey,#roomPlate),body.haunt-open #roomPlate{display:none}
+#roomPlate{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:clamp(10px,2.4vh,30px);width:min(960px,94%);display:flex;flex-wrap:wrap;align-items:center;gap:12px clamp(14px,2vw,28px);padding:14px 18px;border:1px solid #bea17c99;border-radius:9px;background:linear-gradient(#2b231cf2,#130f0cf5);box-shadow:0 8px 30px #000b,inset 0 1px #ffffff1c}
+#roomPlate[hidden],#roomPlate [hidden]{display:none}
+.roomText{flex:1 1 260px}.roomText strong{font:650 clamp(17px,1.5vw,22px)/1.25 var(--letters);letter-spacing:-.02em}
+#roomSay{font-size:17px;line-height:1.4;margin-top:3px;color:#e6dac5}
+#roomPlate label{display:grid;gap:6px;font-size:16px;font-weight:600;color:#e6dac5}#roomRange{width:150px}
+.roomKeys{display:flex;flex-wrap:wrap;gap:10px}
+.roomKeys button{min-height:46px;padding:0 16px;font-size:16px;border-radius:6px;color:#fff0da;border:1px solid #bea17c88;background:#0005}
+#roomOn{min-width:70px}#roomOn[aria-checked=true]{background:linear-gradient(#ffb877,#e07d34);color:#24130a}
+#roomPlate #roomClose{border:0;background:none;padding:0 8px}#roomClose svg{width:24px;height:24px}
+@media(max-height:500px){#roomPlate{padding:8px 12px;gap:8px 12px}#roomSay{font-size:15px}.roomKeys button{min-height:44px}}
+/* a faint glow over the TV and boombox says they can be opened */
+#scene.solid-on #hauntHits #hauntHit{background:radial-gradient(closest-side,#35f5d21a,#35f5d20d 60%,transparent);transition:background-color .3s;mix-blend-mode:screen}
+#scene.solid-on #hauntHits #hauntHit:is(:hover,:focus-visible){background:radial-gradient(closest-side,#35f5d24d,#35f5d226 60%,transparent)}
