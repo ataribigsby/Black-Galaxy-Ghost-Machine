@@ -18,13 +18,13 @@ button{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius
 // Each layer: picture, then its distance from your eye as [height in the painting, distance] pairs.
 // One pair stands upright. Two pairs lean or lie flat, like the desk.
 const LAYERS=[['sky',[[0,60]]],['wall',[[0,5.4]]],['speakers',[[0,4.5]]],['desk',[[600,4.4],[815,2.32],[816,2.32],[941,2.32]]],
-  ['pair',[[0,3.75]]],['decks',[[0,3]]],['sequencer',[[470,3.6],[727,2.75]]],['chair',[[0,1.75]]]];
+  ['decks',[[0,3]]],['SEQUENCER'],['pair',[[0,3.74]]],['chair',[[0,1.75]]]];
 const W=1672,H=941,FOCAL=1.5,PIVOT=3.3,ZOOM=1.1,ROWS=60;
-const $=id=>document.getElementById(id),canvas=$('c'),gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+const $=id=>document.getElementById(id),canvas=$('c'),look={alpha:false,antialias:true,depth:true},gl2=canvas.getContext('webgl2',look),gl=gl2||canvas.getContext('webgl',look);
 const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x;};
 const P=gl.createProgram();
 gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec3 p;uniform vec2 k;uniform float a,o,piv;varying vec3 v;
-void main(){v=p;vec3 q=p-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);gl_Position=vec4(q.xy*k,0.,q.z);}`));
+void main(){v=p;vec3 q=p-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);gl_Position=vec4(q.xy*k,q.z*1.001-.2001,q.z);}`));
 gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 v;uniform sampler2D s;uniform vec2 m;uniform float mir;
 // Shine the painting onto the layer like a slide projector standing where the original eye was.
 void main(){vec2 t=vec2(.5+v.x/v.z*m.x,.5-v.y/v.z*m.y);
@@ -33,9 +33,28 @@ if(mir>.5)t.x=1.-abs(1.-abs(t.x));gl_FragColor=texture2D(s,t);}`));
 gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);gl.useProgram(P);
 const U=n=>gl.getUniformLocation(P,n),k=U('k'),a=U('a'),o=U('o'),m=U('m'),mir=U('mir');gl.uniform1f(U('piv'),PIVOT);
 gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+// THE SEQUENCER is a real 3D object, made by sequencer-3d/build.py. Its colours were baked in Blender.
+const P3=gl.createProgram();
+gl.attachShader(P3,sh(gl.VERTEX_SHADER,`attribute vec3 p;attribute vec2 t;uniform vec2 k;uniform float a,o,piv;uniform vec3 lo,sz;varying vec2 v;
+void main(){v=t;vec3 q=lo+p*sz-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);gl_Position=vec4(q.xy*k,q.z*1.001-.2001,q.z);}`));
+gl.attachShader(P3,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 v;uniform sampler2D s;void main(){gl_FragColor=vec4(texture2D(s,v).rgb,1);}`));
+gl.bindAttribLocation(P3,0,'p');gl.bindAttribLocation(P3,1,'t');gl.linkProgram(P3);const U3=n=>gl.getUniformLocation(P3,n);
+async function solid(){
+  const img=new Image();img.src='art/sequencer-3d.webp';
+  const [d]=await Promise.all([fetch('art/sequencer-3d.bin').then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer();}),img.decode()]);
+  const [nv,ni]=new Uint32Array(d,0,2),box=new Float32Array(d,8,6),b=gl.createBuffer(),e=gl.createBuffer(),t=gl.createTexture();
+  gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(d,32,nv*12),gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(d,32+nv*12,ni*2),gl.STATIC_DRAW);
+  const size=gl2&&gl.getParameter(gl.MAX_TEXTURE_SIZE)>=4096?img.width:2048,c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,0,0,size,size);
+  gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8);
+  return {solid:true,b,e,t,n:ni,box};
+}
 const depth=(z,y)=>{ // halfway down a flat surface isn't halfway in distance, so blend 1/distance
   if(y<=z[0][0])return z[0][1];for(let i=1;i<z.length;i++)if(y<=z[i][0]){const u=(y-z[i-1][0])/(z[i][0]-z[i-1][0]);return 1/((1-u)/z[i-1][1]+u/z[i][1]);}return z.at(-1)[1];};
 const ready=Promise.all(LAYERS.map(async([name,z])=>{
+  if(name==='SEQUENCER')return solid();
   const img=new Image();img.src='art/'+name+'.webp';await img.decode();
   const v=[],E=.35; // each layer runs on past the painting's edges, so no gap shows when tilted
   for(let r=0;r<ROWS;r++)for(const [i,j]of[[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
@@ -84,11 +103,22 @@ if(typeof DeviceOrientationEvent!=='undefined'&&matchMedia('(pointer:coarse)').m
 }
 function draw(deg,side=0){
   const s=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*s),h=Math.round(innerHeight*s);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-  gl.viewport(0,0,w,h);gl.clearColor(.03,.02,.015,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  const cover=Math.max(1,w/h*H/W),f=FOCAL*ZOOM*cover;gl.uniform2f(k,f*h/w,f);gl.uniform1f(a,deg*Math.PI/180);gl.uniform1f(o,side*Math.PI/180);gl.uniform2f(m,FOCAL*H/W/2,FOCAL/2);
-  for(const {b,t,mirror}of layers){gl.uniform1f(mir,mirror?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bindTexture(gl.TEXTURE_2D,t);
-    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-    gl.drawArrays(gl.TRIANGLES,0,ROWS*6);}
+  gl.viewport(0,0,w,h);gl.clearColor(.03,.02,.015,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const cover=Math.max(1,w/h*H/W),f=FOCAL*ZOOM*cover;const A=deg*Math.PI/180,O=side*Math.PI/180;
+  gl.useProgram(P);gl.uniform2f(k,f*h/w,f);gl.uniform1f(a,A);gl.uniform1f(o,O);gl.uniform2f(m,FOCAL*H/W/2,FOCAL/2);
+  let after=false; // the TV and boombox stand on the sequencer, so they check whether it hides them
+  for(const l of layers){
+    gl.bindBuffer(gl.ARRAY_BUFFER,l.b);gl.bindTexture(gl.TEXTURE_2D,l.t);
+    if(l.solid){
+      gl.useProgram(P3);gl.uniform2f(U3('k'),f*h/w,f);gl.uniform1f(U3('a'),A);gl.uniform1f(U3('o'),O);gl.uniform1f(U3('piv'),PIVOT);
+      gl.uniform3f(U3('lo'),...l.box.slice(0,3));gl.uniform3f(U3('sz'),...l.box.slice(3));
+      gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(0,3,gl.UNSIGNED_SHORT,true,12,0);gl.vertexAttribPointer(1,2,gl.UNSIGNED_SHORT,true,12,6);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,l.e);gl.drawElements(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,0);
+      gl.disableVertexAttribArray(1);gl.enable(gl.BLEND);gl.depthMask(false);gl.useProgram(P);after=true;continue;
+    }
+    if(after)after=false;else gl.disable(gl.DEPTH_TEST);
+    gl.uniform1f(mir,l.mirror?1:0);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,ROWS*6);}
 }
 let layers,last=0;
 ready.then(l=>{layers=l;window.drawAt=draw;requestAnimationFrame(function loop(t){

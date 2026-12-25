@@ -18,6 +18,7 @@ If you are given a zip or a full `index.html` made elsewhere, it will lack newer
 - `haunted-pair/` is the source of the TV and boombox. `pair.js` and `pair.css` are copied inside `index.html`, so change both places. `attach.py` adds the pair to a page that has none.
 - `seance-cabinet/` is the Blender source of the ghost choir's face. Its pictures sit in the `seanceArt` script inside `index.html`, and the `Cabinet` block moves them. While it is open it borrows the studio's own knobs, then puts them back.
 - `look-around/` is a separate test page: the painted room cut into layers that move with a phone's tilt or the mouse. The studio does not use it yet. Fabian's Mac has a copy in `~/projects/lid-view` that also follows the laptop lid.
+- `sequencer-3d/` is the Blender source of the solid sequencer in `look-around/`. `build.py bake 48` takes about 12 minutes, then `pack.py` copies the model and its baked colours over. The other gear is still flat painting, to be rebuilt the same way one piece at a time.
 - `check.py` lists the finished parts. Add a line for each new part.
 
 ## Adding a new part
