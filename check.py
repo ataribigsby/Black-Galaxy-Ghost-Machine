@@ -17,6 +17,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
     'Flux Capacitor and Proton Drive': ["type:'flux'", "type:'proton'", 'function instrumentGlass'],
     'Instruments per pattern': ['id="nameplate"', 'id="instDrawer"', 'function syncRigs(', 'const INSTRUMENTS='],
+    'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],

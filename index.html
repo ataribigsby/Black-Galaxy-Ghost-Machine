@@ -188,6 +188,11 @@ body:not([data-view=home]) .art{transform:scale(1.58);filter:blur(8px);opacity:.
 .vu .needle{transform-origin:90px 115px;transform:rotate(-44deg);filter:drop-shadow(2px 1px 1px #793a095c)}
 #status{position:fixed;bottom:calc(var(--deck) + 9px);left:50%;translate:-50% 0;border:1px solid #f1c69173;background:#181612f5;color:#fff2d5;box-shadow:0 4px 15px #0008;max-width:92%;width:max-content;border-radius:5px;font-size:15px;padding:9px 16px;z-index:15;opacity:0;pointer-events:none;transition:opacity .2s}
 #status.show{opacity:1}
+#cableWarn{position:fixed;bottom:calc(var(--deck) + 7px);left:50%;translate:-50% 0;z-index:8;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:max-content;max-width:94%;padding:5px 6px 5px 18px;border:1px solid #ff8a37;border-radius:7px;background:#1c130cf7;color:#fff2d5;font-size:17px;line-height:1.3;box-shadow:0 4px 18px #000a}
+#cableWarn[hidden]{display:none}
+#cableWarn button{flex:none;min-height:40px;padding:0 16px;font-size:16px;font-weight:650;color:#1c0e04;background:linear-gradient(#f7a35a,#d8702a);border-color:#5a2a0c}
+body[data-view=home] #cableWarn{bottom:auto;top:calc(var(--header) + 10px)}
+body:not([data-view=home]):has(#cableWarn:not([hidden])) #status{bottom:calc(var(--deck) + 72px)}
 dialog{max-height:85svh;border:1px solid #c9bca0;border-radius:6px;background:#ede4cf;color:#2b261e;box-shadow:0 18px 50px #000c;padding:34px;width:min(540px,92%);line-height:1.5;font-size:16px}
 dialog h2{font:750 24px var(--letters);margin-bottom:20px}dialog h2 small{font:550 13px var(--letters);color:#8b431d}
 dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right;font-size:28px;height:32px;width:32px}dialog::backdrop{background:#080604b3;backdrop-filter:blur(4px)}
@@ -1937,6 +1942,7 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
     <div id="volumeControls" class="pots"></div>
   </div>
 </section>
+<div id="cableWarn" role="status" aria-atomic="true" hidden><span id="cableWarnText"></span><button id="cableFix" type="button">Connect</button></div>
 <p id="status" role="status" aria-atomic="true"></p>
 <dialog id="fitDialog" aria-labelledby="fitTitle" aria-describedby="fitInfo">
   <div id="fitForm">
@@ -5274,7 +5280,38 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     }
   }
 
+  // CABLE WARNING: something is playing, but its cables never reach the Speakers.
+  function cutOff(){
+    const L=window.GhostLabModel,{bypass,connections}=lab.state;
+    if(!playing||bypass)return [];
+    const heard=sourceMode==='song'?patterns.filter(p=>song.some(b=>b.id===p.id)):[currentPattern()];
+    return [['source',!mixer.synthMute&&heard.some(p=>M.count(p.grid))],
+      ['drums',!mixer.drumMute&&heard.some(p=>M.count(p.hits))]].filter(([id,on])=>on&&!L.route(connections,id)).map(([id])=>id);
+  }
+  function warnCables(){
+    const lost=cutOff();$('cableWarn').hidden=!lost.length;
+    if(lost.length){
+      const text=lost.length>1?'The synth and drums aren’t connected to the speakers.':lost[0]==='source'?'The synth isn’t connected to the speakers.':'The drums aren’t connected to the speakers.';
+      if($('cableWarnText').textContent!==text)$('cableWarnText').textContent=text;
+    }
+  }
+  // Finish the player's own chain: run one cable from wherever the signal stops to the Speakers.
+  $('cableFix').onclick=()=>{
+    const L=window.GhostLabModel,lost=cutOff();let next=lab.state;
+    try{
+      for(const id of lost){
+        if(L.route(next.connections,id))continue;
+        let end=id;for(let e;(e=next.connections.find(c=>c.from===end));)end=e.to;
+        next=L.connect(next,end,'output');
+      }
+    }catch(e){status(e.message);return;}
+    if(next===lab.state)return;
+    remember();lab.state=next;lab.pending=null;lab.changed();$('play').focus({preventScroll:true});
+    status(lost.length>1?'Synth and drums connected to the speakers.':L.label(lost[0])+' connected to the speakers.');
+  };
+  $('patchBoard').addEventListener('rackchange',()=>warnCables());
   function syncConsole(){
+    warnCables();
     syncDials($('studio'));syncDials($('volumeControls'));updateClock();
     if(capture)return;
     if(sourceMode==='song'){
