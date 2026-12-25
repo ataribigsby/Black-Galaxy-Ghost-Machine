@@ -17,6 +17,7 @@ If you are given a zip or a full `index.html` made elsewhere, it will lack newer
 - `ghost-veil/` is the source of the hologram layer. `veil.js` and `veil.css` are copied inside `index.html`, so change both places. `attach.py` adds the layer to a page that has none.
 - `haunted-pair/` is the source of the TV and boombox. `pair.js` and `pair.css` are copied inside `index.html`, so change both places. `attach.py` adds the pair to a page that has none.
 - `seance-cabinet/` is the Blender source of the ghost choir's face. Its pictures sit in the `seanceArt` script inside `index.html`, and the `Cabinet` block moves them. While it is open it borrows the studio's own knobs, then puts them back.
+- `look-around/` is a separate test page: the painted room cut into layers that move with a phone's tilt or the mouse. The studio does not use it yet. Fabian's Mac has a copy in `~/projects/lid-view` that also follows the laptop lid.
 - `check.py` lists the finished parts. Add a line for each new part.
 
 ## Adding a new part

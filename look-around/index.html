@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Look around · Black Galaxy Ghost Machine</title><link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font:17px/1.4 -apple-system,system-ui,sans-serif;color:#fff2d5}
+canvas{touch-action:none;position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;left:50%;bottom:18px;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 24px;padding:12px 20px;border-radius:10px;background:#1c130ce8;border:1px solid #bea17c66;width:max-content;max-width:92vw;box-sizing:border-box}
+b{font-size:22px;font-variant-numeric:tabular-nums;color:#ffb675}label{display:flex;align-items:center;gap:10px}input[type=range]{width:190px;accent-color:#ff8a37}
+button{font:inherit;font-weight:600;min-height:42px;padding:0 16px;border-radius:7px;border:1px solid #bea17c88;background:#3b3229;color:inherit;cursor:pointer}
+#start{position:fixed;left:50%;top:50%;translate:-50% -50%;font-size:21px;min-height:64px;padding:0 30px;background:linear-gradient(#f7a35a,#d8702a);border-color:#5a2a0c;color:#1c0e04;box-shadow:0 6px 30px #000c;width:max-content;max-width:88vw}
+[hidden]{display:none!important}
+@media(max-height:500px),(max-width:680px){#bar{bottom:max(8px,env(safe-area-inset-bottom));padding:8px 12px;gap:8px 14px}input[type=range]{width:120px}}
+</style></head><body><canvas id="c"></canvas>
+<button id="start" hidden>Tap to look around</button>
+<div id="bar"><span id="lid">Move the mouse to look around</span>
+<label>Range <input id="range" type="range" min="6" max="30" step="1" value="20"><b id="rangeOut">20°</b></label>
+<button id="centre">Centre here</button><button id="flip">Reverse</button></div>
+<script>
+// Each layer: picture, then its distance from your eye as [height in the painting, distance] pairs.
+// One pair stands upright. Two pairs lean or lie flat, like the desk.
+const LAYERS=[['sky',[[0,60]]],['wall',[[0,5.4]]],['speakers',[[0,4.5]]],['desk',[[600,4.4],[815,2.32],[816,2.32],[941,2.32]]],
+  ['pair',[[0,3.75]]],['decks',[[0,3]]],['sequencer',[[470,3.6],[727,2.75]]],['chair',[[0,1.75]]]];
+const W=1672,H=941,FOCAL=1.5,PIVOT=3.3,ZOOM=1.1,ROWS=60;
+const $=id=>document.getElementById(id),canvas=$('c'),gl=canvas.getContext('webgl',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x;};
+const P=gl.createProgram();
+gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec3 p;uniform vec2 k;uniform float a,o,piv;varying vec3 v;
+void main(){v=p;vec3 q=p-vec3(0,0,piv);float c=cos(a),s=sin(a);q=vec3(q.x,c*q.y-s*q.z,s*q.y+c*q.z);c=cos(o);s=sin(o);q=vec3(c*q.x-s*q.z,q.y,s*q.x+c*q.z)+vec3(0,0,piv);gl_Position=vec4(q.xy*k,0.,q.z);}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec3 v;uniform sampler2D s;uniform vec2 m;uniform float mir;
+// Shine the painting onto the layer like a slide projector standing where the original eye was.
+void main(){vec2 t=vec2(.5+v.x/v.z*m.x,.5-v.y/v.z*m.y);
+// Past the painting's sides, mirror it: shelves carry on as shelves.
+if(mir>.5)t.x=1.-abs(1.-abs(t.x));gl_FragColor=texture2D(s,t);}`));
+gl.bindAttribLocation(P,0,'p');gl.linkProgram(P);gl.useProgram(P);
+const U=n=>gl.getUniformLocation(P,n),k=U('k'),a=U('a'),o=U('o'),m=U('m'),mir=U('mir');gl.uniform1f(U('piv'),PIVOT);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+const depth=(z,y)=>{ // halfway down a flat surface isn't halfway in distance, so blend 1/distance
+  if(y<=z[0][0])return z[0][1];for(let i=1;i<z.length;i++)if(y<=z[i][0]){const u=(y-z[i-1][0])/(z[i][0]-z[i-1][0]);return 1/((1-u)/z[i-1][1]+u/z[i][1]);}return z.at(-1)[1];};
+const ready=Promise.all(LAYERS.map(async([name,z])=>{
+  const img=new Image();img.src='art/'+name+'.webp';await img.decode();
+  const v=[],E=.35; // each layer runs on past the painting's edges, so no gap shows when tilted
+  for(let r=0;r<ROWS;r++)for(const [i,j]of[[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]]){
+    const y=((r+j)/ROWS*(1+2*E)-E)*H,d=depth(z,y);v.push((i*2-1)*(1+2*E)*(W/H)/FOCAL*d,(1-2*y/H)/FOCAL*d,d);}
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STATIC_DRAW);
+  const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+  for(const [n,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,n,x);
+  return {b,t,mirror:name!=='decks'};}));
+// up: + looks from below. side: + looks from the left. Both in degrees, before the range limit.
+let lid=null,home=109,want=[0,0],now=[0,0],sign=1,mode='mouse';
+const save=(n,x)=>{try{localStorage.setItem('lid-'+n,x)}catch{}},load=n=>{try{return localStorage.getItem('lid-'+n)}catch{return null}};
+if(load('range'))$('range').value=load('range');if(load('sign')==='-1')sign=-1;if(+load('home'))home=+load('home');
+const half=()=>$('range').value/2,show=()=>$('rangeOut').textContent=$('range').value+'°';show();
+$('range').oninput=()=>{show();save('range',$('range').value);};$('centre').onclick=()=>{if(mode==='lid'){home=lid;save('home',home);}else if(mode==='tilt')rest=null;};
+$('flip').onclick=()=>{sign*=-1;save('sign',sign);};
+const clamp=x=>Math.max(-half(),Math.min(half(),x));
+addEventListener('pointermove',e=>{if(mode==='tilt')return;const h=half();want=[mode==='lid'?want[0]:(e.clientY/innerHeight*2-1)*h,(1-e.clientX/innerWidth*2)*h];});
+const target=()=>{if(mode==='lid')want[0]=lid-home;return want.map(x=>clamp(x*sign));};
+
+// PHONE TILT. The phone reports which way it faces; we compare that with how it was held at the start.
+let rest=null,slip=[0,0];
+const mul=(A,B)=>A.map((r,i)=>B[0].map((_,j)=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),flip=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+function facing(al,be,ga,turn){
+  const r=Math.PI/180,[cz,sz,cx,sx,cy,sy,ct,st]=[al,be,ga,turn].flatMap(d=>[Math.cos(d*r),Math.sin(d*r)]);
+  const Z=[[cz,-sz,0],[sz,cz,0],[0,0,1]],X=[[1,0,0],[0,cx,-sx],[0,sx,cx]],Y=[[cy,0,sy],[0,1,0],[-sy,0,cy]],T=[[ct,st,0],[-st,ct,0],[0,0,1]];
+  return mul(mul(mul(Z,X),Y),T); // T: the picture turns when the phone is held sideways
+}
+function tilted(e){
+  if(e.beta===null||e.gamma===null)return;
+  if(mode!=='tilt'){mode='tilt';$('start').hidden=true;$('lid').textContent='Tilt to look around';}
+  const F=facing(e.alpha||0,e.beta,e.gamma,screen.orientation?.angle??window.orientation??0);
+  if(!rest){rest=F;slip=[0,0];}
+  const M=mul(flip(rest),F),d=180/Math.PI,raw=[Math.asin(Math.max(-1,Math.min(1,M[1][2])))*d,Math.atan2(M[0][2],M[2][2])*d],h=half();
+  // Past the limit the resting point comes along, so tilting back always responds straight away.
+  want=raw.map((x,i)=>{slip[i]=Math.min(Math.max(slip[i],x-h),x+h);return x-slip[i];});
+}
+for(const t of [screen.orientation,window])t?.addEventListener?.(t===window?'orientationchange':'change',()=>{rest=null;});
+const listen=()=>addEventListener('deviceorientation',tilted);
+if(typeof DeviceOrientationEvent!=='undefined'&&matchMedia('(pointer:coarse)').matches){
+  $('lid').textContent='Drag to look around';
+  if(DeviceOrientationEvent.requestPermission){ // iPhone and iPad ask first, and only after a tap
+    $('start').hidden=false;$('start').onclick=async()=>{
+      let ok='denied';try{ok=await DeviceOrientationEvent.requestPermission();}catch{}
+      $('start').hidden=true;if(ok==='granted')listen();else $('lid').textContent='Motion is off. Drag to look around.';};
+  }else listen();
+}
+function draw(deg,side=0){
+  const s=Math.min(2,devicePixelRatio||1),w=Math.round(innerWidth*s),h=Math.round(innerHeight*s);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);gl.clearColor(.03,.02,.015,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  const cover=Math.max(1,w/h*H/W),f=FOCAL*ZOOM*cover;gl.uniform2f(k,f*h/w,f);gl.uniform1f(a,deg*Math.PI/180);gl.uniform1f(o,side*Math.PI/180);gl.uniform2f(m,FOCAL*H/W/2,FOCAL/2);
+  for(const {b,t,mirror}of layers){gl.uniform1f(mir,mirror?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bindTexture(gl.TEXTURE_2D,t);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+    gl.drawArrays(gl.TRIANGLES,0,ROWS*6);}
+}
+let layers,last=0;
+ready.then(l=>{layers=l;window.drawAt=draw;requestAnimationFrame(function loop(t){
+  const dt=Math.min(.1,(t-last)/1000);last=t;const to=target(),ease=1-Math.exp(-dt*(mode==='tilt'?14:9));now=now.map((x,i)=>x+(to[i]-x)*ease);if(!window.hold)draw(...now);requestAnimationFrame(loop);});});
+// THE LID. Only the copy on Fabian's Mac has a program (server.py) that can read it.
+if(location.hostname==='127.0.0.1'&&location.port==='5811'){
+  const feed=new EventSource('lid');
+  feed.onmessage=e=>{
+    if(e.data===''){feed.onerror();return;}
+    const n=Number(e.data);lid=lid===null?n:Math.min(Math.max(lid,n-.6),n+.6); // a little slack, so a 1° flicker at rest doesn't shake the room
+    mode='lid';$('lid').innerHTML='Lid <b>'+n+'°</b>';};
+  feed.onerror=()=>{if(mode==='lid'){mode='mouse';want[0]=0;}lid=null;$('lid').textContent='No lid reading. Use the mouse.';};
+}
+</script></body></html>
