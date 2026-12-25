@@ -6,6 +6,7 @@ page = pathlib.Path(__file__).with_name('index.html').read_text(encoding='utf-8'
 PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
+    'Synth keyboard': ['Vertical keyboard beside', "#noteLabels>i')"],
     'Drum machine': ['id="sampler"', 'id="copyBar"'],
     'Synth controls': ['id="moreSound"', 'Walnut Bass'],
     'Tape Deck': ['id="tape"', 'id="waveform"'],

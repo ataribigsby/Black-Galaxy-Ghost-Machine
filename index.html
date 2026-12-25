@@ -1316,6 +1316,17 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 [data-kind=port] .scratch-knob{width:calc(200*var(--u))!important;grid-template-columns:1fr!important;row-gap:calc(6*var(--u))!important;grid-template-rows:var(--size) auto auto!important;justify-items:center;text-align:center}
 [data-kind=port] .scratch-knob .dial{grid-column:1}[data-kind=port] .scratch-knob>span:not(.dial){margin-top:calc(16*var(--u))}[data-kind=port] .scratch-knob output{grid-row:3}
 @media(prefers-reduced-motion:reduce){.scratch-face{animation:none}}
+/* Vertical keyboard beside the synth grid */
+#noteLabels{--keys:clamp(56px,5.3vw,88px);display:block;position:relative;width:var(--keys);height:100%;cursor:pointer;touch-action:none;border-radius:3px 4px 4px 3px;background:#050807;box-shadow:0 0 0 2px #050807,0 2px 5px 1px #000}
+#noteLabels>i{position:absolute;left:0;box-sizing:border-box;font-style:normal}
+#noteLabels .white{width:100%;border-radius:1px 4px 4px 1px;border:solid #0b0d0b;border-width:.5px 0;background:linear-gradient(90deg,#a99f8a,#ded5c0 26%,#efe8d6 88%,#cfc5af);box-shadow:inset -2px -2px 2px #6b5f4a66,inset 0 1px #fffaf0}
+#noteLabels .black{z-index:1;width:61%;margin-block:1px;height:calc(100%/13 - 2px)!important;border-radius:1px 4px 4px 1px;background:linear-gradient(90deg,#0c0b0a,#24211e 70%,#4a443c 90%,#15120f);box-shadow:1px 2px 3px #000b,inset 0 1px #fff3}
+#noteLabels b{position:absolute;right:7px;bottom:0;top:0;display:flex;align-items:center;font:680 clamp(12px,.95vw,15px)/1 var(--body);color:#3a2f22}
+#noteLabels .white:last-child b{top:auto;height:66.7%}
+#noteLabels .white:is(.lit,.down){background:linear-gradient(90deg,#4d9f92,#8ff0dc 40%,#c8fff1);box-shadow:inset 0 1px #fff,0 0 9px #62f0d47a}
+#noteLabels .black:is(.lit,.down){background:linear-gradient(90deg,#17564b,#3fbfa8 80%,#9df5e3);box-shadow:0 0 9px #62f0d499,inset 0 1px #fff6}
+#noteLabels .white:hover:not(.lit,.down){filter:brightness(1.06)}#noteLabels .black:hover:not(.lit,.down){filter:brightness(1.35)}
+@media(max-width:680px){#noteLabels{--keys:42px}#noteLabels b{right:4px;font-size:12px}}
 </style></head>
 <body data-view="home">
 <main id="app">
@@ -1637,6 +1648,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
   <p>Looking ahead leaves the loop alone. Draw in a later bar to include it, or set the number of bars with <b>Loop</b>. Shorten the loop and later notes stay on the glass for when you extend it again. <b>Clear notes</b> clears all bars and octaves of this pattern.</p>
   <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to edit it, and it stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
+  <p>The keyboard on the left shows each row’s pitch. Press a key to hear it, or slide along the keys. Keys light up as the pattern plays.</p>
   <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
   <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Drag the note up for a stronger strike or down for a softer one. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
@@ -4663,10 +4675,13 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     p.bars=Math.max(p.bars,Math.ceil((c+key.length)/COLS));
   }
   function lightNotes(){
+    const sounding=new Set();
     for(const bar of $('grid').querySelectorAll('.noteBar')){
       const start=Number(bar.dataset.start),row=Number(bar.parentElement.dataset.row);
-      bar.classList.toggle('lit',displayedStep>=start&&displayedStep<start+pattern[row][start].length);
+      const on=displayedStep>=start&&displayedStep<start+pattern[row][start].length;
+      bar.classList.toggle('lit',on);if(on)sounding.add(row);
     }
+    for(const key of $('noteLabels').children)key.classList.toggle('lit',sounding.has(+key.dataset.row));
   }
   function renderRow(r){
     const row=pattern[r],name=pitchName(r),first=columnStart(),last=first+COLS;
@@ -4752,9 +4767,28 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function labelNotes(){
     $('noteLabels').replaceChildren();
     for(let r=rowStart();r<rowStart()+ROWS;r++){
-      const name=pitchName(r),label=document.createElement('span');
-      label.textContent=name;label.className=name.includes('♯')?'':'natural';$('noteLabels').append(label);
+      // A white key reaches halfway under each black neighbour. The grid's edges trim the outer Cs.
+      const i=r-rowStart(),name=pitchName(r),black=name.includes('♯'),key=document.createElement('i');
+      const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<ROWS-1&&pitchName(r+1).includes('♯')?.5:0;
+      key.className=black?'black':'white';key.dataset.row=r;key.title=name;
+      key.style.top=(i-above)/ROWS*100+'%';key.style.height=(1+above+below)/ROWS*100+'%';
+      if(name.startsWith('C')&&!black)key.innerHTML='<b>'+name+'</b>';
+      $('noteLabels').append(key);
     }
+  }
+  // Press a key to hear it, or slide along the keyboard.
+  {
+    const board=$('noteLabels');let held=null,last=null;
+    const press=async e=>{
+      const key=document.elementFromPoint(e.clientX,e.clientY)?.closest('#noteLabels>i');
+      if(!key||key===last)return;
+      last?.classList.remove('down');last=key;key.classList.add('down');
+      try{await ensureAudio();note(+key.dataset.row,ctx.currentTime+.01,.35,M.HIGH,noteDefaults.velocity);}catch(err){status(err.message);}
+    };
+    const lift=()=>{held=null;last?.classList.remove('down');last=null;};
+    board.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();held=e.pointerId;board.setPointerCapture(held);press(e);});
+    board.addEventListener('pointermove',e=>{if(e.pointerId===held)press(e);});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(event,lift);
   }
   function renderBank(){
     $('patternSelect').replaceChildren();
