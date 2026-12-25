@@ -13,6 +13,10 @@ def once(anchor,new):
 once("    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n","    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n    window.GhostVeil?.note(midi,time,gate,velocity);\n")
 once("    node.start(time);\n  }\n  async function previewHit","    node.start(time);\n    window.GhostVeil?.hit(r,velocity,time);\n  }\n  async function previewHit")
 once("    ++startToken;playing=false;clearInterval(timer);queue=[];","    window.GhostVeil?.hush();\n    ++startToken;playing=false;clearInterval(timer);queue=[];")
+# The step-back button is called Studio.
+for old,new in(('aria-label="Zoom out to wide view" title="Zoom out to wide view (Esc)">Wide view</button>','aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button>'),('Select <b>Wide view</b>','Select <b>Studio</b>')):
+    if old not in src: print('Note: did not find',old[-30:])
+    src=src.replace(old,new)
 # Open on the wide Studio view. Stepping through the Sequencer first finishes the normal setup.
 if src.count("\n  go('keys');\n")==1: src=src.replace("\n  go('keys');\n","\n  go('keys');go('home',true);\n")
 else: print('Note: could not find the opening view, so it was left alone.')

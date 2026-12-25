@@ -1303,7 +1303,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
   <div class="cabinet" id="screen" data-mode="pattern">
     <div class="studio face" id="studio" hidden>
       <div class="studio-bar">
-        <div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Zoom out to wide view" title="Zoom out to wide view (Esc)">Wide view</button><h1>Sequencer <small>BG–16</small></h1></div>
+        <div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Sequencer <small>BG–16</small></h1></div>
         <div class="tabs" role="tablist" aria-label="Compose">
           <button id="patternMode" role="tab" aria-selected="true" aria-controls="patternPanel">Pattern</button>
           <button id="songMode" role="tab" aria-selected="false" aria-controls="songPanel" tabindex="-1">Song</button>
@@ -1477,7 +1477,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       </div>
     </div>
     <section class="lab face" id="labPanel" aria-label="Effects Lab" hidden>
-      <header class="lab-head"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Zoom out to wide view" title="Zoom out to wide view (Esc)">Wide view</button><h1>Effects Lab <small>Patch bay</small></h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
+      <header class="lab-head"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Effects Lab <small>Patch bay</small></h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
       <div class="lab-tools">
         <button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button>
         <label class="lab-source">Source<select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
@@ -1488,7 +1488,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
       <div id="labModules"></div><details class="patch-list"><summary>All cables</summary><p id="labPath"></p><div id="cableList"></div></details><p id="labEngine"></p>
     </section>
     <section id="tape" class="face" aria-label="Tape Deck" hidden>
-      <header class="tape-top"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Zoom out to wide view" title="Zoom out to wide view (Esc)">Wide view</button><h1>Tape Deck <small>Reel to reel</small></h1></div><div class="maker">Orpheus <b>RT–7</b></div></header>
+      <header class="tape-top"><div class="heading-unit"><button type="button" class="wide-button" data-target="home" data-icon="wide" aria-label="Back to the Studio" title="Back to the Studio (Esc)">Studio</button><h1>Tape Deck <small>Reel to reel</small></h1></div><div class="maker">Orpheus <b>RT–7</b></div></header>
       <div class="tape-body">
         <div class="reel-block" aria-hidden="true">
           <svg viewBox="0 0 600 402" class="tape-path"><path d="M68 183 L105 343 Q106 354 118 354 H482 Q494 354 495 343 L538 183" fill="none" stroke="#210f08" stroke-width="7"/></svg>
@@ -1588,7 +1588,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
-  <p>Press <b>Play</b> to hear Night Transmission. Choose a machine in the room to get closer. The sound keeps going. Select <b>Wide view</b> beside the machine’s name or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
+  <p>Press <b>Play</b> to hear Night Transmission. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> beside the machine’s name or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
