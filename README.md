@@ -8,6 +8,16 @@ Open `index.html` in a current browser, or serve the folder on localhost. For ex
 
 Select **Drums** in the sequencer. Click a triangle to listen to a sound, click its name to replace it, or choose **Original** to restore that row from Dust ’79. Tap a step to add a hit and drag up or down to change its velocity. **Play** runs both instruments. **Mute** follows the selected instrument and remembers its setting. The question mark opens the field guide.
 
+## Repeat a drum bar
+
+Kick sits at the bottom, with Snare directly above it. In **Drums**, the lights under the numbered keys show which bars contain hits. Switch to **Synth** to see where the synth plays.
+
+1. View the bar you want to repeat and press **Copy bar** below the drum grid. The amber window shows the copied bar number.
+2. Choose a destination with a numbered key or the step arrows. Press **Paste bar**. The selected bar gets all 16 steps across all 13 rows, including rests and velocities.
+3. Choose more bars and press **Paste bar** again. The copy stays available across patterns until you copy another bar or reload the studio.
+
+Each paste replaces the drums in the visible bar and leaves synth notes and kit settings alone. Pasting a beat beyond the loop extends it. Pasting an empty bar clears those 16 steps. **Undo** restores the last edit. The **Copy** button beside **New** still duplicates the whole pattern.
+
 ## Keep a kit or share it
 
 | Action | What it keeps |

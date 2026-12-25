@@ -834,8 +834,30 @@ body.backstep #screen{pointer-events:none}
 #beatGrid .cell.playhead[aria-pressed=true]:before{background:#c8fff0;opacity:1;box-shadow:0 0 12px #86fce0}
 #beatSteps{grid-column:2;text-align:center;color:#e6ba8b;font-size:clamp(12px,.95vw,16px);font-weight:600;align-items:center}
 #beatSteps span.current{color:#c9fff5}
-#beatStrip{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:center;column-gap:clamp(12px,1.7vw,30px);margin-top:11px;padding-inline:2px}
+#beatStrip{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(9px,1.2vw,22px);margin-top:11px;padding-inline:2px}
 #beatStrip button{min-width:42px;height:39px;padding:4px 9px}
+#barKeys{
+  display:flex;align-items:center;gap:3px;padding:3px;border-radius:6px;
+  background:#12110f;box-shadow:inset 0 2px 3px #060504,0 1px 1px #fff4
+}
+#beatStrip #barKeys button{min-height:34px;height:34px;font-size:clamp(13px,1.04vw,16px);padding-inline:10px}
+#barMemory{
+  min-width:2.25em;text-align:center;font:600 16px/34px var(--body);font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;color:#ffb463;text-shadow:0 0 8px #ff89236b;border-radius:3px;
+  background:linear-gradient(145deg,#33271c,#1c1711);box-shadow:inset 0 2px 4px #060403
+}
+#barKeys #pasteBar:enabled{
+  color:#2c190b;background:linear-gradient(#ffcf95,#f59b54 78%,#db7e36);
+  text-shadow:0 1px #ffebc494;box-shadow:inset 0 1px 1px #ffefd4,0 0 7px #f7883459
+}
+#barKeys button:enabled:active{transform:translateY(1px);filter:brightness(.9)}
+@media(min-width:931px) and (max-width:1130px),(min-width:681px) and (max-width:760px){
+  #beatStrip{column-gap:8px}
+  #beatStrip #barKeys button{padding-inline:6px;font-size:12px}
+  #barMemory{font-size:14px;min-width:2em}
+  #beatStrip .noteFader label{letter-spacing:.04em;font-size:10px}
+  #beatStrip .noteFader output{min-width:2.7em;font-size:12px;padding-inline:3px}
+}
 #drumFace .caption{font-size:clamp(12px,1vw,15px)}
 #hitCount{white-space:nowrap}
 #sampler{display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.05vw,18px)}
@@ -892,7 +914,10 @@ body.backstep #screen{pointer-events:none}
  #kitNames .loadName:before{width:4px;height:4px}
  #beatSteps{font-size:10px}
  #beatSteps.threeDigits{font-size:8px;letter-spacing:-.03em}
- #beatStrip{gap:8px;margin-top:7px;padding:0}
+ #beatStrip{grid-template-columns:auto 1fr 1fr auto;gap:6px 8px;margin-top:7px;padding:0}
+ #barKeys{grid-column:1/-1;margin-bottom:5px}
+ #beatStrip #barKeys button{flex:1;height:37px;font-size:14px}
+ #barMemory{min-width:3em}
  #beatStrip button{min-width:35px;padding:3px}
  #beatStrip .noteFader{grid-template-columns:1fr;gap:0;justify-items:center}
  #beatStrip .noteFader output{width:100%;margin-top:2px}
@@ -1166,7 +1191,7 @@ body.backstep #screen{pointer-events:none}
             <select aria-label="Choose a pattern" id="patternSelect"></select>
             <button id="rename" data-icon="edit" aria-label="Rename pattern" title="Rename pattern"></button>
             <input aria-label="Pattern name" id="patternName" maxlength="40" hidden>
-            <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
+            <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern" title="Copy the whole pattern, including synth and drums">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
             <label>Loop<select id="barCount" aria-label="Pattern loop length" title="Set the number of bars to play. Each bar is 16 steps."></select></label>
           </div>
           <div id="navigator" aria-label="Grid view" role="group">
@@ -1224,8 +1249,13 @@ body.backstep #screen{pointer-events:none}
                 <input id="drumVolume" type="range" min="0" max="100" value="80">
               </div>
               <button id="clearRow" type="button" data-icon="trash" title="Clear this drum row in the current pattern" aria-label="Clear selected drum row"></button>
+              <div id="barKeys" role="group" aria-label="Drum bar">
+                <button type="button" id="copyBar">Copy bar</button>
+                <span id="barMemory" title="Copied drum bar" role="img" aria-label="No drum bar copied">– –</span>
+                <button type="button" id="pasteBar" disabled>Paste bar</button>
+              </div>
             </div>
-            <p class="caption"><span id="hitHint">Choose a drum name to load a sound.</span><span id="hitCount"></span></p>
+            <p class="caption"><span id="hitHint" role="status" aria-atomic="true">Choose a drum name to load a sound.</span><span id="hitCount"></span></p>
           </div>
 
         </section>
@@ -1382,7 +1412,9 @@ body.backstep #screen{pointer-events:none}
   <p>Use <b>Save kit</b> to name the current sounds. Pick <b>Dust ’79</b> or a saved name from the Kit menu above the drum rows. Kits remember empty slots and each drum’s Level, Tune and Pan. The pattern, Drum mix, mutes and cables stay put. A lit Save kit key means you have unsaved changes.</p>
   <p>Save under a different name to keep a variation. To replace a saved kit, use the same name and confirm. Remove saved kit leaves the sounds in your current project. Your library lives in this browser. Use <b>Save</b> in the main toolbar for a complete project.</p>
   <p>Tap a step to add or remove a hit. Drag to paint, or drag a lit step up and down to change its velocity. Shift and drag erases. Arrow keys move, Space toggles, and Shift with up or down adjusts a hit. The hats cut one another off.</p>
-  <p>Every pattern has its own hits. Both instruments share the loop length and the kit follows you between patterns. Copy duplicates both grids. Clear hits leaves your synth notes and samples alone. Save includes copies of your sound files.</p>
+  <p>Kick is at the bottom, just below Snare. The lights below the bar numbers follow the selected instrument. Switch to Drums to see where you already have hits.</p>
+  <p>Press <b>Copy bar</b> to take all 16 steps of the drum bar on the screen, including rests and velocities. Its number stays lit between the keys. Choose another bar with the numbered keys or step arrows and press <b>Paste bar</b>. Repeat for as many bars as you like, even in another pattern. Each paste replaces just that bar’s drums. Pasting an empty bar clears them. <b>Undo</b> restores the last edit.</p>
+  <p>Every pattern has its own hits. Both instruments share the loop length and the kit follows you between patterns. The <b>Copy</b> key beside New duplicates both grids. Clear hits leaves your synth notes and samples alone. Save includes copies of your sound files.</p>
   <h3>Kit files</h3>
   <p>On the Drums panel, choose <b>Export kit</b> to download the current sounds as one <b>.s79kit</b> file. It includes the original sample files and names, empty slots and each row’s level, tuning and pan. You can export unsaved edits too. Check the samples before sharing.</p>
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
@@ -1750,12 +1782,30 @@ body.backstep #screen{pointer-events:none}
     return grid.reduce((sum,row)=>sum+Object.keys(row).length,0);
   }
   const span=p=>(p?.bars||1)*COLS;
-  function barMap(p){
+  function copyDrumBar(p){
+    const first=p.page*COLS;
+    const rows=p.hits.map(row=>Array.from({length:COLS},(_,i)=>row[first+i]||0));
+    return {page:p.page,rows,empty:!rows.some(row=>row.some(Boolean))};
+  }
+  function pasteDrumBar(p,clip,beforeEdit){
+    if(!clip)return false;
+    const first=p.page*COLS,extend=!clip.empty&&p.page>=p.bars;
+    const changed=clip.rows.some((row,r)=>row.some((v,i)=>v!==(p.hits[r][first+i]||0)));
+    if(!changed&&!extend)return false;
+    beforeEdit();
+    clip.rows.forEach((row,r)=>row.forEach((v,i)=>{
+      if(v)p.hits[r][first+i]=v;
+      else delete p.hits[r][first+i];
+    }));
+    if(extend)p.bars=p.page+1;
+    return true;
+  }
+  function barMap(p,instrument){
     const active=Array(PAGES).fill(0);
-    eachNote(p.grid,(key,r,c)=>{
+    if(instrument!=='drums')eachNote(p.grid,(key,r,c)=>{
       for(let page=Math.floor(c/COLS);page<Math.ceil((c+key.length)/COLS);page++)active[page]++;
     });
-    if(p.hits)eachNote(p.hits,(_,r,c)=>active[Math.floor(c/COLS)]++);
+    if(instrument!=='synth'&&p.hits)eachNote(p.hits,(_,r,c)=>active[Math.floor(c/COLS)]++);
     return active;
   }
   function gate(length,step,bpm,swing){
@@ -1816,7 +1866,7 @@ body.backstep #screen{pointer-events:none}
     if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
     return {step:0,bar:0,done:!loop};
   }
-  const api={drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,moveBar,advance};
+  const api={drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,moveBar,advance};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
 })(typeof window==='undefined'?globalThis:window);
 
@@ -3043,22 +3093,24 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   }
   function remember(){undoProject=undoState();$('undo').disabled=false;}
   let chosen=null;
+  let drumClip=null;
   const drumLabels=[],pads=[],drumSteps=[],padGrid=$('beatGrid');
   const rowHits=r=>currentPattern().hits[r];
   const selectedVelocity=()=>selectedHit&&selectedHit.owner===currentPattern()?rowHits(activeDrum)[selectedHit.step]||mixer.velocity:mixer.velocity;
-  for(const [r,name] of M.drumNames.entries()){
+  // Build from the top down. Sound IDs and saved hits still count up from Kick.
+  for(const [r,name] of [...M.drumNames.entries()].reverse()){
     const line=document.createElement('div'),slot=document.createElement('button'),listen=document.createElement('button');
     slot.textContent=name;slot.className='loadName';slot.setAttribute('aria-label','Load '+name+' sample');
     slot.onclick=()=>loadDrum(r);
     listen.className='rowMonitor';listen.setAttribute('aria-label','Select and audition '+name);
     listen.title='Select and audition '+name;
     listen.onclick=()=>{selectDrum(r);if(kit[r])previewHit(r);};
-    line.append(slot,listen);$('kitNames').append(line);drumLabels.push(line);
+    line.append(slot,listen);$('kitNames').append(line);drumLabels[r]=line;
     for(let c=0;c<COLS;c++){
       const b=document.createElement('button');
       b.className='cell beat'+(Math.floor(c/4)%2?' alt':'');
       b.dataset.drum=r;b.dataset.offset=c;b.tabIndex=!r&&!c?0:-1;
-      padGrid.append(b);pads.push(b);
+      padGrid.append(b);pads[r*COLS+c]=b;
     }
   }
   for(let c=0;c<COLS;c++){
@@ -3124,7 +3176,19 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     $('hitCount').textContent=n+(n===1?' hit':' hits');
     $('clearRow').disabled=!Object.keys(rowHits(activeDrum)).length;
     $('clearRow').title='Clear all '+M.drumNames[activeDrum]+' hits in this pattern';
-    $('hitHint').textContent=p.page>=p.bars?'Draw here to extend the loop to '+barText(p.page+1)+'.':
+    const bar=p.page+1;
+    $('copyBar').title='Copy all drum rows in bar '+bar+' (steps '+rangeText(p.page)+')';
+    $('pasteBar').disabled=!drumClip;
+    $('pasteBar').title=!drumClip?'Copy a drum bar first':drumClip.empty?
+      'Clear drum hits in bar '+bar+' with the copied empty bar':
+      'Replace the drums in bar '+bar+' with the hits and velocities from bar '+(drumClip.page+1);
+    if(drumClip){
+      $('hitHint').textContent=drumClip.empty?'Empty bar copied. Paste clears the drums in bar '+bar+'.':
+        p.page>=p.bars?'Paste drums to extend the loop to '+barText(bar)+'.':
+        'Paste replaces only the drums in bar '+bar+'.';
+      return;
+    }
+    $('hitHint').textContent=p.page>=p.bars?'Draw here to extend the loop to '+barText(bar)+'.':
       !kit[activeDrum]?'Click '+M.drumNames[activeDrum]+' to load a sample. Empty rows stay silent.':
       'Tap to add or erase. Drag a hit up or down for velocity.';
   }
@@ -3175,7 +3239,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   function flipPanel(drums){
     if(drums===drumPanel)return;
     endPaint();endBeat();finishFader();
-    drumPanel=drums;refreshSwitch();updateMode();refreshSampler();
+    drumPanel=drums;refreshSwitch();updateMode();refreshSampler();showRanges();
     if(!reduced.matches){
       const turn=drums?1:-1;
       for(const el of [$(drums?'drumFace':'synthFace'),$(drums?'sampler':'synthSound')]){
@@ -3265,7 +3329,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     if(e.shiftKey&&dr&&v){remember();selectDrum(r,c);changeVelocity(v-dr);persist();return;}
     const next=Math.max(0,Math.min(M.STEPS-1,c+dc));
     if(Math.floor(next/COLS)!==currentPattern().page)moveWindow(octave,Math.floor(next/COLS));
-    beatFocus(pads[Math.max(0,Math.min(ROWS-1,r+dr))*COLS+next%COLS]);
+    beatFocus(pads[Math.max(0,Math.min(ROWS-1,r-dr))*COLS+next%COLS]);
   };
   for(const id of ['hitForce','drumVolume']){
     const f=$(id);
@@ -3277,6 +3341,27 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     };
     f.onchange=f.onblur=()=>{drumFader=false;};
   }
+  $('copyBar').onclick=()=>{
+    endBeat();
+    drumClip=M.copyDrumBar(currentPattern());
+    $('barMemory').textContent=stepNumber(drumClip.page+1);
+    $('barMemory').setAttribute('aria-label','Copied drum bar '+(drumClip.page+1));
+    updateHitStrip();
+    if(!drumClip.empty)$('hitHint').textContent='Bar '+(drumClip.page+1)+' copied. Choose another bar, then press Paste bar.';
+  };
+  $('pasteBar').onclick=()=>{
+    if(!drumClip)return;
+    endBeat();
+    const p=currentPattern(),bar=p.page+1;
+    if(!M.pasteDrumBar(p,drumClip,remember)){
+      $('hitHint').textContent='Bar '+bar+' already matches the copied drums.';
+      return;
+    }
+    selectedHit=null;
+    renderHits();showRanges();persist();
+    $('hitHint').textContent=drumClip.empty?'Drums cleared in bar '+bar+'. Undo restores them.':
+      'Drums pasted in bar '+bar+'. Choose another bar to repeat.';
+  };
   $('clearRow').onclick=()=>{
     remember();currentPattern().hits[activeDrum]={};selectedHit=null;stopHits(activeDrum);
     renderHits();showRanges();persist();
@@ -3311,9 +3396,9 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     $('stepRange').value=rangeText(page);
     $('barCount').value=p.bars;
     $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Space selects or adds. Shift and arrows adjust length and velocity. Delete erases.');
-    const notes=M.barMap(p);
+    const notes=M.barMap(p,drumPanel?'drums':'synth');
     barButtons.forEach((b,i)=>{
-      const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?', contains notes':'');
+      const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
       b.setAttribute('aria-label',label);b.title=label;
       b.setAttribute('aria-pressed',String(i===page));
       b.classList.toggle('included',i<p.bars);
@@ -3545,7 +3630,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     M.eachNote(p.hits,(v,r,c)=>{
       if(c>=n)return;
       const hit=document.createElementNS(ns,'rect');
-      hit.setAttribute('x',c*dx);hit.setAttribute('y',52+r%3*1.7);
+      hit.setAttribute('x',c*dx);hit.setAttribute('y',52+(M.drumNames.length-1-r)*4/(M.drumNames.length-1));
       hit.setAttribute('width',Math.max(1,dx*.72));hit.setAttribute('height',2);
       hit.setAttribute('fill','#ffad60');hit.setAttribute('opacity',.4+.6*v/127);svg.append(hit);
     });

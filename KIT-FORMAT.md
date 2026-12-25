@@ -17,7 +17,7 @@ A `.s79kit` is a single binary file. It stores the original, unmodified sample b
 * `slots` contains 13 objects, even when a sound is absent. Each stores `level` from 0 to 1, `tune` as an integer between −24 and 24 semitones, and `pan` from −1 to 1.
 * `controls` contains `drumLevel` from 0 to 1, the Boolean `drumMute` and the integer draw `velocity` from 1 to 127. The listener can keep their own controls on import.
 
-The row order is kick, snare, closed hat, half hat, open hat, crash, ride, bell, high tom, mid tom, low tom, auxiliary 1 and auxiliary 2. Dust ’79 puts a clap and a rim click in the auxiliary rows.
+The file lists the rows from the bottom of the drum grid to the top. The row order is kick, snare, closed hat, half hat, open hat, crash, ride, bell, high tom, mid tom, low tom, auxiliary 1 and auxiliary 2. Dust ’79 puts a clap and a rim click in the auxiliary rows.
 
 A reader checks the version, byte counts, directory and sample digests, valid control ranges and audio decoding before adding the kit to the library. Digests help detect accidental damage. They do not establish who created a kit.
 
