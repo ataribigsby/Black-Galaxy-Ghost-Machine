@@ -13,6 +13,9 @@ def once(anchor,new):
 once("    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n","    amp.connect(input);voices.add(voice);updateLayers(voice,true);\n    window.GhostVeil?.note(midi,time,gate,velocity);\n")
 once("    node.start(time);\n  }\n  async function previewHit","    node.start(time);\n    window.GhostVeil?.hit(r,velocity,time);\n  }\n  async function previewHit")
 once("    ++startToken;playing=false;clearInterval(timer);queue=[];","    window.GhostVeil?.hush();\n    ++startToken;playing=false;clearInterval(timer);queue=[];")
+# Open on the wide Studio view. Stepping through the Sequencer first finishes the normal setup.
+if src.count("\n  go('keys');\n")==1: src=src.replace("\n  go('keys');\n","\n  go('keys');go('home',true);\n")
+else: print('Note: could not find the opening view, so it was left alone.')
 once("\n  requestAnimationFrame(animate);\n","""
   // The Ghost Veil only reads these. It has no way to change them.
   window.GhostVeil?.attach({get ctx(){return ctx;},get meters(){return meters;},get settings(){return settings;},get mixer(){return mixer;},

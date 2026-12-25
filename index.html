@@ -5528,7 +5528,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
   }catch{status('Last session unavailable. Open a saved project to restore it.');}
   if(typeof startupKit?.kitRef?.name==='string')kitRef=startupKit.kitRef;
   kitRestore=restoreKit(startupKit?.kitKeys,startupKit?.kitInitialized===true);
-  go('keys');
+  go('keys');go('home',true);
   // The Ghost Veil only reads these. It has no way to change them.
   window.GhostVeil?.attach({get ctx(){return ctx;},get meters(){return meters;},get settings(){return settings;},get mixer(){return mixer;},
     get playing(){return playing;},get step(){return displayedStep;},get bpm(){return bpm;},get passSteps(){return passSteps;},lab,model:window.GhostLabModel});
