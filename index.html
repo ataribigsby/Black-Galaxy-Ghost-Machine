@@ -2359,7 +2359,7 @@ body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
     params:[['slice','Slice',20,250,1,80,'ms'],['repeats','Repeats',2,16,1,4,'×'],['chance','Chance',0,1,.01,.65,'%'],['reverse','Reverse',0,1,1,0,'bool'],['mix','Mix',0,1,.01,.7,'%']],
     create:(audio,params)=>audio.dsp('glitch',params)});
 
-  register({type:'scratch',name:'Scratch Your Name',tag:'Draw your own echoes',color:'#f3d3a0',screen:true,card:['mix'],
+  register({type:'scratch',name:'Scratch Your Name',short:'Scratch',tag:'Draw your own echoes',color:'#f3d3a0',screen:true,card:['mix'],
     params:[['length','Length',.25,8,.05,2,'s'],['grain','Grain',10,400,5,90,'ms'],['colour','Colour',-1,1,.02,0,'octave'],['tail','Tail',0,1,.01,.35,'%'],
       ['low','Low',-12,12,.5,0,'dB'],['mid','Mid',-12,12,.5,0,'dB'],['high','High',-12,12,.5,0,'dB'],['mix','Mix',0,1,.01,.5,'%'],['flow','New line',0,1,1,0,'bool']],
     // The drawing: a list of lines, each a list of [time, loudness] points from 0 to 1.
@@ -3058,7 +3058,7 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
         card.dataset.type=type;
         header.dataset.maker=({drive:'Vulcan  •  OD–3',crusher:'Hexa  /  08',lofi:'Lark Audio',tape:'Meridian  •  T4',glitch:'Parallax  //  μ5',scratch:'Séance  ·  No. 9'})[type]||'Auxiliary';
         const jacks=document.createElement('div');jacks.className='module-jacks';jacks.append(this.makeJack(id,'input'),this.makeJack(id,'output'));const port=document.createElement('div'),name=document.createElement('strong');
-        port.className='station';port.dataset.module=id;port.style.setProperty('--module-color',def.color);name.textContent=label(id);port.append(name,jacks);bay.insertBefore(port,bay.lastElementChild);card.append(header);
+        port.className='station';port.dataset.module=id;port.style.setProperty('--module-color',def.color);name.textContent=def.short?label(id).replace(def.name,def.short):label(id);port.append(name,jacks);bay.insertBefore(port,bay.lastElementChild);card.append(header);
         const controls=document.createElement('div');controls.className='lab-sliders';
         const pair=document.createElement('div'),caption=document.createElement('span');
         pair.className='plug-pair';pair.setAttribute('role','group');pair.setAttribute('aria-label','Plug in to '+label(id));
