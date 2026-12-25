@@ -40,6 +40,10 @@ Kick sits at the bottom, with Snare directly above it. In **Drums**, the lights 
 
 Each paste replaces the drums in the visible bar and leaves synth notes and kit settings alone. Pasting a beat beyond the loop extends it. Pasting an empty bar clears those 16 steps. **Undo** restores the last edit. The **Copy** button beside **New** still duplicates the whole pattern.
 
+## Choose an instrument
+
+Each pattern chooses its own synth. The nameplate beside the notes shows which one. Click its picture to open the synth and turn its knobs, or the arrow to pick another, make a new one, or copy it. Patterns on different synths play together without interfering. Patterns that share a synth share its knobs. A project holds up to eight.
+
 ## Build a song
 
 Name your patterns, then press **Song**. Every pattern has its own row, with bars running left to right. Click a bar to place a pattern, or drag to paint. Blocks in the same column play together. Click a block to remove it, drag it to move it, or drag its right edge to cut it short or let it repeat. Click a bar number to play from there. The space bar plays and stops from anywhere.

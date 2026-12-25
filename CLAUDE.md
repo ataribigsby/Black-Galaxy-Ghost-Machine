@@ -20,6 +20,7 @@ If you are given a zip or a full `index.html` made elsewhere, it will lack newer
 
 ## Adding a new part
 - Keep it in its own clearly named block, and let old saved projects open without it.
+- Each pattern names its instrument in `pattern.synth`; the project lists them in `instruments`. A new kind of instrument goes in the `INSTRUMENTS` table (`build`, `update`, `play`, `dispose`), and `normalize` must accept its `type`. `settings` always means the open pattern's instrument.
 - An effect goes in through `register({type:...})` and then appears in the Lab by itself.
 - Give the holograms something to react to where it makes sense. `window.GhostVeil` listens to notes and hits.
 - Anything needing Python on Fabian's Mac cannot run on the public page. Keep it in its own project, and make the page work without it.
