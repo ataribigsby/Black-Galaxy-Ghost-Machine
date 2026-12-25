@@ -20,6 +20,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
+    'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     'Opens on the Studio': ["go('keys');go('home',true);"],
