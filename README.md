@@ -8,6 +8,28 @@ Open `index.html` in a current browser, or serve the folder on localhost. For ex
 
 Select **Drums** in the sequencer. Click a triangle to listen to a sound, click its name to replace it, or choose **Original** to restore that row from Dust ’79. Tap a step to add a hit and drag up or down to change its velocity. **Play** runs both instruments. **Mute** follows the selected instrument and remembers its setting. The question mark opens the field guide.
 
+## Repeat a synth bar
+
+In **Synth**, press **Copy bar**, choose a destination with the numbered keys or the step arrows, then press **Paste bar**. The amber number between the buttons shows which bar you copied. You can paste again in another bar or pattern. Synth and Drums each keep their own copy until you replace it or reload.
+
+The copy includes all note starts in the displayed 16 steps, from C1 to C7. Each note keeps its pitch, length and velocity. A held note belongs to the bar where it starts, even when its tail extends into the next bar. Paste replaces note starts across all octaves in the selected bar and leaves the drums alone. Pasting an empty bar clears those starts.
+
+Pasting beyond the loop extends it. If a note would overlap another strike of the same pitch or run past step 128, choose **Fit and paste** to shorten only the conflicting notes, or **Cancel** to leave the pattern alone. The copy retains the full lengths. **Undo** restores the last edit.
+
+## Shape the synth
+
+Choose a preset in the green window above Oscillator A. Try **Walnut Bass** for low end, **String Room** for a slow swell, or **Moon Relay** for movement. **Studio ’79** restores the original tone. Changing presets leaves notes, drum sounds, swing, routing and mix levels alone.
+
+Press **Synth controls** to shape the sound as the sequencer runs. With playback stopped, **Audition** plays one note. Press **Grid** or **Song** to get back.
+
+- Choose a waveform for Oscillator B, blend it with A, tune it in semitones and cents, or add **Sub** for a sine wave an octave down.
+- Set attack, decay, sustain and release while watching the green envelope display.
+- Choose low pass, band pass or high pass. Use **Brightness** for the filter frequency and **Resonance** for emphasis.
+- Set the LFO shape and rate. Raise **Vibrato**, **Sweep** or **Tremolo** to vary pitch, filter frequency or volume.
+- Use **Synth mix** to balance the synth against the drums.
+
+Drag a knob up or down, hold Shift for fine adjustment and double-click to reset it. The green window reads **Custom** when you edit a sound. **Save** in the main toolbar keeps your sound with the project.
+
 ## Repeat a drum bar
 
 Kick sits at the bottom, with Snare directly above it. In **Drums**, the lights under the numbered keys show which bars contain hits. Switch to **Synth** to see where the synth plays.
