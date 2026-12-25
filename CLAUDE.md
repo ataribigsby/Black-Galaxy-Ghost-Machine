@@ -1,0 +1,28 @@
+# Working on Black Galaxy Ghost Machine
+
+Several chats work on this studio at once. **GitHub's `main` branch is the master copy.** A copy in a chat, a zip or a downloads folder is out of date as soon as another chat uploads. Every push to `main` goes live on the public page about a minute later.
+
+## Every upload, in this order
+1. `git pull` first, even if you pulled earlier in the same chat.
+2. Add your part to that fresh `index.html`. Never replace the whole file with a copy from somewhere else.
+3. Run `python3 check.py`. If it reports anything missing, stop and fix it.
+4. Open the page and test it: your part, Play, the holograms, and saving then reopening a project.
+5. Commit and push. If the push is refused, another chat got there first: go back to step 1. Never force push.
+6. Check that the live page matches: https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/
+
+If you are given a zip or a full `index.html` made elsewhere, it will lack newer parts. Find what changed between it and the commit it was made from, and add only those changes.
+
+## Where things are
+- `index.html` is the whole app, and the only file the public page needs.
+- `ghost-veil/` is the source of the hologram layer. `veil.js` and `veil.css` are copied inside `index.html`, so change both places. `attach.py` adds the layer to a page that has none.
+- `check.py` lists the finished parts. Add a line for each new part.
+
+## Adding a new part
+- Keep it in its own clearly named block, and let old saved projects open without it.
+- An effect goes in through `register({type:...})` and then appears in the Lab by itself.
+- Give the holograms something to react to where it makes sense. `window.GhostVeil` listens to notes and hits.
+- Anything needing Python on Fabian's Mac cannot run on the public page. Keep it in its own project, and make the page work without it.
+- This repository is public. No keys, personal files, or audio that belongs to someone else.
+
+## Fabian's taste
+Large, readable type and no typewriter fonts. The Studio view stays uncluttered. New objects match the 1979 walnut and brushed metal room. Explain things in plain language, one question at a time.

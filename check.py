@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""Run before every upload:  python3 check.py
+Confirms that every finished part of the studio is still inside index.html."""
+import pathlib, sys
+page = pathlib.Path(__file__).with_name('index.html').read_text(encoding='utf-8')
+PARTS = {  # part: text that must be on the page. Add a line for each new part.
+    'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
+    'Drum machine': ['id="sampler"', 'id="copyBar"'],
+    'Synth controls': ['id="moreSound"', 'Walnut Bass'],
+    'Tape Deck': ['id="tape"', 'id="waveform"'],
+    'Effects Lab': ['id="labPanel"', "type:'tape'", "type:'glitch'"],
+    'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
+    'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
+    'Opens on the Studio': ["go('keys');go('home',true);"],
+}
+missing = [name for name, marks in PARTS.items() if any(m not in page for m in marks)]
+if 'class="wide-button"' in page: missing.append('Clean studio (the Wide view buttons are back)')
+for name in PARTS: print('MISSING' if name in missing else 'ok     ', name)
+if missing: sys.exit('\nDo not upload. Lost or changed: ' + ', '.join(missing))
+print('\nEverything is here:', round(len(page) / 1e6, 1), 'MB')

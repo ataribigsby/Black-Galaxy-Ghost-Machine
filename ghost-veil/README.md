@@ -1,7 +1,7 @@
 # Ghost Veil
 The hologram layer for Studio 79. It listens to the studio and never changes sounds, patterns or saved projects.
 
-Attach it to a new Studio 79 version:
+Attach it to a Studio 79 page that has no holograms yet:
 
     python3 attach.py index.html index-with-ghosts.html
 
