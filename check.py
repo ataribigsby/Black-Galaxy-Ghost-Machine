@@ -16,6 +16,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Effects Lab': ['id="labPanel"', "type:'tape'", "type:'glitch'"],
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
+    'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }
 missing = [name for name, marks in PARTS.items() if any(m not in page for m in marks)]

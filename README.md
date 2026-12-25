@@ -48,6 +48,18 @@ Name your patterns, then press **Song**. Every pattern has its own row, with bar
 
 Press **Play** in the Studio view. The Ghost Veil fills the room with holograms that answer the music. Press the small crescent moon at the top right to see all 15, learn what calls each one, set their strength or turn them off. They never change your sounds or saved projects. The source is in [ghost-veil](ghost-veil/README.md).
 
+## Sample from the television
+
+Click the television or the boombox on top of the sequencer and both come forward.
+
+1. Paste a YouTube link and press **Watch**.
+2. Press **Set start** and **Set end** as it plays. **Hear it** plays just that part.
+3. Press **Send to boombox**. The browser asks to share this tab. Allow it with tab audio on. The part plays through once while the boombox tapes it, with a little extra at each end. Nothing is uploaded.
+4. Drag across the boombox’s window to choose a part, then **Trim**. **Normalize** makes it as loud as it can go without distorting. **Undo edit** steps back.
+5. **Save** downloads a WAV. **Send to Drums** puts the clip on a drum, and **Undo** in the main toolbar brings the old sound back.
+
+Taping needs Chrome or Edge on a computer. In any other browser, press **Load a sound** to put an audio file on the boombox. Tape and share only material you have permission to use. The source is in [haunted-pair](haunted-pair/README.md).
+
 ## Keep a kit or share it
 
 | Action | What it keeps |

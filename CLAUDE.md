@@ -15,6 +15,7 @@ If you are given a zip or a full `index.html` made elsewhere, it will lack newer
 ## Where things are
 - `index.html` is the whole app, and the only file the public page needs.
 - `ghost-veil/` is the source of the hologram layer. `veil.js` and `veil.css` are copied inside `index.html`, so change both places. `attach.py` adds the layer to a page that has none.
+- `haunted-pair/` is the source of the TV and boombox. `pair.js` and `pair.css` are copied inside `index.html`, so change both places. `attach.py` adds the pair to a page that has none.
 - `check.py` lists the finished parts. Add a line for each new part.
 
 ## Adding a new part

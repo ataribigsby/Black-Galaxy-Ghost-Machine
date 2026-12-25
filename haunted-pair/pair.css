@@ -1,0 +1,61 @@
+
+/* HAUNTED PAIR: the Ghostvision television and the Black Galaxy boombox */
+#hauntPair{position:absolute;pointer-events:none}
+#hauntPair img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 7px #35f5d233);transition:filter .3s}
+#scene:has(#hauntHit:is(:hover,:focus-visible)) #hauntPair img{filter:drop-shadow(0 0 5px #7dffe8b0) drop-shadow(0 0 20px #22e3c094)}
+#hauntHits{position:absolute;pointer-events:none;z-index:2}
+#hauntHits #hauntHit{position:absolute;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;border-radius:18px;cursor:pointer;filter:none!important}
+#hauntHits #hauntHit:active{translate:0}
+.haunt-tube{position:absolute;pointer-events:none;border-radius:16%/18%;mix-blend-mode:screen;background:radial-gradient(closest-side,#30ffd82e,#0fbf9d14 60%,transparent);animation:hauntFlicker 5.3s steps(1) infinite}
+@keyframes hauntFlicker{0%,100%{opacity:.35}7%{opacity:.8}9%{opacity:.2}12%{opacity:.6}38%{opacity:.4}61%{opacity:.75}63%{opacity:.3}84%{opacity:.55}}
+body:not([data-view=home]) :is(#hauntHits,#leanIn),#scene.codex #hauntHits{display:none}
+body.haunt-open[data-view=home] .photo{transform:scale(1.6);opacity:.34;filter:blur(6px);transform-origin:var(--haunt,54% 38%)}
+body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
+#leanIn{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+#leanIn[hidden],#leanIn [hidden]{display:none!important}
+#leanIn .stand{position:absolute;left:0;width:100%}
+#leanIn .stand.stack{overflow:hidden auto;pointer-events:auto;overscroll-behavior:contain}
+#leanIn .face-on{position:absolute;transform-origin:50% 72%}
+#leanIn .face-on>img{width:100%;height:100%;display:block}
+#leanIn .haunt-back{position:absolute;left:clamp(12px,2.4vw,40px);pointer-events:auto;z-index:3}
+#leanIn :is(.haunt-back,.shelf button){height:48px;padding:0 18px;font-size:17px;font-weight:600;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff3e0;background:linear-gradient(#3b3229,#191512);border:1px solid #bea17caa;border-radius:6px;box-shadow:0 2px 3px #000a,inset 0 1px #ffffff1c}
+#leanIn .haunt-back{padding-left:12px}
+#leanIn .controls .haunt-back{position:static;margin-right:6px}
+#leanIn .stand:not(.stack) [data-face=tv]>img{mask-image:linear-gradient(transparent 37.6%,#000 39.4%)}
+#leanIn .haunt-back svg{width:22px;height:22px}
+#leanIn .screen{position:absolute;overflow:hidden;border-radius:21%/24%;background:#020605;pointer-events:auto;display:flex;align-items:center;justify-content:center}
+#leanIn .screen iframe{width:100%;aspect-ratio:16/9;height:auto;border:0;display:block}
+#leanIn .window{position:absolute;border-radius:5%/18%;background:#020908;pointer-events:auto;cursor:crosshair;touch-action:none}
+#leanIn .label{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;background:var(--label,#bb9c78);color:#1d120a;font-weight:650;letter-spacing:.03em;text-transform:uppercase}
+#leanIn .keycap{position:absolute;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;color:#24130a;display:grid;place-items:center;border-radius:12%}
+#leanIn .keycap svg{width:52%;height:52%}
+#leanIn .keycap.on{background:#5fffe055;box-shadow:0 0 14px #3ff2cf88}
+#leanIn .shelf{position:absolute;pointer-events:auto;box-sizing:border-box;padding:12px 16px 10px;border-radius:9px;background:linear-gradient(#2a251ff2,#14110ef5);border:1px solid #0b0907;box-shadow:inset 0 1px #ffffff26,0 8px 24px #000b}
+#leanIn .controls{display:flex;gap:10px;align-items:center;margin:0}
+#leanIn .shelf input{height:48px;box-sizing:border-box;border-radius:6px;border:1px solid #0a0f0d;background:#071210;color:#a9f7e6;font:600 17px/1 inherit;font-family:inherit;padding:0 14px;min-width:0;box-shadow:inset 0 2px 7px #000}
+#leanIn .shelf input::placeholder{color:#7fa99f}
+#leanIn .link{flex:1 1 220px}
+#leanIn .time{width:92px;text-align:center;flex:none}
+#leanIn .shelf :is(.send,.do-open){color:#1c0e04;background:linear-gradient(#f7a35a,#d8702a);border-color:#5a2a0c}
+#leanIn .say{margin:8px 2px 0;font-size:17px;line-height:1.4;min-height:1.4em;color:#f3e3c8}
+#leanIn .stack .controls{flex-wrap:wrap}
+#leanIn .stack .link{flex-basis:100%}
+#leanIn .stack .controls button{flex:1 1 40%}
+#leanIn .stack .time{flex:1 1 38%;width:auto}
+#leanIn .haunt-line{display:flex;align-items:center;gap:14px;margin-top:8px}
+#leanIn .haunt-line .say{margin:0 2px;flex:1}
+#leanIn .haunt-line .do-load{height:40px;padding:0 14px;background:none;border-color:#bea17c66;box-shadow:none}
+#leanIn .stack .haunt-line{flex-wrap:wrap}
+#leanIn .stack .haunt-line :is(.say,.do-load){flex:1 1 100%}
+#leanIn .stack .do-load{height:48px}
+#leanIn .tools,#leanIn .pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#leanIn .tools b{font-size:17px;color:#8ff5e0;margin-right:6px;font-weight:650}
+#leanIn .tools .do-undo{margin-left:auto}
+#leanIn .drums{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 300px}
+#leanIn .drums button{padding:0 14px}
+#leanIn .shelf button:disabled{opacity:.42}
+#leanIn .shelf button.on{color:#06231d;background:linear-gradient(#8ff5e0,#3cc9ae);border-color:#0d5a4b}
+#leanIn .stand:not(.stack) .tape .say{display:none}
+#leanIn .stack .tools button{flex:1 1 40%;margin-left:0}
+#leanIn .stack .tools b{flex-basis:100%}
+@media(prefers-reduced-motion:reduce){.haunt-tube{animation:none}}
