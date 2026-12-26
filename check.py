@@ -26,6 +26,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
+    'Rumplestiltsong strings': ['window.RUMPLE_ART={"night"', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
