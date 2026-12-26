@@ -17,7 +17,7 @@
       <button type="button" class="hear">Hear it</button><button type="button" class="send">Send to boombox</button>
     </form><div class="haunt-line"><p class="say" role="status"></p><button type="button" class="do-load">Load a sound</button><button type="button" class="do-shelf">Cassette shelf</button><input type="file" class="sound-file" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg" hidden></div></div>
     <div class="shelf tape" hidden>
-      <div class="tools"><b>Boombox</b><button type="button" class="do-play toggle" aria-pressed="false">Play</button><button type="button" class="do-edit">Edit waveform</button><button type="button" class="do-loop-it">Send to Loops</button><button type="button" class="do-drum">Send to Drums</button><button type="button" class="do-keep">Keep</button><button type="button" class="do-save">Save file</button><button type="button" class="do-open" hidden></button><button type="button" class="do-watch">Watch the ghosts</button></div>
+      <div class="tools"><b>Boombox</b><button type="button" class="do-play toggle" aria-pressed="false">Play</button><button type="button" class="do-edit">Edit waveform</button><span class="to">Send to</span><button type="button" class="do-deck" aria-label="Send to Tape Deck">Tape Deck</button><button type="button" class="do-loop-it" aria-label="Send to Loops">Loops</button><button type="button" class="do-drum" aria-label="Send to Drums">Drums</button><span class="to"></span><button type="button" class="do-keep">Keep</button><button type="button" class="do-save">Save file</button><button type="button" class="do-open" hidden></button><button type="button" class="do-watch">Watch the ghosts</button></div>
       <div class="pick" hidden><div class="drums" role="group" aria-label="Choose a drum"></div><button type="button" class="pick-no">Cancel</button></div>
       <p class="say" aria-hidden="true"></p>
     </div>
@@ -30,7 +30,7 @@
     <p class="reading"></p>
     <div class="keys"><button type="button" class="do-play toggle main" aria-pressed="false">Play</button><button type="button" class="do-loop" aria-pressed="true">Repeat</button><button type="button" class="do-snap" aria-pressed="true" title="Handles catch on the drum hits, shown as faint lines">Snap to hits</button><span class="gap"></span><button type="button" class="zoom-in">Zoom in</button><button type="button" class="zoom-out">Zoom out</button><button type="button" class="zoom-sel">Zoom to part</button><button type="button" class="zoom-all">Show all</button></div>
     <div class="sound-row"></div>
-    <div class="keys"><button type="button" class="do-trim">Trim</button><button type="button" class="do-loud">Normalize</button><button type="button" class="knobs-flat">Reset knobs</button><button type="button" class="do-undo" disabled>Undo</button><span class="gap"></span><button type="button" class="do-loop-it">Send to Loops</button></div>
+    <div class="keys"><button type="button" class="do-trim">Trim</button><button type="button" class="do-loud">Normalize</button><button type="button" class="knobs-flat">Reset knobs</button><button type="button" class="do-undo" disabled>Undo</button><span class="gap"></span><button type="button" class="do-deck">Send to Tape Deck</button><button type="button" class="do-loop-it">Send to Loops</button></div>
     <p class="say" aria-hidden="true"></p>
   </dialog>
   <dialog class="haunt-plate tape-shelf" aria-labelledby="shelfTitle">

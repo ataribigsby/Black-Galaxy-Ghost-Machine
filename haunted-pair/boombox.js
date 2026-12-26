@@ -299,7 +299,7 @@ window.HauntedBoombox=host=>{
     press('.wave-done',()=>box.close());box.addEventListener('close',()=>{if(voice?.loop)silence();drawWave();canvas.focus({preventScroll:true});});
     box.addEventListener('keydown',e=>{if(e.code!=='Space')return;e.preventDefault();if(!e.repeat)toggle();});box.addEventListener('keyup',e=>{if(e.code==='Space')e.preventDefault();});
     new ResizeObserver(draw).observe(big);
-    return {draw,get open(){return box.open;},reset(){v0=0;v1=1;draw();},
+    return {draw,close:()=>box.close(),get open(){return box.open;},reset(){v0=0;v1=1;draw();},
       show(){if(!clip)return say(EMPTY);looping=true;box.querySelector('.do-loop').setAttribute('aria-pressed','true');box.querySelector('h2').textContent=clip.name;v0=0;v1=1;box.showModal();draw();say('Drag the orange handles to choose the part you want. Space plays it.');}};
   })();
 
@@ -348,11 +348,17 @@ window.HauntedBoombox=host=>{
   });
   const length=()=>(sel.b-sel.a)*long()/knobs.speed;
   let goal=null;function opener(to){goal=to;const b=at('.do-open');b.hidden=!to;if(to)b.textContent=to==='loops'?'Open Loops':'Open Drums';if(isOpen())frame();}
+  const loopable=()=>length()>60?(say('A loop can be up to 60 seconds long. Click the window and move the handles in first.'),false):length()<.1?(say('That part is too short to loop.'),false):true;
+  const tempoName=()=>bare()+(clip.bpm?' '+Math.round(clip.bpm*knobs.speed)+'bpm':'')+'.wav';
+  // The Tape Deck opens by itself, because stretching is worked by hand there.
+  const toDeck=()=>job(async()=>{
+    if(!loopable())return;silence();say('Threading it onto the Tape Deck…');
+    const d=await window.HauntedTape.take(tempoName(),wav(await print()));say(`“${clip.name}” is on the Tape Deck.`);if(wave.open)wave.close();host.leave();$('nav').querySelector('[data-target=tape]').click();
+    studio().say(`“${clip.name}” is on the Tape Deck, matched to ${studio().bpm} BPM. Press Play tape.`+(d.replaced?' Undo brings the last tape back.':''));
+  });
   const toLoops=()=>job(async()=>{
-    if(length()>60)return say('A loop can be up to 60 seconds long. Click the window and move the handles in first.');
-    if(length()<.1)return say('That part is too short to loop.');
-    silence();say('Sending it to Loops…');const tempo=clip.bpm?' '+Math.round(clip.bpm*knobs.speed)+'bpm':'';
-    const d=await window.HauntedLoops.take(bare()+tempo+'.wav',wav(await print()));
+    if(!loopable())return;silence();say('Sending it to Loops…');
+    const d=await window.HauntedLoops.take(tempoName(),wav(await print()));
     opener('loops');say(`In Loops, row ${d.row}: ${d.long}, matched to ${d.bpm} BPM. It plays in every bar of “${d.pattern}”.`);
   });
   function choosing(v){
@@ -448,7 +454,7 @@ window.HauntedBoombox=host=>{
   const press=(q,f)=>lean.querySelectorAll(q).forEach(b=>b.addEventListener('click',f));
   press('.do-play',e=>e.currentTarget.classList.contains('toggle')?toggle():play());press('.key-stop',silence);
   press('.do-edit',wave.show);canvas.onclick=wave.show;canvas.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wave.show();}};
-  press('.do-trim',trim);press('.do-loud',normalize);press('.do-undo',undo);press('.do-save',save);press('.do-loop-it',toLoops);press('.do-drum',toDrums);press('.do-keep',shelf.keep);press('.do-shelf',shelf.show);
+  press('.do-trim',trim);press('.do-loud',normalize);press('.do-undo',undo);press('.do-save',save);press('.do-deck',toDeck);press('.do-loop-it',toLoops);press('.do-drum',toDrums);press('.do-keep',shelf.keep);press('.do-shelf',shelf.show);
   press('.pick-no',()=>{choosing(false);say('Nothing was changed.');});
   press('.do-open',()=>{const to=goal;host.leave();$('nav').querySelector('[data-target=keys]').click();$(to==='loops'?'loopPanelKey':'drumPanelKey').click();});
   press('.do-watch',async()=>{if(!clip)return say(EMPTY);if(!voice)await play();if(voice){watch();studio().say(`“${clip.name}” is playing on the boombox. The square Stop key ends it.`);}});

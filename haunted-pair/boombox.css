@@ -29,6 +29,10 @@
 #leanIn .stack .haunt-line .do-load{flex:1 1 40%}
 #leanIn .tools .do-watch{margin-left:auto;color:#06231d;background:linear-gradient(#8ff5e0,#3cc9ae);border-color:#0d5a4b}
 #leanIn .stack .tools .do-watch{margin-left:0}
+#leanIn .tools .to{font-size:17px;color:#cdbfa6;margin-left:10px}
+#leanIn .tools .to:empty{margin:0}
+#leanIn .stack .tools .to{flex-basis:100%;margin:0}
+#leanIn .stack .tools .to:empty{height:0;margin:-5px 0}
 .haunt-plate{pointer-events:auto;box-sizing:border-box;width:min(1240px,95vw);max-width:none;max-height:94dvh;overflow:auto;margin:auto;padding:18px 22px 16px;color:#f3e3c8;font-family:var(--body);background:linear-gradient(#2a251f,#14110e);border:1px solid #bea17c88;border-radius:12px;box-shadow:inset 0 1px #ffffff26,0 24px 80px #000}
 .haunt-plate::backdrop{background:#050302c4}
 .haunt-plate header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}

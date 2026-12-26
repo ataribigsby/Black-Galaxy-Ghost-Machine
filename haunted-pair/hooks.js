@@ -12,6 +12,13 @@
     if(!s)throw new Error('Loops could not use that part. Try a slightly longer one.');
     return {row:row+1,long:beatText(s.beats),bpm,pattern:currentPattern().name};
   }};
+  // The Tape Deck's own loader finds the tempo, turns to "Stretch a loop" and matches the song. Undo brings the old tape back.
+  window.HauntedTape={async take(name,bytes){
+    if(capture||deckBusy)throw new Error('The Tape Deck is busy. Try again when it has stopped.');
+    const was=reel;await loadTape(new File([bytes],name));
+    if(!reel||reel===was)throw new Error('The Tape Deck could not use that part. Try a slightly longer one.');
+    return {replaced:!!was};
+  }};
   window.HauntedStudio={ready:()=>ensureAudio(),say:status,
     get ctx(){return ctx;},get out(){return master;},get mix(){return lab.engine.analyser;},get bpm(){return bpm;},get playing(){return playing;},
     get song(){const bars=M.songLength(song);return bars?{bars,seconds:bars*COLS*60/bpm/4}:null;},
