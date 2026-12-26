@@ -16,6 +16,7 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Tape Deck, two sides': ['id="sideRecord"', 'id="sideStretch"', 'function updateSpeedUI(', 'data-step="4"'],
     'Tape time stretch': ['id="deckMatch"', 'window.GhostStretch=', 'id="loadLoop"', 'function fitPlan(', 'function growPattern('],
     'Loops know their own tempo': ['function hear(', 'function readBeats('],
+    'Tape splice switch': ['id="splice"', 'function splice(', 'function razor('],
     'Tape to Loops': ['id="toLoops"', 'function tapeToLoops(', 'function seatLoops('],
     'Effects Lab': ['id="labPanel"', "type:'tape'", "type:'glitch'"],
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],

@@ -1811,6 +1811,12 @@ body[data-view=tape] #work{padding-block:clamp(10px,1.1vw,26px)}
 #tapeFit{display:flex;align-items:center;gap:8px;min-height:44px}
 #tapeLength{flex:1;color:var(--ink)}#tapeLength.good{color:var(--mint)}
 #tapeFit button{flex:none}
+/* The splice switch: the razor on one key, the splicing tape on the other */
+#splice{flex:none;grid-auto-columns:auto;gap:4px;padding:3px 4px 7px}
+#tape #splice button{height:36px;padding:0 13px;gap:8px;font-size:clamp(15px,1.05vw,17px);white-space:nowrap}
+#tape #splice button[aria-checked=true]{translate:0 4px;color:#1c0f04;background:linear-gradient(#ffc084,#f79545 67%,#fa9f5b);box-shadow:inset 0 2px 3px #7b340a66,0 1px 2px #000}
+#tape #splice button[aria-checked=true] i{background:#fff3cf;box-shadow:0 0 6px 2px #fff0b8}
+#blade{position:absolute;z-index:2;top:0;width:34px;height:46px;margin-left:-17px;pointer-events:none;filter:drop-shadow(0 3px 4px #000c)}#blade[hidden]{display:none}
 .outKeys{display:grid;grid-template-columns:.7fr 1fr 1fr;gap:6px}
 #tape .outKeys button{padding-inline:6px}
 #outNote{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--muted)}#outNote span{flex:1}#outNote button{flex:none}
@@ -1827,7 +1833,7 @@ body[data-view=tape] #work{padding-block:clamp(10px,1.1vw,26px)}
 @media(max-width:680px){
   #tape .tape-top{padding-inline:4px}.maker{font-size:20px}#tape #deckSides button{height:62px;padding:0 8px;gap:8px;font-size:16px;white-space:normal;text-align:left}
   .tape-body{grid-template-columns:minmax(0,1fr);row-gap:20px}.machine{flex-direction:column;gap:10px}.reel-block{width:min(300px,92%)}.machine .tape-buttons{width:100%}
-  .speedRow{gap:12px}#tapeFit{flex-wrap:wrap}#tapeLength{flex-basis:100%}#tapeFit button{flex:1}
+  .speedRow{gap:12px}#tapeFit{flex-wrap:wrap}#tapeLength{flex-basis:100%}#tapeFit button{flex:1}#splice{flex:1 0 100%;grid-auto-columns:1fr}#tape #splice button{height:44px}
   .tapePlate{padding:14px 11px}#reelName{display:none}
 }
 </style></head>
@@ -2184,12 +2190,12 @@ body[data-view=tape] #work{padding-block:clamp(10px,1.1vw,26px)}
           <section class="deckStep" data-step="3" aria-labelledby="stepTrim">
             <h2 id="stepTrim"><b>3</b>Trim<span id="reelName"></span><label class="check" title="On: the handles jump from beat to beat. Off: trim freely."><input type="checkbox" id="snap" checked> Snap to beats</label></h2>
             <div class="glass waveform">
-              <div id="track"><canvas id="waveform" width="1500" height="230" aria-hidden="true"></canvas><div id="trimArea" hidden><i id="head"></i></div>
+              <div id="track"><canvas id="waveform" width="1500" height="230" aria-hidden="true"></canvas><div id="trimArea" hidden><i id="head"></i></div><svg id="blade" viewBox="0 0 34 46" aria-hidden="true" hidden><path d="M2 1h30v9H2z" fill="#6d706c"/><path d="M3 10h28v29l-3 6H6l-3-6z" fill="#cfd3cf"/><path d="M3 39h28l-3 6H6z" fill="#fff"/><path d="M11 19h12v5H11z" fill="#4a4d49"/></svg>
                 <input type="range" id="trimIn" aria-label="Loop start" min="0" max="1" step="any" value="0" disabled>
                 <input type="range" id="trimOut" aria-label="Loop end" min="0" max="1" step="any" value="1" disabled>
               </div>
             </div>
-            <div id="tapeFit"><p id="tapeLength" role="status"></p><button type="button" id="fitGrow" hidden></button><button type="button" id="fitCut" hidden></button></div>
+            <div id="tapeFit"><p id="tapeLength" role="status"></p><div class="tape-buttons" id="splice" role="radiogroup" aria-label="Cut the tape or splice it back" hidden><button type="button" role="radio" id="spliceFull" title="Tape the pieces back together"><i></i><span></span></button><button type="button" role="radio" id="spliceCut" title="Cut with the razor. The rest of the tape is kept."><i></i><span></span></button></div><button type="button" id="fitGrow" hidden></button><button type="button" id="fitCut" hidden></button></div>
           </section>
           <section class="deckStep" data-step="4" aria-labelledby="stepUse">
             <h2 id="stepUse"><b>4</b>Use it</h2>
@@ -2331,7 +2337,7 @@ body[data-view=tape] #work{padding-block:clamp(10px,1.1vw,26px)}
   <h3>Tape Deck</h3><p>Pick a side at the top. The lit number is always the step to do next.</p>
   <p><b>Record the studio</b> puts what you made on tape. Choose what to record and press Record. The sequencer starts by itself, and Stop recording lets the pattern finish so the loop ends in time. Then press Play tape. <b>Clean</b> lets you play along on top of it. <b>Synth effects</b> and <b>Drum effects</b> send it through whatever those are plugged into in the Effects Lab.</p>
   <p><b>Stretch a loop</b> makes any loop fit your song. Load one and the deck works out its tempo and length from the file, from its name, or by listening. <b>Match the song</b> then turns the tape speed for you and follows when you change the tempo. If the tempo it found is wrong, press Half or Double, or type the right one. Turn the speed knob yourself to let go of the match. <b>Keep pitch</b> changes only the speed. <b>Pitch follows</b> works like real tape. A loop is never squeezed to fit a pattern. When the two lengths differ, the deck says so and offers to make the pattern longer or trim the loop.</p>
-  <p>Drag the amber handles to trim. <b>Send to Loops</b> puts the tape in the first empty row of Loops, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
+  <p>Drag the amber handles to trim. When a loop is longer than your pattern, a splice switch appears under the tape. <b>Cut</b> slices it to fit, the way engineers cut tape with a razor blade, and <b>Full</b> tapes it back together. Nothing is thrown away, so flip between them as often as you like. Each side remembers where you left its handles. <b>Send to Loops</b> puts the tape in the first empty row of Loops, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
   <p>The browser remembers the current project when storage is available. <b>Save</b> downloads a project, including any tape. Use <b>Open</b> to bring it back.</p>
 </dialog>
@@ -7919,10 +7925,11 @@ syncConsole();
   // of the pattern: a long loop stays long, and trimming never changes the speed.
   //   match  follow the song's tempo;  speed  the hand-set speed, used when match is off
   //   hold   keep the pitch;           from   how the tempo was found
+  //   cut    the splice switch is on "Cut";   other   the edges {a,b} its other position goes back to
   let deckSide='record',tapeOut='direct',deckBusy=false,lastPaint=-1,loopTicket=0,tapeQueue=Promise.resolve();
   let loopRun={speed:1},loopBpm=0,fitTimer=0,deckShown='',sentLoop=null;
   const fading=new Set(),bakes=new Map(),wrap=(x,n)=>(x%n+n)%n;
-  const reelNotes=r=>({a:r.a,b:r.b,beat:r.beat,match:r.match,hold:r.hold,speed:r.speed,name:r.name,from:r.from,fit:r.match?r.hold?'keep':'pitch':r.hold?'':'pitch'});
+  const reelNotes=r=>({a:r.a,b:r.b,beat:r.beat,match:r.match,hold:r.hold,speed:r.speed,name:r.name,from:r.from,cut:!!r.cut,other:r.other||null,fit:r.match?r.hold?'keep':'pitch':r.hold?'':'pitch'});
   const bareName=name=>name.replace(/\.[a-z0-9]{2,5}$/i,'');
   // How many beats the cut holds. A hair off a whole number is a whole number.
   function tapeBeats(r=reel){const n=(r.b-r.a)/r.beat,near=Math.round(n);return near>=1&&Math.abs(n-near)<.06?near:n;}
@@ -8008,23 +8015,23 @@ syncConsole();
   // HOW A LOOP SITS WITH THE OPEN PATTERN. The loop is never squeezed to fit. This only says how the
   // two lengths compare, and offers to change one of them.
   function fitPlan(){
-    const beats=tapeBeats(),bars=currentPattern().bars,want=bars*4,name='“'+currentPattern().name+'”';
+    const beats=tapeBeats(),bars=currentPattern().bars,want=bars*4,name='“'+currentPattern().name+'”',piece=reel.cut?'cut':'loop';
     if(!Number.isInteger(beats)){
       const cut=Math.max(1,Math.min(Math.round(beats),Math.floor((reel.buffer.duration-reel.a)/reel.beat+.06)));
-      return {text:'This cut is '+beats.toFixed(1)+' beats long, so it won’t repeat in time.',cut,loose:true};
+      return {text:'This piece is '+beats.toFixed(1)+' beats long, so it won’t repeat in time.',cut,loose:true};
     }
     const long=beatText(beats);
     if(sourceMode==='song')return {text:long+' long. The song keeps playing underneath it.'};
-    if(beats===want)return {text:'The loop and '+name+' are both '+long+' long.',good:true};
+    if(beats===want)return {text:'The '+piece+' and '+name+' are both '+long+' long.',good:true};
     let grow=0;
     if(beats%want===0){
       if(beats%4===0)for(let n=bars+1;n<=M.PAGES;n++)if(n%bars===0&&beats/4%n===0)grow=n;
-      return {text:'The loop is '+long+'. '+name+' is '+barText(bars)+', so it plays '+beats/want+' times under each loop.',grow,cut:want};
+      return {text:name+' plays '+beats/want+' times per '+piece+'.',grow,cut:want};
     }
-    if(want%beats===0)return {text:'The loop is '+long+', so it plays '+want/beats+' times in '+name+'.',good:true};
+    if(want%beats===0)return {text:'The '+piece+' is '+long+', so it plays '+want/beats+' times in '+name+'.',good:true};
     if(beats%4===0)for(let n=M.PAGES;n>bars;n--)if(n%bars===0&&n%(beats/4)===0)grow=n;
     let cut=beats>want?want:beats-1;while(want%cut)cut--;
-    return {text:'The loop is '+long+' and '+name+' is '+barText(bars)+', so they drift apart.',grow,cut};
+    return {text:'The '+piece+' is '+long+' and '+name+' is '+barText(bars)+', so they drift apart.',grow,cut};
   }
   // Make the open pattern longer and repeat what is in it, so the music carries on to the new end.
   function growPattern(bars){
@@ -8048,6 +8055,40 @@ syncConsole();
     const size=+$('fitCut').dataset.beats*reel.beat,b=Math.min(reel.buffer.duration,reel.a+size);
     setDeck({b},'top');
   };
+  // THE SPLICE SWITCH. Cutting tape with a razor never threw the rest away: the piece hung by the machine
+  // until it was taped back. The recording here stays whole too, and the switch swaps between two sets of
+  // edges. Each position remembers its own, so moving the handles on one leaves the other alone.
+  const beatsIn=(a,b)=>tapeBeats({a,b,beat:reel.beat});
+  // Where the razor would cut: the last cut if it still fits the pattern, or else the length the plan suggests.
+  function razor(plan){
+    const {a,b,beat,other,buffer}=reel;if(reel.cut)return {a,b};
+    if(other&&(!plan.cut||currentPattern().bars*4%beatsIn(other.a,other.b)===0))return other;
+    const end=Math.min(buffer.duration,a+(plan.cut||0)*beat);
+    return plan.cut&&end<b-.001?{a,b:end}:null;
+  }
+  function splice(cut){
+    if(!reel||capture||deckBusy||!!reel.cut===cut)return;
+    const {a,b}=reel,to=cut?razor(fitPlan()):reel.other;if(!to)return;
+    setDeck({a:to.a,b:to.b,cut,other:{a,b}},'top');showSplice(cut);
+  }
+  $('spliceFull').onclick=()=>splice(false);$('spliceCut').onclick=()=>splice(true);
+  // The blade comes down and the loose piece drops away, or the piece rises and is taped back in.
+  function showSplice(cut){
+    if(reduced.matches||view!=='tape')return;
+    const began=performance.now(),take=reel.key,blade=$('blade'),edge=cut?reel.b:reel.other.b,down=$('track').clientHeight;
+    if(cut){
+      blade.style.left=edge/reel.buffer.duration*100+'%';blade.removeAttribute('hidden');
+      blade.animate([{transform:'translate(14px,-40px) rotate(18deg)',opacity:0},{transform:'translate(9px,-14px) rotate(18deg)',opacity:1,offset:.25},{transform:`translate(-9px,${down-30}px) rotate(18deg)`,opacity:1,offset:.8},{transform:`translate(-11px,${down-20}px) rotate(18deg)`,opacity:0}],{duration:460,easing:'ease-in-out'}).onfinish=()=>blade.setAttribute('hidden','');
+    }
+    const run=drawTape.run={};
+    const step=now=>{
+      if(drawTape.run!==run)return;
+      const x=Math.max(0,Math.min(1,(now-began-(cut?300:0))/260)),ease=x*x*(3-2*x);
+      drawTape.part=cut?ease:1-ease;if(x===1||reel?.key!==take)drawTape.part=drawTape.run=null;
+      drawTape();if(drawTape.run)requestAnimationFrame(step);
+    };
+    step(began);
+  }
   function updateReelUI(){
     const armed=capture&&(!capture.start||frame(ctx.currentTime)<capture.start),finishing=!!capture?.stopping,busy=!!capture||deckBusy,none=!reel||busy;
     const root=$('tape');root.dataset.side=deckSide;
@@ -8057,7 +8098,7 @@ syncConsole();
     const now=capture?2:reel?4:deckSide==='record'?2:1;
     for(const el of root.querySelectorAll('[data-step]')){el.classList.toggle('now',+el.dataset.step===now);el.classList.toggle('later',!reel&&(+el.dataset.step>2||deckSide==='stretch'&&+el.dataset.step===2));}
     for(const el of [$('takeFrom'),$('sync'),...$('sourceKeys').children,$('loadLoop')])el.disabled=busy;
-    for(const el of [$('audition'),$('trimIn'),$('trimOut'),$('snap'),$('wav'),$('erase'),$('toLoops'),$('deckSpeed'),$('deckMatch'),$('deckHold'),$('deckVary'),$('ownTempo'),$('tempoHalf'),$('tempoDouble')])el.disabled=none;
+    for(const el of [$('audition'),$('trimIn'),$('trimOut'),$('snap'),$('wav'),$('erase'),$('toLoops'),$('deckSpeed'),$('deckMatch'),$('deckHold'),$('deckVary'),$('ownTempo'),$('tempoHalf'),$('tempoDouble'),$('spliceFull'),$('spliceCut')])el.disabled=none;
     $('record').disabled=deckBusy||finishing;$('record').setAttribute('aria-pressed',String(!!capture));
     $('record').lastChild.textContent=!capture?'Record':armed?'Cancel':finishing?'Finishing':'Stop recording';
     $('endTape').disabled=(!capture&&!loopNode)||finishing;
@@ -8101,9 +8142,15 @@ syncConsole();
     const plan=r&&!capture?fitPlan():null;
     $('tapeLength').textContent=capture?'':!r?deckSide==='record'?'Your recording appears here.':'Your loop appears here.':deckSide==='record'&&!plan.loose?beatWords(tapeBeats())+' long'+(Math.abs(speed-1)<.0005?'.':', playing at '+Math.round(speed*100)+'% speed.'):plan.text;
     $('tapeLength').classList.toggle('good',!!plan?.good);
-    const grow=deckSide==='stretch'&&plan?.grow||0,cut=(deckSide==='stretch'||plan?.loose)&&plan?.cut||0;
+    const grow=deckSide==='stretch'&&plan?.grow||0,mayCut=deckSide==='stretch'||plan?.loose,spare=plan&&(mayCut||r.other)?razor(plan):null,cut=mayCut&&(!spare||r.cut&&!grow)&&plan?.cut||0;
     $('fitGrow').hidden=!grow;$('fitGrow').dataset.bars=grow;$('fitGrow').textContent='Make pattern '+barText(grow);
     $('fitCut').hidden=!cut;$('fitCut').dataset.beats=cut;$('fitCut').textContent='Trim loop to '+beatText(cut);
+    $('splice').hidden=!spare;
+    if(spare){
+      const full=r.cut?r.other:r;
+      $('spliceFull').lastChild.textContent='Full '+beatWords(beatsIn(full.a,full.b));$('spliceCut').lastChild.textContent=(r.cut||r.other===spare?'Cut ':'Cut to ')+beatWords(beatsIn(spare.a,spare.b));
+      radio([$('spliceFull'),$('spliceCut')],b=>(b.id==='spliceCut')===!!r.cut);
+    }
     radio(outKeys,b=>b.dataset.out===tapeOut);
     $('outNote').firstChild.textContent={direct:'Straight to the speakers, to play along with.',rack:'Through the synth’s cables in the Effects Lab.',drums:'Through the drums’ cables in the Effects Lab.'}[tapeOut];
     $('openLab').hidden=tapeOut==='direct';
@@ -8123,7 +8170,11 @@ syncConsole();
       for(let i=0;i<ink.length;i++){for(let j=Math.floor(i*n/ink.length),end=(i+1)*n/ink.length;j<end;j++)ink[i]=Math.max(ink[i],Math.abs(data[j]));top=Math.max(top,ink[i]);}
       for(let i=0;i<ink.length;i++)ink[i]/=top;
     }
-    drawTape.ink.forEach((v,i)=>{const t=(i+.5)*3/w*d,y=Math.max(1,v*h*.4);p.fillStyle=t>=a&&t<b?'#8ff9da':'#8ff9da40';p.fillRect(i*3,h/2-y+10,2.3,y*2);});
+    // On "Cut" the loose pieces hang a little lower. "part" runs from 0, joined, to 1, apart.
+    const {cut,other}=reel,part=drawTape.part??(cut?1:0),from=cut?reel:other,to=cut?other:reel,slant=h*.17;
+    const loose=t=>!!other&&(t<from.a&&t>=to.a||t>=from.b&&t<to.b);
+    drawTape.ink.forEach((v,i)=>{const t=(i+.5)*3/w*d,y=Math.max(1,v*h*.4),off=loose(t);p.globalAlpha=off?1-.68*part:t>=a&&t<b?1:.25;p.fillStyle='#8ff9da';p.fillRect(i*3,h/2-y+10+(off?part*h*.09:0),2.3,y*2);});
+    p.globalAlpha=1;
     // Beats and numbered bars, counted from the start of the cut.
     const size=w/(canvas.clientWidth||w),count=Math.min(1024,Math.ceil((b-a)/beat-.06)),bars=count/4,every=bars>32?8:bars>16?4:bars>8?2:1;
     p.font='600 '+15*size+'px "Helvetica Neue",Arial,sans-serif';p.textBaseline='top';
@@ -8131,6 +8182,14 @@ syncConsole();
       const at=x(a+i*beat);if(i%4&&bars>16)continue;
       p.fillStyle=i%4?'#c9fff02e':'#c9fff080';if(i)p.fillRect(at-1,0,i%4?1.5:2.5,h);
       if(i%4===0&&i/4%every===0){p.fillStyle='#d9fff3';p.fillText(i/4+1,at+(i?6:22)*size,2*size);}
+    }
+    // Every join is cut on a slant, as tape was, and spliced with a strip of pale tape.
+    if(other)for(const t of [from.a,from.b]){
+      if(t<=to.a+.001||t>=to.b-.001)continue;
+      const slope=(x0,wide)=>{p.beginPath();p.moveTo(x0+slant-wide,0);p.lineTo(x0+slant+wide,0);p.lineTo(x0-slant+wide,h);p.lineTo(x0-slant-wide,h);p.closePath();p.fill();};
+      p.fillStyle='#fff1cf';p.globalAlpha=.26*(1-part);slope(x(t),9*size);p.globalAlpha=.85*(1-part);slope(x(t),.7*size);
+      p.globalAlpha=part;p.fillStyle='#0a1512';slope(x(t),4*size);
+      p.globalAlpha=1;
     }
   }
   function notifyStart(t){
@@ -8710,7 +8769,8 @@ syncConsole();
     }
     // Reels saved before the deck knew a loop's own tempo kept the number of beats instead.
     const old=t.speed===undefined,fitted=old&&['keep','pitch'].includes(t.fit)&&Number.isInteger(t.beats)&&t.beats>0;
-    return {buffer,a,b,beat:fitted?(b-a)/t.beats:beat,key:t.key,match:old?fitted:t.match===true,hold:t.fit!=='pitch'&&t.hold!==false,
+    const o=t.other,other=o&&[o.a,o.b].every(Number.isFinite)&&o.a>=0&&o.b>o.a&&o.b<=n/sr+.00001?{a:o.a,b:o.b}:null;
+    return {buffer,a,b,other,cut:!!other&&t.cut===true,beat:fitted?(b-a)/t.beats:beat,key:t.key,match:old?fitted:t.match===true,hold:t.fit!=='pitch'&&t.hold!==false,
       speed:Number.isFinite(t.speed)?Math.max(.5,Math.min(2,t.speed)):1,name:typeof t.name==='string'&&t.name?t.name.slice(0,200):'Tape take',
       from:['take','file','name','ear','length','you'].includes(t.from)?t.from:'take'};
   }
