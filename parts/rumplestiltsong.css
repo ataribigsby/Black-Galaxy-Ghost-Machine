@@ -1,0 +1,25 @@
+/* Rumplestiltsong (cello and viola) */
+#instDrawer #drawerStrings{color:#2a1804;background:linear-gradient(90deg,#d9c48a,#d9c48a 38%,#e8ad35 62%,#c98a1e)}
+.drawer-keys #drawerCopy{grid-column:1/-1}
+#rumplePanel{display:grid;align-content:center;min-width:0}#rumplePanel[hidden]{display:none}
+#rsFace{position:relative;width:100%;max-width:max(620px,calc((100svh - 285px)*1.818));margin-inline:auto;aspect-ratio:1600/880;container-type:inline-size;filter:drop-shadow(0 10px 22px #000b)}
+#rsArt{position:absolute;inset:0;width:100%;height:100%;border-radius:2.4cqw;pointer-events:none;user-select:none}
+#rumpleGlass{position:absolute;left:20.625%;top:9.091%;width:58.75%;height:56.818%;border-radius:1.1cqw}
+#rsFace .control{--size:7cqw;position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);translate:-50% -50%;width:var(--size);height:var(--size);flex:none;display:block;margin:0}
+#rsFace .control.bobbin{--size:4.8cqw}
+#rsFace .control>span:not(.dial),#rsFace output{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;line-height:1.1;text-align:center;text-shadow:none}
+#rsFace .control>span:not(.dial){top:calc(100% + 1.9cqw);font-size:clamp(11px,1.6cqw,19px);font-weight:700;letter-spacing:.02em;color:#f6e6bd}
+#rsFace output{top:calc(100% + 3.85cqw);font-size:clamp(11px,1.5cqw,18px);color:#ffc95c}
+#rsFace .bobbin>span:not(.dial){font-size:clamp(11px,1.5cqw,18px)}#rsFace .bobbin output{top:calc(100% + 3.6cqw)}
+#rsFace .resting :is(.dial,output),#rsFace .resting>span:not(.dial){opacity:.42}
+@media(min-width:681px){
+ #rsFace .dial{position:absolute;inset:0;padding:0}#rsFace .dial:before,#rsFace .dial b:before{display:none}#rsFace .dial b{background:none;border:0;box-shadow:none}
+ #rsFace .dial i:after{left:46%;width:8%;top:5%;height:25%;border-radius:3px;background:#ffd676;box-shadow:0 0 0 1px #1c0e05,0 1px 3px #000}
+ #rsFace .control:is(:hover,:focus-within) .dial b{filter:none;background:radial-gradient(#ffd98a40,transparent 68%)}
+}
+@media(max-width:680px){#rsFace{max-width:none;aspect-ratio:auto;container-type:normal;background:#24140b;border:3px solid #6b4423;border-radius:10px;padding:8px}#rsArt{display:none}
+ #rumpleGlass{position:static;width:100%;height:auto;aspect-ratio:1128/600;display:block}
+ #rumpleControls{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 4px;padding:10px 0 34px}
+ #rsFace .control,#rsFace .control.bobbin{--size:50px;position:relative;left:auto;top:auto;translate:none;justify-self:center}
+ #rsFace .control>span:not(.dial){top:100%;font-size:12px}#rsFace output,#rsFace .bobbin output{top:calc(100% + 14px);font-size:12px}}
+#studio[data-kind=rumple] :is(#voicePanel .legend,#voices,#mainControls .control[for=cutoff]){display:none}

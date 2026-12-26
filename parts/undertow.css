@@ -1,0 +1,18 @@
+/* The Undertow (bass) */
+#instDrawer #drawerBass{color:#eafaff;background:linear-gradient(#2f6f86,#15323f)}
+#undertowPanel{display:grid;align-content:center;min-width:0}#undertowPanel[hidden]{display:none}
+#uwConsole{position:relative;width:100%;max-width:max(560px,calc((100svh - 285px)*1.468));margin-inline:auto;aspect-ratio:1600/1090;container-type:inline-size;filter:drop-shadow(0 10px 22px #000b)}
+#uwArt{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;pointer-events:none;user-select:none}
+#undertowGlass{position:absolute;left:22.875%;top:7.156%;width:54.25%;height:40%;border-radius:2.1cqw}
+#uwCracks{position:absolute;left:22.875%;top:7.156%;width:54.25%;height:40%;pointer-events:none;border-radius:2.1cqw;background:repeating-linear-gradient(#0000 0 3px,#0005 3px 4px),radial-gradient(farthest-corner,#0000 55%,#000b)}
+#uwConsole .control{--size:8cqw;position:absolute;left:calc(8.375% + var(--c)*13.875%);top:calc(var(--r)*1%);translate:-50% -50%;width:var(--size);height:var(--size);flex:none;display:block;margin:0}
+#uwConsole .dial{position:absolute;inset:0;filter:sepia(.45) brightness(.9)}
+#uwConsole .control>span:not(.dial),#uwConsole output{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;line-height:1.1;text-align:center}
+#uwConsole .control>span:not(.dial){top:calc(100% + 1.75cqw);font-size:clamp(11px,1.85cqw,16px);font-weight:700;letter-spacing:.04em;color:#f0e6c8;text-shadow:none}
+#uwConsole output{top:calc(100% + 4cqw);font-size:clamp(11px,1.65cqw,15px);color:#ffb45e}
+@media(max-width:680px){#uwConsole{max-width:none;aspect-ratio:auto;container-type:normal;background:#171712;border:3px solid #6a4c30;border-radius:10px;padding:8px}#uwArt{display:none}
+ #undertowGlass,#uwCracks{position:static;width:100%;height:110px;display:block}#uwCracks{display:none}
+ #underControls{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 4px;padding:8px 0 34px}
+ #uwConsole .control{--size:50px;position:relative;left:auto;top:auto;translate:none;justify-self:center}
+ #uwConsole .control>span:not(.dial){top:100%;font-size:11px}#uwConsole output{top:calc(100% + 13px);font-size:11px}}
+#studio[data-kind=undertow] :is(#voicePanel .legend,#voices,#mainControls .control[for=cutoff],#mainControls .control[for=delay]){display:none}

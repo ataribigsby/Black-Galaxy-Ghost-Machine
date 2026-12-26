@@ -18,7 +18,7 @@
     ['passion','Passionflower','Blooms for C, D♯, F♯ and A. Each pitch has its own place, and higher octaves float higher.'],
     ['lily','Ghost Lily','Blooms for C♯, E, G and A♯. Its opening speed follows the synth’s Attack.'],
     ['peony','Midnight Peony','Blooms for D, F, G♯ and B. It closes at the speed of the synth’s Release.'],
-    ['moth','Luna Moth','Snare sets a cluster loose. High notes, from C5 up, send one at a time. They circle the lamp.'],
+    ['moth','Luna Moth','Snare sets a cluster loose. High notes, from C5 up, send one at a time. They circle the television.'],
     ['dna','The Double Helix','Its 44 rungs are a live spectrum. Low frequencies light the bottom, high frequencies the top.'],
     ['life','Flower of Life','Opens behind the Shroud for chords in harmony: thirds, fourths, fifths and sixths.'],
     ['metatron','Metatron’s Cube','Takes its place when a chord holds tension: seconds, tritones or sevenths.'],
@@ -32,7 +32,7 @@
   /* ---------- library ---------- */
   const forms={};
   async function unpack(){
-    const text=$('ghostForms').textContent.trim(),bin=atob(text),bytes=new Uint8Array(bin.length);
+    const text=window.GHOST_FORMS,bin=atob(text),bytes=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     const raw=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     const hl=raw[0]|raw[1]<<8|raw[2]<<16|raw[3]<<24;
@@ -290,8 +290,8 @@
 
   /* ---------- the stage: places in the artwork, in its own pixels ---------- */
   const portrait=matchMedia(document.querySelector('.photo source')?.media||'(max-aspect-ratio:1/2)');
-  const WIDE={w:1672,h:941,shroud:[858,250],scale:2.15,halo:[862,208,2.0],lamp:[515,430],reels:[214,340],left:[460,306],right:[1234,313],desk:[250,1470,560],crt:[690,583,.58],dna:[[560,262],[1160,262]],dnaS:.34,fil:[838,452,2.35],bulb:[862,250,1.9]};
-  const TALL={w:1122,h:1402,shroud:[561,560],scale:2.5,halo:[561,480,2.2],lamp:[396,860],reels:[190,880],left:[330,760],right:[800,760],desk:[150,980,1000],crt:[457,1134,.5],dna:[[300,640],[830,640]],dnaS:.42,fil:[561,960,2.1],bulb:[561,560,2.1]};
+  const WIDE={w:1672,h:941,shroud:[858,250],scale:2.15,halo:[862,208,2.0],lamp:[702,401],reels:[214,340],left:[460,306],right:[1234,313],desk:[250,1470,560],crt:[690,583,.58],dna:[[560,262],[1160,262]],dnaS:.34,fil:[838,452,2.35],bulb:[862,250,1.9]};
+  const TALL={w:1122,h:1402,shroud:[561,560],scale:2.5,halo:[561,480,2.2],lamp:[418,997],reels:[190,880],left:[330,760],right:[800,760],desk:[150,980,1000],crt:[457,1134,.5],dna:[[300,640],[830,640]],dnaS:.42,fil:[561,960,2.1],bulb:[561,560,2.1]};
   let S=portrait.matches?TALL:WIDE;portrait.addEventListener('change',()=>{S=portrait.matches?TALL:WIDE;});
   const at=(x,y,z=0)=>[(x-S.w/2)/100,(S.h/2-y)/100,z];
 
@@ -394,7 +394,7 @@
     gl.uniform1f(U.uMix,x-a);gl.uniform1i(U.uKind,o.kind);gl.uniform1f(U.uOpen,o.open);gl.uniform1f(U.uGust,o.gust);gl.uniform1f(U.uTwist,o.twist);
     gl.uniform1f(U.uSpin,o.spin);gl.uniform1f(U.uSeed,o.seed);gl.uniform2f(U.uGaze,...o.gaze);gl.uniform1f(U.uVoxel,voxel);
     gl.uniform3f(U.uWob,lfo[0]*o.wob/Math.max(.4,Math.sqrt(scale)),lfo[1],lfo[2]);
-    gl.uniform3f(U.uHue,o.hue+hueShift,o.span,0);gl.uniform1f(U.uGlow,o.glow);gl.uniform1f(U.uFade,o.fade);gl.uniform1f(U.uGrow,o.grow);gl.uniform1f(U.uPulse,o.pulse);gl.uniform1f(U.uBright,o.bright*tremolo);gl.uniform1i(U.uMask,portrait.matches?0:o.mask);
+    gl.uniform3f(U.uHue,o.hue+hueShift,o.span,0);gl.uniform1f(U.uGlow,o.glow);gl.uniform1f(U.uFade,o.fade);gl.uniform1f(U.uGrow,o.grow);gl.uniform1f(U.uPulse,o.pulse);gl.uniform1f(U.uBright,o.bright*tremolo);gl.uniform1i(U.uMask,portrait.matches?0:o.mask);const slip=o.mask&&window.SolidStudio?.slip(o.mask);if(slip)gl.uniform4f(U.uArt,slip[0],slip[1],S.w/targets.w,S.h/targets.h);
     const go=()=>gl.drawElements(gl.TRIANGLES,f.t,gl.UNSIGNED_SHORT,0),block=v=>gl.uniform1f(U.uSolid,v);block(0);
     if(o.solid){                                               // nearest surface in full, everything behind it faint
       gl.uniform1f(U.uAlpha,o.alpha*.10);go();block(o.block);
@@ -483,7 +483,7 @@
   function render(){
     resize();const {w,h}=targets,r=canvas.getBoundingClientRect(),art=canvas.parentNode.getBoundingClientRect();
     // One world unit is 100 pixels of the original artwork, so forms stay pinned to the room.
-    const aw=S.w/100,ah=S.h/100,D=15,V=M4.mul(M4.persp(2*Math.atan(ah/2/D),aw/ah,1,60),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-D,1]));
+    const aw=S.w/100,ah=S.h/100,D=15,flat=M4.mul(M4.persp(2*Math.atan(ah/2/D),aw/ah,1,60),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,-D,1])),lean=window.SolidStudio?.lean,V=lean?M4.mul(flat,lean):flat;
     gl.bindFramebuffer(gl.FRAMEBUFFER,targets.ms);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.disable(gl.DEPTH_TEST);
     gl.useProgram(progs.form.p);U=progs.form.u;gl.uniformMatrix4fv(U.uV,false,V);gl.uniform3f(U.uEye,0,0,D);gl.uniform1f(U.uT,clock);gl.uniform2f(U.uRes,w,h);gl.uniform4f(U.uArt,0,0,S.w/w,S.h/h);gl.uniform1fv(U.uSpec,open?spec.map((v,i)=>Math.max(v,.35+.35*Math.sin(clock*2+i*.5))):spec);

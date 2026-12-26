@@ -1,0 +1,113 @@
+/* Keep the program window and main sound controls in reach while the synth is open. */
+#synthSound{gap:clamp(12px,1.15vw,20px)}
+#voicePanel,#mixPanel{min-width:0;width:100%}
+#voicePanel .legend{margin:clamp(10px,1.4vh,17px) 0 9px}
+#synthSound #mainControls{margin:5px 0 10px}
+#patchWindow{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;gap:3px;
+  padding:3px;background:#100f0d;border-radius:5px;box-shadow:inset 0 2px 3px #000,0 1px 1px #fff5
+}
+#patchWindow button{padding:0 5px;min-height:31px;min-width:30px}
+#patchWindow button svg{width:17px;height:17px;stroke-width:2.4}
+#patchWindow #patchSelect{
+  height:100%;min-width:0;min-height:32px;color:#a0f5dc;letter-spacing:.02em;font-size:clamp(13px,1.1vw,17px);
+  padding:0 22px 0 11px;background-color:#112623;border-color:#070c0a;text-shadow:0 0 7px #62fad994;
+  border-radius:3px;box-shadow:inset 0 2px 5px #000a,0 1px 1px #fff2
+}
+#patchWindow option{color:#f7ecd7;background:#25241f;text-shadow:none}
+#mixControls{display:flex;align-items:center;gap:10px;padding:4px 0 0;border-top:1px solid #f8e9c31c}
+#mixControls label{white-space:nowrap;font-size:11px;letter-spacing:.1em}
+#mixControls input{flex:1;min-width:45px}
+#mixControls output{min-width:3.7em;width:auto}
+#synthTools{display:flex;align-items:center;gap:7px}
+#synthTools button{padding-inline:10px;font-size:14px;gap:6px}
+#synthTools #leaveSynth,#more{color:#ffd295}
+#moreSound{
+  display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));align-self:stretch;min-width:0;
+  --control-size:clamp(48px,4.8vw,79px)
+}
+.voiceModule{
+  --accent:#efb77a;min-width:0;display:grid;align-content:center;gap:clamp(9px,1.42vh,17px);
+  padding:clamp(12px,1.15vw,18px) clamp(10px,1.25vw,22px);
+  border:1px solid #141411;border-radius:5px;
+  background:linear-gradient(149deg,#ffefc40d,transparent 47%),linear-gradient(#31322de6,#242420d9);
+  box-shadow:inset 0 1px #fff2,0 2px 2px #0008,0 1px 0 #fff3
+}
+.voiceModule .legend{position:relative;gap:8px;font-size:clamp(10px,.92vw,14px);color:var(--accent);white-space:nowrap;letter-spacing:.14em}
+.voiceModule .legend:before,.voiceModule .legend:after{background:currentColor;opacity:.4}
+.voiceModule .legend i{
+  height:7px;width:7px;border-radius:50%;background:#1a1713;box-shadow:inset 0 1px 2px #080808,0 1px #fff5
+}
+.voiceModule.active .legend i{
+  background:var(--accent);color:var(--accent);box-shadow:inset 0 1px 1px #fff,0 0 6px 1px currentColor
+}
+#motionPanel,#ampPanel{--accent:#a0e6d4}
+#moreSound .pots{gap:4px}
+#moreSound .control{--size:var(--control-size);gap:4px}
+#moreSound .control>span:first-child{font-size:clamp(10px,.8vw,13px);letter-spacing:.06em}
+#moreSound .control output{font-size:clamp(12px,.98vw,15px);color:#e1d5bf}
+.voiceBank{
+  display:flex;align-items:stretch;gap:3px;padding:3px;min-width:0;
+  background:#121310;border-radius:5px;box-shadow:inset 0 1px 4px #000b,0 1px 1px #fff3
+}
+#moreSound .voiceBank button{
+  font-size:clamp(12px,.96vw,16px);height:clamp(34px,4.5vh,46px);padding:2px;min-width:0;flex:1
+}
+.voiceBank svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round;width:33px;height:25px}
+#motionPanel .voiceBank button[aria-checked=true]{
+  color:#10271f!important;background:linear-gradient(#b5f2da,#67bdab)!important;
+  box-shadow:inset 0 1px 1px #fffa,0 0 8px #5be0be4d!important
+}
+.envScope{
+  height:calc(clamp(34px,4.5vh,46px) + 6px);overflow:hidden;position:relative;
+  background:linear-gradient(#79d0bb18 1px,transparent 1px) center/100% 25%,linear-gradient(90deg,#79d0bb15 1px,transparent 1px) center/6.25% 100%,
+    radial-gradient(ellipse,#193a31,#081915);
+  border-radius:4px;border:2px solid #10130f;box-shadow:inset 1px 2px 6px #000b,0 1px #fff3
+}
+.envScope svg{display:block;width:100%;height:100%}
+.envScope path{fill:none;vector-effect:non-scaling-stroke}
+#envCursor{visibility:hidden;stroke:#fff6be;stroke-width:1.5;filter:drop-shadow(0 0 3px #f9eb70)}
+#envCursor[transform]{visibility:visible}
+#envFill{fill:#9fffd921}
+#envLine{stroke:#affce0;stroke-width:1.65;stroke-linejoin:round;filter:drop-shadow(0 0 3px #70eabd)}
+#envGuides{stroke:#f9c493b3;stroke-width:1;stroke-dasharray:2 2}
+@media(min-width:931px) and (max-height:824px){
+  #synthSound{gap:10px}
+  #voicePanel .legend{margin:8px 0}
+  #synthSound #voices button{height:clamp(41px,6.9vh,54px)}
+  #synthSound #mainControls{margin:4px 0 7px}
+  #synthSound #mainControls .control{gap:4px}
+  #moreSound{gap:10px;--control-size:clamp(46px,min(5vw,8.35vh),66px)}
+  .voiceModule{padding-block:12px;gap:10px}
+}
+@media(min-width:931px) and (max-width:1100px),(max-width:765px){
+  #moreSound{gap:9px;--control-size:clamp(46px,4.95vw,56px)}
+  .voiceModule{padding-inline:6px}
+  #moreSound .control>span:first-child{font-size:9px;letter-spacing:.02em}
+  #moreSound .control output{font-size:11px}
+  #moreSound .pots{gap:0}
+  #synthTools button{font-size:13px;padding-inline:7px}
+  #patchWindow #patchSelect{padding:0 18px 0 5px;background-position:right 6px center;font-size:12px}
+  #patchWindow button{min-width:25px;padding:0}
+  #moreSound #filterKeys button{font-size:11px}
+  #synthSound #mainControls .control>span:first-child{font-size:10px;letter-spacing:.035em}
+}
+@media(max-width:930px){
+  #moreSound{--control-size:clamp(52px,7.8vw,70px)}
+  #synthTools{margin-left:auto}
+  #synthSound #mixControls label{margin-bottom:0}
+}
+@media(max-width:680px){
+  #moreSound{--control-size:clamp(50px,15vw,72px)}
+  #moreSound .control>span:first-child{font-size:clamp(9px,2.7vw,12px)}
+  #moreSound .control output{font-size:13px}
+  #patchWindow button{min-width:35px}
+  #patchWindow #patchSelect{font-size:14px;padding-left:12px}
+  #synthSound #mainControls .control>span:first-child{font-size:11px}
+  #moreSound #filterKeys button{font-size:13px}
+}
+@media(max-width:435px){
+  #studio #synthTools{gap:4px}
+  #studio #synthTools button{font-size:12px;padding-inline:6px}
+  #studio #synthTools button svg{display:none}
+}

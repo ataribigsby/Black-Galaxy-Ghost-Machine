@@ -4,35 +4,67 @@ Several chats work on this studio at once. **GitHub's `main` branch is the maste
 
 ## Every upload, in this order
 1. `git pull` first, even if you pulled earlier in the same chat.
-2. Add your part to that fresh `index.html`. Never replace the whole file with a copy from somewhere else.
-3. Run `python3 check.py`. If it reports anything missing, stop and fix it.
+2. Change only the files of your own part, listed below. Never replace a file with a copy from somewhere else.
+3. Run `python3 check.py`. If it reports anything, stop and fix it. It also updates the `?v=` stamps in `index.html`, which make browsers fetch the parts that changed, so upload `index.html` along with your part.
 4. Open the page and test it: your part, Play, the holograms, and saving then reopening a project.
-5. Commit and push. If the push is refused, another chat got there first: go back to step 1. Never force push.
+5. Commit and push. If the push is refused, another chat got there first: go back to step 1. Never force push. If only `?v=` stamps conflict, keep either side and run `check.py` again.
 6. Check that the live page matches: https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/
 
-If you are given a zip or a full `index.html` made elsewhere, it will lack newer parts. Find what changed between it and the commit it was made from, and add only those changes.
+If you are given a zip or a full page made elsewhere, it will lack newer parts. Find what changed between it and the commit it was made from, and add only those changes. Until commit df651c8 the whole studio was one `index.html`.
 
-## Where things are
-- `index.html` is the whole app. The public page also loads the 3D room from `look-around/` (`room.js` and `art/`), so never move or remove that folder. If it can't load, the painting shows instead.
-- `ghost-veil/` is the source of the hologram layer. `veil.js` and `veil.css` are copied inside `index.html`, so change both places. `attach.py` adds the layer to a page that has none.
-- `haunted-pair/` is the source of the TV (`pair.js`, `pair.css`, `pair.html`) and the boombox (`boombox.js`, `boombox.css`). Change those files, then run `python3 haunted-pair/put.py`, which copies them into `index.html`. `hooks.js` holds the small doors into the studio: `HauntedDrums`, `HauntedLoops` (uses `takeLoops`), `HauntedTape` (uses the Tape Deck's `loadTape`) and `HauntedStudio`. The boombox's knobs live in `machine()`, which both plays live and prints files, so what is heard is what is sent. Its moving parts are drawn over the picture in the picture's own 1900 by 1458 dots. Cassettes live in the browser's `haunted-cassettes` database, not in the project; a recorded song also keeps its notes and hits so the holograms can dance to it. `attach.py` adds the pair to a page that has none.
-- `seance-cabinet/` is the Blender source of the ghost choir's face. Its pictures sit in the `seanceArt` script inside `index.html`, and the `Cabinet` block moves them. While it is open it borrows the studio's own knobs, then puts them back.
-- `rumplestiltsong/` is the Blender source of the cello and viola's face, wheel and little man. `pack.py` puts the pictures into `index.html`; the sound and screen live only there (see its README).
+**Trial copies for Fabian:** `python3 one-file.py trial.html` packs the studio, with your changes, into one page he can double-click. It shows the painted room, not the 3D one. Never upload it or edit it. To test the real thing, run `python3 -m http.server 8000 --bind 127.0.0.1` in the folder.
+
+## How the studio is put together
+- `index.html` is the page: the markup of every panel, with a comment above each section, then the list of files to load. It holds no working code and no pictures.
+- `parts/` holds the working code, a `.js` for what a part does and a `.css` for how it looks. Read only the files of the part you are changing.
+- `media/` holds pictures, lettering, the hologram models and the factory drum sounds. Do not open these as text: some are megabytes long. If you change a picture, give it a new name, so nobody sees the old one from their browser's memory.
+- All the parts share one set of names, as if they were still one file. So a part can use another's functions directly, but no two parts may use the same name at the top level. `check.py` catches that.
+- The order of the list matters. While it is loading, a part can use only what is above it; inside a function that runs later, it can use everything. `start.js` puts everything on screen. For `.css`, later files win.
+- A part is an ordinary script, not a module, because modules do not work in a page opened by double-clicking.
+
+| To change | Look in `parts/` |
+| --- | --- |
+| Names everything shares, what is playing, the message line | `core.js` |
+| Shared look, sizes for small windows | `studio.css`, `studio-sizes.css`, `fonts.css` |
+| Icons and how knobs turn | `dials.js` |
+| Studio view: painting, needles, 3D room, holograms | `studio-room.js`, `room-3d.*`, `ghost-veil.*` |
+| Television and boombox | `tv.*`, `boombox.*`, `tv-boombox-doors.js` |
+| Moving between views | `navigation.js` |
+| Synth notes and the keyboard beside them | `note-grid.*`, `keyboard.css` |
+| Drums: playing, panel, kits and kit files | `drums.js`, `drum-panel.*`, `drum-kits.*` |
+| Synth, Drums and Loops switch | `sequencer-panels.js` |
+| Loops: sound and loading, then the panel | `loops.js`, `loops-panel.*` |
+| Patterns, then the song | `patterns.js`, `song.*` |
+| Which instrument plays, its knobs, the drawer | `instruments.*` |
+| Each instrument | `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
+| Paths from drums, synths and loops to the Lab | `mixer.js` |
+| Effects Lab: rack and simple effects, cable rules, sound engine, board | `effects-rack.js`, `effects-model.js`, `effects-engine.js`, `effects-lab.*`, `effects-plugs.css`, `effects-tools.css`, `cable-warning.js` |
+| Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`; `effects-dsp.js` is the sound of flux, proton, bitcrusher, lo-fi and glitch |
+| Play, Stop, tempo and the clock | `transport.js` |
+| Tape Deck, and the stretching it shares with Loops | `tape-deck.*`, `tape-stretch.js` |
+| What a project holds, then saving, opening and Undo | `project-format.js`, `project.js` |
+
+## Where things come from, and how they work
+- The page loads the 3D room from `look-around/` (`room.js` and `art/`), so never move or remove that folder. If it can't load, the painting shows instead.
+- `ghost-veil/` is the Blender source of the hologram models. The layer itself is `parts/ghost-veil.js` and `.css`.
+- `haunted-pair/` is the Blender source of the TV and the boombox. Their markup is the last section of `index.html`. `tv-boombox-doors.js` holds the small doors into the studio: `HauntedDrums`, `HauntedLoops` (uses `takeLoops`), `HauntedTape` (uses the Tape Deck's `loadTape`) and `HauntedStudio`. The boombox's knobs live in `machine()`, which both plays live and prints files, so what is heard is what is sent. Its moving parts are drawn over the picture in the picture's own 1900 by 1458 dots. Cassettes live in the browser's `haunted-cassettes` database, not in the project; a recorded song also keeps its notes and hits so the holograms can dance to it.
+- `seance-cabinet/` is the Blender source of the ghost choir's face. Its pictures are in `media/seance/`, `parts/seance-cabinet-art.js` says where they sit, and the `Cabinet` block in `seance-cabinet.js` moves them. While it is open it borrows the studio's own knobs, then puts them back.
+- `rumplestiltsong/` is the Blender source of the cello and viola's face, wheel and little man. `pack.py` puts the pictures into `media/`. `undertow/` is the same for the bass.
 - `look-around/` is a separate test page: the whole room as solid objects that move with a phone's tilt or the mouse. Only the sky is still a flat picture. `room.js` is the engine, shared with the studio; `index.html` is just the test page around it. Fabian's Mac has a copy in `~/projects/lid-view` that also follows the laptop lid.
-- `solid-room/` joins that room to the real studio, and is live on the public page. `studio.js` and `studio.css` are copied inside `index.html`, so change both places. `attach.py` adds it to a page that has none. Fabian's Mac has a copy in `~/projects/lid-view/studio` that also follows the laptop lid. Name plates, the TV button and the holograms lean with the room (`follow` in `studio.js`), and the cube key at the top opens its small panel. A phone held upright still shows the painting.
+- `parts/room-3d.js` and `.css` join that room to the real studio. Fabian's Mac has a copy in `~/projects/lid-view/studio` that also follows the laptop lid. Name plates, the TV button and the holograms lean with the room (`follow` in `room-3d.js`), and the cube key at the top opens its small panel. A phone held upright still shows the painting.
 - `pair-3d/` is the solid TV and boombox, built from `haunted-pair/build.py`. `build.py bake 40` takes about 17 minutes.
 - `sequencer-3d/`, `tape-deck-3d/`, `rack-3d/` and `speaker-3d/` are the Blender sources of the solid gear in `look-around/`. `build.py bake 36` in the last three takes about 7 minutes and writes straight to `look-around/art`; for the sequencer run `build.py bake 48` (12 minutes), then `pack.py`. `build.py preview` gives a quick picture to compare with the painting. `build.py spots` in the first three rewrites where the live screens, needles and lamps sit, without baking.
-- `room-3d/` is the room itself: desk, chair, window wall and two shelf walls. Put the original painting at `/tmp/room.png` (it is the big PNG inside `index.html`), then run `build.py preview 24`, `build.py seen`, `build.py bake 24` (about 10 minutes; name one part to bake only that, or `bake 2` for a quick draft), then `pack.py`. `light.py` holds the lamps. The desk and window wall take the painting itself wherever its painter could see them, and Blender's version everywhere else. Bake the gear first: the room loads it to cast its shadows. `sky.py` paints the sky past the window's edges. An earlier, brighter room, which Fabian chose to replace, is kept at `look-around-brighter/` so he can compare (it borrows the gear, and the flat `pair.webp`, from `look-around/art`). `look-around/cut.py` is the older flat-layer version: `pair.webp` still comes from it, and `pack.py` reads its outlines.
+- `room-3d/` is the room itself: desk, chair, window wall and two shelf walls. Put the original painting at `/tmp/room.png` (it is `media/room-wide.png`), then run `build.py preview 24`, `build.py seen`, `build.py bake 24` (about 10 minutes; name one part to bake only that, or `bake 2` for a quick draft), then `pack.py`. `light.py` holds the lamps. The desk and window wall take the painting itself wherever its painter could see them, and Blender's version everywhere else. Bake the gear first: the room loads it to cast its shadows. `sky.py` paints the sky past the window's edges. An earlier, brighter room, which Fabian chose to replace, is kept at `look-around-brighter/` so he can compare (it borrows the gear, and the flat `pair.webp`, from `look-around/art`). `look-around/cut.py` is the older flat-layer version: `pair.webp` still comes from it, and `pack.py` reads its outlines.
 - `solid/kit.py` holds the shared tools. Its `Place` finds the lens the painter used for each piece. Parts that turn are baked without light, and the page works out their shine. The page mirrors the one speaker to make the pair. On the test page its cones move to a stand-in beat; in the studio they follow the real drums.
-- Loops (the LP-8) live in `index.html` in two blocks: `THE LOOP DECK` (sound, tempo matching, loading) and `THE LOOP PANEL` (squares and editor). Loops belong to the project in `loopKit`; each pattern lights bars in `pattern.loops`. A slot in `loopKit` is replaced on every edit, never changed in place, because Undo keeps the old one. `GhostStretch.fit` runs in a worker made from the `ghostStretch` script, so that script must not use anything outside itself.
-- The Tape Deck (RT-7) is the block `THE TAPE DECK` in `index.html`, with its look in the CSS block of the same name. One reel, worked from two sides: record the studio, or stretch a loop. `reel.beat` is how long one beat of the tape itself lasts, and speed always comes from that, never from the pattern's length, so a long loop is never squeezed. Change speed or cut through `setDeck`. The splice switch swaps the cut between two sets of edges (`reel.cut` says which is on, `reel.other` holds the other), and the recording itself is never shortened.
+- Loops (the LP-8) are `loops.js` (sound, tempo matching, loading) and `loops-panel.js` (squares and editor). Loops belong to the project in `loopKit`; each pattern lights bars in `pattern.loops`. A slot in `loopKit` is replaced on every edit, never changed in place, because Undo keeps the old one. `GhostStretch.fit` runs in a background worker made from `makeStretch` in `tape-stretch.js`, so that function must not use anything outside itself.
+- The Tape Deck (RT-7): one reel, worked from two sides: record the studio, or stretch a loop. `reel.beat` is how long one beat of the tape itself lasts, and speed always comes from that, never from the pattern's length, so a long loop is never squeezed. Change speed or cut through `setDeck`. The splice switch swaps the cut between two sets of edges (`reel.cut` says which is on, `reel.other` holds the other), and the recording itself is never shortened.
 - The Tape Deck and Loops share `readBeats` (finds a loop's tempo from the file, its name, or by listening), `buildFit` (stretching, in a background worker) and `seatLoops` (puts loops in their rows). A change to one of these changes both.
 - `check.py` lists the finished parts. Add a line for each new part.
 
 ## Adding a new part
-- Keep it in its own clearly named block, and let old saved projects open without it.
-- Each pattern names its instrument in `pattern.synth`; the project lists them in `instruments`. A new kind of instrument goes in the `INSTRUMENTS` table (`build`, `update`, `play`, `dispose`), and `normalize` must accept its `type`. `settings` always means the open pattern's instrument.
-- An effect goes in through `register({type:...})` and then appears in the Lab by itself.
+- Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.
+- Each pattern names its instrument in `pattern.synth`; the project lists them in `instruments`. A new kind of instrument goes in the `INSTRUMENTS` table (`build`, `update`, `play`, `dispose`), and `normalize` must accept its `type`. Keep its knobs, factory sounds, sound and screen in its own file, as `undertow.js` does, and add it to `KINDS`, `INSTRUMENTS`, the knob list and the drawer in `instruments.js`. `settings` always means the open pattern's instrument.
+- An effect goes in through `window.GhostModules.register({type:...})` in its own `effect-*.js`, and then appears in the Lab by itself.
 - Give the holograms something to react to where it makes sense. `window.GhostVeil` listens to notes and hits.
 - Anything needing Python on Fabian's Mac cannot run on the public page. Keep it in its own project, and make the page work without it.
 - This repository is public. No keys, personal files, or audio that belongs to someone else.

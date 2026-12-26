@@ -1,0 +1,299 @@
+'use strict';
+// Shared project format and arrangement operations; also exercised by Node tests.
+((root) => {
+  const Lab=typeof module!=='undefined'&&module.exports?require('./lab-model.js'):root.GhostLabModel;
+  const ROWS=13, COLS=16, MAX_PATTERNS=64, MAX_BARS=256;
+  const LOW=1,HIGH=6,HEIGHT=(HIGH-LOW)*12+ROWS,PAGES=8,STEPS=PAGES*COLS;
+  const drumNames=['Kick','Snare','Closed hat','Half hat','Open hat','Crash','Ride','Bell','High tom','Mid tom','Low tom','Aux 1','Aux 2'];
+  const emptyHits=()=>drumNames.map(()=>({}));
+  // LOOPS. Each pattern has eight rows, {bar: 1} for every bar its loop plays in.
+  const LOOPS=8,LOOP_BEATS=64;
+  const emptyLoops=()=>Array.from({length:LOOPS},()=>({}));
+  const validLoops=rows=>Array.isArray(rows)&&rows.length===LOOPS&&rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
+    Object.keys(row).every(k=>/^[0-7]$/.test(k)&&row[k]===1));
+  const loopFull=(p,r)=>{for(let i=0;i<p.bars;i++)if(!p.loops[r][i])return false;return true;};
+  // For each loop, how many bars in a row it has been playing when this bar starts, or -1 when it is off.
+  // A loop lit in every bar of a pattern rolls on through the repeats, so a long loop fits over a short pattern.
+  function loopRuns(p,bar,played){
+    return p.loops.map((row,r)=>{if(!row[bar])return -1;if(loopFull(p,r))return played+bar;let n=0;while(n<bar&&row[bar-n-1])n++;return n;});
+  }
+  function songLoops(song,patterns,bar){
+    const known=new Map(patterns.map(p=>[p.id,p])),lit=(r,at)=>song.some(b=>{const p=known.get(b.id);return p&&at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
+    return Array.from({length:LOOPS},(_,r)=>{if(!lit(r,bar))return -1;let n=0;while(n<bar&&lit(r,bar-n-1))n++;return n;});
+  }
+  const mixerDefaults=()=>({loopMute:false,loopLevel:.8,loopPath:'drums',synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
+    slots:drumNames.map(()=>({level:.8,tune:0,pan:0}))});
+  const hitVelocity=n=>Number.isInteger(n)&&n>=1&&n<=127;
+  const validHits=hits=>Array.isArray(hits)&&hits.length===drumNames.length&&hits.every(row=>
+    row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).every(key=>
+      Number.isInteger(+key)&&+key>=0&&+key<STEPS&&String(+key)===key&&hitVelocity(row[key])));
+  function validMixer(m){
+    const unit=v=>Number.isFinite(v)&&v>=0&&v<=1;
+    return m&&typeof m.synthMute==='boolean'&&typeof m.drumMute==='boolean'&&unit(m.drumLevel)&&
+      hitVelocity(m.velocity)&&Array.isArray(m.slots)&&m.slots.length===drumNames.length&&
+      m.slots.every(s=>s&&unit(s.level)&&Number.isInteger(s.tune)&&Math.abs(s.tune)<=24&&Number.isFinite(s.pan)&&Math.abs(s.pan)<=1);
+  }
+  const topRow=octave=>(HIGH-octave)*12;
+  // Sparse rows of absolute pitches and step numbers. The two ends of adjacent
+  // octaves share the same C, and a sustained note has only one attack.
+  const emptyGrid=()=>Array.from({length:HEIGHT},()=>({}));
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  const makeNote=()=>({length:1,velocity:100});
+  function ownerAt(row,c){
+    for(let i=c;i>=Math.max(0,c-COLS+1);i--)if(row[i])return i+row[i].length>c?i:-1;
+    return -1;
+  }
+  function limitAt(row,c){
+    let end=c+1;
+    while(end<Math.min(STEPS,c+COLS)&&!row[end])end++;
+    return end-c;
+  }
+  const validNote=key=>!!key&&typeof key==='object'&&!Array.isArray(key)&&
+    Number.isFinite(key.length)&&Number.isInteger(key.length*4)&&key.length>=.25&&key.length<=COLS&&
+    Number.isInteger(key.velocity)&&key.velocity>=1&&key.velocity<=127;
+  function validGrid(grid,version=6){
+    if(version<6){
+      return Array.isArray(grid)&&grid.length===ROWS&&grid.every(row=>Array.isArray(row)&&row.length===COLS&&
+        row.every((key,c)=>version===4?typeof key==='boolean':
+          key===false||(validNote(key)&&key.length<=Math.min(COLS-c,limitAt(row,c)))));
+    }
+    return Array.isArray(grid)&&grid.length===HEIGHT&&grid.every(row=>
+      row&&typeof row==='object'&&!Array.isArray(row)&&Object.keys(row).every(s=>{
+        const c=Number(s);
+        return Number.isInteger(c)&&c>=0&&c<STEPS&&String(c)===s&&validNote(row[c])&&row[c].length<=limitAt(row,c);
+      }));
+  }
+  function fromWindow(windowGrid,octave){
+    const grid=emptyGrid();
+    windowGrid.forEach((row,r)=>row.forEach((key,c)=>{
+      if(key)grid[topRow(octave)+r][c]=key===true?makeNote():key;
+    }));
+    return grid;
+  }
+  function place(grid,r,c,defaults){
+    const row=grid[r];
+    if(ownerAt(row,c)>=0)return false;
+    return row[c]={length:Math.min(defaults.length,limitAt(row,c)),velocity:defaults.velocity};
+  }
+  function eachNote(grid,fn){
+    grid.forEach((row,r)=>{for(const c of Object.keys(row))fn(row[c],r,Number(c));});
+  }
+  function count(grid){
+    return grid.reduce((sum,row)=>sum+Object.keys(row).length,0);
+  }
+  const span=p=>(p?.bars||1)*COLS;
+  function copySynthBar(p){
+    const first=p.page*COLS,notes=[];
+    eachNote(p.grid,({length,velocity},r,c)=>{
+      if(c>=first&&c<first+COLS)notes.push({r,offset:c-first,length,velocity});
+    });
+    return {page:p.page,notes};
+  }
+  // Work on new rows so cancel, identical pastes and even a boundary conflict
+  // never edit the live pattern or consume the previous Undo.
+  function planSynthPaste(p,clip){
+    if(!clip)return null;
+    const first=p.page*COLS,last=first+COLS;
+    const rows=p.grid.map(row=>{
+      const out={};
+      for(const c of Object.keys(row))if(+c<first||+c>=last)out[c]=row[c];
+      return out;
+    });
+    let bars=p.bars,shortened=0,incoming=0;
+    for(const {r,offset,length,velocity} of clip.notes){
+      const c=first+offset,row=rows[r],prior=ownerAt(row,c);
+      if(prior>=0){
+        row[prior]={...row[prior],length:c-prior};
+        incoming++;
+      }
+      const fit=Math.min(length,limitAt(row,c));
+      if(fit<length)shortened++;
+      row[c]={length:fit,velocity};
+      bars=Math.max(bars,Math.ceil((c+fit)/COLS));
+    }
+    const changed=bars!==p.bars||rows.some((row,r)=>{
+      const old=p.grid[r];
+      return Object.keys(old).length!==Object.keys(row).length||Object.keys(row).some(c=>
+        old[c]?.length!==row[c].length||old[c].velocity!==row[c].velocity);
+    });
+    return {rows,bars,changed,shortened,incoming};
+  }
+  function copyDrumBar(p){
+    const first=p.page*COLS;
+    const rows=p.hits.map(row=>Array.from({length:COLS},(_,i)=>row[first+i]||0));
+    return {page:p.page,rows,empty:!rows.some(row=>row.some(Boolean))};
+  }
+  function pasteDrumBar(p,clip,beforeEdit){
+    if(!clip)return false;
+    const first=p.page*COLS,extend=!clip.empty&&p.page>=p.bars;
+    const changed=clip.rows.some((row,r)=>row.some((v,i)=>v!==(p.hits[r][first+i]||0)));
+    if(!changed&&!extend)return false;
+    beforeEdit();
+    clip.rows.forEach((row,r)=>row.forEach((v,i)=>{
+      if(v)p.hits[r][first+i]=v;
+      else delete p.hits[r][first+i];
+    }));
+    if(extend)p.bars=p.page+1;
+    return true;
+  }
+  function barMap(p,instrument){
+    const active=Array(PAGES).fill(0);
+    if(instrument!=='drums')eachNote(p.grid,(key,r,c)=>{
+      for(let page=Math.floor(c/COLS);page<Math.ceil((c+key.length)/COLS);page++)active[page]++;
+    });
+    if(instrument!=='synth'&&p.hits)eachNote(p.hits,(_,r,c)=>active[Math.floor(c/COLS)]++);
+    return active;
+  }
+  function gate(length,step,bpm,swing){
+    // Preserve the original single-step gate. Each pair of swung steps lasts two slots.
+    // Interpolate fine edits between adjacent gates so length always increases.
+    const slot=60/bpm/4;
+    if(length<=1)return length*slot*.85;
+    const slots=n=>n-.15+(n>1&&n%2?(step%2?-swing:swing):0);
+    const whole=Math.floor(length),start=slots(whole);
+    return slot*(start+(length-whole)*(slots(whole+1)-start));
+  }
+  const pitch=(row,octave)=>(octave+1)*12+(ROWS-1-row);
+  const MAX_INSTRUMENTS=8,SHARED=['volume','swing'];   // the settings every instrument has in common
+  function normalize(raw,definitions,kinds={}){
+    let p=clone(raw);
+    if(p?.version===1){
+      let grid=p.pattern;
+      if(Array.isArray(grid)&&grid.length===12)grid=[Array(COLS).fill(false),...grid];
+      p={version:2,patterns:[{id:'legacy',name:'My first pattern',grid,octave:p.octave}],selectedId:'legacy',song:['legacy'],mode:'pattern',loop:true,bpm:p.bpm,wave:p.wave,settings:p.settings};
+    }
+    if(p?.version===2){p.version=4;p.sourceMode=p.mode==='song'?'song':'pattern';p.lab=Lab.defaults();}
+    if(p?.version===3){p.version=4;p.lab=Lab.upgrade(p.lab);}
+    const fail=()=>{throw new Error('This is not a valid Black Galaxy Ghost Machine project.');};
+    if(!p||![4,5,6,7].includes(p.version)||!Array.isArray(p.patterns)||!p.patterns.length||p.patterns.length>MAX_PATTERNS)fail();
+    const ids=new Set();
+    for(const pattern of p.patterns){
+      if(!pattern||typeof pattern.id!=='string'||!pattern.id||pattern.id.length>100||ids.has(pattern.id)||typeof pattern.name!=='string'||!pattern.name.trim()||pattern.name.length>40||!validGrid(pattern.grid,p.version)||!Number.isInteger(pattern.octave)||pattern.octave<(p.version>=6?LOW:2)||pattern.octave>HIGH)fail();
+      if(p.version<6){
+        pattern.grid=fromWindow(pattern.grid,pattern.octave);pattern.bars=1;pattern.page=0;
+      }
+      if(!Number.isInteger(pattern.bars)||pattern.bars<1||pattern.bars>PAGES||
+         !Number.isInteger(pattern.page)||pattern.page<0||pattern.page>=PAGES)fail();
+      if(p.version<7)pattern.hits=emptyHits();
+      if(!validHits(pattern.hits))fail();
+      if(pattern.loops===undefined)pattern.loops=emptyLoops();   // projects saved before there were loops
+      if(!validLoops(pattern.loops))fail();
+      ids.add(pattern.id);pattern.name=pattern.name.trim();
+    }
+    if(!ids.has(p.selectedId)||!Array.isArray(p.song)||!['pattern','song','lab'].includes(p.mode)||!['pattern','song'].includes(p.sourceMode)||typeof p.loop!=='boolean')fail();
+    if(!Number.isInteger(p.bpm)||p.bpm<30||p.bpm>300)fail();
+    // One instrument's sound: {wave, settings}. The project's own pair is the sound on show when it was saved.
+    const checkSound=p=>{
+    if(!['sine','triangle','square','sawtooth'].includes(p.wave))fail();
+    if(!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings))fail();
+    for(const [id,,min,max,,initial,group]of definitions){
+      if(p.settings[id]===undefined&&['layer','motion','mix'].includes(group))p.settings[id]=initial;
+      if(!Number.isFinite(p.settings[id])||p.settings[id]<min||p.settings[id]>max)fail();
+    }
+    const shapes=['sine','triangle','square','sawtooth'];
+    for(const [id,initial,allowed] of [['waveB','sawtooth',shapes],['lfoShape','sine',shapes],
+        ['filterMode','lowpass',['lowpass','bandpass','highpass']]]){
+      if(p.settings[id]===undefined)p.settings[id]=initial;
+      if(!allowed.includes(p.settings[id]))fail();
+    }
+    if(p.settings.interval!==undefined&&!Number.isInteger(p.settings.interval))fail();
+    };
+    checkSound(p);
+    // THE INSTRUMENTS. Projects saved before there were several get one, holding their old sound.
+    if(p.instruments===undefined)p.instruments=[{id:'synth-1',type:'studio',name:'Synth 1',finish:0,wave:p.wave,settings:clone(p.settings)}];
+    if(!Array.isArray(p.instruments)||!p.instruments.length||p.instruments.length>MAX_INSTRUMENTS)fail();
+    const plugs=new Set();
+    for(const i of p.instruments){
+      if(!i||typeof i.id!=='string'||!i.id||i.id.length>100||plugs.has(i.id)||typeof i.name!=='string'||!i.name.trim()||i.name.length>24||!Number.isInteger(i.finish)||i.finish<0||i.finish>99)fail();
+      if(i.type!=='studio'&&!Object.hasOwn(kinds,i.type))throw new Error('This project uses an instrument this version does not have.');
+      checkSound(i);
+      for(const [id,,min,max,step,initial]of kinds[i.type]||[]){
+        if(i.settings[id]===undefined)i.settings[id]=initial;
+        if(!Number.isFinite(i.settings[id])||i.settings[id]<min||i.settings[id]>max||step===1&&!Number.isInteger(i.settings[id]))fail();
+      }plugs.add(i.id);i.name=i.name.trim();
+      for(const k of SHARED)i.settings[k]=p.settings[k];
+    }
+    for(const pattern of p.patterns)if(!plugs.has(pattern.synth))pattern.synth=p.instruments[0].id;
+    p.song=readSong(p.song,p.patterns);if(!p.song)fail();
+    if(p.mode!=='lab')p.sourceMode=p.mode;
+    if(p.version<6)p.noteDefaults=makeNote();
+    if(!validNote(p.noteDefaults))fail();
+    p.lab=Lab.normalize(p.lab);
+    if(p.version<7){
+      p.mixer=mixerDefaults();
+      if(!p.lab.connections.some(e=>e.from==='drums'))p.lab.connections.push({from:'drums',to:'output'});
+    }
+    if(!validMixer(p.mixer))fail();
+    if(typeof p.mixer.loopMute!=='boolean')p.mixer.loopMute=false;
+    if(!(p.mixer.loopLevel>=0&&p.mixer.loopLevel<=1))p.mixer.loopLevel=.8;
+    if(!['drums','source','output'].includes(p.mixer.loopPath))p.mixer.loopPath='drums';
+    p.version=7;
+    return p;
+  }
+  // THE SONG. A list of blocks: {id: which pattern, at: first bar, bars: how long, of: the
+  // pattern's own length when the block was last fitted}. Blocks on different rows may overlap.
+  const MAX_SONG=2048,MAX_BLOCKS=4096;
+  const songLength=song=>song.reduce((n,b)=>Math.max(n,b.at+b.bars),0);
+  const songRow=(song,id)=>song.filter(b=>b.id===id).sort((a,b)=>a.at-b.at);
+  function readSong(raw,patterns){
+    const known=new Map(patterns.map(p=>[p.id,p]));
+    if(raw.every(id=>typeof id==='string')){                    // projects saved when a song was one long chain
+      if(raw.length>256||raw.some(id=>!known.has(id)))return null;
+      let at=0;return raw.map(id=>{const bars=known.get(id).bars,b={id,at,bars,of:bars};at+=bars;return b;});
+    }
+    if(raw.length>MAX_BLOCKS)return null;
+    const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max,out=[];
+    for(const b of raw){
+      if(!b||!known.has(b.id)||!whole(b.at,0,MAX_SONG-1)||!whole(b.bars,1,MAX_SONG)||b.at+b.bars>MAX_SONG||!whole(b.of,1,PAGES))return null;
+      out.push({id:b.id,at:b.at,bars:b.bars,of:b.of});
+    }
+    for(const id of known.keys()){const row=songRow(out,id);for(let i=1;i<row.length;i++)if(row[i].at<row[i-1].at+row[i-1].bars)return null;}
+    return out;
+  }
+  // Bars free from here to the next block on the same row. 0 means the bar is taken.
+  function roomAt(song,id,at,skip){
+    let room=MAX_SONG-at;if(at<0)return 0;
+    for(const b of song){if(b.id!==id||b===skip)continue;if(at>=b.at&&at<b.at+b.bars)return 0;if(b.at>at)room=Math.min(room,b.at-at);}
+    return room;
+  }
+  // When a pattern grows or shrinks, a run of its whole blocks keeps its place in the song
+  // and is laid out again at the new length. Blocks you cut or stretched stay as they are.
+  function fitSong(song,patterns){
+    if(song.every(b=>patterns.find(p=>p.id===b.id)?.bars===b.of))return song;
+    const out=[];
+    for(const p of patterns){
+      const row=songRow(song,p.id);
+      for(let i=0;i<row.length;i++){
+        const b=row[i];
+        if(b.of===p.bars||b.bars!==b.of){out.push({...b,of:p.bars});continue;}
+        let end=b.at+b.bars;
+        while(row[i+1]&&row[i+1].at===end&&row[i+1].bars===b.of&&row[i+1].of===b.of){i++;end+=b.of;}
+        const wall=row[i+1]?.at??MAX_SONG;
+        for(let at=b.at;at<end;at+=p.bars)out.push({id:p.id,at,bars:Math.min(p.bars,wall-at),of:p.bars});
+      }
+    }
+    return out;
+  }
+  // Everything that starts on one step of the song. Two patterns striking the same note on the
+  // same instrument, or the same drum, make one strike, the stronger of the two.
+  function songStep(song,patterns,bar,step){
+    const notes=new Map(),hits=new Map(),pos=bar*COLS+step;
+    for(const b of song){
+      if(bar<b.at||bar>=b.at+b.bars)continue;
+      const p=patterns.find(p=>p.id===b.id);if(!p)continue;
+      const span=p.bars*COLS,local=(pos-b.at*COLS)%span,left=Math.min(span-local,(b.at+b.bars)*COLS-pos);
+      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const slot=p.synth+'\n'+r,old=notes.get(slot);
+        notes.set(slot,{r,synth:p.synth,length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
+      p.hits.forEach((row,r)=>{if(row[local])hits.set(r,Math.max(hits.get(r)||0,row[local]));});
+    }
+    return {notes,hits};
+  }
+  function advance(step,bar,mode,songLength,loop,steps=COLS){
+    if(step<steps-1)return {step:step+1,bar,done:false};
+    if(mode==='pattern')return {step:0,bar:0,done:false};
+    if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
+    return {step:0,bar:0,done:!loop};
+  }
+  const api={LOOPS,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
+})(typeof window==='undefined'?globalThis:window);

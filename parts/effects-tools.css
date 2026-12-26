@@ -1,0 +1,30 @@
+/* Keep the plug keys close at hand even when the board wraps to several rows. */
+#labBayToggle:after{
+  content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);margin:0 2px
+}
+#labBayToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#labCableTools{display:flex;flex-wrap:wrap;align-items:center;gap:inherit}
+@media(min-width:1041px) and (max-width:1220px){
+ #labIO>div{flex-basis:91px}
+ #labIO .station[data-fx]{flex-basis:105px}
+ #labIO .lab-terminal{flex-basis:70px}
+ #labIO strong{font-size:13px}
+ #labIO>div{padding-inline:2px}
+}
+@media(max-width:985px){
+ #labCableTools{order:1;flex-basis:100%}
+ .lab-tools .lab-source{margin-left:auto}
+}
+@media(max-width:520px){
+ .lab-tools .lab-source>span{display:none}
+ .lab-tools{gap:7px}
+ #labPanel .lab-tools button,#labPanel .lab-tools select,#labPanel .lab-tools .check{font-size:13px}
+ #labPanel .lab-tools select{max-width:38vw;padding-inline:5px}
+ #labPanel .lab-tools .check{gap:5px}
+ #labCableTools>button{flex:auto}
+}
+@media(max-width:370px){
+ #labPanel .lab-tools button{padding-inline:6px}
+ #labPanel .lab-tools button,#labPanel .lab-tools select,#labPanel .lab-tools .check{font-size:12px}
+}

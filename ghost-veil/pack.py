@@ -43,4 +43,4 @@ for k,(V,t,A) in F.items():
     ab=np.round(A*255).astype(np.uint8);ab=np.diff(ab.astype(np.int16),axis=0,prepend=0).astype(np.uint8).T.tobytes()
     meta.append(dict(k=k,f=V.shape[0],n=n,t=len(ix),c=[round(float(q),5) for q in c],s=round(s/(4095 if V.shape[0]>4 else 16383),9)));blob+=p+ib+ab
 h=json.dumps(meta).encode();h+=b' '*(-len(h)%4);raw=len(h).to_bytes(4,'little')+h+blob;z=gzip.compress(raw,9)
-open('out/forms.b64','w').write(base64.b64encode(z).decode());print('raw',len(raw)/1e6,'gz',len(z)/1e6,'b64',len(z)*4/3/1e6)
+open('../media/ghost-forms.js','w').write("/* The hologram models, compressed. Made by ghost-veil/pack.py */\nwindow.GHOST_FORMS='"+base64.b64encode(z).decode()+"';\n");print('raw',len(raw)/1e6,'gz',len(z)/1e6,'b64',len(z)*4/3/1e6)

@@ -1,4 +1,4 @@
-/* SOLID ROOM: joins the solid room (look-around/room.js) to the music. Source: solid-room/studio.js */
+/* SOLID ROOM: joins the solid room (look-around/room.js) to the music. */
 window.SolidStudio=(()=>{'use strict';
   const FOLDER='look-around/',$=id=>document.getElementById(id),scene=$('scene'),photo=$('wideGear').parentNode;
   const upright=matchMedia(document.querySelector('.photo source').media),calm=matchMedia('(prefers-reduced-motion:reduce)');

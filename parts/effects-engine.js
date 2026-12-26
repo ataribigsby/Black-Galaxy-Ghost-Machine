@@ -1,0 +1,69 @@
+'use strict';
+// THE EFFECTS LAB'S ENGINE: turns the modules and cables into real sound.
+(() => {
+  const L=window.GhostLabModel;
+  // Builds and rewires the real audio. It knows nothing about individual effects: see effects-rack.js and effect-*.js.
+  class LabEngine {
+    constructor(ctx,source,destination){this.ctx=ctx;this.source=source;this.destination=destination;this.units=new Map();this.edges=[];this.ready=false;}
+    async init(state){
+      const c=this.ctx;this.sink=c.createGain();this.gate=c.createGain();this.limiter=c.createDynamicsCompressor();
+      this.limiter.threshold.value=-3;this.limiter.knee.value=0;this.limiter.ratio.value=20;this.limiter.attack.value=.002;this.limiter.release.value=.1;
+      this.analyser=c.createAnalyser();this.analyser.fftSize=256;this.meterData=new Float32Array(256);
+      this.sink.connect(this.gate).connect(this.limiter).connect(this.analyser).connect(this.destination);
+      const code=`${window.GhostDSP.toString()}
+${window.GhostScratchDSP.toString()}
+${window.GhostColonyDSP.toString()}
+class GhostLabProcessor extends AudioWorkletProcessor {
+  constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='colony'?new GhostColonyDSP(sampleRate):options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
+    this.port.onmessage=e=>{if(e.data.dispose)this.alive=false;else if(e.data.reset)this.dsp.reset();else this.dsp.set(e.data.params);};}
+  process(inputs,outputs){this.dsp.process(inputs[0]||[],outputs[0]);const peaks=this.dsp.meter?.();if(peaks)this.port.postMessage(peaks);if(this.dsp.report&&(this.wait+=128)>=1536){this.wait=0;this.port.postMessage(this.dsp.report());}return this.alive;}
+}
+registerProcessor('ghost-lab',GhostLabProcessor);`;
+      let url;
+      try{if(!c.audioWorklet)throw new Error('No AudioWorklet');url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));await c.audioWorklet.addModule(url);this.worklet=true;}catch{this.worklet=false;}finally{if(url)URL.revokeObjectURL(url);}
+      this.ready=true;this.apply(state,{immediate:true});return this.worklet?'':'Your browser is using the older audio mode. Everything works, but Chrome may sound smoother.';
+    }
+    param(param,value){const t=this.ctx.currentTime;param.cancelScheduledValues(t);param.setTargetAtTime(value,t,.015);}
+    // Runs one of the sample-by-sample effects in dsp.js, wrapped in the standard socket.
+    dsp(type,params){
+      const c=this.ctx,input=c.createGain(),output=c.createGain();let node,unit;
+      const display={at:-Infinity,data:null};
+      const sample=data=>{display.data=data;display.at=performance.now();};
+      if(this.worklet){
+        node=new AudioWorkletNode(c,'ghost-lab',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,processorOptions:{type,params}});
+        node.port.onmessage=e=>sample(e.data);
+        unit={update:params=>node.port.postMessage({params}),reset:()=>node.port.postMessage({reset:true}),dispose:()=>{node.port.onmessage=null;node.port.postMessage({dispose:true});}};
+        if(type==='scratch'){let last={heads:[]},when=0,length=params.length;const send=unit.update;unit.update=p=>{length=p.length;send(p);};node.port.onmessage=e=>{last=e.data;when=performance.now();};unit.report=()=>{const past=(performance.now()-when)/1000;return past>.4?{heads:[]}:{...last,heads:last.heads.map(h=>h+past/length)};};}
+      }else{
+        node=c.createScriptProcessor(1024,2,2);const dsp=type==='colony'?new window.GhostColonyDSP(c.sampleRate):type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
+        node.onaudioprocess=e=>{dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);const peaks=dsp.meter?.();if(peaks)sample(peaks);};
+        unit={update:params=>dsp.set(params),reset:()=>dsp.reset(),report:dsp.report?()=>dsp.report():undefined,dispose:()=>{node.onaudioprocess=null;}};
+      }
+      input.connect(node).connect(output);const {dispose}=unit;
+      return {...unit,input,output,display,dispose(){dispose();input.disconnect();node.disconnect();}};
+    }
+    update(id,params){this.units.get(id)?.update(params);}
+    // Make the audio match the Lab: build new modules, rewire during a brief fade, retire removed ones.
+    apply(state,{immediate=false,reset=false}={}){
+      if(!this.ready)return;clearTimeout(this.routeTimer);
+      for(const m of state.modules){
+        let unit=this.units.get(m.id);
+        if(!unit){unit=L.types[m.type].create(this,m.params);this.units.set(m.id,unit);}
+        unit.update(m.params);if(reset)unit.reset?.();
+      }
+      const connections=L.clone(state.bypass?[{from:'source',to:'output'},{from:'drums',to:'output'}]:state.connections),keep=new Set(state.modules.map(m=>m.id));
+      const rewire=()=>{
+        for(const edge of this.edges){edge.from.disconnect(edge.gain);edge.gain.disconnect();}this.edges=[];
+        for(const [id,unit]of this.units)if(!keep.has(id)){unit.dispose?.();unit.output.disconnect();this.units.delete(id);}
+        for(const e of connections){
+          const from=this.source[e.from]||this.units.get(e.from).output,to=e.to==='output'?this.sink:this.units.get(e.to).input,gain=this.ctx.createGain();
+          from.connect(gain).connect(to);this.edges.push({from,gain});
+        }
+        this.param(this.gate.gain,1);
+      };
+      if(immediate)rewire();else{const t=this.ctx.currentTime;this.gate.gain.cancelScheduledValues(t);this.gate.gain.setValueAtTime(this.gate.gain.value,t);this.gate.gain.linearRampToValueAtTime(0,t+.015);this.routeTimer=setTimeout(rewire,35);}
+    }
+    level(){if(!this.ready)return 0;this.analyser.getFloatTimeDomainData(this.meterData);let peak=0;for(const v of this.meterData)peak=Math.max(peak,Math.abs(v));return peak;}
+  }
+  window.GhostLabEngine=LabEngine;
+})();

@@ -1,0 +1,128 @@
+/* The first pair uses half-width enclosures with a separate instrument window. */
+#labModules{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+#labModules>*{grid-column:span 2}
+#labModules .fxSpecial{
+  grid-column:span 3;display:grid;grid-template-columns:clamp(128px,12vw,184px) minmax(0,1fr);
+  grid-template-rows:auto auto 1fr;grid-template-areas:"glass name" "glass plug" "glass pots";
+  gap:10px clamp(12px,1.35vw,24px);padding:13px 15px 13px 13px;
+  background:var(--brushing),linear-gradient(142deg,#ffffff17,transparent 44%,#06060820),var(--case);
+  background-blend-mode:soft-light,normal,normal;
+  border:1px solid #0c0d0f;box-shadow:inset 0 2px 0 #ffffff66,inset 0 -3px 2px #0005,0 3px 5px #0008;
+}
+#labModules [data-type=flux]{
+  --case:#899b9d;--mark:#233c42;--text:#101c20;--glass:#a3f7ff;--pilot:#4ce8ff;
+  background:var(--brushing),linear-gradient(128deg,#d6d8c7 1%,#a4b6b4 62%,#809499);
+  background-blend-mode:soft-light,normal
+}
+#labModules [data-type=proton]{--case:#38353a;--mark:#ffaf71;--text:#fff0da;--glass:#ffb061;--pilot:#ff7340}
+#labModules .fxSpecial header{grid-area:name;margin:0;padding:0 26px 0 0;border-bottom:0}
+.fxSpecial header:before{letter-spacing:.16em;font-size:clamp(9px,.75vw,11px)}
+.fxSpecial h3{margin:2px 0 0;font-size:clamp(16px,1.52vw,24px);letter-spacing:-.01em}
+.fxSpecial small{margin-top:2px;font-weight:550}
+.fxSpecial .module-remove{color:inherit;background:#100f0c0d}
+.fxSpecial[data-type=proton] .module-remove{border-color:#1a1715;background:#262329}
+[data-type=proton] h3{font-style:italic;letter-spacing:.01em}
+[data-type=flux] h3{text-shadow:0 1px #fff6}
+#labModules .fxSpecial .plug-pair{grid-area:plug;margin:0}
+#labModules .fxSpecial .lab-sliders{grid-area:pots;min-width:0;align-self:center;gap:4px}
+.fxSpecial .lab-sliders .control{--size:clamp(43px,4.05vw,66px);gap:4px}
+.fxSpecial .lab-sliders .control>span:first-child{min-height:1.2em;white-space:nowrap;font-weight:680;font-size:clamp(11px,.93vw,15px)}
+.fxSpecial .lab-sliders output{font-size:clamp(11px,.9vw,15px);font-weight:600}
+[data-type=flux] .dial{color:#132324}
+[data-type=flux] .dial b{box-shadow:0 3px 4px #0c151999,inset 0 1px #fffa}
+[data-type=flux] .dial b:before{background:radial-gradient(transparent 35%,#fffffe52 68%,#354248),repeating-radial-gradient(#23353922 0px,transparent .65px 1.7px),conic-gradient(from 20deg,#8eaaa9,#efebd9,#627579,#fefde4,#8eaaa9)}
+[data-type=flux] .dial i:after{background:#193437;box-shadow:0 0 0 1px #b7d6cf}
+[data-type=proton] .dial b:before{background:linear-gradient(135deg,#646063,#221e20 64%,#453f41);border-color:#171415;box-shadow:inset 0 1px #fff5,0 1px 2px #0008}
+[data-type=proton] .dial i:after{background:#ff9958}
+.fxPanel{grid-area:glass;min-width:0;align-self:stretch;display:flex;flex-direction:column;gap:7px;justify-content:center;align-items:stretch}
+.fxWindow{
+  isolation:isolate;position:relative;overflow:hidden;background:#0a0b0c;
+  border-radius:7px;border:4px solid #1d1e1e;
+  box-shadow:0 1px 1px #fffd,0 -1px 2px #050505,0 0 0 1px #050505,inset 0 3px 5px 1px #000;
+  display:grid;align-items:center;flex:1;min-height:115px
+}
+.fxWindow:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(141deg,#fff1,transparent 36%,#ffffff0d 37%,#ffffff06 47%,transparent 48%);
+  box-shadow:inset 1px 2px 6px #000d,inset 0 -1px #fffc
+}
+.fxGlass{width:100%;height:auto;max-height:100%;display:block}
+.fxGlass .fluxPulse{filter:drop-shadow(0 0 3px #54dcff) drop-shadow(0 0 4px #53d6ff)}
+.fxGlass .orange{filter:drop-shadow(0 0 3px #ff4f00)}
+.fxGlass .blue{filter:drop-shadow(0 0 2px #196bff)}
+.fxGlass .beamCell{filter:drop-shadow(0 0 2px #00aaff)}
+.fxGlass .cyclotronLens{filter:drop-shadow(0 0 3px #ff3c00)}
+.fxSpecial:not(.wired) .fxGlass{filter:saturate(.84) brightness(.88)}
+#labModules .fxMode{
+  color:var(--glass);font-weight:720;min-height:33px;gap:7px;padding:3px 5px;
+  letter-spacing:.05em;font-size:clamp(11px,.89vw,14px);
+  border:1px solid #141413;border-radius:4px;
+  text-shadow:0 1px 1px #000;background:linear-gradient(#444343,#222221 80%,#333);
+  box-shadow:0 2px 1px #0009,inset 0 1px 1px #fff6,0 3px 0 #fff3
+}
+#labModules .fxMode:before{
+  content:"";background:#1d1c1a;box-shadow:0 1px 1px #fff4,inset 0 1px 2px #000;border-radius:3px;width:12px;height:5px
+}
+#labModules .fxMode[aria-pressed=true]{background:linear-gradient(#171818,#353435);box-shadow:inset 0 2px 3px #000a,0 1px 1px #fffa;text-shadow:0 0 8px var(--pilot)}
+#labModules .fxMode[aria-pressed=true]:before{background:var(--glass);box-shadow:0 0 4px 1px var(--pilot)}
+#labModules [data-type=flux] .fxMode{letter-spacing:.16em;font-size:14px}
+#labIO .station strong{text-overflow:ellipsis;overflow:hidden}
+#labIO .station[data-fx]{flex-basis:109px}
+@media(max-width:1180px){
+ #labModules{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #labModules>*{grid-column:span 1}
+ #labModules .fxSpecial{grid-column:span 1;grid-template-columns:clamp(102px,11.5vw,138px) minmax(0,1fr);padding:11px;gap:9px 11px}
+ #labModules .fxSpecial .lab-sliders{gap:2px}
+ #labModules .fxSpecial .control{--size:clamp(36px,3.86vw,45px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:10.7px}
+ #labModules .fxMode{letter-spacing:0;font-size:11px;gap:4px}
+ .fxSpecial header:before{letter-spacing:.11em}
+ #labIO strong{font-size:13px}
+}
+@media(max-width:1040px){
+ #labModules .fxSpecial{grid-column:span 2;grid-template-columns:165px minmax(0,1fr);gap:10px 20px;padding:14px}
+ #labModules .fxSpecial .control{--size:clamp(51px,7vw,66px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:13px}
+ #labModules .fxMode{font-size:13px}
+ .fxSpecial h3{font-size:20px}
+}
+@media(max-width:680px){
+ #labModules{grid-template-columns:minmax(0,1fr)}
+ #labModules .fxSpecial{grid-column:span 1;grid-template-columns:min(28vw,144px) minmax(0,1fr);gap:9px 12px;padding:11px}
+ .fxSpecial h3{font-size:16px}
+ #labModules .fxSpecial .control{--size:clamp(37px,7.4vw,46px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:11px}
+ #labModules .fxMode{font-size:11px}
+}
+@media(max-width:525px){
+ #labModules .fxSpecial{
+  grid-template-columns:min(32vw,135px) minmax(0,1fr);grid-template-rows:auto 1fr auto;
+  grid-template-areas:"glass name" "glass plug" "pots pots";gap:10px 12px
+ }
+ #labModules .fxSpecial .plug-pair{display:grid;grid-template-columns:1fr 1fr;align-self:center;row-gap:5px}
+ .fxSpecial .plug-pair>span{grid-column:1/-1;padding-top:2px}
+ .fxSpecial header:before{font-size:8px;letter-spacing:.06em}
+ .fxSpecial h3{font-size:clamp(14px,4vw,17px)}
+ #labModules .fxSpecial header{padding-right:16px}
+ .fxSpecial small{font-size:11px}
+ #labModules .fxSpecial .module-remove{width:19px;height:20px;right:-4px;top:-2px}
+ #labModules .fxSpecial .control{--size:clamp(38px,12vw,58px)}
+ #labModules .fxSpecial .control>span:first-child,#labModules .fxSpecial output{font-size:clamp(10px,2.85vw,13px)}
+ #labModules .fxSpecial .plug-in{font-size:12px;padding-inline:3px;gap:4px;min-width:0}
+ #labIO .station[data-fx]{flex-basis:99px}
+}
+@media(max-width:365px){
+ #labModules .fxSpecial{gap:8px;grid-template-columns:108px minmax(0,1fr)}
+ #labModules .fxSpecial .plug-in:before{display:none}
+ #labModules .fxSpecial .fxMode{font-size:10px;letter-spacing:0}
+}
+
+@media(min-width:1041px) and (max-height:780px){
+  .lab-tools{margin-top:9px}
+  #labHint{margin:6px 0}
+  #labIO{padding-top:9px}
+  #labIO>div{padding-bottom:40px}
+  #labIO>div+div:before{bottom:45px}
+  #labModules{margin-top:11px}
+  #labModules .fxSpecial{padding-block:10px;row-gap:8px}
+}

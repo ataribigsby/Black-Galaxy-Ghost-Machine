@@ -1,0 +1,405 @@
+'use strict';
+// THE NOTE GRID: drawing, selecting and copying synth notes, and the keyboard beside them.
+let chosen=null;
+
+const rowStart=()=>M.topRow(octave);
+const columnStart=()=>currentPattern().page*COLS;
+const pitchName=r=>noteNames[(M.HEIGHT-1-r)%12]+Math.floor((M.HEIGHT-1-r)/12+M.LOW);
+const stepText=n=>n+(n===1?' step':' steps');
+const barText=n=>n+(n===1?' bar':' bars');
+const stepNumber=n=>String(n).padStart(2,'0');
+const rangeText=page=>stepNumber(page*COLS+1)+'–'+stepNumber((page+1)*COLS);
+const keyAtSelection=()=>chosen?.grid===pattern?pattern[chosen.r][chosen.c]:null;
+const isChosen=(r,c)=>chosen?.grid===pattern&&chosen.r===r&&chosen.c===c;
+const visibleCell=(r,c)=>cells[(r-rowStart())*COLS+Math.max(0,c-columnStart())];
+const barButtons=[];
+for(let i=0;i<M.PAGES;i++){
+  const opt=document.createElement('option');opt.value=i+1;opt.textContent=barText(i+1);
+  $('barCount').append(opt);
+  const b=document.createElement('button');
+  b.type='button';b.textContent=i+1;
+  b.addEventListener('click',()=>moveWindow(octave,i));
+  $('barLamps').append(b);barButtons.push(b);
+}
+function showRanges(){
+  const p=currentPattern(),page=p.page;
+  $('octave').value=octave;
+  $('octaveDown').disabled=octave===M.LOW;
+  $('octaveUp').disabled=octave===M.HIGH;
+  $('pageLeft').disabled=page===0;
+  $('pageRight').disabled=page===M.PAGES-1;
+  $('stepRange').value=rangeText(page);
+  $('barCount').value=p.bars;
+  $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
+  const notes=M.barMap(p,drumPanel?'drums':'synth');
+  barButtons.forEach((b,i)=>{
+    const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
+    b.setAttribute('aria-label',label);b.title=label;
+    b.setAttribute('aria-pressed',String(i===page));
+    b.classList.toggle('included',i<p.bars);
+    b.classList.toggle('filled',!!notes[i]);
+  });
+  stepLabels.forEach((label,i)=>label.textContent=columnStart()+i+1);
+  $('stepLabels').classList.toggle('threeDigits',columnStart()+COLS>=100);
+  paintPlayhead();
+}
+function moveWindow(nextOctave,page){
+  const p=currentPattern();
+  if(nextOctave<M.LOW||nextOctave>M.HIGH||page<0||page>=M.PAGES)return;
+  if(octave===nextOctave&&p.page===page)return;
+  endPaint();finishFader();
+  octave=p.octave=nextOctave;p.page=page;
+  // Keep the selection only when a boundary C or a held note is still in view.
+  if(chosen&&!inWindow(chosen.r,chosen.c))chosen=null;
+  labelNotes();render(false);persist();
+}
+function inWindow(r,c){
+  const key=pattern[r]?.[c],first=columnStart();
+  return key&&r>=rowStart()&&r<rowStart()+ROWS&&c<first+COLS&&c+key.length>first;
+}
+$('octaveDown').onclick=()=>moveWindow(octave-1,currentPattern().page);
+$('octaveUp').onclick=()=>moveWindow(octave+1,currentPattern().page);
+$('pageLeft').onclick=()=>moveWindow(octave,currentPattern().page-1);
+$('pageRight').onclick=()=>moveWindow(octave,currentPattern().page+1);
+$('barCount').onchange=()=>{
+  const bars=Number($('barCount').value),p=currentPattern();
+  if(bars===p.bars)return;
+  endPaint();remember();p.bars=bars;
+  const outside=M.barMap(p).slice(bars).some(Boolean);
+  if(p.page>=bars){p.page=bars-1;chosen=null;}
+  render(false);persist();
+  if(outside)status('Notes beyond the loop are kept. Extend the loop to hear them again.');
+};
+function extendFor(c,key){
+  const p=currentPattern();
+  p.bars=Math.max(p.bars,Math.ceil((c+key.length)/COLS));
+}
+function lightNotes(){
+  const sounding=new Set();
+  for(const bar of $('grid').querySelectorAll('.noteBar')){
+    const start=Number(bar.dataset.start),row=Number(bar.parentElement.dataset.row);
+    const on=displayedStep>=start&&displayedStep<start+pattern[row][start].length;
+    bar.classList.toggle('lit',on);if(on)sounding.add(row);
+  }
+  for(const key of $('noteLabels').children)key.classList.toggle('lit',sounding.has(+key.dataset.row));
+}
+function renderRow(r){
+  const row=pattern[r],name=pitchName(r),first=columnStart(),last=first+COLS;
+  if(r<rowStart()||r>=rowStart()+ROWS)return;
+  for(let c=first;c<last;c++){
+    const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start);
+    cell.dataset.row=r;cell.dataset.col=c;
+    let label=name+', step '+(c+1);
+    if(key){
+      if(start!==c)label+=', held from step '+(start+1);
+      label+=', '+stepText(key.length)+', velocity '+key.velocity;
+      if(c>=M.span(currentPattern()))label+=', outside loop';
+    }
+    cell.setAttribute('aria-label',label);cell.setAttribute('aria-pressed',String(selected));
+    cell.classList.toggle('occupied',!!key);
+    let bar=cell.firstElementChild;
+    if(!key||c!==Math.max(first,start)){bar?.remove();continue;}
+    if(!bar){
+      bar=document.createElement('span');bar.setAttribute('aria-hidden','true');
+      bar.className='noteBar';cell.append(bar);
+    }
+    bar.dataset.start=start;
+    bar.classList.toggle('selected',selected);
+    bar.classList.toggle('lit',displayedStep>=start&&displayedStep<start+key.length);
+    bar.classList.toggle('incoming',start<first);
+    bar.classList.toggle('outgoing',start+key.length>last);
+    bar.classList.toggle('muted',first>=M.span(currentPattern()));
+    bar.style.setProperty('--length',Math.min(last,start+key.length)-c);
+    bar.style.setProperty('--force',(key.velocity/127).toFixed(3));
+  }
+}
+function updateStrip(){
+  const selected=keyAtSelection(),key=selected||noteDefaults;
+  const length=$('noteLength'),velocity=$('noteVelocity'),hear=$('hearNote');
+  hear.disabled=!selected;
+  $('noteStrip').setAttribute('aria-label',selected?'Selected note':'Next note');
+  $('pitchDisplay').textContent=selected?pitchName(chosen.r):'Next';
+  hear.title=selected?'Hear '+pitchName(chosen.r)+' at step '+(chosen.c+1):'Set the next note with the faders';
+  length.max=selected?M.limitAt(pattern[chosen.r],chosen.c):COLS;
+  length.value=key.length;velocity.value=key.velocity;
+  $('lengthValue').value=stepText(key.length);$('velocityValue').value=key.velocity;
+  length.setAttribute('aria-valuetext',stepText(key.length));
+  const p=currentPattern();
+  const bar=p.page+1;
+  $('copySynthBar').title='Copy notes starting in bar '+bar+' across all octaves, with lengths and velocities';
+  $('pasteSynthBar').disabled=!synthClip;
+  $('pasteSynthBar').title=!synthClip?'Copy a synth bar first':synthClip.notes.length?
+    'Replace all synth notes starting in bar '+bar+' with the notes from bar '+(synthClip.page+1):
+    'Clear all synth notes starting in bar '+bar;
+  $('gestureHint').textContent=synthClip&&!synthClip.notes.length?'Empty bar copied. Paste clears note starts in bar '+bar+'.':
+    synthClip&&p.page>=p.bars?'Paste notes here to extend the loop.':
+    synthClip&&!selected?'Paste replaces the synth notes in bar '+bar+' across all octaves.':
+    p.page>=p.bars?
+    'Outside loop. Draw here to extend it to '+barText(p.page+1)+'.':
+    selected?'Next note  ·  '+stepText(noteDefaults.length)+'  ·  velocity '+noteDefaults.velocity:
+    'Click to add or remove. Drag a note’s edge for length, or up and down for velocity.';
+}
+function chooseNote(r,c){
+  const old=chosen;
+  chosen=c>=0?{grid:pattern,r,c}:null;
+  if(old&&old.r!==r)renderRow(old.r);
+  renderRow(r);updateStrip();
+}
+function render(pick=true){
+  if(!keyAtSelection()||!inWindow(chosen.r,chosen.c)){
+    chosen=null;
+    if(pick){
+      for(let c=columnStart();c<columnStart()+COLS&&!chosen;c++){
+        for(let r=rowStart()+ROWS-1;r>=rowStart();r--){
+          const start=M.ownerAt(pattern[r],c);
+          if(start>=0){chosen={grid:pattern,r,c:start};break;}
+        }
+      }
+    }
+  }
+  for(let r=rowStart();r<rowStart()+ROWS;r++)renderRow(r);
+  countNotes();updateStrip();showRanges();refreshSampler();
+}
+function countNotes(){
+  const n=M.count(pattern);
+  $('noteCount').textContent=n+(n===1?' note':' notes');
+}
+function labelNotes(){
+  $('noteLabels').replaceChildren();
+  for(let r=rowStart();r<rowStart()+ROWS;r++){
+    // A white key reaches halfway under each black neighbour. The grid's edges trim the outer Cs.
+    const i=r-rowStart(),name=pitchName(r),black=name.includes('♯'),key=document.createElement('i');
+    const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<ROWS-1&&pitchName(r+1).includes('♯')?.5:0;
+    key.className=black?'black':'white';key.dataset.row=r;key.title=name;
+    key.style.top=(i-above)/ROWS*100+'%';key.style.height=(1+above+below)/ROWS*100+'%';
+    if(name.startsWith('C')&&!black)key.innerHTML='<b>'+name+'</b>';
+    $('noteLabels').append(key);
+  }
+}
+// Press a key to hear it, or slide along the keyboard.
+{
+  const board=$('noteLabels');let held=null,last=null;
+  const press=async e=>{
+    const key=document.elementFromPoint(e.clientX,e.clientY)?.closest('#noteLabels>i');
+    if(!key||key===last)return;
+    last?.classList.remove('down');last=key;key.classList.add('down');
+    try{await ensureAudio();note(+key.dataset.row,ctx.currentTime+.01,.35,M.HIGH,noteDefaults.velocity);}catch(err){status(err.message);}
+  };
+  const lift=()=>{held=null;last?.classList.remove('down');last=null;};
+  board.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;e.preventDefault();held=e.pointerId;board.setPointerCapture(held);press(e);});
+  board.addEventListener('pointermove',e=>{if(e.pointerId===held)press(e);});
+  for(const event of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(event,lift);
+}
+
+for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
+  const b=document.createElement('button');b.type='button';b.className=`cell${Math.floor(c/4)%2?' alt':''}${noteNames[(ROWS-1-r)%12].includes('♯')?' sharp':''}`;
+  b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===ROWS-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
+  $('grid').append(b);cells.push(b);
+}
+for(let c=0;c<COLS;c++){const label=document.createElement('span');label.textContent=c+1;$('stepLabels').append(label);stepLabels.push(label);}
+
+const gridPane=$('grid');
+let gesture=null,fader=null,previewVoice=null,previewToken=0;
+function focusCell(cell){
+  const prior=gridPane.querySelector('[tabindex="0"]');
+  if(prior!==cell){if(prior)prior.tabIndex=-1;cell.tabIndex=0;}
+  cell.focus({preventScroll:true});
+}
+function hushPreview(){
+  previewToken++;
+  if(!previewVoice||!voices.has(previewVoice))return;
+  releaseVoice(previewVoice);previewVoice=null;
+}
+async function audition(){
+  const key=keyAtSelection();
+  if(!key||playing||starting)return;
+  hushPreview();
+  const token=previewToken,{r,c}=chosen;
+  try{
+    await ensureAudio();
+    if(token!==previewToken||playing||starting||keyAtSelection()!==key)return;
+    previewVoice=note(r,ctx.currentTime+.01,M.gate(key.length,c,bpm,settings.swing),M.HIGH,key.velocity);
+  }catch(e){status(e.message);}
+}
+function beginEdit(action){
+  if(!action.changed){remember();action.changed=true;}
+}
+function changeKey(action,field,value){
+  const key=keyAtSelection();
+  const max=field==='length'?(key?M.limitAt(pattern[chosen.r],chosen.c):COLS):127;
+  const next=Math.max(field==='length' ? .25 : 1,Math.min(max,value));
+  if(next===(key||noteDefaults)[field])return;
+  beginEdit(action);
+  noteDefaults[field]=next;
+  if(key){
+    key[field]=next;
+    if(field==='length')extendFor(chosen.c,key);
+    renderRow(chosen.r);
+    if(field==='length')showRanges();
+  }
+  updateStrip();
+}
+function saveGesture(){
+  if(chosen&&!inWindow(chosen.r,chosen.c)){chosen=null;updateStrip();}
+  persist();
+}
+function paintCell(action,cell){
+  if(!cell?.classList.contains('cell'))return;
+  const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  if(action.kind==='erase'){
+    if(start<0)return;
+    beginEdit(action);delete pattern[r][start];
+    if(isChosen(r,start)){chosen=null;hushPreview();}
+    renderRow(r);updateStrip();
+  }else{
+    if(start>=0)return;
+    beginEdit(action);
+    const key=M.place(pattern,r,c,noteDefaults);
+    extendFor(c,key);chooseNote(r,c);
+  }
+  countNotes();showRanges();
+}
+function removeSelected(){
+  if(!keyAtSelection())return;
+  const {r,c}=chosen;
+  paintCell({kind:'erase'},visibleCell(r,c));persist();
+  focusCell(visibleCell(r,c));
+}
+function endPaint(e){
+  const g=gesture;
+  if(!g||(e?.pointerId!==undefined&&e.pointerId!==g.id))return;
+  gesture=null;
+  if(gridPane.hasPointerCapture(g.id))gridPane.releasePointerCapture(g.id);
+  gridPane.removeAttribute('data-drag');
+  // A click without a drag switches an existing note off.
+  if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind='erase';paintCell(g,g.cell);}
+  if(g.changed)saveGesture();
+  if(e?.type==='pointerup'&&g.kind!=='erase')audition();
+}
+gridPane.addEventListener('pointerdown',e=>{
+  const cell=e.target.closest('.cell');
+  if(!cell||e.button!==0||!e.isPrimary||gesture||fader)return;
+  e.preventDefault();focusCell(cell);
+  const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  const kind=e.shiftKey?'erase':start<0?'paint':'edit';
+  const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,kind,cell,width:cell.getBoundingClientRect().width};
+  gridPane.setPointerCapture(g.id);
+  if(kind!=='edit'){paintCell(g,cell);return;}
+  chooseNote(r,start);
+  const key=pattern[r][start];
+  g.length=key.length;g.velocity=key.velocity;
+  const bar=visibleCell(r,start).firstElementChild.getBoundingClientRect();
+  if(e.clientX>=bar.right-Math.min(8,bar.width*.32)&&e.clientX<=bar.right+2)g.axis='length';
+});
+gridPane.addEventListener('pointermove',e=>{
+  const g=gesture;
+  if(!g||g.id!==e.pointerId)return;
+  if(g.kind!=='edit'){
+    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');
+    if(hit)paintCell(g,hit);
+    return;
+  }
+  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  if(!g.moved&&Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+  g.moved=true;
+  if(!g.axis){
+    g.axis=Math.abs(dx)>Math.abs(dy)?'length':'velocity';
+  }
+  gridPane.dataset.drag=g.axis;
+  if(g.axis==='length'){
+    const length=Math.abs(dx)<g.width*.35?g.length:Math.max(1,Math.round(g.length+dx/g.width));
+    changeKey(g,'length',length);
+  }else changeKey(g,'velocity',g.velocity-Math.round(dy*.85));
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])gridPane.addEventListener(event,endPaint);
+window.addEventListener('blur',endPaint);
+gridPane.addEventListener('click',e=>{
+  if(e.detail!==0)return;
+  const cell=e.target.closest('.cell');
+  if(!cell)return;
+  const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  paintCell({kind:start<0?'paint':'erase'},cell);persist();
+  if(start<0)audition();
+});
+gridPane.addEventListener('keydown',e=>{
+  const cell=e.target.closest('.cell');
+  if(!cell||gesture||e.ctrlKey||e.metaKey||e.altKey)return;
+  const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  if(e.key==='Delete'||e.key==='Backspace'){
+    e.preventDefault();
+    if(start>=0){chooseNote(r,start);removeSelected();}
+    return;
+  }
+  const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
+  if(!delta)return;
+  e.preventDefault();
+  const [dr,dc]=delta;
+  if(e.shiftKey&&start>=0){
+    chooseNote(r,start);
+    const key=keyAtSelection(),edit={};
+    changeKey(edit,dc?'length':'velocity',dc?key.length+dc*.25:key.velocity-dr);
+    if(edit.changed){focusCell(visibleCell(r,start));saveGesture();audition();}
+  }else{
+    const nextR=Math.max(0,Math.min(M.HEIGHT-1,r+dr)),nextC=Math.max(0,Math.min(M.STEPS-1,c+dc));
+    if(nextC<columnStart()||nextC>=columnStart()+COLS)moveWindow(octave,Math.floor(nextC/COLS));
+    if(nextR<rowStart()||nextR>=rowStart()+ROWS)moveWindow(octave-dr,currentPattern().page);
+    focusCell(visibleCell(nextR,nextC));
+  }
+});
+function finishFader(){
+  if(!fader)return;
+  const changed=fader.changed;fader=null;
+  if(changed){saveGesture();audition();}
+}
+for(const [id,field] of [['noteLength','length'],['noteVelocity','velocity']]){
+  const input=$(id);
+  input.addEventListener('input',()=>{
+    if(gesture){updateStrip();return;}
+    if(!fader)fader={};
+    changeKey(fader,field,Number(input.value));
+  });
+  for(const event of ['change','pointercancel','blur'])input.addEventListener(event,finishFader);
+  input.addEventListener('keydown',e=>{
+    if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();removeSelected();}
+  });
+}
+$('copySynthBar').onclick=()=>{
+  endPaint();finishFader();
+  synthClip=M.copySynthBar(currentPattern());
+  const bar=synthClip.page+1,n=synthClip.notes.length;
+  $('synthBarMemory').textContent=stepNumber(bar);
+  $('synthBarMemory').setAttribute('aria-label','Copied synth bar '+bar);
+  updateStrip();
+  if(n)$('gestureHint').textContent='Bar '+bar+' copied · '+n+(n===1?' note':' notes')+' across all octaves. Choose a bar to paste.';
+};
+function pasteSynth(fit=false){
+  endPaint();finishFader();
+  const p=currentPattern(),bar=p.page+1,plan=M.planSynthPaste(p,synthClip);
+  if(!plan)return;
+  if(!plan.changed){
+    $('gestureHint').textContent='Bar '+bar+' already matches the copied notes.';
+    return;
+  }
+  if(!fit&&(plan.incoming||plan.shortened)){
+    const lines=[];
+    if(plan.incoming)lines.push('A note held from the previous bar would end early where the same pitch starts again.');
+    if(plan.shortened)lines.push('A copied note would end early at the next strike of its pitch or the end of step '+M.STEPS+'.');
+    $('fitInfo').textContent=lines.join(' ')+' The original lengths stay in the copy.';
+    $('fitDialog').showModal();
+    return;
+  }
+  remember();
+  pattern=p.grid=plan.rows;p.bars=plan.bars;chosen=null;
+  render(false);persist();
+  const n=synthClip.notes.length;
+  const visible=synthClip.notes.some(({r})=>r>=rowStart()&&r<rowStart()+ROWS);
+  $('gestureHint').textContent=n?n+(n===1?' note':' notes')+' pasted in bar '+bar+'. '+(visible?'Choose another bar to repeat.':'Use the octave arrows to see the notes.'):
+    'Note starts cleared in bar '+bar+'. Undo restores them.';
+}
+$('pasteSynthBar').onclick=()=>pasteSynth();
+$('fitCancel').onclick=()=>$('fitDialog').close();
+$('fitCommit').onclick=()=>{$('fitDialog').close();pasteSynth(true);};
+$('hearNote').onclick=()=>{
+  if(playing||starting)status('Stop the sequencer to hear this note on its own.');
+  else audition();
+};

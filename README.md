@@ -1,10 +1,10 @@
 # Black Galaxy Ghost Machine · Studio 79
 
-Studio 79 is a browser studio with a two-part sequencer, a sample-based drum machine, a patch bay and a reel-to-reel recorder. The controls, room artwork, fonts and Dust ’79 drum sounds all travel in **index.html**.
+Studio 79 is a browser studio with a two-part sequencer, a sample-based drum machine, a patch bay and a reel-to-reel recorder. The page is **index.html**. Its working parts are in **parts**, and its pictures, lettering and Dust ’79 drum sounds are in **media**, so keep the folder together.
 
 ## Open the studio
 
-Open `index.html` in a current browser, or serve the folder on localhost. For example, run `python3 -m http.server 8000 --bind 127.0.0.1` from the folder and open [the studio](http://127.0.0.1:8000/). The file tools use browser APIs available on localhost and HTTPS. Enable local browser storage to keep named kits between sessions.
+Open `index.html` in a current browser (it needs the `parts` and `media` folders beside it), or serve the folder on localhost. For example, run `python3 -m http.server 8000 --bind 127.0.0.1` from the folder and open [the studio](http://127.0.0.1:8000/). The file tools use browser APIs available on localhost and HTTPS. Enable local browser storage to keep named kits between sessions.
 
 Select **Drums** in the sequencer. Click a triangle to listen to a sound, click its name to replace it, or choose **Original** to restore that row from Dust ’79. Tap a step to add a hit and drag up or down to change its velocity. **Play** runs both instruments. **Mute** follows the selected instrument and remembers its setting. The question mark opens the field guide.
 
@@ -114,11 +114,11 @@ The kit file preserves empty rows and all sample bytes. The receiving browser mu
 
 ## Publish on GitHub Pages
 
-1. If you downloaded an archive, unzip it. Place `index.html` and the accompanying files at the top of your repository and commit them. Keep personal kits and project backups elsewhere.
+1. If you downloaded an archive, unzip it. Place `index.html` and its folders at the top of your repository and commit them. Keep personal kits and project backups elsewhere.
 2. In the repository, open **Settings → Pages**. Choose **Deploy from a branch**.
 3. Select the branch containing these files, choose **/(root)**, and save. Open the site link when GitHub finishes publishing.
 
-There is no build step. The single HTML file also works by itself. See [GitHub’s Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+There is no build step. To make a single file you can double-click or send to a friend, run `python3 one-file.py studio.html`. That copy shows the painted room instead of the 3D one. See [GitHub’s Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 Each browser manages its own library. Export important kits and projects before clearing site data or moving to another address. Studio 79 processes your samples locally.
 

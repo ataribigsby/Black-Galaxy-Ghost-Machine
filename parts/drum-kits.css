@@ -1,0 +1,138 @@
+/* DS–13 memory selector and WRITE key */
+#studio #kitDisplay{
+  flex:0 1 clamp(219px,19vw,320px);min-width:178px;flex-direction:row;gap:5px;
+  border:0;background:none;box-shadow:none;height:auto;justify-content:stretch
+}
+#studio #sampler #kitDisplay{flex:none;width:100%}
+.kit-window{display:flex;align-items:center;min-width:0;flex:1;position:relative;isolation:isolate;cursor:pointer}
+.kit-window>span{font-size:10px;letter-spacing:.11em;position:absolute;left:10px;color:#eeb073;pointer-events:none;z-index:1}
+.kit-window:after{content:'';position:absolute;right:12px;margin-top:-3px;width:6px;height:6px;transform:rotate(45deg);border-right:2px solid #ffbb76;border-bottom:2px solid #ffbb76;pointer-events:none}
+#studio #kitSelect{
+  display:block;min-width:0;width:100%;height:35px;appearance:none;padding:0 27px 0 39px;
+  color:#ffca87;letter-spacing:.025em;font:650 14px var(--body);text-overflow:ellipsis;
+  background:linear-gradient(170deg,#ffffff06 42%,transparent 43%),linear-gradient(#201710,#342717);
+  text-shadow:0 0 8px #ff973968;border:3px solid #13120e;border-radius:5px;
+  box-shadow:0 1px 1px #fff4,inset 0 2px 6px #0d0601
+}
+#kitSelect option{background:#27241e;color:var(--ink);text-shadow:none}
+#studio #saveKit{
+  min-height:32px;height:32px;padding:3px 10px;font-size:13px;gap:6px;color:#ffe0af;
+  background:linear-gradient(#545047,#393630 85%,#484239)
+}
+#saveKit:before{content:'';width:6px;height:6px;border-radius:50%;background:#38281c;box-shadow:0 -1px 1px #000a,0 1px 1px #fff4}
+#kitDisplay.edited #saveKit:before{background:#ffb361;box-shadow:0 0 5px 1px #ff852fa6,inset 0 1px #fff8}
+#kitStatus{font-size:11px;letter-spacing:.03em;color:#a9decd;white-space:nowrap}
+#sampler .legend{gap:9px}
+@media(min-width:931px) and (max-width:1130px){
+  #navigator #kitDisplay{flex-basis:187px;min-width:166px}
+  #navigator #kitSelect{font-size:12px;padding-left:31px;padding-right:20px}
+  #navigator .kit-window>span{left:7px;letter-spacing:0;font-size:9px}
+  #navigator .kit-window:after{right:9px;width:5px;height:5px}
+  #navigator #saveKit{font-size:12px;padding:3px 6px;gap:4px}
+}
+@media(max-width:760px){
+  #navigator #kitDisplay{flex-basis:197px;min-width:155px}
+  #navigator #saveKit{padding:3px 6px;gap:4px;font-size:12px}
+  #navigator #kitSelect{padding-inline:30px 21px;font-size:13px;height:38px}
+  #navigator .kit-window>span{left:7px;font-size:9px;letter-spacing:.01em}
+  #navigator .kit-window:after{right:10px}
+}
+@media(max-width:680px){
+  #navigator #kitDisplay{flex:1.45;min-width:0}
+  #navigator #saveKit{min-height:35px}
+}
+@media(max-width:389px){
+  #navigator .kit-window>span,#navigator #saveKit:before{display:none}
+  #navigator #kitSelect{padding-left:6px;font-size:12px}
+}
+/* A small metal panel over the sequencer with an amber name window. */
+:is(#kitDialog,#kitFileDialog,#fitDialog){
+  width:min(456px,94vw);padding:5px;border:1px solid #110f0b;color:var(--ink);
+  background:linear-gradient(#706858,#282621 15%,#1b1813 90%,#3a352e);
+  border-radius:9px;box-shadow:0 22px 66px #000d,0 4px 5px #0009,inset 0 1px 1px #fff8
+}
+:is(#kitDialog,#kitFileDialog,#fitDialog)::backdrop{background:#070502a6;backdrop-filter:blur(3px)}
+:is(#kitForm,#transferForm,#fitForm){
+  padding:20px clamp(16px,5vw,25px) 23px;
+  border:1px solid #110e0c;border-radius:5px;background:var(--brushing),var(--metal);
+  background-blend-mode:overlay;box-shadow:inset 0 1px 1px #fffb;overflow-wrap:anywhere
+}
+.kit-engraving{
+  display:flex;align-items:center;gap:10px;font-size:11px;font-weight:650;text-transform:uppercase;
+  line-height:1.3;letter-spacing:.16em;color:#d0c5ae;border-bottom:1px solid #111;
+  box-shadow:0 1px 0 #fff3;padding-bottom:12px;margin-bottom:17px
+}
+.kit-engraving span:first-child{font-family:var(--letters);letter-spacing:.07em;color:#ffb976}
+.kit-engraving i{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#ffbe70;box-shadow:0 0 7px 1px #ff8d4ea3,inset 0 1px #fffd}
+:is(#kitDialog,#kitFileDialog,#fitDialog) h2{font:650 clamp(17px,4.2vw,21px)/1.3 var(--letters);margin:0 0 9px;letter-spacing:-.025em}
+:is(#kitDialog,#kitFileDialog,#fitDialog) p{font-size:15px;line-height:1.42;text-wrap:pretty}
+:is(#namePlate,#transferPlate){display:block;margin-top:19px;color:#dfd4c2;font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.13em}
+:is(#kitInput,#transferName){
+  display:block;width:100%;height:47px;margin-top:6px;padding:0 11px;color:#ffcb89;
+  font:600 17px var(--body);border:3px solid #15110d;border-radius:5px;background:linear-gradient(#130f0a,#332619);
+  text-shadow:0 0 7px #ff92333b;box-shadow:inset 0 3px 5px #0008,0 1px 1px #fff4;cursor:text
+}
+:is(#kitInput,#transferName)::placeholder{color:#bca27e;font-weight:400}
+:is(#kitInput,#transferName):focus-visible{outline:2px solid #ffb362a8;outline-offset:1px}
+:is(#kitDialog,#kitFileDialog,#fitDialog) :is(#kitNote,#transferNote){margin-top:10px;font-size:13px;color:#cfc4af}
+:is(#kitDialog,#kitFileDialog,#fitDialog) :is(#kitError,#transferError){margin-top:10px;color:#ffaf87;font-size:14px}
+.kit-commands{margin-top:22px;display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+:is(#kitDialog,#kitFileDialog,#fitDialog) button{
+ float:none;width:auto;height:auto;min-height:37px;font-size:14px;padding:6px 14px;
+ color:var(--ink);text-shadow:0 1px 1px #0009;
+ border:1px solid #15110c;border-radius:4px;background:linear-gradient(#57534b,#36332d);
+ box-shadow:inset 0 1px 1px #fff9,0 2px 1px #100d0b
+}
+:is(#kitDialog,#kitFileDialog,#fitDialog) :is(#kitCommit,#fitCommit){color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:0 1px #fff7}
+:is(#kitDialog,#kitFileDialog,#fitDialog) #kitCommit.danger{background:linear-gradient(#ffac87,#ea734a)}
+:is(#kitDialog,#kitFileDialog,#fitDialog) #kitAlt{margin-right:auto;padding-inline:0;background:none;border:none;color:#edcdac;box-shadow:none;font-weight:550;text-decoration:underline;text-underline-offset:4px;font-size:13px}
+@media(max-width:422px){:is(#kitDialog,#kitFileDialog,#fitDialog) #kitAlt{flex:1 0 100%;justify-content:flex-start}.kit-commands{margin-top:14px}}
+
+@media(min-width:931px) and (max-width:1130px),(max-width:760px){
+  #navigator .kit-window>span{display:none}
+  #navigator #kitSelect{padding-left:8px;letter-spacing:0}
+}
+@media(max-width:405px){
+  #navigator #saveKit{padding-inline:5px}
+  #navigator #kitSelect{font-size:12px;padding-right:18px}
+}
+/* File keys in the same housing as the panel selector. */
+#kitFiles{display:flex;gap:3px;border-radius:5px;padding:3px;background:#12110f;box-shadow:inset 0 1px 3px #000,0 1px 1px #fff4}
+#studio #kitFiles button{min-height:30px;font-size:13px;gap:6px;padding:4px 10px;line-height:1.1;border-radius:3px}
+#studio #kitFiles button svg{color:#ffc37b;width:16px;height:16px}
+#studio[data-instrument=drums] .studio-bar #panelSwitch{margin-inline:auto}
+#kitFiles button:active{background:linear-gradient(#3b362c,#574b38)}
+@media(min-width:931px) and (max-width:1240px),(max-width:805px){
+  #studio #kitFiles button{padding-inline:7px;font-size:12px}
+  #studio #kitFiles button svg{display:none}
+}
+@media(min-width:931px) and (max-width:1000px){
+  #studio #kitFiles button{padding-inline:5px}
+  #studio[data-instrument=drums] .studio-bar #clear{min-width:68px}
+}
+@media(max-width:449px){
+  #studio #kitFiles button{font-size:12px;padding-inline:5px}
+  #studio[data-instrument=drums] .studio-bar{gap:5px}
+  #studio[data-instrument=drums] .studio-bar .tabs button,#studio[data-instrument=drums] .studio-bar #clear{font-size:12px;min-width:0;padding-inline:5px}
+}
+@media(max-width:359px){
+  #studio #kitFiles{order:6;flex:1 1 100%}
+  #studio #kitFiles button{flex:1}
+  #studio #kitFiles button svg{display:block}
+}
+#kitFileDialog .kit-cartridge{
+  margin-top:17px;padding:11px 10px 9px;border:3px solid #161410;border-radius:5px;
+  background:linear-gradient(172deg,#ffffff0b 40%,transparent 41%),linear-gradient(#0e1a17,#162b25);
+  box-shadow:inset 0 2px 5px #0008,0 1px 1px #fff4
+}
+.file-summary,#transferRows{display:flex;align-items:center;gap:4px}
+.file-summary{justify-content:space-between;margin:0 1px 9px;color:#a1e8d5;font-size:13px;letter-spacing:.05em}
+#transferSize{font-size:12px;color:#ffca87}
+#transferRows span{flex:1;min-width:0;color:#7c887d;display:grid;text-align:center;font:600 10px var(--body);letter-spacing:.02em}
+#transferRows span:before{content:'';height:5px;border-radius:1px;background:#0b1512;margin-bottom:4px;box-shadow:inset 0 1px #0009}
+#transferRows .present{color:#9cddc9}
+#transferRows .present:before{background:#89dec6;box-shadow:0 0 5px #53efc453,inset 0 1px 1px #fffa}
+#drumRecall{margin-top:14px;display:flex;align-items:flex-start;gap:8px;color:#f4e7ce;font-size:14px;cursor:pointer;line-height:1.4}
+#drumRecall input{margin:2px 0;width:16px;height:16px;flex:none}
+#kitFileDialog #transferSubmit{color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:0 1px #fff7}
+@media(max-width:375px){#transferRows{gap:2px}#transferRows span{font-size:9px}}

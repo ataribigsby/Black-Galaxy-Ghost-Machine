@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Run before every upload:  python3 check.py
-Confirms that every finished part of the studio is still inside index.html."""
-import pathlib, sys
-page = pathlib.Path(__file__).with_name('index.html').read_text(encoding='utf-8')
-PARTS = {  # part: text that must be on the page. Add a line for each new part.
+Confirms that every finished part of the studio is still there and that the parts fit together. It also
+updates the ?v= stamps in index.html, which make browsers fetch a part again only when it has changed."""
+import collections, hashlib, pathlib, re, shutil, subprocess, sys, tempfile
+here = pathlib.Path(__file__).resolve().parent
+page = (here / 'index.html').read_text(encoding='utf-8'); wrong = []
+listed = re.findall(r'<(?:script src|link rel="stylesheet" href)="((?:parts|media)/[^"?]+)', page)
+code = {n: (here / n).read_text(encoding='utf-8') for n in listed if (here / n).exists()}
+PARTS = {  # part: text that must be somewhere in the studio. Add a line for each new part.
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
     'Synth keyboard': ['Vertical keyboard beside', "#noteLabels>i')"],
@@ -26,8 +30,8 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
-    'Rumplestiltsong strings': ['window.RUMPLE_ART={"night"', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],
-    'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
+    'Rumplestiltsong strings': ['window.RUMPLE_ART=', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],
+    'Ghost Veil': ['window.GHOST_FORMS=', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
     'Boombox: waveform window': ['window.HauntedBoombox=', 'class="haunt-plate wave-window"', 'class="grip a"'],
     'Boombox: knobs, graffiti, Send to Loops': ['function machine(', 'function graffiti(', 'window.HauntedLoops=', 'window.HauntedTape='],
@@ -35,11 +39,43 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }
-missing = [name for name, marks in PARTS.items() if any(m not in page for m in marks)]
-if 'class="wide-button"' in page: missing.append('Clean studio (the Wide view buttons are back)')
-for name in PARTS: print('MISSING' if name in missing else 'ok     ', name)
-room = pathlib.Path(__file__).with_name('look-around')
-lost = [n for n in ['room.js', 'art/sky.webp', 'art/tv-3d.bin', 'art/room-wall.bin'] if not (room / n).exists()]
-if lost: missing.append('3D room files in look-around/: ' + ', '.join(lost))
-if missing: sys.exit('\nDo not upload. Lost or changed: ' + ', '.join(missing))
-print('\nEverything is here:', round(len(page) / 1e6, 1), 'MB')
+everything = page + '\n'.join(code.values())
+for name, marks in PARTS.items():
+    lost = [m for m in marks if m not in everything]
+    print('MISSING' if lost else 'ok     ', name)
+    if lost: wrong.append(f'{name}: could not find ' + ', '.join(lost))
+if 'class="wide-button"' in everything: wrong.append('Clean studio: the Wide view buttons are back')
+
+# The parts fit together
+wrong += [f'{n}: index.html asks for it, but the file is not there' for n in listed if n not in code]
+wrong += [f'{n}: listed twice in index.html' for n, k in collections.Counter(listed).items() if k > 1]
+wrong += [f'parts/{f.name}: index.html never loads it. Add its line in the right place' for f in sorted((here / 'parts').iterdir())
+          if f.suffix in ('.js', '.css') and 'parts/' + f.name not in listed]
+for n, text in {'index.html': page, **code}.items():
+    if not n.startswith('media/'):
+        wrong += [f'{n}: {p} is not there' for p in sorted(set(re.findall(r'media/[\w/-]+\.\w+', text))) if not (here / p).exists()]
+wrong += ['look-around/' + n + ': the 3D room needs it' for n in ['room.js', 'art/sky.webp', 'art/tv-3d.bin', 'art/room-wall.bin'] if not (here / 'look-around' / n).exists()]
+
+# All parts share one set of names, so two parts must never use the same one for different things
+owner = {}
+for n in [n for n in listed if n.endswith('.js') and n in code]:
+    for name in re.findall(r'^(?:async )?(?:function\*?|class|const|let) ([\w$]+)', code[n], re.M):
+        if name in owner: wrong.append(f'The name "{name}" is used by both {owner[name]} and {n}. Rename the newer one')
+        owner[name] = n
+        if name in ('name', 'top', 'open', 'close', 'print', 'find', 'focus', 'blur', 'scroll', 'history', 'location', 'event', 'length', 'parent', 'self', 'origin', 'screen', 'alert', 'confirm', 'prompt', 'fetch'):
+            wrong.append(f'{n}: the browser already uses the name "{name}". Choose another')
+    if not re.match(r"(?:\s|/\*.*?\*/|//[^\n]*)*'use strict'|/\*", code[n], re.S): wrong.append(f"{n}: start it with 'use strict';")
+if shutil.which('node'):                                       # catches typing mistakes too, where Node is installed
+    with tempfile.TemporaryDirectory() as box:
+        whole = pathlib.Path(box) / 'studio.js'; small = [n for n in listed if n.endswith('.js') and n in code and not n.startswith('media/')]
+        for n in small:
+            whole.write_text(code[n], encoding='utf-8'); r = subprocess.run(['node', '--check', str(whole)], capture_output=True, text=True)
+            if r.returncode: wrong.append(f'{n} cannot run: ' + ' '.join(r.stderr.replace(str(whole), n).split('\n')[:5]))
+        whole.write_text('\n'.join(code[n] for n in small), encoding='utf-8'); r = subprocess.run(['node', '--check', str(whole)], capture_output=True, text=True)
+        if r.returncode and not any('cannot run' in w for w in wrong): wrong.append('The parts clash when loaded together: ' + ' '.join(r.stderr.split('\n')[1:5]))
+
+if wrong: sys.exit('\nDo not upload yet:\n- ' + '\n- '.join(wrong))
+stamped = re.sub(r'(<(?:script src|link rel="stylesheet" href)=")((?:parts|media)/[^"?]+)(?:\?v=\w+)?"',
+                 lambda m: f'{m[1]}{m[2]}?v={hashlib.sha256((here / m[2]).read_bytes()).hexdigest()[:8]}"', page)
+if stamped != page: (here / 'index.html').write_text(stamped, encoding='utf-8'); print('\nStamps updated in index.html.')
+print('\nEverything is here:', len(listed), 'files, and they fit together.')

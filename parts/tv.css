@@ -1,4 +1,3 @@
-
 /* HAUNTED PAIR: the Ghostvision television and the Black Galaxy boombox */
 #hauntPair{position:absolute;pointer-events:none}
 #hauntPair img{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 0 7px #35f5d233);transition:filter .3s}

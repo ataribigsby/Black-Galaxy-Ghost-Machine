@@ -1,4 +1,4 @@
-"""Cuts the painted room into the layers in art/. The painting itself is inside index.html; this expects it at /tmp/room.png."""
+"""Cuts the painted room into the layers in art/. The painting itself is media/room-wide.png; this expects a copy at /tmp/room.png."""
 import cv2,numpy as np,json
 from PIL import Image
 R=cv2.imread('/tmp/room.png');H,W=R.shape[:2]
@@ -50,5 +50,5 @@ deskI=(deskI*(1-.75*foot[...,None])*(1-.8*under[...,None])).astype(np.uint8)
 out('sky',skyimg,full);out('wall',wall,sub(full,sky));out('desk',deskI,deskA)
 out('chair',R,chair)
 b=[0.32924641148325356,0.08767268862911792,0.7532894736842105,0.5074388947927737]
-p=Image.open('/home/claude/black-galaxy-ghost-machine/haunted-pair/art/room-trim.webp').convert('RGBA')
+p=Image.open('/home/claude/black-galaxy-ghost-machine/media/tv-boombox-wide.webp').convert('RGBA')
 c=Image.new('RGBA',(W*2,H*2));w,h=round((b[2]-b[0])*W*2),round((b[3]-b[1])*H*2);c.paste(p.resize((w,h),Image.LANCZOS),(round(b[0]*W*2),round(b[1]*H*2)));c.save('art/pair.webp',quality=88,method=6)

@@ -1,0 +1,126 @@
+'use strict';
+// TRANSPORT: starting the sound, the clock that plays every step, Play, Stop and the tempo.
+async function ensureAudio() {
+  if(!ctx){
+    const AudioContext=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContext)throw new Error('This browser does not support Web Audio. Try a current browser.');
+    ctx=new AudioContext();master=ctx.createGain();
+    const length=Math.floor(ctx.sampleRate*2.2),impulse=roomSound=ctx.createBuffer(2,length,ctx.sampleRate);
+    for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);}
+    initBuses();master.connect(ctx.destination);audioReady=lab.attach(ctx,{source:synthOut,drums:drumOut},master).then(()=>initMeters());updateAudio(true);
+  }
+  if(ctx.state!=='running')await ctx.resume();
+  await audioReady;
+  if(ctx.state!=='running')throw new Error('Audio is paused by the browser. Press play again to enable sound.');
+}
+
+let passSteps=COLS;
+function schedule(){
+  if(!playing||scheduleDone)return;
+  if(nextTime<ctx.currentTime-.1){nextTime=ctx.currentTime+.02;queue=[];}
+  while(nextTime<ctx.currentTime+.1){
+    if(capture?.stopAll&&capture.end&&frame(nextTime)>=capture.end)return;
+    const inSong=sourceMode==='song',source=currentPattern();
+    if(inSong&&!song.length){stop();return;}
+    if(inSong&&songBar>=M.songLength(song)){songBar=0;step=0;}
+    // During a synchronized take, finish the pass at the boundary it started with.
+    if(step===0||!capture?.sync)passSteps=inSong?COLS:M.span(source);
+    if(step>=passSteps)step=0;
+    const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
+    if(inSong){
+      const now=M.songStep(song,patterns,songBar,step);
+      for(const key of now.notes.values())note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst);
+      for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime);
+      if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar),step,nextTime);
+    }
+    if(!inSong)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
+    for(let r=0;!inSong&&r<M.HEIGHT;r++){
+      const key=source.grid[r][step];
+      if(key)note(r,nextTime,M.gate(Math.min(key.length,passSteps-step),step,bpm,settings.swing),M.HIGH,key.velocity);
+    }
+    for(let r=source.hits.length-1;!inSong&&r>=0;r--){
+      const velocity=source.hits[r][step];if(velocity)triggerHit(r,velocity,nextTime);
+    }
+    if(step===0)notifyStart(nextTime);
+    queue.push({step,bar:songBar,time:nextTime});nextTime+=duration;
+    if(step===passSteps-1){notifyEnd(nextTime);loopBars+=passSteps/COLS;}
+    const cursor=M.advance(step,songBar,sourceMode,M.songLength(song),loop,passSteps);
+    step=cursor.step;songBar=cursor.bar;
+    if(cursor.done){
+      if(capture?.sync&&capture.start){capture.end=frame(nextTime);capture.stopping=true;}
+      endLoops(nextTime);scheduleDone=true;queue.push({done:true,time:nextTime});break;
+    }
+  }
+}
+function updateClock(){
+  $('clock').textContent=stepNumber(Math.max(1,displayedStep+1))+' / '+(sourceMode==='song'?COLS:M.span(currentPattern()));
+}
+function paintPlayhead(){
+  const local=displayedStep-columnStart();
+  for(const cell of $('grid').querySelectorAll('.playhead'))cell.classList.remove('playhead');
+  stepLabels.forEach((label,i)=>label.classList.toggle('current',i===local));
+  if(local>=0&&local<COLS){
+    for(let i=0;i<ROWS;i++)cells[i*COLS+local].classList.add('playhead');
+  }
+  barButtons.forEach((b,i)=>b.classList.toggle('running',i===Math.floor(displayedStep/COLS)));
+  lightNotes();showHitColumn();showLoopColumn();
+}
+function showStep(s){
+  if(s===displayedStep)return;
+  displayedStep=s;
+  lamps.forEach((lamp,i)=>lamp.classList.toggle('on',i===s%COLS));
+  updateClock();
+  if(sourceMode==='pattern'){
+    paintPlayhead();
+    if(s>=0&&drumPanel)currentPattern().hits.forEach((row,i)=>{if(row[s])flashHit(i);});
+  }
+}
+function animate(){
+  if(playing&&ctx){
+    let latest=null;while(queue.length&&queue[0].time<=ctx.currentTime)latest=queue.shift();
+    if(latest?.done){stop();status('Song finished. Press play to hear it again.');}
+    else if(latest){showStep(latest.step);if(sourceMode==='song')showSongPosition(latest.bar,latest.step);}
+  }
+  lab.tick();meterTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();requestAnimationFrame(animate);
+}
+async function start(){
+  if(playing||starting)return;
+  if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
+  hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
+  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken)return;stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+.05;schedule();timer=setInterval(schedule,25);
+    $('play').setAttribute('aria-pressed','true');syncConsole();
+    if(reel?.match&&loopNode)playLoop();
+  }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
+}
+function stop(){
+  if(capture && !capture.end)finishCapture(true);
+  stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
+  window.GhostVeil?.hush();
+  ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
+  restSong();
+  if(ctx)for(const voice of voices)releaseVoice(voice);
+  $('play').setAttribute('aria-pressed','false');
+}
+
+$('play').addEventListener('click',()=>{if(playing){if(capture?.sync){capture.stopAll=true;finishCapture();}else stop();}else start();});
+$('stop').onclick=()=>{
+  stopLoop();
+  if(capture?.sync&&capture.start&&!capture.stopping){capture.stopAll=true;finishCapture();if(capture)return;}
+  finishCapture(true);stop();
+};
+$('rewind').onclick=()=>{const resume=playing;songCue=0;stop();if(resume)start();else if(loopNode)playLoop();status('Back to the start.');};
+
+$('faster').onclick=()=>{remember();$('tempo').value=bpm+1;commitTempo();};
+$('slower').onclick=()=>{remember();$('tempo').value=bpm-1;commitTempo();};
+
+// Space is always Play and Stop, whatever was clicked last. It only types a space in a text box.
+for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+  if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
+     e.target.closest?.('textarea,input:not([type=range],[type=checkbox],[type=number],[type=file]),[contenteditable=true]'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(type==='keydown'&&!e.repeat)$('play').click();
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||loopNode||capture||loopHeard>=0)){finishCapture(true);stop();stopLoop();status('Playback paused while the page is hidden. Press play to resume.');}});
+$('tempo').addEventListener('focus',remember);$('tempo').addEventListener('input',()=>{const n=Number($('tempo').value);if(Number.isFinite(n)&&n>=30&&n<=300){bpm=Math.round(n);updateAudio();persist();}});
+function commitTempo(){const n=Number($('tempo').value);bpm=$('tempo').value!==''&&Number.isFinite(n)?Math.max(30,Math.min(300,Math.round(n))):bpm;$('tempo').value=bpm;updateAudio();persist();}
+$('tempo').addEventListener('change',commitTempo);$('tempo').addEventListener('blur',commitTempo);

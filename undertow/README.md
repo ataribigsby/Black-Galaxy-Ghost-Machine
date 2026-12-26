@@ -1,4 +1,4 @@
 # The Undertow (bass)
-A plug-in instrument of type `undertow`. Its code is inside `index.html` (search `THE UNDERTOW`).
-`build.py` renders the Station 6 console in Blender; `pack.py` puts the picture into `index.html`.
+A plug-in instrument of type `undertow`. Its code is `parts/undertow.js` and its look is `parts/undertow.css`.
+`build.py` renders the Station 6 console in Blender; `pack.py` writes `media/undertow-console.webp`.
 Knob positions follow the order of `underKnobs`: two rows of seven.

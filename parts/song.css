@@ -1,0 +1,31 @@
+/* The song arranger */
+.song-wide .console{grid-template-columns:minmax(0,1fr)}.song-wide #clear{margin-left:auto!important}.song-wide .sound,.song-wide #panelSwitch,.song-wide #kitFiles{display:none!important}
+#songSound[aria-pressed=true]{background:linear-gradient(#b5f2da,#67bdab)!important;color:#10271f!important;text-shadow:none}
+#arranger{--label:clamp(140px,15vw,220px);--row:clamp(50px,6.4vh,62px);overflow:auto;overscroll-behavior:contain;height:clamp(290px,calc(100svh - var(--deck) - var(--header) - 235px),620px);border:6px solid #101211;border-radius:14px;padding:0;user-select:none;scrollbar-color:#5f8c82 #0b1614}
+#arranger:after{display:none}
+#arrSheet{position:relative;width:calc(var(--label) + var(--bar)*var(--bars));min-height:100%;--grid:repeating-linear-gradient(90deg,#9ff5e455 0 1px,transparent 1px calc(var(--bar)*4)),repeating-linear-gradient(90deg,#72c8bd2b 0 1px,transparent 1px var(--bar))}
+#arrTop,.arr-row{display:flex}
+#arrTop{position:sticky;top:0;z-index:4;height:34px;background:#0c1c19;box-shadow:0 1px #000,0 2px #79d0bb33}
+#arrTop>span,.arr-name{position:sticky;left:0;z-index:3;flex:none;width:var(--label);background:#14211e;box-shadow:1px 0 #000,2px 0 #79d0bb2e}
+#arrTop>span{display:flex;align-items:center;padding-left:14px;font-weight:620;font-size:14px;color:#a9cfc6}
+#arrRuler{display:flex}
+#arranger #arrRuler button{background:none;border:0;box-shadow:none;border-radius:0;min-height:0;height:100%;text-shadow:none;flex:none;width:var(--bar);justify-content:flex-start;padding-left:6px;font:600 14px/1 var(--body);color:#7fa89f;position:relative}
+#arranger #arrRuler .four{color:#d2f7ec}#arranger #arrRuler button:hover{background:#7be0c31f}
+#arranger #arrRuler .cue{color:#ffc68c}#arrRuler .cue:after{content:'';position:absolute;left:0;bottom:0;border:6px solid transparent;border-left-color:#ff9a4a;border-bottom-color:#ff9a4a}
+.arr-row{height:var(--row);border-bottom:1px solid #06100e}
+#arranger button.arr-name{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-content:stretch;justify-items:start;box-shadow:1px 0 #000,2px 0 #79d0bb2e;text-shadow:none;gap:1px;height:auto;min-height:0;padding:0 12px 0 16px;border:0;border-radius:0;text-align:left;color:#f3ead6;background:linear-gradient(90deg,var(--tone) 0 5px,#1a2926 5px,#14211e)}
+.arr-name strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:620}.arr-name small{font-size:13px;color:#9fbab3;font-weight:520}
+.arr-name:hover strong{text-decoration:underline;text-underline-offset:3px}
+.arr-row.sounding .arr-name strong{color:var(--tone);text-shadow:0 0 10px var(--tone)}
+.arr-lane{position:relative;flex:none;width:calc(var(--bar)*var(--bars));background:var(--grid);cursor:cell;touch-action:pan-y;outline-offset:-2px}
+.arr-row:nth-child(even) .arr-lane{background:var(--grid),#7be0c30a}
+.arr-lane:focus-visible{outline:2px solid #72e5ff}
+.arr-lane u{display:none;position:absolute;inset-block:3px;width:var(--bar);border:2px solid #fff3c2;border-radius:5px;pointer-events:none}.arr-lane:focus-visible u{display:block}
+.arr-block{position:absolute;inset-block:4px;padding-right:2px;cursor:grab}
+.arr-block b{display:block;height:100%;border-radius:5px;background:var(--ink) 0 50%/var(--tile) 86% repeat-x,linear-gradient(#fff5,transparent 42%,#0002),var(--tone);box-shadow:inset 0 1px #fff9,inset -4px 0 0 #0003,0 1px 4px #000a}
+.arr-block:after{content:'';position:absolute;inset:0 0 0 auto;width:min(11px,30%);cursor:ew-resize}
+.arr-block:hover b{filter:brightness(1.1)}.arr-lane[data-drag=move] *{cursor:grabbing}.arr-lane[data-drag=length] *{cursor:ew-resize}
+.arr-row.sounding .arr-block b{box-shadow:inset 0 1px #fff9,inset -4px 0 0 #0003,0 0 11px -1px var(--tone)}
+#arranger #arrNew{position:sticky;left:0;width:var(--label);min-height:44px;justify-content:flex-start;padding:0 14px;color:#bfe9de;background:none;border:0;box-shadow:none;font-size:15px}
+#arrHead{position:absolute;z-index:2;top:34px;bottom:0;left:var(--label);width:2px;background:#ffd08f;box-shadow:0 0 9px 1px #ff9b3f;pointer-events:none}
+@media(max-width:680px){#arranger{--label:112px;--row:52px;border-width:3px;border-radius:7px;height:clamp(280px,52svh,460px)}.arr-name strong{font-size:14px}#arranger button.arr-name{padding:0 6px 0 11px}#arranger #arrNew{font-size:14px;padding:0 8px}}

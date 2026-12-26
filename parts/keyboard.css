@@ -1,0 +1,11 @@
+/* Vertical keyboard beside the synth grid */
+#noteLabels{--keys:clamp(56px,5.3vw,88px);display:block;position:relative;width:var(--keys);height:100%;cursor:pointer;touch-action:none;border-radius:3px 4px 4px 3px;background:#050807;box-shadow:0 0 0 2px #050807,0 2px 5px 1px #000}
+#noteLabels>i{position:absolute;left:0;box-sizing:border-box;font-style:normal}
+#noteLabels .white{width:100%;border-radius:1px 4px 4px 1px;border:solid #0b0d0b;border-width:.5px 0;background:linear-gradient(90deg,#a99f8a,#ded5c0 26%,#efe8d6 88%,#cfc5af);box-shadow:inset -2px -2px 2px #6b5f4a66,inset 0 1px #fffaf0}
+#noteLabels .black{z-index:1;width:61%;margin-block:1px;height:calc(100%/13 - 2px)!important;border-radius:1px 4px 4px 1px;background:linear-gradient(90deg,#0c0b0a,#24211e 70%,#4a443c 90%,#15120f);box-shadow:1px 2px 3px #000b,inset 0 1px #fff3}
+#noteLabels b{position:absolute;right:7px;bottom:0;top:0;display:flex;align-items:center;font:680 clamp(12px,.95vw,15px)/1 var(--body);color:#3a2f22}
+#noteLabels .white:last-child b{top:auto;height:66.7%}
+#noteLabels .white:is(.lit,.down){background:linear-gradient(90deg,#4d9f92,#8ff0dc 40%,#c8fff1);box-shadow:inset 0 1px #fff,0 0 9px #62f0d47a}
+#noteLabels .black:is(.lit,.down){background:linear-gradient(90deg,#17564b,#3fbfa8 80%,#9df5e3);box-shadow:0 0 9px #62f0d499,inset 0 1px #fff6}
+#noteLabels .white:hover:not(.lit,.down){filter:brightness(1.06)}#noteLabels .black:hover:not(.lit,.down){filter:brightness(1.35)}
+@media(max-width:680px){#noteLabels{--keys:42px}#noteLabels b{right:4px;font-size:12px}}

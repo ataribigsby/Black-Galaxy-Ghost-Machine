@@ -1,0 +1,276 @@
+'use strict';
+// THE LOOP PANEL: names on the left, one square per bar, the editor underneath.
+const loopLabel=r=>loopKit[r]?loopKit[r].name.replace(/\.[a-z0-9]{2,5}$/i,''):'Loop '+(r+1);
+const beatText=n=>n%4?n+(n===1?' beat':' beats'):barText(n/4);
+const loopRows=[],loopLanes=[],loopGrid=$('loopGrid');
+for(let r=0;r<M.LOOPS;r++){
+  const line=document.createElement('div'),name=document.createElement('button'),hear=document.createElement('button'),lane=document.createElement('div');
+  name.type=hear.type='button';name.className='loopName';name.append(document.createElement('span'));hear.className='loopHear';
+  name.onclick=()=>{selectLoop(r);if(!loopKit[r])pickLoops(r);};hear.onclick=()=>{selectLoop(r);hearLoop(r);};
+  line.dataset.loop=r;line.append(name,hear);$('loopNames').append(line);loopRows.push(line);
+  lane.className='loopLane';lane.dataset.loop=r;
+  for(let bar=0;bar<M.PAGES;bar++){const b=document.createElement('button');b.type='button';b.className='cell';b.dataset.loop=r;b.dataset.bar=bar;b.tabIndex=!r&&!bar?0:-1;lane.append(b);}
+  const art=document.createElement('canvas');art.width=960;art.height=48;lane.append(art);loopGrid.append(lane);loopLanes.push(lane);
+}
+for(let i=0;i<M.PAGES;i++){const n=document.createElement('span');n.textContent=i+1;$('loopBars').append(n);}
+function selectLoop(r){activeLoop=r;refreshLoops();}
+function pickLoops(r){
+  if(loopBusy){status('Finishing the current load.');return;}
+  selectLoop(r);loopTarget=r;$('loopPick').value='';$('loopPick').click();
+}
+// Put a new set of loops in place, light their bars, and start matching the ones that just arrived.
+function seatLoops(kit,rows){
+  remember();const p=currentPattern(),blank=!M.count(p.grid)&&!M.count(p.hits)&&!M.count(p.loops);
+  loopKit=kit;activeLoop=rows[0];
+  for(const i of rows)if(!Object.keys(p.loops[i]).length)for(let bar=0;bar<M.PAGES;bar++)p.loops[i][bar]=1;
+  if(blank)p.bars=Math.min(M.PAGES,Math.max(1,...rows.map(i=>Math.ceil(kit[i].beats/4))));
+  storeLoops();if(ctx)mixDrums();showRanges();persist();if(sourceMode==='song')renderSong();for(const i of rows)askFit(i);
+  if(playing&&rows.some(i=>loopVoices[i]))for(const i of rows)endLoop(i,ctx.currentTime);
+}
+// Load files into row r, then into the empty rows after it.
+async function takeLoops(files,r){
+  files=[...files];if(!files.length||loopBusy)return;
+  loopBusy=true;refreshLoops();const kit=loopKit.slice(),done=[],failed=[];let row=r;
+  try{
+    for(const file of files){
+      if(done.length){row=kit.findIndex(s=>!s);if(row<0){failed.push('All 8 loops are full.');break;}}
+      try{
+        if(file.size>60000000)throw new Error('Choose a file under 60 MB.');
+        kit[row]=freshLoop(await decodeLoop(file.name.slice(0,200),new Uint8Array(await file.arrayBuffer())));done.push(row);
+      }catch(e){failed.push(e.message);}
+    }
+    if(!done.length)return;
+    seatLoops(kit,done);
+  }finally{
+    loopBusy=false;refreshLoops();
+    const s=loopKit[done[0]];
+    status(failed.length?failed[0]:done.length>1?done.length+' loops loaded and matched to '+bpm+' BPM.':'Loaded as '+beatText(s.beats)+' and matched to '+bpm+' BPM.'+(playing?'':' Press Play.'));
+  }
+}
+$('loopPick').onchange=()=>takeLoops($('loopPick').files,loopTarget);
+for(const type of ['dragover','dragleave','drop'])$('studio').addEventListener(type,e=>{
+  if(!loopPanel||!e.dataTransfer?.types.includes('Files'))return;
+  e.preventDefault();$('studio').classList.toggle('dropping',type==='dragover');
+  if(type!=='drop')return;
+  const row=e.target.closest('[data-loop]')?.dataset.loop,free=loopKit.findIndex(s=>!s);
+  takeLoops(e.dataTransfer.files,row!==undefined?+row:free>=0?free:activeLoop);
+});
+// Loudness along a cut, 24 points to the beat, for drawing.
+const inks=new Map();
+function loopInk(s){
+  const key=editKey(s);if(inks.has(key))return inks.get(key);
+  const data=s.buffer.getChannelData(0),sr=s.buffer.sampleRate,from=s.a*sr,n=s.beats*24,size=(s.b-s.a)*sr/n,out=new Float32Array(n);let top=.01;
+  for(let i=0;i<n;i++){
+    const end=Math.min(data.length,from+(i+1)*size),hop=Math.max(1,Math.floor(size/120));
+    for(let j=Math.floor(from+i*size);j<end;j+=hop)out[i]=Math.max(out[i],Math.abs(data[j]));
+    top=Math.max(top,out[i]);
+  }
+  for(let i=0;i<n;i++)out[i]/=top;if(s.reverse)out.reverse();
+  if(inks.size>40)inks.clear();inks.set(key,out);return out;
+}
+function renderLoops(){
+  const p=currentPattern();let bars=0;
+  loopLanes.forEach((lane,r)=>{
+    const s=loopKit[r],art=lane.lastElementChild,g=art.getContext('2d'),wide=art.width/M.PAGES;
+    lane.classList.toggle('loaded',!!s);g.clearRect(0,0,art.width,art.height);
+    let run=0;
+    for(let bar=0;bar<M.PAGES;bar++){
+      const b=lane.children[bar],on=!!p.loops[r][bar],outside=bar>=p.bars;
+      b.setAttribute('aria-pressed',String(on));b.classList.toggle('outside',outside);
+      b.setAttribute('aria-label',loopLabel(r)+', bar '+(bar+1)+(outside?', outside pattern':''));
+      if(!on){run=0;continue;}
+      if(!outside&&s)bars++;
+      if(s){
+        const ink=loopInk(s),step=wide/96;g.fillStyle=outside?'#0b203055':'#0b2030cc';
+        for(let i=0;i<96;i++){const h=Math.max(1,ink[(run*96+i)%ink.length]*art.height*.38);g.fillRect(bar*wide+4+i*(wide-8)/96,art.height/2-h,step*.7,h*2);}
+      }
+      run++;
+    }
+  });
+  $('loopCount').textContent=loopKit.filter((s,r)=>s&&Object.keys(p.loops[r]).some(b=>+b<p.bars)).length+' playing';
+  showLoopColumn();
+}
+function showLoopColumn(){
+  if(!loopPanel)return;
+  const bar=displayedStep<0||sourceMode==='song'?-1:Math.floor(displayedStep/COLS);
+  for(const lane of loopLanes)for(let i=0;i<M.PAGES;i++)lane.children[i].classList.toggle('playhead',i===bar);
+  [...$('loopBars').children].forEach((n,i)=>n.classList.toggle('current',i===bar));
+}
+function markHeard(){
+  loopRows.forEach((line,r)=>line.classList.toggle('heard',r===loopHeard));
+  const on=loopHeard===activeLoop;$('loopHear').setAttribute('aria-pressed',String(on));$('loopHear').lastChild.textContent=on?'Stop':'Audition';
+}
+const loopKnobs=[['level','Level',0,1,.01,.8,v=>Math.round(v*100)+'%'],['tune','Tune',-24,24,1,0,v=>(v>0?'+':'')+v+' st'],
+  ['pan','Pan',-1,1,.01,0,v=>v===0?'Center':(v<0?'L ':'R ')+Math.round(Math.abs(v)*100)]];
+// Every change to a loop goes through here.
+function changeLoop(change,quiet){
+  const s=loopKit[activeLoop];if(!s||loopBusy)return;
+  if(!quiet)remember();
+  loopKit=loopKit.slice();loopKit[activeLoop]={...s,...change};
+  if(ctx)mixDrums();askFit(activeLoop);refreshLoops();persist();
+}
+for(const [field,name,min,max,step,value,fmt] of loopKnobs){
+  const wrap=document.createElement('label'),title=document.createElement('span'),dial=document.createElement('input'),out=document.createElement('output');
+  wrap.className='control';wrap.htmlFor='loop-'+field;title.textContent=name;Object.assign(dial,{id:wrap.htmlFor,type:'range',min,max,step,value});
+  dial.setAttribute('aria-label','Loop '+name.toLowerCase());out.id=dial.id+'Value';out.htmlFor=dial.id;out.value=fmt(value);
+  dial.oninput=()=>{if(loopKit[activeLoop]?.[field]!==+dial.value)changeLoop({[field]:+dial.value},true);};
+  for(const type of ['pointerdown','keydown','dblclick'])dial.addEventListener(type,()=>{if(!dial.disabled)remember();});
+  wrap.append(title,out,dial);$('loopControls').append(wrap);
+}
+function drawLoop(){
+  const canvas=$('loopWave'),g=canvas.getContext('2d'),{width:w,height:h}=canvas,s=loopKit[activeLoop];g.clearRect(0,0,w,h);
+  for(const id of ['loopIn','loopOut'])$(id).hidden=!s;$('loopEmpty').hidden=!!s||loopBusy;
+  if(!s)return;
+  const d=s.buffer.duration,x=t=>t/d*w,data=s.buffer.getChannelData(0),size=data.length/w;
+  if(drawLoop.key!==s.key){
+    drawLoop.key=s.key;const ink=drawLoop.ink=new Float32Array(w/2);let top=.01;
+    for(let i=0;i<ink.length;i++){for(let j=Math.floor(i*2*size),end=Math.min(data.length,(i+1)*2*size),hop=Math.max(1,Math.floor(size/60));j<end;j+=hop)ink[i]=Math.max(ink[i],Math.abs(data[j]));top=Math.max(top,ink[i]);}
+    for(let i=0;i<ink.length;i++)ink[i]/=top;
+  }
+  g.fillStyle='#8cc6f22b';g.fillRect(x(s.a),0,x(s.b)-x(s.a),h);
+  const beat=(s.b-s.a)/s.beats;
+  for(let i=1;i<s.beats;i++){g.fillStyle=i%4?'#a9d6f82e':'#a9d6f88c';g.fillRect(x(s.a+i*beat)-1,0,i%4?1.5:2.5,h);}
+  drawLoop.ink.forEach((v,i)=>{const at=i*2/w*d;g.fillStyle=at>=s.a&&at<s.b?'#b7e0ff':'#6f8ba088';const y=Math.max(1,v*h*.44);g.fillRect(i*2,h/2-y,1.5,y*2);});
+  for(const [id,at] of [['loopIn',s.a],['loopOut',s.b]]){$(id).style.left=at/d*100+'%';$(id).setAttribute('aria-valuemin',0);$(id).setAttribute('aria-valuemax',d.toFixed(2));$(id).setAttribute('aria-valuenow',at.toFixed(2));$(id).setAttribute('aria-valuetext',at.toFixed(2)+' seconds');}
+}
+function refreshLoops(){
+  const s=loopKit[activeLoop],off=!s||loopBusy;
+  loopRows.forEach((line,r)=>{
+    const [name,hear]=line.children,label=loopLabel(r);line.classList.toggle('selected',r===activeLoop);line.classList.toggle('loaded',!!loopKit[r]);
+    name.firstChild.textContent=label;name.title=loopKit[r]?label:'Load a loop here';name.setAttribute('aria-label',loopKit[r]?'Select '+label:'Load a loop into row '+(r+1));
+    hear.title=loopKit[r]?'Hear '+label:'Load a loop here';hear.setAttribute('aria-label',hear.title);
+  });
+  $('loopStatus').textContent=loopKit.filter(Boolean).length+' / '+M.LOOPS;
+  $('loopTitle').textContent=loopLabel(activeLoop);$('loopTitle').title=s?.name||'';
+  $('loopSize').textContent=loopBusy?'LOADING':s?beatText(s.beats):'EMPTY';
+  if(s){
+    const own=s.beats*60/(s.b-s.a),shift=12*Math.log2(bpm/own);
+    $('loopMatch').textContent=(Math.abs(own-Math.round(own))<.06?Math.round(own):own.toFixed(1))+' → '+bpm+' BPM';
+    $('loopMatchNote').textContent=Math.abs(shift)<.01?'Already at the song’s tempo':s.fit==='keep'?(own<bpm?'Sped up':'Slowed down')+', pitch kept':(own<bpm?'Sped up':'Slowed down')+', pitch '+(shift>0?'+':'')+shift.toFixed(1)+' st';
+  }else{$('loopMatch').textContent='– –';$('loopMatchNote').textContent='Loads at the song’s tempo';}
+  $('loopLoad').disabled=loopBusy;for(const id of ['loopHear','loopEject','loopKeep','loopVari','loopBeats','loopReverse','loopReset'])$(id).disabled=off;
+  for(const [id,fit] of [['loopKeep','keep'],['loopVari','pitch']]){const on=!!s&&s.fit===fit;$(id).setAttribute('aria-pressed',String(on));$(id).classList.toggle('primary',on);}
+  for(const [field,,,,,value,fmt] of loopKnobs){const v=s?.[field]??value,dial=$('loop-'+field),free=field!=='tune'||s?.fit!=='pitch';dial.disabled=off||!free;dial.value=v;$('loop-'+field+'Value').value=free?fmt(v):'By speed';}
+  const beats=s?.beats||4,lengths=[...new Set([1,2,4,8,16,32,64,beats])].sort((a,b)=>a-b);
+  $('loopBeats').replaceChildren(...lengths.map(n=>new Option(beatText(n),n)));$('loopBeats').value=beats;
+  const beat=s?(s.b-s.a)/s.beats:0,spare=.06*beat;
+  $('loopFirst').disabled=$('loopLast').disabled=off||s.beats%2>0;
+  $('loopDouble').disabled=off||s.beats*2>M.LOOP_BEATS||(s.b-s.a)*2>s.buffer.duration+spare;
+  $('loopBack').disabled=off||s.a<beat-spare;$('loopAhead').disabled=off||s.b+beat>s.buffer.duration+spare;
+  $('loopReverse').setAttribute('aria-pressed',String(!!s?.reverse));
+  $('loopVolume').value=Math.round(mixer.loopLevel*100);$('loopVolumeVal').value=Math.round(mixer.loopLevel*100)+'%';$('loopPath').value=mixer.loopPath;
+  const p=currentPattern(),lit=Object.keys(p.loops[activeLoop]).some(b=>+b<p.bars);
+  $('loopHint').textContent=!s?'Click a row to load a loop. It matches the song’s tempo by itself.':
+    !lit?'Tap a bar to play this loop there.':
+    s.beats>p.bars*4&&M.loopFull(p,activeLoop)?'This loop is longer than the pattern, so it keeps rolling while the pattern repeats.':
+    'Tap bars on or off. Drag the amber edges to trim, or drag the middle to slide.';
+  syncDials($('loopControls'));markHeard();drawLoop();renderLoops();
+}
+// THE EDITOR
+$('loopFirst').onclick=()=>{const s=loopKit[activeLoop];changeLoop({b:(s.a+s.b)/2,beats:s.beats/2});};
+$('loopLast').onclick=()=>{const s=loopKit[activeLoop];changeLoop({a:(s.a+s.b)/2,beats:s.beats/2});};
+$('loopDouble').onclick=()=>{
+  const s=loopKit[activeLoop],d=s.buffer.duration,size=(s.b-s.a)*2,b=Math.min(d,s.a+size);
+  changeLoop({a:Math.max(0,b-size),b,beats:s.beats*2});
+};
+function slideLoop(by,quiet){                               // move the cut along the file, keeping its size
+  const s=loopKit[activeLoop],size=s.b-s.a,a=Math.max(0,Math.min(s.buffer.duration-size,s.a+by));
+  if(Math.abs(a-s.a)>1e-6)changeLoop({a,b:a+size},quiet);
+}
+const loopBeat=()=>{const s=loopKit[activeLoop];return (s.b-s.a)/s.beats;};
+$('loopBack').onclick=()=>slideLoop(-loopBeat());$('loopAhead').onclick=()=>slideLoop(loopBeat());
+$('loopReverse').onclick=()=>changeLoop({reverse:!loopKit[activeLoop].reverse});
+$('loopReset').onclick=()=>{const s=loopKit[activeLoop],{beats,b}=freshLoop(s);changeLoop({a:0,b,beats,reverse:false});};
+$('loopBeats').onchange=()=>changeLoop({beats:+$('loopBeats').value});
+$('loopKeep').onclick=()=>changeLoop({fit:'keep'});$('loopVari').onclick=()=>changeLoop({fit:'pitch'});
+$('loopLoad').onclick=()=>pickLoops(activeLoop);$('loopHear').onclick=()=>hearLoop(activeLoop);
+$('loopEject').onclick=()=>{
+  if(!loopKit[activeLoop]||loopBusy)return;
+  remember();if(loopHeard===activeLoop)stopHearing();if(ctx)endLoop(activeLoop,ctx.currentTime);
+  loopKit=loopKit.slice();loopKit[activeLoop]=null;storeLoops();persist();refreshLoops();status('Loop unloaded. Undo brings it back.');
+};
+$('loopPath').onchange=()=>{remember();mixer.loopPath=$('loopPath').value;mixDrums();persist();};
+{
+  let held=false;const f=$('loopVolume');
+  f.oninput=()=>{if(!held){remember();held=true;}mixer.loopLevel=+f.value/100;mixDrums();$('loopVolumeVal').value=f.value+'%';persist();};
+  f.onchange=f.onblur=()=>{held=false;};
+}
+// Move one edge. With Snap on it jumps by the loop's own beats and the length follows.
+// With Snap off it trims freely, and the same number of beats is refitted to the new cut.
+function cutLoop(from,edge,t,quiet){
+  const d=from.buffer.duration,beat=(from.b-from.a)/from.beats,start=edge==='a',fixed=start?from.b:from.a;
+  let beats=from.beats,at;
+  if($('loopSnap').checked){
+    const most=Math.min(M.LOOP_BEATS,Math.floor((start?fixed:d-fixed)/beat+.06));
+    beats=Math.max(1,Math.min(most,Math.round(Math.abs(t-fixed)/beat)));at=fixed+(start?-1:1)*beats*beat;
+  }else at=start?Math.min(fixed-.05,t):Math.max(fixed+.05,t);
+  at=Math.max(0,Math.min(d,at));
+  if(Math.abs(at-loopKit[activeLoop][edge])>1e-6)changeLoop({[edge]:at,beats},quiet);
+}
+{
+  const track=$('loopTrack');let drag=null;
+  const time=e=>{const box=track.getBoundingClientRect();return (e.clientX-box.left)/box.width*loopKit[activeLoop].buffer.duration;};
+  track.onpointerdown=e=>{
+    const s=loopKit[activeLoop];if(!s||loopBusy||e.button!==0||!e.isPrimary)return;
+    const edge=e.target.closest('.loopEdge'),t=time(e);if(!edge&&(t<s.a||t>s.b))return;
+    e.preventDefault();edge?.focus({preventScroll:true});track.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,row:activeLoop,from:s,edge:edge?.id==='loopIn'?'a':edge?'b':null,grab:edge?t-(edge.id==='loopIn'?s.a:s.b):t-s.a,moved:false};
+    track.classList.toggle('sliding',!edge);
+  };
+  track.onpointermove=e=>{
+    if(drag?.id!==e.pointerId||drag.row!==activeLoop||!loopKit[activeLoop])return;
+    const now=loopKit[activeLoop],t=time(e)-drag.grab,before=now;
+    if(!drag.moved){if(Math.abs(t-(drag.edge?drag.from[drag.edge]:drag.from.a))/now.buffer.duration*track.clientWidth<3)return;remember();drag.moved=true;}
+    if(drag.edge)cutLoop(drag.from,drag.edge,t,true);
+    else{const beat=loopBeat(),by=t-now.a;slideLoop($('loopSnap').checked?Math.trunc(by/beat+Math.sign(by)*.3)*beat:by,true);}
+  };
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])track.addEventListener(type,e=>{if(drag?.id===e.pointerId){drag=null;track.classList.remove('sliding');}});
+  for(const [id,edge] of [['loopIn','a'],['loopOut','b']])$(id).onkeydown=e=>{
+    const way={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key],s=loopKit[activeLoop];if(!way||!s)return;
+    e.preventDefault();cutLoop(s,edge,s[edge]+way*($('loopSnap').checked?loopBeat():.01));
+  };
+}
+// THE SQUARES: tap one, or drag along to paint or erase.
+{
+  let paint=null;
+  const put=b=>{
+    const r=+b.dataset.loop,bar=+b.dataset.bar,p=currentPattern(),row=p.loops[r],on=!!row[bar];
+    if(on===paint.on&&!(paint.on&&bar>=p.bars))return;
+    if(!paint.changed){remember();paint.changed=true;}
+    if(paint.on)row[bar]=1;else delete row[bar];
+    if(paint.on&&bar>=p.bars){p.bars=bar+1;showRanges();}
+    activeLoop=r;refreshLoops();
+  };
+  const begin=(b,erase)=>{
+    const r=+b.dataset.loop,bar=+b.dataset.bar,p=currentPattern();
+    loopGrid.querySelector('[tabindex="0"]').tabIndex=-1;b.tabIndex=0;b.focus({preventScroll:true});
+    if(!loopKit[r]&&!p.loops[r][bar]){pickLoops(r);return;}
+    paint={on:!erase&&(!p.loops[r][bar]||bar>=p.bars),changed:false};put(b);
+  };
+  const finish=()=>{if(paint?.changed){persist();if(sourceMode==='song')renderSong();}paint=null;};
+  // An empty row opens the file picker, which browsers allow only from a finished click.
+  let opening=null;
+  loopGrid.onpointerdown=e=>{
+    const b=e.target.closest('.cell');if(!b||e.button!==0||!e.isPrimary)return;
+    if(!loopKit[+b.dataset.loop]&&!currentPattern().loops[+b.dataset.loop][+b.dataset.bar]){opening=b;return;}
+    e.preventDefault();loopGrid.setPointerCapture(e.pointerId);begin(b,e.shiftKey);
+  };
+  loopGrid.onpointermove=e=>{if(!paint)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.loopLane .cell');if(b&&loopKit[+b.dataset.loop])put(b);};
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])loopGrid.addEventListener(type,finish);
+  loopGrid.onclick=e=>{const b=e.target.closest('.cell');if(!b)return;if(e.detail===0||opening===b){begin(b);finish();}opening=null;};
+  loopGrid.onkeydown=e=>{
+    const b=e.target.closest('.cell'),move={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!b||!move)return;
+    e.preventDefault();const next=loopLanes[Math.max(0,Math.min(M.LOOPS-1,+b.dataset.loop+move[0]))].children[Math.max(0,Math.min(M.PAGES-1,+b.dataset.bar+move[1]))];
+    b.tabIndex=-1;next.tabIndex=0;next.focus({preventScroll:true});
+  };
+}
+// The white line over the cut, and the lights beside the names.
+let loopTempo=0;
+function loopTick(){
+  if(loopTempo!==bpm){loopTempo=bpm;if(loopPanel)refreshLoops();if(loopHeard>=0)keepHearing();}
+  if(!loopPanel||view!=='keys')return;
+  const v=loopVoices[activeLoop],s=loopKit[activeLoop],head=$('loopHead'),now=ctx?.currentTime||0;head.hidden=!v||!s||now<v.origin;
+  if(!head.hidden){const share=((now-v.origin)%v.length)/v.length,at=s.reverse?s.b-share*(s.b-s.a):s.a+share*(s.b-s.a);head.style.left=at/s.buffer.duration*100+'%';}
+  loopRows.forEach((line,r)=>line.classList.toggle('sounding',!!loopVoices[r]));
+}
+$('loopPanelKey').onclick=()=>flipPanel('loops');

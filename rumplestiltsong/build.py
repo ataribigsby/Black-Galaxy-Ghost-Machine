@@ -2,7 +2,7 @@
    python3 rumplestiltsong/build.py face [samples]    the carved oak panel        -> art/face.png
    python3 rumplestiltsong/build.py wheel [samples]   the spinning wheel's wheel  -> art/wheel.png
    python3 rumplestiltsong/build.py imp [samples]     the little man at his stool -> art/imp.png
-   (needs pip install bpy)   Then run pack.py to put them into index.html.
+   (needs pip install bpy)   Then run pack.py to put them into media/.
 The face is measured in pixels on a 1600 x 880 sheet, y downward, so the page can place knobs by the same numbers."""
 import bpy, math, random, pathlib, sys
 from mathutils import Vector

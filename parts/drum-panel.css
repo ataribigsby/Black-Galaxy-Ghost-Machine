@@ -1,0 +1,191 @@
+/* The two faces share one clock and two independent mute lamps. */
+#panelSwitch,.rockerPair,.sampleTools,#kitDisplay{display:flex;align-items:center}
+#panelSwitch{gap:6px;margin:auto;white-space:nowrap}
+#studio .studio-bar{gap:8px}
+#studio .studio-bar .tabs{margin-left:0}
+#studio .studio-bar .tabs button{min-width:84px!important}
+#studio .studio-bar #demo,#studio .studio-bar #clear{margin-left:0}
+#studio .heading-unit h1 small{display:none}
+#panelSwitch .rockerPair{padding:3px;border-radius:6px;background:#0e0e0c;box-shadow:0 1px 1px #fff4,inset 0 1px 3px #070604;gap:2px}
+#panelSwitch .rockerPair button{
+ min-height:34px;min-width:73px;padding:0 12px;font-size:14px;
+ background:linear-gradient(#403f3a,#2d2e29);color:#dfd7c8;
+ transition:background-color .16s,box-shadow .18s
+}
+#panelSwitch #synthPanelKey[aria-pressed=true]{background:linear-gradient(#b3e9d8,#66b9aa);color:#132b28;text-shadow:0 1px #fffb;box-shadow:inset 0 1px #fff,0 0 9px #6cedd63b}
+#panelSwitch #drumPanelKey[aria-pressed=true]{background:linear-gradient(#ffcd93,#f59b57);color:#311b0e;text-shadow:0 1px #fff8;box-shadow:inset 0 1px #ffecbe,0 0 9px #f7893452}
+#panelSwitch button.muteLamp{
+ min-height:34px;gap:6px;padding:3px 8px;color:#ebe1ce;
+ font-size:10px;letter-spacing:.07em;text-transform:uppercase
+}
+.muteLamp i,#kitNames .loadName:before{
+ content:'';display:block;background:radial-gradient(circle at 40% 30%,#967065,#391b13 54%,#1a100c);
+ width:8px;height:8px;box-shadow:0 0 0 1px #080704,0 1px 0 1px #ffffff38;border-radius:50%;flex:none
+}
+#panelSwitch button.muteLamp[aria-pressed=true]{color:#ffc7b7;background:linear-gradient(#461b11,#772d1d);box-shadow:inset 0 2px 2px #0008,0 1px #fff4}
+.muteLamp[aria-pressed=true] i{background:radial-gradient(circle at 40% 40%,#ffead7,#ff5229 44%,#ce1102);box-shadow:0 0 6px 2px #ff3510}
+#beatMatrix{
+ grid-template-columns:clamp(97px,8vw,133px) minmax(0,1fr);
+ background:repeating-linear-gradient(0deg,#fff0 0 2px,#0001 2px 3px),radial-gradient(ellipse at 35% 60%,#473326,#1c1411);
+ gap:5px 8px;padding-left:8px
+}
+#kitNames,#beatGrid,#beatSteps{display:grid;min-width:0;gap:0}
+#kitNames,#beatGrid{grid-template-rows:repeat(13,minmax(0,1fr))}
+#beatGrid,#beatSteps{grid-template-columns:repeat(16,minmax(0,1fr))}
+#beatGrid{isolation:isolate;touch-action:none}
+#kitNames>div{display:flex;align-items:stretch;min-height:0;gap:2px}
+#kitNames button.loadName,#kitNames button.rowMonitor{
+  font:600 clamp(11px,.9vw,16px)/1 var(--body);
+  min-width:0;min-height:0;letter-spacing:.01em;border:0;border-radius:2px;
+  background:linear-gradient(170deg,#514239,#2e2621 82%);padding:0 4px;
+  color:#edd9bf;box-shadow:inset 0 1px #fff2,0 1px 1px #0b0806;
+  justify-content:flex-start;flex:1;gap:6px;margin-bottom:1px;outline-offset:-1px
+}
+#kitNames .loadName:before{background:#231a12;width:6px;height:6px;box-shadow:0 1px #fff3,inset 0 1px 2px #000}
+#kitNames .loaded .loadName:before{background:#87e9cc;box-shadow:0 0 5px #69dcbd}
+#kitNames .selected .loadName{color:#ffbf78;background:linear-gradient(#694324,#412916)}
+#kitNames .fired .loadName:before{background:#fff7c8;box-shadow:0 0 5px 2px #ff9625}
+#kitNames button.rowMonitor{justify-content:center;flex:0 0 18px;padding:0}
+#kitNames button.rowMonitor:after{content:"";border-left:6px solid #b5987b;border-block:4px solid transparent}
+#kitNames .loaded button.rowMonitor:after{border-left-color:#88dfc5}
+#kitNames .fired button.rowMonitor:after{border-left-color:#fff}
+#beatGrid .cell{background:#f5c68607;touch-action:none;min-width:0}
+#beatGrid .cell.alt{background:#eab78016}
+#beatGrid .cell:before{border-color:#f6c58b36;background:linear-gradient(#ecb6801a,#5c422c0d)}
+#beatGrid .cell:nth-child(4n+1){box-shadow:-1px 0 #daa46863}
+#beatGrid .cell:hover:before{border-color:#ffdcab}
+#beatGrid .cell[aria-pressed=true]:before{
+ opacity:calc(.32 + .68 * var(--strike));inset:10% 5% 12%;border-color:#ffdc95;
+ background:linear-gradient(#ffe5a6,#ff9146 80%);box-shadow:0 0 8px #ff8a295e,inset 0 1px 3px #fff7
+}
+#beatGrid .chosenHit:before{outline:1px solid #fff5d6;outline-offset:1px}
+#beatGrid .inactiveBar{opacity:.68}
+#beatGrid .cell.playhead{background:#7de7ce30}
+#beatGrid .cell.playhead[aria-pressed=true]:before{background:#c8fff0;opacity:1;box-shadow:0 0 12px #86fce0}
+#beatSteps{grid-column:2;text-align:center;color:#e6ba8b;font-size:clamp(12px,.95vw,16px);font-weight:600;align-items:center}
+#beatSteps span.current{color:#c9fff5}
+#beatStrip{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto auto;align-items:center;column-gap:clamp(9px,1.2vw,22px);margin-top:11px;padding-inline:2px}
+#beatStrip button{min-width:42px;height:39px;padding:4px 9px}
+.barKeys{
+  display:flex;align-items:center;gap:3px;padding:3px;border-radius:6px;
+  background:#12110f;box-shadow:inset 0 2px 3px #060504,0 1px 1px #fff4
+}
+:is(#beatStrip,#noteStrip) .barKeys button{min-height:34px;height:34px;font-size:clamp(13px,1.04vw,16px);padding-inline:10px}
+.barMemory{
+  min-width:2.25em;text-align:center;font:600 16px/34px var(--body);font-variant-numeric:tabular-nums;
+  letter-spacing:.04em;color:#ffb463;text-shadow:0 0 8px #ff89236b;border-radius:3px;
+  background:linear-gradient(145deg,#33271c,#1c1711);box-shadow:inset 0 2px 4px #060403
+}
+.barKeys .pasteKey:enabled{
+  color:#2c190b;background:linear-gradient(#ffcf95,#f59b54 78%,#db7e36);
+  text-shadow:0 1px #ffebc494;box-shadow:inset 0 1px 1px #ffefd4,0 0 7px #f7883459
+}
+.barKeys button:enabled:active{transform:translateY(1px);filter:brightness(.9)}
+@media(min-width:931px) and (max-width:1130px),(min-width:681px) and (max-width:760px){
+  #beatStrip,#noteStrip{column-gap:8px}
+  #noteStrip #hearNote{min-width:50px;font-size:14px;gap:3px;padding:4px 6px}
+  #noteStrip .noteFader label{letter-spacing:.03em;font-size:10px}
+  #noteStrip .noteFader output{min-width:2.7em;font-size:12px;padding-inline:3px}
+  :is(#beatStrip,#noteStrip) .barKeys button{padding-inline:6px;font-size:12px}
+  .barMemory{font-size:14px;min-width:2em}
+  #beatStrip .noteFader label{letter-spacing:.04em;font-size:10px}
+  #beatStrip .noteFader output{min-width:2.7em;font-size:12px;padding-inline:3px}
+}
+#drumFace .caption{font-size:clamp(12px,1vw,15px)}
+#hitCount,#noteCount{white-space:nowrap}
+#sampler{display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.05vw,18px)}
+.kitModel{font-size:10px;color:#f6ad69}
+.sampleScope{padding:11px 14px;color:#a7e7d9;background:radial-gradient(ellipse at 60% 20%,#183632,#071715);font-weight:550}
+.sampleScope>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:5px}
+#slotTitle{font-size:16px;letter-spacing:.03em}
+#sampleTime{font:600 12px var(--body);letter-spacing:.07em;color:#ffc176}
+#sampleWave{display:block;width:100%;height:clamp(46px,6.4vh,100px);margin:7px 0}
+#fileName{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px}
+.sampleTools{gap:7px}
+#sampler .sampleTools button{flex:1;padding:5px 8px;gap:6px;font-size:14px}
+#sampler .sampleTools #ejectSlot{flex:0 0 38px}
+#slotControls .control{--size:clamp(53px,5vw,81px)}
+#slotControls .control>span{font-size:11px}
+#drumPatch{min-height:36px}
+#labIO>div{flex-basis:99px}
+#labIO .lab-terminal{flex-basis:80px}
+@media(min-width:931px) and (max-height:824px){
+ #beatStrip{margin-top:8px}
+ #sampler{gap:10px}
+}
+@media(min-width:931px) and (max-width:1160px){
+ #studio .studio-bar .tabs button{min-width:65px!important;padding-inline:6px}
+ #studio .studio-bar{gap:5px}
+ #panelSwitch{gap:3px}
+ #panelSwitch .rockerPair button{min-width:58px;padding-inline:6px}
+ #panelSwitch button.muteLamp{flex-direction:column;gap:3px;font-size:9px;padding:2px 4px}
+ #studio .studio-bar #clear,#studio .studio-bar #demo{font-size:12px;padding-inline:7px}
+ #studio .heading-unit{gap:8px}
+ #studio .heading-unit h1{font-size:16px}
+ #studio .wide-button{font-size:13px!important;padding-inline:7px!important}
+ #sampler .sampleTools button{font-size:12px;padding-inline:5px}
+}
+@media(max-width:930px){
+ #panelSwitch{order:5;width:100%;justify-content:center;margin:0;gap:9px}
+ #panelSwitch .rockerPair{flex:1;max-width:360px}
+ #panelSwitch .rockerPair button{flex:1}
+ #panelSwitch button.muteLamp{min-width:70px}
+ #studio .studio-bar .tabs{margin-right:auto}
+ #sampler{width:100%;margin:16px auto 0}
+ #sampler .sampleScope{width:100%}
+}
+@media(max-width:680px){
+ #studio .studio-bar{gap:6px}
+ #studio .studio-bar .tabs button{min-width:0!important}
+ #studio .studio-bar .tabs{margin-left:0}
+ #panelSwitch{gap:6px}
+ #panelSwitch button.muteLamp{min-width:55px;gap:5px;font-size:10px;padding:3px 6px}
+ #panelSwitch .rockerPair button{min-width:50px}
+ #beatMatrix{grid-template-columns:81px minmax(0,1fr);padding-left:2px;gap:3px 5px}
+ #kitNames button.loadName{gap:3px;padding:0 1px;font-size:10px;letter-spacing:-.02em}
+ #kitNames button.rowMonitor{flex-basis:16px}
+ #kitNames .loadName:before{width:4px;height:4px}
+ #beatSteps{font-size:10px}
+ #beatSteps.threeDigits{font-size:8px;letter-spacing:-.03em}
+ #beatStrip{grid-template-columns:auto 1fr 1fr auto;gap:6px 8px;margin-top:7px;padding:0}
+ .barKeys{grid-column:1/-1;margin-bottom:5px}
+ :is(#beatStrip,#noteStrip) .barKeys button{flex:1;height:37px;font-size:14px}
+ .barMemory{min-width:3em}
+ #beatStrip button{min-width:35px;padding:3px}
+ #beatStrip .noteFader{grid-template-columns:1fr;gap:0;justify-items:center}
+ #beatStrip .noteFader output{width:100%;margin-top:2px}
+ #hitCount{display:none}
+ #drumFace .caption{margin-top:0}
+ #slotControls .control{--size:68px}
+ #drumFace .matrix{--rows:clamp(286px,72vw,370px)}
+ #labIO>div{flex-basis:90px}
+}
+@media(max-width:370px){
+ #beatMatrix{grid-template-columns:78px minmax(0,1fr);gap:2px}
+ #beatSteps{font-size:9px}
+ #beatSteps.threeDigits span:nth-child(even){visibility:hidden}
+ #panelSwitch button.muteLamp{min-width:48px;padding-inline:4px}
+}
+@media(prefers-reduced-motion:reduce){#panelSwitch *{transition:none}}
+
+#beatStrip .noteFader{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1px 4px;min-width:0}
+@media(min-width:931px){
+ #studio .studio-bar #panelSwitch{margin-left:clamp(0px,calc((100vw - 1190px)*.45),70px);margin-right:auto}
+ #studio .studio-bar #clear{min-width:98px}
+ #studio .studio-bar button#demo{margin-left:0}
+}
+@media(min-width:931px) and (max-width:1160px){
+ #studio .studio-bar #clear{min-width:78px}
+}
+@media(max-width:680px){
+ #drumFace .matrix{--rows:clamp(232px,calc(100svh - 600px),350px)}
+ #beatStrip .noteFader{grid-template-columns:1fr;gap:1px;justify-items:center}
+ #beatStrip .noteFader label{letter-spacing:.05em}
+ #studio .studio-bar #clear{min-width:83px}
+ #kitNames .loadName{touch-action:manipulation}
+ #kitNames button.loadName{font-size:10.4px}
+}
+@media(max-width:360px){
+ #studio .studio-bar #clear{min-width:0}
+ #kitNames button.loadName{font-size:9.5px}
+}
