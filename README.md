@@ -75,8 +75,10 @@ Click the television or the boombox on top of the sequencer and both come forwar
 1. Paste a YouTube link and press **Watch**.
 2. Press **Set start** and **Set end** as it plays. **Hear it** plays just that part.
 3. Press **Send to boombox**. The browser asks to share this tab. Allow it with tab audio on. The part plays through once while the boombox tapes it, with a little extra at each end. Nothing is uploaded.
-4. Drag across the boombox’s window to choose a part, then **Trim**. **Normalize** makes it as loud as it can go without distorting. **Undo edit** steps back.
-5. **Save** downloads a WAV. **Send to Drums** puts the clip on a drum, and **Undo** in the main toolbar brings the old sound back.
+4. Click the boombox’s window to open the sound large. Drag the two orange handles to choose a part. They catch on the drum hits. **Trim** drops the rest, **Normalize** makes it as loud as it can go without distorting, and **Undo** steps back.
+5. The four brass knobs are speed, bass, treble and worn tape. Drag one up or down, and double-click to reset it. The same four are in the waveform window. Everything you send or save uses the handles and the knobs.
+6. **Send to Loops** puts it in the first empty row, matched to the song’s tempo. **Send to Drums** puts it on a drum. **Save file** downloads a WAV.
+7. **Keep** puts it on the **Cassette shelf**. **Record my song** on the shelf plays the song once and puts it on a cassette. **Watch the ghosts** plays the cassette in the room while the holograms dance to it. Cassettes stay in this browser on this computer, so use Save file for anything you can’t lose.
 
 Taping needs Chrome or Edge on a computer. In any other browser, press **Load a sound** to put an audio file on the boombox. Tape and share only material you have permission to use. The source is in [haunted-pair](haunted-pair/README.md).
 

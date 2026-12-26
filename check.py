@@ -29,6 +29,9 @@ PARTS = {  # part: text that must be on the page. Add a line for each new part.
     'Rumplestiltsong strings': ['window.RUMPLE_ART={"night"', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],
     'Ghost Veil': ['id="ghostForms"', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],
     'TV and boombox': ['id="hauntPair"', 'id="leanIn"', 'window.HauntedPair=', 'window.HauntedDrums=', 'tapeLive('],
+    'Boombox: waveform window': ['window.HauntedBoombox=', 'class="haunt-plate wave-window"', 'class="grip a"'],
+    'Boombox: knobs, graffiti, Send to Loops': ['function machine(', 'function graffiti(', 'window.HauntedLoops='],
+    'Boombox: cassette shelf': ['class="haunt-plate tape-shelf"', 'haunted-cassettes', 'async rollSong('],
     '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }

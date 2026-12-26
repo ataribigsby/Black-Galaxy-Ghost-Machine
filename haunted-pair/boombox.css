@@ -1,0 +1,73 @@
+
+/* THE BOOMBOX: moving picture, graffiti, waveform window and cassette shelf */
+@font-face{font-family:Graffiti;src:url(data:font/woff2;base64,FONT) format("woff2")}
+#leanIn .life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#leanIn .window{cursor:pointer}
+#leanIn .window:is(:hover,:focus-visible){box-shadow:0 0 0 2px #ffb469,0 0 18px #ff9a4a88;outline:none}
+#leanIn .keycap{color:#160902;transition:background .15s}
+#leanIn .keycap svg{width:78%;height:78%}
+#leanIn .keycap:is(:hover,:focus-visible){background:#fff3;box-shadow:0 0 0 2px #ffe0a8,0 0 14px #ffb469aa}
+#leanIn .keycap.down svg,#leanIn .key-play.on svg{transform:translateY(calc(.035*var(--u,60px)))}
+#leanIn .key-play.on{background:none;box-shadow:0 0 16px #ff9a4acc}
+#leanIn .cap{position:absolute;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;border-radius:50%;cursor:grab;touch-action:none}
+#leanIn .cap:active{cursor:grabbing}
+#leanIn .cap:is(:hover,:focus-visible){box-shadow:0 0 0 2px #ffe0a8,0 0 16px #ffb469;outline:none}
+.graffiti{position:absolute;left:0;right:0;top:18.5%;height:17%;pointer-events:none;display:grid;place-items:center;transform:rotate(-4deg);opacity:0;transition:opacity .22s;filter:url(#sprayEdge);z-index:2}
+.graffiti.up{opacity:1;transition:none}
+.graffiti b{grid-area:1/1;font:400 calc(1.55*var(--u,60px))/1 Graffiti,cursive;white-space:nowrap;padding:.12em .2em;letter-spacing:.01em}
+.graffiti.long b{font-size:calc(1.1*var(--u,60px))}
+.graffiti b:first-child{color:#0b0504;-webkit-text-stroke:.16em #0b0504;text-shadow:0 0 .22em var(--lo),0 0 .5em var(--lo)}
+.graffiti b:nth-child(2){color:transparent;background:linear-gradient(var(--hi) 28%,var(--lo) 82%);-webkit-background-clip:text;background-clip:text}
+.graffiti i{position:absolute;top:84%;width:calc(.05*var(--u,60px));height:calc(.5*var(--u,60px));border-radius:0 0 9px 9px;background:var(--lo);transform-origin:top}
+.graffiti i:nth-of-type(1){left:41%}.graffiti i:nth-of-type(2){left:52%;height:calc(.8*var(--u,60px))}.graffiti i:nth-of-type(3){left:58%;height:calc(.35*var(--u,60px))}
+.graffiti.spray b{animation:sprayOn .3s linear both}
+.graffiti.spray i{animation:sprayDrip .9s .24s cubic-bezier(.2,.7,.3,1) both}
+@keyframes sprayOn{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+@keyframes sprayDrip{from{transform:scaleY(0)}to{transform:none}}
+#leanIn .haunt-line .do-shelf{height:40px;padding:0 14px;background:none;border-color:#bea17c66;box-shadow:none}
+#leanIn .stack .haunt-line .do-shelf{flex:1 1 40%;height:48px}
+#leanIn .stack .haunt-line .do-load{flex:1 1 40%}
+#leanIn .tools .do-watch{margin-left:auto;color:#06231d;background:linear-gradient(#8ff5e0,#3cc9ae);border-color:#0d5a4b}
+#leanIn .stack .tools .do-watch{margin-left:0}
+.haunt-plate{pointer-events:auto;box-sizing:border-box;width:min(1240px,95vw);max-width:none;max-height:94dvh;overflow:auto;margin:auto;padding:18px 22px 16px;color:#f3e3c8;font-family:var(--body);background:linear-gradient(#2a251f,#14110e);border:1px solid #bea17c88;border-radius:12px;box-shadow:inset 0 1px #ffffff26,0 24px 80px #000}
+.haunt-plate::backdrop{background:#050302c4}
+.haunt-plate header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.haunt-plate h2{margin:0;font:400 34px/1.1 Graffiti,var(--body);color:#ffcf7a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.01em}
+.haunt-plate button:not(.cassette){width:auto;min-width:0;height:48px;padding:0 18px!important;font:600 17px/1 var(--body);white-space:nowrap;color:#fff3e0;background:linear-gradient(#3b3229,#191512);border:1px solid #bea17caa;border-radius:6px;box-shadow:0 2px 3px #000a,inset 0 1px #ffffff1c}
+.haunt-plate button.main{color:#1c0e04;background:linear-gradient(#f7a35a,#d8702a);border-color:#5a2a0c}
+.haunt-plate button[aria-pressed=true]:not(.main){color:#06231d;background:linear-gradient(#8ff5e0,#3cc9ae);border-color:#0d5a4b}
+.haunt-plate button:disabled{opacity:.42}
+.haunt-plate .keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.haunt-plate .gap{flex:1}
+.haunt-plate .say{margin:14px 2px 0!important;min-height:1.4em}
+.scope{position:relative;height:clamp(150px,34vh,360px);margin:0 14px}
+.scope .big{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;cursor:crosshair;touch-action:none}
+.scope .grip{position:absolute;top:-6px;bottom:-6px;width:44px;margin-left:-22px;cursor:ew-resize;touch-action:none;outline:none}
+.scope .grip:before{content:"";position:absolute;left:20px;width:4px;top:0;bottom:0;background:#ff9a4a;box-shadow:0 0 10px #ff8a37;border-radius:2px}
+.scope .grip:after{content:"";position:absolute;top:50%;left:9px;width:26px;height:58px;margin-top:-29px;border-radius:7px;background:repeating-linear-gradient(90deg,#5a2a0c 0 2px,transparent 2px 6px) center/14px 26px no-repeat,linear-gradient(#ffc07d,#e07a30);border:1px solid #3a1a06;box-sizing:border-box;box-shadow:0 2px 6px #000}
+.scope .grip:is(:hover,:focus-visible):after{filter:brightness(1.15);box-shadow:0 0 0 3px #fff3cf}
+.haunt-plate .map{display:block;width:calc(100% - 28px);height:44px;margin:14px 14px 0;border-radius:5px;cursor:grab;touch-action:none}
+.haunt-plate .reading{display:flex;flex-wrap:wrap;gap:6px 30px;margin:14px 14px 0;font-size:18px;color:#cdbfa6}
+.haunt-plate .reading b{color:#8ff5e0;font-weight:650;font-variant-numeric:tabular-nums}
+.haunt-plate .sound-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 28px;margin:16px 4px 2px;padding-top:14px;border-top:1px solid #bea17c44}
+.haunt-plate .slide{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:17px;font-weight:600}
+.haunt-plate .slide output{color:#ffb469;font-variant-numeric:tabular-nums}
+.haunt-plate .slide input{grid-column:1/3;width:100%;height:30px;margin:0;accent-color:#ff9a4a}
+.tape-shelf .roll-row{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.tape-shelf .roll-row p,.tape-shelf .bare{margin:0;font-size:17px;line-height:1.4}
+.tape-shelf .bare{padding:34px 4px}
+.tape-shelf .rack{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px 22px}
+.tape-shelf li{padding:10px 8px 0;border-bottom:10px solid #5b3016;border-image:linear-gradient(#8a4f28,#3a1a0a) 1}
+.tape-shelf li>*,.tape-shelf .under>*{float:none;margin:0}
+.tape-shelf .cassette{display:block;width:100%;height:auto;min-width:0;aspect-ratio:1.6;padding:6% 7% 14%!important;box-sizing:border-box;border-radius:9px;background:linear-gradient(#2c2623,#0f0c0b);border:1px solid #000;box-shadow:inset 0 1px #ffffff30,0 6px 12px #000a;transition:translate .16s}
+.tape-shelf .cassette:is(:hover,:focus-visible){translate:0 -7px;box-shadow:inset 0 1px #ffffff30,0 0 0 2px #ffb469,0 14px 20px #000c}
+.cassette .paper{display:flex;flex-direction:column;align-items:center;height:100%;border-radius:4px;background:linear-gradient(#e6cfa8 74%,var(--band,#d8702a) 74% 92%,#e6cfa8 92%);overflow:hidden}
+.cassette.song .paper{--band:#1fa58e}
+.cassette .paper b{font:400 25px/1.5 Graffiti,cursive;color:#24130a;max-width:94%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.cassette .paper i{width:62%;height:36%;margin-top:2%;border-radius:99px;background:radial-gradient(circle at 22% 50%,#9ff5e4 0 6%,#e6cfa8 6.5% 13%,#4a2616 13.5% 23%,transparent 23.5%),radial-gradient(circle at 78% 50%,#9ff5e4 0 6%,#e6cfa8 6.5% 13%,#4a2616 13.5% 17%,transparent 17.5%),#120c09}
+.tape-shelf .under{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:10px 0;font-size:16px;color:#cdbfa6}
+.tape-shelf .under input{grid-column:1/3;height:40px;box-sizing:border-box;min-width:0;font:600 17px/1 var(--body);color:#f3e3c8;background:#0d0a08;border:1px solid #bea17c55;border-radius:5px;padding:0 10px}
+.tape-shelf .under button{height:40px;padding:0 12px;font-size:16px;background:none;border-color:#bea17c55;box-shadow:none}
+@media(max-width:760px){.haunt-plate .sound-row{grid-template-columns:1fr 1fr}.haunt-plate{padding:14px 12px}.haunt-plate .keys button{flex:1 1 40%}.haunt-plate .gap{display:none}.haunt-plate h2{font-size:28px}.tape-shelf .roll-row{flex-wrap:wrap}.tape-shelf .rack{grid-template-columns:1fr 1fr;gap:14px 10px}.tape-shelf .under{grid-template-columns:1fr}.tape-shelf .under input{grid-column:1}}
+@media(max-height:760px) and (min-width:761px){.scope{height:26vh}.haunt-plate .keys,.haunt-plate .sound-row,.haunt-plate .reading{margin-top:9px}.haunt-plate button:not(.cassette){height:42px}}
+@media(prefers-reduced-motion:reduce){.tape-shelf .cassette{transition:none}}
