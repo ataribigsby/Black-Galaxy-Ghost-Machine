@@ -1546,10 +1546,8 @@ body.haunt-open :is(#stations,#hauntHits,#hauntPair){visibility:hidden}
 #leanIn .stack .haunt-line .do-load{flex:1 1 40%}
 #leanIn .tools .do-watch{margin-left:auto;color:#06231d;background:linear-gradient(#8ff5e0,#3cc9ae);border-color:#0d5a4b}
 #leanIn .stack .tools .do-watch{margin-left:0}
-#leanIn .tools .to{font-size:17px;color:#cdbfa6;margin-left:10px}
-#leanIn .tools .to:empty{margin:0}
-#leanIn .stack .tools .to{flex-basis:100%;margin:0}
-#leanIn .stack .tools .to:empty{height:0;margin:-5px 0}
+:is(#leanIn,.haunt-plate) button.do-deck{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.do-deck .reels{width:41px;height:31px;flex:none;color:#ffb469}
 .haunt-plate{pointer-events:auto;box-sizing:border-box;width:min(1240px,95vw);max-width:none;max-height:94dvh;overflow:auto;margin:auto;padding:18px 22px 16px;color:#f3e3c8;font-family:var(--body);background:linear-gradient(#2a251f,#14110e);border:1px solid #bea17c88;border-radius:12px;box-shadow:inset 0 1px #ffffff26,0 24px 80px #000}
 .haunt-plate::backdrop{background:#050302c4}
 .haunt-plate header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
@@ -9268,7 +9266,7 @@ syncConsole();
       <button type="button" class="hear">Hear it</button><button type="button" class="send">Send to boombox</button>
     </form><div class="haunt-line"><p class="say" role="status"></p><button type="button" class="do-load">Load a sound</button><button type="button" class="do-shelf">Cassette shelf</button><input type="file" class="sound-file" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg" hidden></div></div>
     <div class="shelf tape" hidden>
-      <div class="tools"><b>Boombox</b><button type="button" class="do-play toggle" aria-pressed="false">Play</button><button type="button" class="do-edit">Edit waveform</button><span class="to">Send to</span><button type="button" class="do-deck" aria-label="Send to Tape Deck">Tape Deck</button><button type="button" class="do-loop-it" aria-label="Send to Loops">Loops</button><button type="button" class="do-drum" aria-label="Send to Drums">Drums</button><span class="to"></span><button type="button" class="do-keep">Keep</button><button type="button" class="do-save">Save file</button><button type="button" class="do-open" hidden></button><button type="button" class="do-watch">Watch the ghosts</button></div>
+      <div class="tools"><b>Boombox</b><button type="button" class="do-play toggle" aria-pressed="false">Play</button><button type="button" class="do-edit" aria-label="Edit the waveform">Edit</button><button type="button" class="do-deck" aria-label="Send to Tape Deck" title="Send to the Tape Deck, to time-stretch it">Send to <svg class="reels" viewBox="0 0 40 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="38" height="28" rx="3"/><circle cx="11" cy="11" r="6.6"/><path d="M11 11V6.6M11 11l3.8 2.2M11 11l-3.8 2.2" stroke-width="2.4"/><circle cx="29" cy="11" r="6.6"/><path d="M29 11V6.6M29 11l3.8 2.2M29 11l-3.8 2.2" stroke-width="2.4"/><path d="M5.5 14.5 8 23h24l2.5-8.5"/><path d="M17 20.5h6v4h-6z" fill="currentColor"/></svg></button><button type="button" class="do-loop-it">Send to Loops</button><button type="button" class="do-drum">Send to Drums</button><button type="button" class="do-keep">Keep</button><button type="button" class="do-save">Save file</button><button type="button" class="do-open" hidden></button><button type="button" class="do-watch">Watch the ghosts</button></div>
       <div class="pick" hidden><div class="drums" role="group" aria-label="Choose a drum"></div><button type="button" class="pick-no">Cancel</button></div>
       <p class="say" aria-hidden="true"></p>
     </div>
@@ -9281,7 +9279,7 @@ syncConsole();
     <p class="reading"></p>
     <div class="keys"><button type="button" class="do-play toggle main" aria-pressed="false">Play</button><button type="button" class="do-loop" aria-pressed="true">Repeat</button><button type="button" class="do-snap" aria-pressed="true" title="Handles catch on the drum hits, shown as faint lines">Snap to hits</button><span class="gap"></span><button type="button" class="zoom-in">Zoom in</button><button type="button" class="zoom-out">Zoom out</button><button type="button" class="zoom-sel">Zoom to part</button><button type="button" class="zoom-all">Show all</button></div>
     <div class="sound-row"></div>
-    <div class="keys"><button type="button" class="do-trim">Trim</button><button type="button" class="do-loud">Normalize</button><button type="button" class="knobs-flat">Reset knobs</button><button type="button" class="do-undo" disabled>Undo</button><span class="gap"></span><button type="button" class="do-deck">Send to Tape Deck</button><button type="button" class="do-loop-it">Send to Loops</button></div>
+    <div class="keys"><button type="button" class="do-trim">Trim</button><button type="button" class="do-loud">Normalize</button><button type="button" class="knobs-flat">Reset knobs</button><button type="button" class="do-undo" disabled>Undo</button><span class="gap"></span><button type="button" class="do-deck" aria-label="Send to Tape Deck" title="Send to the Tape Deck, to time-stretch it">Send to <svg class="reels" viewBox="0 0 40 30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="1" width="38" height="28" rx="3"/><circle cx="11" cy="11" r="6.6"/><path d="M11 11V6.6M11 11l3.8 2.2M11 11l-3.8 2.2" stroke-width="2.4"/><circle cx="29" cy="11" r="6.6"/><path d="M29 11V6.6M29 11l3.8 2.2M29 11l-3.8 2.2" stroke-width="2.4"/><path d="M5.5 14.5 8 23h24l2.5-8.5"/><path d="M17 20.5h6v4h-6z" fill="currentColor"/></svg></button><button type="button" class="do-loop-it">Send to Loops</button></div>
     <p class="say" aria-hidden="true"></p>
   </dialog>
   <dialog class="haunt-plate tape-shelf" aria-labelledby="shelfTitle">
