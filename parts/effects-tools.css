@@ -12,10 +12,10 @@
  #labIO strong{font-size:13px}
  #labIO>div{padding-inline:2px}
 }
-@media(max-width:985px){
- #labCableTools{order:1;flex-basis:100%}
- .lab-tools .lab-source{margin-left:auto}
-}
+/* Patch bay and its three cable buttons stay together on one row. When space runs out, Source and Bypass drop below. */
+@media(max-width:985px){.lab-tools .lab-source>span{display:none}}
+@media(min-width:521px) and (max-width:890px){#labCableTools{flex:1 0 calc(100% - 150px)}}
+@media(max-width:520px){#labCableTools{order:1;flex-basis:100%}}
 @media(max-width:520px){
  .lab-tools .lab-source>span{display:none}
  .lab-tools{gap:7px}
