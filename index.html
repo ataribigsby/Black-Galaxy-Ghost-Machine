@@ -20,7 +20,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/note-grid.css?v=85b96ed4">
 <link rel="stylesheet" href="parts/drum-panel.css?v=6b8025f8">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=2bef5f84">
-<link rel="stylesheet" href="parts/drum-kits.css?v=63be8894">
+<link rel="stylesheet" href="parts/drum-kits.css?v=970a2c69">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=254a46b9">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=7da3b2f5">
 <link rel="stylesheet" href="parts/song.css?v=c31fbbd9">
@@ -454,6 +454,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     </div>
   </div>
 </dialog>
+<dialog id="demoDialog" aria-labelledby="demoTitle" aria-describedby="demoInfo">
+  <div id="demoForm">
+    <div class="kit-engraving"><span>Studio 79</span><span>Demo song</span><i></i></div>
+    <h2 id="demoTitle">Load the demo song?</h2>
+    <p id="demoInfo">It takes the place of the project you have open. Undo brings yours back if you press it before changing anything else. To be safe, use Save first.</p>
+    <div class="kit-commands">
+      <button type="button" id="demoCancel" autofocus>Keep my project</button>
+      <button type="button" id="demoCommit">Load demo</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="kitDialog" aria-labelledby="kitHeading" aria-describedby="kitInfo">
   <form id="kitForm">
     <div class="kit-engraving"><span>DS–13</span><span>Kit memory</span><i></i></div>
@@ -498,7 +509,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
-  <p>Press <b>Play</b> to hear Night Transmission. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
+  <p>Press <b>Play</b> to hear the demo song. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
@@ -624,7 +635,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/project-format.js?v=6a3c26a8"></script>
 <script src="parts/core.js?v=6ef96054"></script>
 <script src="parts/mixer.js?v=d11b8730"></script>
-<script src="parts/project.js?v=4ab8d0fc"></script>
+<script src="parts/project.js?v=f2910c48"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=f1fda226"></script>
 <script src="parts/drums.js?v=677231a0"></script>
@@ -635,7 +646,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/loops.js?v=537b94ea"></script>
 <script src="parts/loops-panel.js?v=c26e510a"></script>
 <script src="parts/note-grid.js?v=c44d88f7"></script>
-<script src="parts/patterns.js?v=11d9d157"></script>
+<script src="parts/patterns.js?v=9e440acd"></script>
 <script src="parts/navigation.js?v=86e6a508"></script>
 <script src="parts/song.js?v=71203709"></script>
 <script src="parts/synth-studio.js?v=a98e4a75"></script>
@@ -646,8 +657,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=17270ae9"></script>
 <script src="parts/transport.js?v=b2029c14"></script>
 <script src="parts/tape-deck.js?v=283ab9ba"></script>
+<script src="parts/demo-song.js?v=67ce8779"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
-<script src="parts/start.js?v=b6d080a2"></script>
+<script src="parts/start.js?v=5ade664d"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>
 <script src="parts/tv.js?v=cbdb751c"></script>
 </body></html>

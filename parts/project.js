@@ -30,13 +30,6 @@ function applyPatch(raw,restoring=false){
   $('tempo').value=bpm;mixDrums();
   labelNotes();render();renderBank();renderSong();updateMode();updateAudio();if(!restoring)persist();else syncConsole();
 }
-function demoPattern() {
-  const p=Array.from({length:ROWS},()=>Array(COLS).fill(false));
-  // C major, A minor, F major, G major, with a rising melody.
-  [[0,[0,4,7]],[4,[0,4,9]],[8,[0,5,9]],[12,[2,7,11]]].forEach(([s,notes])=>notes.forEach(n=>p[ROWS-1-n][s]=M.makeNote()));
-  [[2,7],[3,9],[6,7],[7,4],[10,9],[11,7],[14,11],[15,7]].forEach(([s,n])=>p[ROWS-1-n][s]=M.makeNote());
-  return M.fromWindow(p,octave);
-}
 function undoState(){
   return {patch:snapshot(),reel,loopKit,kit,kitRef,selection:chosen&&{r:chosen.r,c:chosen.c}};
 }

@@ -4,7 +4,7 @@ for(const [field,,,,,value] of loopKnobs)$('loop-'+field).dataset.home=value;
 bindDials($('studio'));bindDials($('volumeControls'));bindDials($('tape'));
 $('screen').addEventListener('animationend',()=>{if(view==='lab')lab.draw();});
 
-pattern=demoPattern();syncPattern();labelNotes();render();renderBank();renderSong();plugIn();updateMode();refreshSources();updateReelUI();
+labelNotes();render();renderBank();renderSong();plugIn();updateMode();refreshSources();updateReelUI();
 let startupKit;
 const restoreWarning=()=>status('Tape unavailable here. Open a saved project to restore your take.');
 try{
@@ -19,7 +19,7 @@ try{
         if(t?.key===saved.reelKey){reel=unpack({...t,...saved.trim});drawTape();}else restoreWarning();
       }).catch(restoreWarning).finally(()=>{deckBusy=false;persist();updateReelUI();});
     }
-  }
+  }else applyPatch(DEMO_SONG,true);
 }catch{status('Last session unavailable. Open a saved project to restore it.');}
 if(typeof startupKit?.kitRef?.name==='string')kitRef=startupKit.kitRef;
 kitRestore=restoreKit(startupKit?.kitKeys,startupKit?.kitInitialized===true);

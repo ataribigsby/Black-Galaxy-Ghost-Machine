@@ -19,7 +19,7 @@ function updateMode(){
   if($('kitDisplay').parentElement!==kitParent)kitParent.prepend($('kitDisplay'));
   $('clear').title=songView?'Clear the arrangement':loopPanel?'Turn off every loop in this pattern, keeping the sounds':drumPanel?'Clear all hits in this pattern, keeping samples':'Clear synth notes across all octaves and bars';
   $('clear').hidden=synthOpen;
-  $('demo').hidden=songView||drumPanel||loopPanel||synthOpen;$('clear').textContent=songView?'Clear song':loopPanel?'Clear loops':drumPanel?'Clear hits':'Clear notes';
+  $('demo').hidden=!songView&&(drumPanel||loopPanel)||synthOpen;$('clear').textContent=songView?'Clear song':loopPanel?'Clear loops':drumPanel?'Clear hits':'Clear notes';
   $('screen').classList.toggle('song-wide',songView&&!songSound);$('songSound').setAttribute('aria-pressed',String(songSound));
   $('songLoop').checked=loop;$('labSource').value=sourceMode;
   if(view==='lab')requestAnimationFrame(()=>lab.draw());
@@ -114,10 +114,5 @@ $('clear').addEventListener('click',()=>{
     status('All octaves and bars cleared. Undo brings your notes back.');
   }
   persist();
-});
-$('demo').addEventListener('click',()=>{
-  remember();const p=currentPattern();
-  p.page=0;if(!M.count(p.hits))p.bars=1;pattern=demoPattern();syncPattern();render();persist();
-  status('Demo loaded. Press Play, then make it yours.');
 });
 // Tape lives in IndexedDB, apart from the small version-7 project. A

@@ -42,6 +42,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`; `effects-dsp.js` is the sound of flux, proton, bitcrusher, lo-fi and glitch |
 | Play, Stop, tempo and the clock | `transport.js` |
 | Tape Deck, and the stretching it shares with Loops | `tape-deck.*`, `tape-stretch.js` |
+| The demo song, for first visits and Load demo | `demo-song.js` |
 | What a project holds, then saving, opening and Undo | `project-format.js`, `project.js` |
 
 ## Where things come from, and how they work
