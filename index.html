@@ -15,14 +15,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
 <link rel="stylesheet" href="parts/studio.css?v=75354e70">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
-<link rel="stylesheet" href="parts/effects-lab.css?v=6d0149f1">
+<link rel="stylesheet" href="parts/effects-lab.css?v=d11ec718">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=66ee5922">
 <link rel="stylesheet" href="parts/note-grid.css?v=85b96ed4">
 <link rel="stylesheet" href="parts/drum-panel.css?v=6b8025f8">
-<link rel="stylesheet" href="parts/effects-plugs.css?v=2bef5f84">
+<link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
 <link rel="stylesheet" href="parts/drum-kits.css?v=970a2c69">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=254a46b9">
-<link rel="stylesheet" href="parts/effect-scratch.css?v=7da3b2f5">
+<link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
 <link rel="stylesheet" href="parts/song.css?v=c31fbbd9">
 <link rel="stylesheet" href="parts/instruments.css?v=be3835cd">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=79699591">
@@ -32,10 +32,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
 <link rel="stylesheet" href="parts/boombox.css?v=55248db0">
-<link rel="stylesheet" href="parts/effect-flux-proton.css?v=2eb0447e">
+<link rel="stylesheet" href="parts/effect-flux-proton.css?v=5d262580">
 <link rel="stylesheet" href="parts/effect-colony.css?v=a959b8d4">
 <link rel="stylesheet" href="parts/effects-tools.css?v=a839e79e">
-<link rel="stylesheet" href="parts/loops-panel.css?v=646fae66">
+<link rel="stylesheet" href="parts/loops-panel.css?v=f3a964fd">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 </head>
 <body data-view="home">
@@ -253,7 +253,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           </div>
           <div class="pots" id="loopControls"></div>
           <div class="noteFader" id="loopMixRow"><label for="loopVolume">Loop mix</label><input id="loopVolume" type="range" min="0" max="100" value="80"><output id="loopVolumeVal" for="loopVolume">80%</output></div>
-          <label class="loopOut">Send through<select id="loopPath"><option value="drums">Drum effects</option><option value="source">Synth effects</option><option value="output">No effects</option></select></label>
+          <div class="loopOut"><span>Loop effects</span><button type="button" id="loopFx">Open Effects Lab</button></div>
           <input type="file" multiple accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg,.aac,.webm" id="loopPick" hidden>
         </section>
         <section id="moreSound" aria-label="Synth controls" hidden>
@@ -330,8 +330,15 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
         <label class="lab-source"><span>Source</span><select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
         <label class="check"><input id="labBypass" type="checkbox"> Bypass</label>
       </div>
+      <div id="labChannels" role="group" aria-label="Whose patch bay to show">
+        <button type="button" id="labInstrument" data-channel="synth" aria-haspopup="true" aria-expanded="false" aria-controls="labMenu"><i></i><span>Instrument</span><b></b></button>
+        <button type="button" data-channel="drums"><i></i><b>Drums</b></button>
+        <button type="button" data-channel="loops"><i></i><b>Loops</b></button>
+        <button type="button" data-channel="master"><i></i><b>Master</b></button>
+        <div id="labMenu" role="group" aria-label="Choose an instrument" hidden></div>
+      </div>
       <p id="labHint" role="status"></p>
-      <div id="patchBoard"><svg id="patchCables" aria-hidden="true"></svg><div id="labIO"></div></div>
+      <div id="patchBoard"><div id="patchBay"><svg id="patchCables" aria-hidden="true"></svg><div id="labIO"></div></div></div>
       <div id="labModules"></div><details class="patch-list"><summary>All cables</summary><p id="labPath"></p><div id="cableList"></div></details><p id="labEngine"></p>
     </section>
     <!-- TAPE DECK -->
@@ -549,8 +556,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Loops</h3>
   <p>Press <b>Loops</b> beside Drums, then click a row to load a loop, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Each square is one bar. Tap to switch the loop on or off there.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
-  <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Send through</b> picks which effects the loops share.</p>
-  <h3>Effects Lab</h3><p>Press <b>Patch bay</b> to show or hide the cables. The connections keep working with the bay closed. Synth and Drums each have an Out. Under <b>Plug in</b> on each effect, press <b>Synth</b>, <b>Drums</b> or both. Press a lit key again to unplug it. Shared effects follow the individual chains. On a hand-wired split, plugging in follows the module’s existing output cables. To separate a branch, start at the first shared effect. The starter chain treats the synth and sends drums directly to the speakers. Drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. Select Reset cables to hear the original mix.</p>
+  <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
+  <h3>Effects Lab</h3><p>Press <b>Patch bay</b> to show or hide the cables. The connections keep working with the bay closed. Every instrument has a patch bay of its own, and so do Drums, Loops and Master. Pick one at the top and it slides into view. Each effect has a key for the instrument you picked, <b>Drums</b>, <b>Loops</b> and <b>Master</b>. Press one to plug it in, and again to unplug it.</p>
+  <p>When two sounds use the same effect, they share its knobs and everything it runs into. The card says who else is on it. To give one of them different settings, add a second copy with <b>Add a module</b>. <b>Master</b> comes last, after everything is blended, so its effects change the whole song. An effect can be on Master or on single sounds, not both.</p>
+  <p>To wire by hand, drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. <b>Starter chain</b>, <b>Reset cables</b> and <b>Unplug all</b> change only the patch bay in view.</p>
   <h3>Flux Capacitor</h3>
   <p>Three heads play your sound back at different times. <b>Time</b> sets the center echo. <b>Spacing</b> moves the other two earlier and later. At 50%, you hear echoes at half, one and one-and-a-half times the center delay. <b>Charge</b> sends the echoes back through the circuit. <b>Width</b> spreads the outer heads left and right. Each glass tube lights up with its own echo.</p>
   <p>The lit <b>88 MPH</b> switch sends the early echo forward at double speed and plays the late one backward. Switch it off for three clean echoes. Try plugging in Drums with a low Charge, then bring it up slowly. <b>Mix</b> blends the effect with the original sound.</p>
@@ -559,7 +568,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Press <b>Cross streams</b> to multiply the beams together for a metallic growl. Try it on a held synth note. Turn <b>Cyclotron</b> down to 0.5 Hz and turn <b>Arc</b> up to hear a slow sweep. <b>Mix</b> at zero gives you the dry sound. Double-click a knob to restore its starting value.</p>
   <h3>Scratch Your Name</h3><p>Plug it in, then click the module to open it. Every note sends a needle across the screen from left to right, and you hear it wherever the needle meets a scratch. Higher is louder. A rising line is a swell, a gap is silence, overlapping lines are overlapping echoes, and a tap is one small grain of the note. <b>Length</b> sets how long the crossing takes, <b>Grain</b> sets the size of each slice, <b>Colour</b> adds ghosts an octave down or up, and <b>Tail</b> lets it ring out. <b>Restart</b> plays the note from its beginning each time a line starts. <b>One long echo</b> keeps a single echo moving underneath, so a gap silences it and the next line picks it up further along. Your drawing is saved with the project.</p>
   <h3>Tape Deck</h3><p>Pick a side at the top. The lit number is always the step to do next.</p>
-  <p><b>Record the studio</b> puts what you made on tape. Choose what to record and press Record. The sequencer starts by itself, and Stop recording lets the pattern finish so the loop ends in time. Then press Play tape. <b>Clean</b> lets you play along on top of it. <b>Synth effects</b> and <b>Drum effects</b> send it through whatever those are plugged into in the Effects Lab.</p>
+  <p><b>Record the studio</b> puts what you made on tape. Choose what to record and press Record. The sequencer starts by itself, and Stop recording lets the pattern finish so the loop ends in time. Then press Play tape. <b>Clean</b> lets you play along on top of it. <b>Synth effects</b> and <b>Drum effects</b> send it through whatever those are plugged into in the Effects Lab. With several synths, it takes the first one’s path, and the deck says which that is.</p>
   <p><b>Stretch a loop</b> makes any loop fit your song. Load one and the deck works out its tempo and length from the file, from its name, or by listening. <b>Match the song</b> then turns the tape speed for you and follows when you change the tempo. If the tempo it found is wrong, press Half or Double, or type the right one. Turn the speed knob yourself to let go of the match. <b>Keep pitch</b> changes only the speed. <b>Pitch follows</b> works like real tape. A loop is never squeezed to fit a pattern. When the two lengths differ, the deck says so and offers to make the pattern longer or trim the loop.</p>
   <p>Drag the amber handles to trim. When a loop is longer than your pattern, a splice switch appears under the tape. <b>Cut</b> slices it to fit, the way engineers cut tape with a razor blade, and <b>Full</b> tapes it back together. Nothing is thrown away, so flip between them as often as you like. Each side remembers where you left its handles. <b>Send to Loops</b> puts the tape in the first empty row of Loops, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
@@ -620,43 +629,43 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
 <!-- THE PARTS. The order matters: while it loads, a part can use only what is above it. -->
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
-<script src="parts/room-3d.js?v=b97a8395"></script>
-<script src="parts/ghost-veil.js?v=26743bde"></script>
+<script src="parts/room-3d.js?v=17505879"></script>
+<script src="parts/ghost-veil.js?v=1df24779"></script>
 <script src="parts/tape-stretch.js?v=c0ff5b91"></script>
 <script src="parts/dials.js?v=260c54b9"></script>
-<script src="parts/effects-rack.js?v=6d9e87b5"></script>
-<script src="parts/effects-model.js?v=e98a5f5e"></script>
+<script src="parts/effects-rack.js?v=b5303c3c"></script>
+<script src="parts/effects-model.js?v=d2b48e33"></script>
 <script src="parts/effects-dsp.js?v=dda78d1f"></script>
-<script src="parts/effect-scratch.js?v=ec1e899f"></script>
+<script src="parts/effect-scratch.js?v=0389f197"></script>
 <script src="parts/effect-flux-proton.js?v=45f90764"></script>
 <script src="parts/effect-colony.js?v=f9b0e1fd"></script>
-<script src="parts/effects-engine.js?v=afaff493"></script>
-<script src="parts/effects-lab.js?v=c351b21c"></script>
-<script src="parts/project-format.js?v=6a3c26a8"></script>
-<script src="parts/core.js?v=6ef96054"></script>
-<script src="parts/mixer.js?v=d11b8730"></script>
-<script src="parts/project.js?v=f2910c48"></script>
+<script src="parts/effects-engine.js?v=0e99f6e6"></script>
+<script src="parts/effects-lab.js?v=a4842990"></script>
+<script src="parts/project-format.js?v=a9b2be73"></script>
+<script src="parts/core.js?v=7ee66aa0"></script>
+<script src="parts/mixer.js?v=33af3df6"></script>
+<script src="parts/project.js?v=6ab8b6fd"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
-<script src="parts/cable-warning.js?v=f1fda226"></script>
+<script src="parts/cable-warning.js?v=8f85edd2"></script>
 <script src="parts/drums.js?v=677231a0"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=04c59c7b"></script>
 <script src="parts/sequencer-panels.js?v=84935a14"></script>
-<script src="parts/loops.js?v=537b94ea"></script>
-<script src="parts/loops-panel.js?v=c26e510a"></script>
+<script src="parts/loops.js?v=af1abea5"></script>
+<script src="parts/loops-panel.js?v=8933f2f5"></script>
 <script src="parts/note-grid.js?v=c44d88f7"></script>
 <script src="parts/patterns.js?v=9e440acd"></script>
-<script src="parts/navigation.js?v=86e6a508"></script>
+<script src="parts/navigation.js?v=121aa06b"></script>
 <script src="parts/song.js?v=71203709"></script>
 <script src="parts/synth-studio.js?v=a98e4a75"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
 <script src="parts/seance-cabinet.js?v=0a800449"></script>
 <script src="parts/undertow.js?v=97b31494"></script>
 <script src="parts/rumplestiltsong.js?v=9891a5f4"></script>
-<script src="parts/instruments.js?v=17270ae9"></script>
-<script src="parts/transport.js?v=b2029c14"></script>
-<script src="parts/tape-deck.js?v=283ab9ba"></script>
+<script src="parts/instruments.js?v=a2a5544d"></script>
+<script src="parts/transport.js?v=2a78f643"></script>
+<script src="parts/tape-deck.js?v=5b38a919"></script>
 <script src="parts/demo-song.js?v=67ce8779"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/start.js?v=5ade664d"></script>

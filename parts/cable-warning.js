@@ -4,31 +4,31 @@ function cutOff(){
   const L=window.GhostLabModel,{bypass,connections}=lab.state;
   if(!playing||bypass)return [];
   const heard=sourceMode==='song'?patterns.filter(p=>song.some(b=>b.id===p.id)):[currentPattern()];
-  return [['source',!mixer.synthMute&&heard.some(p=>M.count(p.grid))],
-    ['drums',!mixer.drumMute&&heard.some(p=>M.count(p.hits))],
-    // Loops share a path with the drums or the synth, so the same cable carries them.
-    [mixer.loopPath,!mixer.loopMute&&mixer.loopPath!=='output'&&heard.some(p=>loopKit.some((s,r)=>s&&M.count([p.loops[r]])))]
-    ].filter(([id,on],i,all)=>on&&all.findIndex(o=>o[1]&&o[0]===id)===i&&!L.route(connections,id)).map(([id])=>id);
+  const lost=new Set();
+  for(const p of heard){
+    if(!mixer.synthMute&&M.count(p.grid))lost.add('synth:'+p.synth);
+    if(!mixer.drumMute&&M.count(p.hits))lost.add('drums');
+    if(!mixer.loopMute&&loopKit.some((s,r)=>s&&M.count([p.loops[r]])))lost.add('loops');
+  }
+  return [...lost].filter(id=>!L.route(connections,id));
 }
+const lostNames=lost=>window.GhostLabModel.listed(lost.map(id=>id==='drums'?'the drums':id==='loops'?'the loops':window.GhostLabModel.label(id)));
 function warnCables(){
   const lost=cutOff();$('cableWarn').hidden=!lost.length;
   if(lost.length){
-    const text=lost.length>1?'The synth and drums aren’t connected to the speakers.':lost[0]==='source'?'The synth isn’t connected to the speakers.':'The drums aren’t connected to the speakers.';
+    const L=window.GhostLabModel,all=lost.every(id=>L.reaches(lab.state.connections,id,'master')),many=lost.length>1||!lost[0].startsWith('synth:');
+    let text=all?'Master isn’t connected to the speakers.':lostNames(lost)+(many?' aren’t':' isn’t')+' connected to the speakers.';
+    text=text[0].toUpperCase()+text.slice(1);
     if($('cableWarnText').textContent!==text)$('cableWarnText').textContent=text;
   }
 }
-// Finish the player's own chain: run one cable from wherever the signal stops to the Speakers.
+// Finish the player's own chains: run one cable from wherever each signal stops, on towards the Speakers.
 $('cableFix').onclick=()=>{
   const L=window.GhostLabModel,lost=cutOff();let next=lab.state;
-  try{
-    for(const id of lost){
-      if(L.route(next.connections,id))continue;
-      let end=id;for(let e;(e=next.connections.find(c=>c.from===end));)end=e.to;
-      next=L.connect(next,end,'output');
-    }
-  }catch(e){status(e.message);return;}
+  try{for(const id of lost)next=L.finish(next,id);}catch(e){status(e.message);return;}
   if(next===lab.state)return;
+  const names=lostNames(lost);
   remember();lab.state=next;lab.pending=null;lab.changed();$('play').focus({preventScroll:true});
-  status(lost.length>1?'Synth and drums connected to the speakers.':L.label(lost[0])+' connected to the speakers.');
+  status(names[0].toUpperCase()+names.slice(1)+' connected to the speakers.');
 };
 $('patchBoard').addEventListener('rackchange',()=>warnCables());

@@ -37,7 +37,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Patterns, then the song | `patterns.js`, `song.*` |
 | Which instrument plays, its knobs, the drawer | `instruments.*` |
 | Each instrument | `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
-| Paths from drums, synths and loops to the Lab | `mixer.js` |
+| Channels: the paths from drums, synths and loops to the Lab | `mixer.js` |
 | Effects Lab: rack and simple effects, cable rules, sound engine, board | `effects-rack.js`, `effects-model.js`, `effects-engine.js`, `effects-lab.*`, `effects-plugs.css`, `effects-tools.css`, `cable-warning.js` |
 | Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`; `effects-dsp.js` is the sound of flux, proton, bitcrusher, lo-fi and glitch |
 | Play, Stop, tempo and the clock | `transport.js` |
@@ -61,6 +61,8 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 - The Tape Deck (RT-7): one reel, worked from two sides: record the studio, or stretch a loop. `reel.beat` is how long one beat of the tape itself lasts, and speed always comes from that, never from the pattern's length, so a long loop is never squeezed. Change speed or cut through `setDeck`. The splice switch swaps the cut between two sets of edges (`reel.cut` says which is on, `reel.other` holds the other), and the recording itself is never shortened.
 - The Tape Deck and Loops share `readBeats` (finds a loop's tempo from the file, its name, or by listening), `buildFit` (stretching, in a background worker) and `seatLoops` (puts loops in their rows). A change to one of these changes both.
 - `check.py` lists the finished parts. Add a line for each new part.
+
+- The Effects Lab's cables start from channels: `drums`, `loops` and one `synth:<instrument id>` for each instrument. Each channel's cables end at `master`, and one more run goes from `master` to `output`. `effects-model.js` holds those rules, and `normalize` there turns the two cables of older projects (`source` and `drums`) into one set for each channel, sounding the same. `mixer.js` gives each instrument its own `strip`. The board shows one channel at a time (`lab.show(id)`), and slides one place, up then down in turn. A new instrument needs nothing extra: `newInstrument` runs its cable straight to Master.
 
 ## Adding a new part
 - Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.

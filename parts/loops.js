@@ -4,16 +4,14 @@
 // so Undo can keep the old one. a and b are where the cut starts and ends in the file, in seconds,
 // and beats is how many beats that cut fills. The file itself is never altered.
 let loopPanel=false,activeLoop=0,loopKit=Array(M.LOOPS).fill(null),loopBusy=false,loopsBooting=true,loopSaved=null,loopQueue=Promise.resolve(),loopRestore=Promise.resolve();
-let loopBus,loopSends,loopBars=0,loopTarget=0,loopHeard=-1,loopHeardAt=0;
+let loopBus,loopBars=0,loopTarget=0,loopHeard=-1,loopHeardAt=0;
 const loopChannels=[],loopVoices=Array(M.LOOPS).fill(null),fits=new Map(),fitting=new Map();
-function initLoops(synthOut,drumOut){
-  loopBus=ctx.createGain();loopBus.connect(dryMix);loopSends={};
-  for(const [id,to] of [['source',synthOut],['drums',drumOut],['output',master]]){loopSends[id]=ctx.createGain();loopSends[id].gain.value=0;loopBus.connect(loopSends[id]).connect(to);}
+function initLoops(){
+  loopBus=ctx.createGain();loopBus.connect(dryMix);
   for(let r=0;r<M.LOOPS;r++){const gain=ctx.createGain(),pan=ctx.createStereoPanner();gain.connect(pan).connect(loopBus);loopChannels.push({gain,pan});}
 }
 function mixLoops(set){
   set(loopBus.gain,mixer.loopMute?0:mixer.loopLevel);
-  for(const id of Object.keys(loopSends))set(loopSends[id].gain,mixer.loopPath===id?1:0);
   loopChannels.forEach(({gain,pan},r)=>{set(gain.gain,loopKit[r]?.level??.8);set(pan.pan,loopKit[r]?.pan??0);});
 }
 // MATCHING THE TEMPO. Each cut is rebuilt to fill its beats exactly. That work happens in a

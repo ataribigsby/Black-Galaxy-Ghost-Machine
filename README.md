@@ -48,7 +48,7 @@ In the sequencer, press **Loops** beside Drums. Click a row to load a loop, or d
 - **Editor.** Under **Keep**, **1st half** and **2nd half** cut the loop in half. **Double** takes in twice as much of the file. Drag the amber edges to trim, or drag the middle to slide. **Snap** moves everything in whole beats. **Reset** goes back to the start. The file itself is never changed.
 - **Plays as.** The studio works out a loop's length from tempo data in the file, then from a tempo in its name (such as `Funk_92bpm.wav`), and otherwise from the closest fit. If a loop sounds twice too fast or too slow, change this.
 - **Keep pitch** holds the notes where they are. **Pitch follows speed** works like a record.
-- **Send through** picks which effects the loops share: the drums', the synth's or none.
+- **Loop effects** opens the loops' own patch bay in the Effects Lab.
 
 Loops are shared by all patterns, and each pattern has its own squares. **Save** in the main toolbar keeps the loops inside the project file. WAV, MP3, M4A, FLAC and plain AIFF files up to 60 seconds work. Apple Loops in `.caf` format may not open in Chrome.
 

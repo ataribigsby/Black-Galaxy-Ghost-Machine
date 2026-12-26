@@ -9,7 +9,7 @@
 ((root)=>{
   const types={};
   function register(def){
-    if(!/^[a-z]+$/.test(def.type)||def.type==='source'||def.type==='output'||Object.hasOwn(types,def.type))throw new Error(`Bad module type: ${def.type}`);
+    if(!/^[a-z]+$/.test(def.type)||['source','drums','loops','master','synth','output'].includes(def.type)||Object.hasOwn(types,def.type))throw new Error(`Bad module type: ${def.type}`);
     types[def.type]=def;
   }
   // Helper for effects that blend an untouched copy of the sound with a processed one.

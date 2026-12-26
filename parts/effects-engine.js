@@ -4,9 +4,11 @@
   const L=window.GhostLabModel;
   // Builds and rewires the real audio. It knows nothing about individual effects: see effects-rack.js and effect-*.js.
   class LabEngine {
-    constructor(ctx,source,destination){this.ctx=ctx;this.source=source;this.destination=destination;this.units=new Map();this.edges=[];this.ready=false;}
+    // source(id) gives the sound of a channel; channels() lists them all, for Bypass.
+    constructor(ctx,source,destination,channels){this.ctx=ctx;this.source=source;this.destination=destination;this.channels=channels;this.units=new Map();this.edges=[];this.ready=false;}
     async init(state){
-      const c=this.ctx;this.sink=c.createGain();this.gate=c.createGain();this.limiter=c.createDynamicsCompressor();
+      const c=this.ctx;this.sink=c.createGain();this.master=c.createGain();   // master: where every channel is blended
+      this.gate=c.createGain();this.limiter=c.createDynamicsCompressor();
       this.limiter.threshold.value=-3;this.limiter.knee.value=0;this.limiter.ratio.value=20;this.limiter.attack.value=.002;this.limiter.release.value=.1;
       this.analyser=c.createAnalyser();this.analyser.fftSize=256;this.meterData=new Float32Array(256);
       this.sink.connect(this.gate).connect(this.limiter).connect(this.analyser).connect(this.destination);
@@ -51,12 +53,13 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
         if(!unit){unit=L.types[m.type].create(this,m.params);this.units.set(m.id,unit);}
         unit.update(m.params);if(reset)unit.reset?.();
       }
-      const connections=L.clone(state.bypass?[{from:'source',to:'output'},{from:'drums',to:'output'}]:state.connections),keep=new Set(state.modules.map(m=>m.id));
+      const connections=state.bypass?[...this.channels().map(from=>({from,to:'master'})),{from:'master',to:'output'}]:L.clone(state.connections),keep=new Set(state.modules.map(m=>m.id));
       const rewire=()=>{
         for(const edge of this.edges){edge.from.disconnect(edge.gain);edge.gain.disconnect();}this.edges=[];
         for(const [id,unit]of this.units)if(!keep.has(id)){unit.dispose?.();unit.output.disconnect();this.units.delete(id);}
         for(const e of connections){
-          const from=this.source[e.from]||this.units.get(e.from).output,to=e.to==='output'?this.sink:this.units.get(e.to).input,gain=this.ctx.createGain();
+          const from=e.from==='master'?this.master:L.channel(e.from)?this.source(e.from):this.units.get(e.from).output,
+            to=e.to==='output'?this.sink:e.to==='master'?this.master:this.units.get(e.to).input,gain=this.ctx.createGain();
           from.connect(gain).connect(to);this.edges.push({from,gain});
         }
         this.param(this.gate.gain,1);

@@ -80,7 +80,7 @@ window.SolidStudio=(()=>{'use strict';
   // Which effects have sound running through them all the way to the speakers.
   function pluggedIn(){
     const s=studio.lab?.state,L=studio.model;if(!s||!L||s.bypass)return 0;
-    return s.modules.filter(m=>{try{return(L.reaches(s.connections,'source',m.id)||L.reaches(s.connections,'drums',m.id))&&L.route(s.connections,m.id);}catch{return false;}}).length;
+    return s.modules.filter(m=>{try{return L.live(s.connections,m.id);}catch{return false;}}).length;
   }
   function screen(){
     const {steps,step,notes,hits}=studio.score(),key=JSON.stringify([steps,step,notes,hits]);if(key===shownNotes)return;shownNotes=key;

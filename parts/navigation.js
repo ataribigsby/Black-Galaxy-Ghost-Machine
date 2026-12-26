@@ -33,7 +33,7 @@ function go(next,returning=false){
   if(view==='tape'){refreshSources();updateReelUI();drawTape();}
   updateMode();if(view==='keys'&&sourceMode==='song')renderSong();
 syncConsole();
-  if(next==='lab')requestAnimationFrame(()=>lab.draw());
+  if(next==='lab'){lab.render();requestAnimationFrame(()=>lab.draw());}
   if(document.activeElement!==document.body&&document.activeElement?.offsetParent===null)(next==='home'?document.querySelector('#stations [data-target='+prior+']'):$('nav').querySelector('[aria-current=page]')).focus({preventScroll:true});
 }
 

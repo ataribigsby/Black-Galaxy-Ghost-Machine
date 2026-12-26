@@ -228,7 +228,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GhostScratchDSP;el
       this.canvas.setAttribute('aria-label','Drawing screen. Left to right is time, bottom to top is loudness. The shape keys below draw for you.');
       this.empty=el('p','scratch-empty','Scratch here');this.loud=el('span','scratch-loud','Loud');this.start=el('span','scratch-start','Note plays');this.end=el('span','scratch-end');
       this.plug=el('div','scratch-plug');this.plug.append(el('span','','Plug in'));
-      for(const t of ['source','drums']){const b=el('button','',L.label(t));b.type='button';b.dataset.bus=t;b.onclick=()=>this.lab.plugIn(this.id,t);this.plug.append(b);}
+      for(const t of this.lab.keys){const b=el('button','');b.type='button';b.dataset.bus=t;b.onclick=()=>this.lab.plugIn(this.id,t);this.plug.append(b);}
       this.screen.append(this.canvas,this.empty,this.loud,this.start,this.end,this.plug);
       this.keys=el('div','scratch-keys');
       for(const [name,lines]of Object.entries(SHAPES)){const b=el('button','',name);b.type='button';b.onclick=()=>this.replace(L.clone(lines));this.keys.append(b);}
@@ -286,7 +286,8 @@ if(typeof module!=='undefined'&&module.exports)module.exports=GhostScratchDSP;el
       for(const {key,unit,s,out}of this.knobs){s.value=m.params[key];out.value=this.lab.format(m.params[key],unit);}window.syncDials(this.face);
       for(const b of this.flow.children)b.setAttribute('aria-pressed',String(Number(b.dataset.flow)===m.params.flow));
       this.empty.hidden=!!m.params.lines.length||!!this.live;this.undoKey.disabled=!this.past.length;this.wipeKey.disabled=!m.params.lines.length;
-      this.plug.hidden=['source','drums'].some(t=>L.reaches(this.lab.state.connections,t,this.id));this.labels();this.dirty=true;
+      for(const b of this.plug.querySelectorAll('button'))this.lab.dressKey(b,b.dataset.bus,this.id);
+      this.plug.hidden=L.sources(this.lab.state.connections).some(t=>L.reaches(this.lab.state.connections,t,this.id));this.labels();this.dirty=true;
     }
     run(){
       if(!this.id)return;requestAnimationFrame(()=>this.run());

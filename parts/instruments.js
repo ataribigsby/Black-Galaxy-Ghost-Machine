@@ -76,6 +76,7 @@ function showInstrument(){
   $('studio').dataset.kind=inst.type;$('instModel').textContent=KINDS[inst.type].model;refreshSwitch();
   $('morePicture').innerHTML=machine(inst);$('moreName').textContent=inst.name;
   if(document.activeElement!==$('instName'))$('instName').value=inst.name;
+  lab.follow(inst.id);
 }
 function refreshInstrument(){plugIn();mixDrums();updateAudio();if(sourceMode==='song')renderSong();persist();}
 function assignInstrument(p,id){
@@ -96,12 +97,12 @@ function newInstrument(p,copy,type){
     made.wave=sound[1];made.settings={...kind.base,volume:from.settings.volume,swing:from.settings.swing};
     for(const k of kind.keys)made.settings[k]=sound[2][k]??kind.base[k];
   }
-  instruments.push(made);p.synth=made.id;refreshInstrument();
+  instruments.push(made);lab.addSynth(made.id);p.synth=made.id;refreshInstrument();
   status(p.name+' now plays '+made.name+(sound?', starting on '+sound[0]+'.':', a copy of '+from.name+'.'));
 }
 function removeInstrument(id){
   if(users(id).length||instruments.length===1)return;
-  remember();const gone=instruments.find(i=>i.id===id);instruments=instruments.filter(i=>i.id!==id);refreshInstrument();status(gone.name+' removed. Undo brings it back.');
+  remember();const gone=instruments.find(i=>i.id===id);lab.removeSynth(id);instruments=instruments.filter(i=>i.id!==id);refreshInstrument();status(gone.name+' removed. Undo brings it back.');
 }
 const drawer=$('instDrawer');let drawerFrom=null,drawerFor=null;
 function closeDrawer(focus){
@@ -225,15 +226,17 @@ for(const [id,label,min,max,increment,value,group,format,hint] of [...definition
 underKnobs.forEach(([id],i)=>{const k=$(id).closest('.control');k.style.setProperty('--c',i%7);k.style.setProperty('--r',i<7?60.9:82.6);});
 rumpleKnobs.forEach(([id],i)=>{const k=$(id).closest('.control'),low=i>2;k.classList.toggle('bobbin',!low);k.style.setProperty('--x',low?6.25+(i-3)*12.5:9.375);k.style.setProperty('--y',low?80:[12.5,34.09,55.68][i]);});
 
+// The instruments being played: each one a pattern uses, and the open pattern's.
+const playedSynths=()=>instruments.filter(i=>i===inst||users(i.id).length);
 // Give every instrument a pattern uses a rig, and unplug the rest, so spare ones cost nothing.
 function syncRigs(){
   if(!ctx||!synthBus)return;
-  const live=instruments.filter(i=>i===inst||users(i.id).length);
+  const live=playedSynths();
   for(const [id,rig] of rigs)if(!live.some(i=>i.id===id)){rigs.delete(id);INSTRUMENTS[rig.inst.type].dispose(rig);}
   for(const i of live){
     let rig=rigs.get(i.id);
     if(rig)rig.inst=i;
-    else{rig=INSTRUMENTS[i.type].build(i,synthBus);rig.inst=i;rigs.set(i.id,rig);INSTRUMENTS[i.type].update(rig,true);}
+    else{rig=INSTRUMENTS[i.type].build(i,strip(i.id));rig.inst=i;rigs.set(i.id,rig);INSTRUMENTS[i.type].update(rig,true);}
   }
   // The tape's "Synth path" joins the first instrument in use, as it always has.
   const first=rigs.get(live[0].id);

@@ -47,7 +47,8 @@ let songBar=0, displayedBar=-1, scheduleDone=false, startToken=0;
 let undoProject = null, playing = false, starting = false, timer, step = 0, nextTime = 0, queue = [], displayedStep = -1;
 let ctx, master, roomSound;
 const voices = new Set(), cells = [], stepLabels = [];
-const lab=new window.GhostLab({onPatch:()=>{},onChange:()=>persist(),onBeforeChange:()=>remember(),status:message=>status(message)});
+const lab=new window.GhostLab({synths:()=>instruments.map(i=>({id:i.id,name:i.name,used:patterns.some(p=>p.synth===i.id),
+  color:typeof finishOf==='function'?finishOf(i)[1]:'#79e2d4',picture:typeof machine==='function'?machine(i):''})),onPatch:()=>{},onChange:()=>persist(),onBeforeChange:()=>remember(),status:message=>status(message)});
 const lamps=Array.from({length:16},()=>$('steps').appendChild(document.createElement('i')));
 let view='home',meters=[],nextRefresh=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -55,7 +56,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // One project-wide sample bank, with a separate hit grid for every pattern.
 let mixer=M.mixerDefaults(),kit=M.drumNames.map(()=>null),drumPanel=false,activeDrum=0,selectedHit=null;
 let synthOpen=false;
-let synthOut,drumOut,synthBus,drumBus,dryMix,drumInput,kitBusy=false,kitQueue=Promise.resolve(),kitRestore=Promise.resolve();
+let synthBus,drumBus,dryMix,drumInput,kitBusy=false,kitQueue=Promise.resolve(),kitRestore=Promise.resolve();
 const drumVoices=new Set(),channels=[];
 
 function cutoffHz(v) { return 60 * Math.pow(300,v); }

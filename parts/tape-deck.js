@@ -235,7 +235,7 @@ function updateSpeedUI(){
     radio([$('spliceFull'),$('spliceCut')],b=>(b.id==='spliceCut')===!!r.cut);
   }
   radio(outKeys,b=>b.dataset.out===tapeOut);
-  $('outNote').firstChild.textContent={direct:'Straight to the speakers, to play along with.',rack:'Through the synth’s cables in the Effects Lab.',drums:'Through the drums’ cables in the Effects Lab.'}[tapeOut];
+  $('outNote').firstChild.textContent={direct:'Straight to the speakers, to play along with.',rack:'Through '+playedSynths()[0].name+'’s cables in the Effects Lab.',drums:'Through the drums’ cables in the Effects Lab.'}[tapeOut];
   $('openLab').hidden=tapeOut==='direct';
   const sent=sentTo();$('toLoops').lastChild.textContent=sent<0?'Send to Loops':'Open in Loops';$('toLoops').classList.toggle('primary',!!r);
   syncDials($('tape'));
@@ -500,7 +500,7 @@ for(const b of outKeys)b.onclick=()=>{
   tapeOut=b.dataset.out;if(loopNode){loopRun.gain.disconnect();loopRun.gain.connect(tapePath());}
   persist();updateReelUI();
 };
-$('openLab').onclick=()=>go('lab');
+$('openLab').onclick=()=>{lab.show(tapeOut==='drums'?'drums':'synth:'+playedSynths()[0].id);go('lab');};
 $('deckMatch').onclick=()=>setDeck(reel.match?{match:false,speed:Math.max(.5,Math.min(2,tapeSpeed()))}:{match:true},playing?'beat':'swap');
 $('deckHold').onclick=()=>{if(!reel.hold)setDeck({hold:true});};$('deckVary').onclick=()=>{if(reel.hold)setDeck({hold:false});};
 for(const type of ['pointerdown','keydown','dblclick'])$('deckSpeed').addEventListener(type,()=>{if(!$('deckSpeed').disabled)remember();});

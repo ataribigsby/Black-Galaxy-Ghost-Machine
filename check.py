@@ -26,6 +26,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Scratch Your Name': ["type:'scratch'", 'class GhostScratchDSP'],
     'Flux Capacitor and Proton Drive': ["type:'flux'", "type:'proton'", 'function instrumentGlass'],
     'Instruments per pattern': ['id="nameplate"', 'id="instDrawer"', 'function syncRigs(', 'const INSTRUMENTS='],
+    'A patch bay for each instrument, Drums, Loops and Master': ['id="labChannels"', 'const channelSound=', 'function separate(', 'slideIn('],
     'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],

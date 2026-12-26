@@ -158,7 +158,7 @@ function refreshLoops(){
   $('loopDouble').disabled=off||s.beats*2>M.LOOP_BEATS||(s.b-s.a)*2>s.buffer.duration+spare;
   $('loopBack').disabled=off||s.a<beat-spare;$('loopAhead').disabled=off||s.b+beat>s.buffer.duration+spare;
   $('loopReverse').setAttribute('aria-pressed',String(!!s?.reverse));
-  $('loopVolume').value=Math.round(mixer.loopLevel*100);$('loopVolumeVal').value=Math.round(mixer.loopLevel*100)+'%';$('loopPath').value=mixer.loopPath;
+  $('loopVolume').value=Math.round(mixer.loopLevel*100);$('loopVolumeVal').value=Math.round(mixer.loopLevel*100)+'%';
   const p=currentPattern(),lit=Object.keys(p.loops[activeLoop]).some(b=>+b<p.bars);
   $('loopHint').textContent=!s?'Click a row to load a loop. It matches the song’s tempo by itself.':
     !lit?'Tap a bar to play this loop there.':
@@ -189,7 +189,7 @@ $('loopEject').onclick=()=>{
   remember();if(loopHeard===activeLoop)stopHearing();if(ctx)endLoop(activeLoop,ctx.currentTime);
   loopKit=loopKit.slice();loopKit[activeLoop]=null;storeLoops();persist();refreshLoops();status('Loop unloaded. Undo brings it back.');
 };
-$('loopPath').onchange=()=>{remember();mixer.loopPath=$('loopPath').value;mixDrums();persist();};
+$('loopFx').onclick=()=>{lab.show('loops');go('lab');};
 {
   let held=false;const f=$('loopVolume');
   f.oninput=()=>{if(!held){remember();held=true;}mixer.loopLevel=+f.value/100;mixDrums();$('loopVolumeVal').value=f.value+'%';persist();};

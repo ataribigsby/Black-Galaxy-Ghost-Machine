@@ -63,6 +63,7 @@
 #loopControls .control>span{font-size:11px}
 #loopControls .control:has(input:disabled){opacity:.45}
 .loopOut{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+#loopPlate #loopFx{min-height:36px;padding:2px 14px;font-size:14px}
 #loopMixRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
 #loopPlate #loopMixRow>*{grid-column:auto;grid-row:auto;margin:0;min-width:0}
 #studio.dropping #loopMatrix,#studio.dropping #loopScope{outline:3px solid #9cd2ff;outline-offset:2px}

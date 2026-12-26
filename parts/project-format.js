@@ -21,7 +21,7 @@
     const known=new Map(patterns.map(p=>[p.id,p])),lit=(r,at)=>song.some(b=>{const p=known.get(b.id);return p&&at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
     return Array.from({length:LOOPS},(_,r)=>{if(!lit(r,bar))return -1;let n=0;while(n<bar&&lit(r,bar-n-1))n++;return n;});
   }
-  const mixerDefaults=()=>({loopMute:false,loopLevel:.8,loopPath:'drums',synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
+  const mixerDefaults=()=>({loopMute:false,loopLevel:.8,synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
     slots:drumNames.map(()=>({level:.8,tune:0,pan:0}))});
   const hitVelocity=n=>Number.isInteger(n)&&n>=1&&n<=127;
   const validHits=hits=>Array.isArray(hits)&&hits.length===drumNames.length&&hits.every(row=>
@@ -218,15 +218,15 @@
     if(p.mode!=='lab')p.sourceMode=p.mode;
     if(p.version<6)p.noteDefaults=makeNote();
     if(!validNote(p.noteDefaults))fail();
-    p.lab=Lab.normalize(p.lab);
     if(p.version<7){
       p.mixer=mixerDefaults();
-      if(!p.lab.connections.some(e=>e.from==='drums'))p.lab.connections.push({from:'drums',to:'output'});
+      if(Array.isArray(p.lab?.connections)&&!p.lab.connections.some(e=>e?.from==='drums'))p.lab.connections.push({from:'drums',to:'output'});
     }
     if(!validMixer(p.mixer))fail();
     if(typeof p.mixer.loopMute!=='boolean')p.mixer.loopMute=false;
     if(!(p.mixer.loopLevel>=0&&p.mixer.loopLevel<=1))p.mixer.loopLevel=.8;
-    if(!['drums','source','output'].includes(p.mixer.loopPath))p.mixer.loopPath='drums';
+    // Loops used to borrow the drums' or the synths' effects. Now they have cables of their own.
+    p.lab=Lab.normalize(p.lab,{synths:p.instruments.map(i=>i.id),loops:['source','output'].includes(p.mixer.loopPath)?p.mixer.loopPath:'drums'});delete p.mixer.loopPath;
     p.version=7;
     return p;
   }

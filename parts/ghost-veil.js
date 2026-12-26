@@ -342,7 +342,7 @@
     if(t-fxTime<.2)return;fxTime=t;fxCache={};
     const lab=studio.lab?.state,L=studio.model;if(!lab||lab.bypass)return;
     for(const m of lab.modules){
-      let live=false;try{live=(L.reaches(lab.connections,'source',m.id)||L.reaches(lab.connections,'drums',m.id))&&L.route(lab.connections,m.id);}catch{}
+      let live=false;try{live=L.live(lab.connections,m.id);}catch{}
       if(live)(fxCache[m.type]||=[]).push(m.params);
     }
   }

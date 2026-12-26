@@ -25,8 +25,8 @@ function persist(){
 function validatePatch(p){return M.normalize(p,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs});}
 function applyPatch(raw,restoring=false){
   const p=validatePatch(raw);stop();
-  mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;loop=p.loop;lab.setState(p.lab);
-  pattern=currentPattern().grid;octave=currentPattern().octave;instruments=p.instruments;bpm=p.bpm;plugIn();
+  mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
+  pattern=currentPattern().grid;octave=currentPattern().octave;bpm=p.bpm;plugIn();
   $('tempo').value=bpm;mixDrums();
   labelNotes();render();renderBank();renderSong();updateMode();updateAudio();if(!restoring)persist();else syncConsole();
 }

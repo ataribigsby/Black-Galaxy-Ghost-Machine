@@ -7,7 +7,7 @@ async function ensureAudio() {
     ctx=new AudioContext();master=ctx.createGain();
     const length=Math.floor(ctx.sampleRate*2.2),impulse=roomSound=ctx.createBuffer(2,length,ctx.sampleRate);
     for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);}
-    initBuses();master.connect(ctx.destination);audioReady=lab.attach(ctx,{source:synthOut,drums:drumOut},master).then(()=>initMeters());updateAudio(true);
+    initBuses();master.connect(ctx.destination);audioReady=lab.attach(ctx,channelSound,master).then(()=>initMeters());updateAudio(true);
   }
   if(ctx.state!=='running')await ctx.resume();
   await audioReady;
