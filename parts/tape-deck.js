@@ -146,8 +146,11 @@ const beatsIn=(a,b)=>tapeBeats({a,b,beat:reel.beat});
 function razor(plan){
   const {a,b,beat,other,buffer}=reel;if(reel.cut)return {a,b};
   if(other&&(!plan.cut||currentPattern().bars*4%beatsIn(other.a,other.b)===0))return other;
-  const end=Math.min(buffer.duration,a+(plan.cut||0)*beat);
-  return plan.cut&&end<b-.001?{a,b:end}:null;
+  // With nothing to fit, as in a song or when the lengths already agree, the razor is still there:
+  // it cuts to the open pattern's length, or else in half, on a bar line where there is one.
+  const beats=beatsIn(a,b),want=currentPattern().bars*4,half=beats>=8?Math.floor(beats/8)*4:Math.floor(beats/2);
+  const size=plan.cut||(beats>want?want:half),end=Math.min(buffer.duration,a+size*beat);
+  return size&&end<b-.001?{a,b:end}:null;
 }
 function splice(cut){
   if(!reel||capture||deckBusy||!!reel.cut===cut)return;
@@ -225,7 +228,7 @@ function updateSpeedUI(){
   const plan=r&&!capture?fitPlan():null;
   $('tapeLength').textContent=capture?'':!r?deckSide==='record'?'Your recording appears here.':'Your loop appears here.':deckSide==='record'&&!plan.loose?beatWords(tapeBeats())+' long'+(Math.abs(speed-1)<.0005?'.':', playing at '+Math.round(speed*100)+'% speed.'):plan.text;
   $('tapeLength').classList.toggle('good',!!plan?.good);
-  const grow=deckSide==='stretch'&&plan?.grow||0,mayCut=deckSide==='stretch'||plan?.loose,spare=plan&&(mayCut||r.other)?razor(plan):null,cut=mayCut&&(!spare||r.cut&&!grow)&&plan?.cut||0;
+  const grow=deckSide==='stretch'&&plan?.grow||0,mayCut=deckSide==='stretch'||plan?.loose,spare=plan?razor(plan):null,cut=mayCut&&(!spare||r.cut&&!grow)&&plan?.cut||0;
   $('fitGrow').hidden=!grow;$('fitGrow').dataset.bars=grow;$('fitGrow').textContent='Make pattern '+barText(grow);
   $('fitCut').hidden=!cut;$('fitCut').dataset.beats=cut;$('fitCut').textContent='Trim loop to '+beatText(cut);
   $('splice').hidden=!spare;
