@@ -47,7 +47,7 @@ requestAnimationFrame(animate);
 // Once the room is up, fetch the pictures that wait inside closed panels, so a panel never opens empty.
 const waiting=[];
 addEventListener('load',()=>{
-  for(const src of [...Object.values(window.SEANCE_ART.img),...Object.values(window.RUMPLE_ART),'media/scratch-land.webp','media/scratch-port.webp','media/scratch-light.webp']){
+  for(const src of [...Object.values(window.SEANCE_ART.img),...Object.values(window.RUMPLE_ART),'media/scratch-land.webp','media/scratch-port.webp','media/scratch-light.webp','media/daylight-day.webp','media/daylight-uv.webp','media/daylight-switches.webp']){
     const picture=new Image();picture.src=src;waiting.push(picture);
   }
 });

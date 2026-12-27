@@ -30,6 +30,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Mixer': ['id="mixerPanel"', 'function mixerTick(', 'function silent(', 'const stripGain='],
     'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
+    'Strange Daylight': ["type:'daylight'", "type:'daydrums'", 'class GhostDaylightDSP', 'const DaylightWindow=', 'class DaylightPanel', 'function daylightCard('],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
     'Rumplestiltsong strings': ['window.RUMPLE_ART=', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],

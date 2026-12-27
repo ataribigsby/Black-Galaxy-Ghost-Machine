@@ -15,8 +15,9 @@
       const code=`${window.GhostDSP.toString()}
 ${window.GhostScratchDSP.toString()}
 ${window.GhostColonyDSP.toString()}
+${window.GhostDaylightDSP.toString()}
 class GhostLabProcessor extends AudioWorkletProcessor {
-  constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='colony'?new GhostColonyDSP(sampleRate):options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
+  constructor(options){super();this.alive=true;this.dsp=options.processorOptions.type==='daylight'?new GhostDaylightDSP(sampleRate):options.processorOptions.type==='colony'?new GhostColonyDSP(sampleRate):options.processorOptions.type==='scratch'?new GhostScratchDSP(sampleRate):new GhostDSP(options.processorOptions.type,sampleRate);this.wait=0;this.dsp.set(options.processorOptions.params);
     this.port.onmessage=e=>{if(e.data.dispose)this.alive=false;else if(e.data.reset)this.dsp.reset();else this.dsp.set(e.data.params);};}
   process(inputs,outputs){this.dsp.process(inputs[0]||[],outputs[0]);const peaks=this.dsp.meter?.();if(peaks)this.port.postMessage(peaks);if(this.dsp.report&&(this.wait+=128)>=1536){this.wait=0;this.port.postMessage(this.dsp.report());}return this.alive;}
 }
@@ -37,8 +38,8 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
         unit={update:params=>node.port.postMessage({params}),reset:()=>node.port.postMessage({reset:true}),dispose:()=>{node.port.onmessage=null;node.port.postMessage({dispose:true});}};
         if(type==='scratch'){let last={heads:[]},when=0,length=params.length;const send=unit.update;unit.update=p=>{length=p.length;send(p);};node.port.onmessage=e=>{last=e.data;when=performance.now();};unit.report=()=>{const past=(performance.now()-when)/1000;return past>.4?{heads:[]}:{...last,heads:last.heads.map(h=>h+past/length)};};}
       }else{
-        node=c.createScriptProcessor(1024,2,2);const dsp=type==='colony'?new window.GhostColonyDSP(c.sampleRate):type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
-        node.onaudioprocess=e=>{dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);const peaks=dsp.meter?.();if(peaks)sample(peaks);};
+        node=c.createScriptProcessor(1024,2,2);const dsp=type==='daylight'?new window.GhostDaylightDSP(c.sampleRate):type==='colony'?new window.GhostColonyDSP(c.sampleRate):type==='scratch'?new window.GhostScratchDSP(c.sampleRate):new window.GhostDSP(type,c.sampleRate);dsp.set(params);
+        node.onaudioprocess=e=>{dsp.process([e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1)],[e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)]);const peaks=type==='daylight'?dsp.report():dsp.meter?.();if(peaks)sample(peaks);};
         unit={update:params=>dsp.set(params),reset:()=>dsp.reset(),report:dsp.report?()=>dsp.report():undefined,dispose:()=>{node.onaudioprocess=null;}};
       }
       input.connect(node).connect(output);const {dispose}=unit;

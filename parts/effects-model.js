@@ -23,7 +23,10 @@
   }
   const listed=names=>names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0]||'';
   const straight=synths=>[...synths.map(id=>'synth:'+id),'drums','loops'].map(from=>({from,to:'master'})).concat({from:'master',to:'output'});
-  function defaults(synths=['synth-1']){return {rackVersion:4,bypass:false,connections:straight(synths),modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
+  // An effect made of two modules, one for each side, counts and comes and goes as one.
+  const places=modules=>modules.filter(m=>!types[m.type].partOf).length;
+  const partners=type=>Object.keys(types).filter(t=>types[t].partOf===type);
+  function defaults(synths=['synth-1']){return {rackVersion:5,bypass:false,connections:straight(synths),modules:Object.keys(types).map(type=>({id:type,type,params:starting(type)}))};}
   // Every channel or Master that has a cable.
   const sources=edges=>[...new Set(edges.map(e=>e.from).filter(isSource))];
   // Does this sound pass through that module? A channel's own path stops at Master.
@@ -49,7 +52,10 @@
     }
     const from=sources(edges),on=id=>from.filter(s=>reaches(edges,s,id));
     for(const {id} of modules){
-      const all=on(id);if(all.length>1&&all.includes('master'))throw new Error(`${label(id)} can’t be on Master and on ${listed(all.filter(s=>s!=='master').map(label))} at once. Add a second copy of it.`);
+      const all=on(id),def=types[modules.find(m=>m.id===id).type];
+      if(def.only&&all.some(s=>s!==def.only))throw new Error(`${label(id)} only works on ${label(def.only)}.`);
+      if(def.last&&edges.some(e=>e.from===id&&e.to!=='output'))throw new Error(`${label(id)} goes last, right before the Speakers.`);
+      if(all.length>1&&all.includes('master'))throw new Error(`${label(id)} can’t be on Master and on ${listed(all.filter(s=>s!=='master').map(label))} at once. Add a second copy of it.`);
     }
     if(from.some(s=>s!=='master'&&reaches(edges,s,'output')))throw new Error('Everything goes through Master on its way to the Speakers.');
     const visiting=new Set(),visited=new Set();
@@ -67,12 +73,14 @@
   }
   function addModule(state,type){
     if(!Object.hasOwn(types,type))throw new Error('Unknown module.');
-    if(state.modules.length>=MAX_MODULES)throw new Error(`The rack is full: ${MAX_MODULES} modules.`);
+    if(types[type].single&&state.modules.some(m=>m.type===type))throw new Error(`${types[type].name} is already in the Lab. It has a side for Drums and a side for Master.`);
+    if(places(state.modules)>=MAX_MODULES)throw new Error(`The rack is full: ${MAX_MODULES} modules.`);
     let id=type,n=2;while(find(state,id))id=`${type}-${n++}`;
-    return {id,state:{...state,modules:[...state.modules,{id,type,params:starting(type)}]}};
+    return {id,state:{...state,modules:[...state.modules,{id,type,params:starting(type)},...partners(type).map(t=>({id:t,type:t,params:starting(t)}))]}};
   }
   // Removing a module joins the cables on either side, so a chain keeps playing.
   function removeModule(state,id){
+    for(const t of partners(find(state,id).type))if(find(state,t))state=removeModule(state,t);
     const inbound=state.connections.filter(e=>e.to===id),outbound=state.connections.filter(e=>e.from===id);
     const connections=state.connections.filter(e=>e.to!==id&&e.from!==id);
     for(const a of inbound)for(const b of outbound)if(!connections.some(e=>e.from===a.from&&e.to===b.to))connections.push({from:a.from,to:b.to});
@@ -82,6 +90,19 @@
   // One-click plug: put a loose module first in this channel's line.
   function insertModule(state,id,target){
     if(state.connections.some(e=>e.from===id||e.to===id))throw new Error('That module is already plugged in.');
+    const def=types[find(state,id).type],end=endOf(target);
+    if(def.last&&state.connections.some(e=>e.to===end)){              // after everything else, whatever the cables do before it
+      const connections=[...state.connections.map(e=>e.to===end?{from:e.from,to:id}:e),{from:id,to:end}];
+      validateConnections(connections,state.modules);return {...state,connections};
+    }
+    if(def.late){                                                    // after this channel's own effects, before any it shares
+      const path=trace(state.connections,target)||[],shared=n=>sources(state.connections).some(s=>s!==target&&reaches(state.connections,s,n));
+      let from=target;for(const n of path){if(shared(n))break;from=n;}
+      if(from!==target){
+        const next=state.connections.find(e=>e.from===from),connections=[...state.connections.filter(e=>e!==next),{from,to:id},{from:id,to:next.to}];
+        validateConnections(connections,state.modules);return {...state,connections};
+      }
+    }
     const outs=state.connections.filter(e=>e.from===target);
     const connections=[...state.connections.filter(e=>e.from!==target),{from:target,to:id},
       ...(outs.length?outs.map(e=>({from:id,to:e.to})):[{from:id,to:endOf(target)}])];
@@ -206,7 +227,7 @@
   // synths: the project's instrument ids. loops: whose effects the loops used in an older project.
   function normalize(raw,{synths,loops='drums'}={}){
     if(raw===undefined)return defaults(synths);
-    if(!raw||typeof raw.bypass!=='boolean'||!Array.isArray(raw.modules)||raw.modules.length>MAX_MODULES)throw new Error('Invalid Lab settings.');
+    if(!raw||typeof raw.bypass!=='boolean'||!Array.isArray(raw.modules)||raw.modules.length>MAX_MODULES+4)throw new Error('Invalid Lab settings.');
     const ids=new Set();
     const modules=raw.modules.map(m=>{
       if(!m||typeof m.type!=='string'||!Object.hasOwn(types,m.type)||!validId(m.id,m.type)||ids.has(m.id))throw new Error('Invalid Lab module.');
@@ -223,13 +244,16 @@
         if(modules.length<MAX_MODULES&&!modules.some(m=>m.type===type))modules.push({id:type,type,params:starting(type)});
       }
     }
-    if(!(raw.rackVersion>=3)&&modules.length<MAX_MODULES&&!modules.some(m=>m.type==='colony'))modules.push({id:'colony',type:'colony',params:starting('colony')});
-    return {rackVersion:4,bypass:raw.bypass,connections:cables.map(({from,to})=>({from,to})),modules};
+    if(places(modules)>MAX_MODULES)throw new Error('Invalid Lab settings.');
+    if(!(raw.rackVersion>=3)&&places(modules)<MAX_MODULES&&!modules.some(m=>m.type==='colony'))modules.push({id:'colony',type:'colony',params:starting('colony')});
+    if(!(raw.rackVersion>=5)&&places(modules)<MAX_MODULES&&!modules.some(m=>m.type==='daylight'))modules.push({id:'daylight',type:'daylight',params:starting('daylight')});
+    for(const m of modules.slice())for(const t of partners(m.type))if(!modules.some(x=>x.type===t))modules.push({id:t,type:t,params:starting(t)});
+    return {rackVersion:5,bypass:raw.bypass,connections:cables.map(({from,to})=>({from,to})),modules};
   }
   function route(edges,start){const seen=new Set();function walk(n){if(n==='output')return true;if(seen.has(n))return false;seen.add(n);return edges.filter(e=>e.from===n).some(e=>walk(e.to));}return walk(start);}
   // Is sound running through this module and on to the Speakers?
   const live=(edges,id)=>sources(edges).some(s=>reaches(edges,s,id))&&route(edges,id);
-  const api={types,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,carries,switchInsert,
+  const api={types,places,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,carries,switchInsert,
     channel,isSource,endOf,sources,trace,clear,runStraight,finish,live,nameSynths,listed,find,label,route,clone};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostLabModel=api;
 })(typeof window==='undefined'?globalThis:window);

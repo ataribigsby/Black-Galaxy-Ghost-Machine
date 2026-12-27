@@ -1,0 +1,45 @@
+/* STRANGE DAYLIGHT. Hardware: Blender. --n is 0 by day and 1 under the blacklight; --u is one dot of the 2100 x 1240 picture. */
+#daylightPanel{position:fixed;inset:0;z-index:11;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 50% 45%,#14150ee6,#050504f7);overscroll-behavior:contain}
+#daylightPanel[hidden]{display:none}
+.day-face{--n:0;--ink:color-mix(in srgb,#f3ecd6,#a9ffd0 calc(var(--n)*100%));--val:color-mix(in srgb,#ffc46e,#ff8ae4 calc(var(--n)*100%));position:relative;flex:none;width:calc(2100*var(--u));height:calc(1240*var(--u));font-family:var(--body);filter:drop-shadow(0 12px 26px #000);animation:day-in .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes day-in{from{opacity:0;transform:translateY(14px) scale(.985)}}
+.day-face>*{position:absolute}
+.day-art{inset:0;border-radius:calc(34*var(--u));background:url(../media/daylight-day.webp) 0/100% 100%;pointer-events:none}.day-art.uv{background-image:url(../media/daylight-uv.webp);opacity:var(--n)}
+.day-lid{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(180*var(--u));height:calc(210*var(--u));background:url(../media/daylight-switches.webp) 0 0/calc(360*var(--u)) calc(420*var(--u));opacity:0;pointer-events:none}
+.day-lid.ecl{background-position-y:100%}.day-lid.uv{background-position-x:100%}.day-lid.on{opacity:1}.day-lid.on.uv{opacity:var(--n)}
+.day-view{left:calc(170*var(--u));top:calc(250*var(--u));width:calc(410*var(--u));height:calc(410*var(--u));border-radius:50%}
+.day-rim{left:calc(168*var(--u));top:calc(248*var(--u));width:calc(414*var(--u));height:calc(414*var(--u));border-radius:50%;pointer-events:none;box-shadow:inset 0 calc(12*var(--u)) calc(26*var(--u)) calc(4*var(--u)) #000d;background:linear-gradient(135deg,#ffffff26,#0000 32%)}
+.day-face h2{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));margin:0;font:650 max(12px,calc(23*var(--u)))/1 var(--letters);color:var(--ink);white-space:nowrap}
+.day-row{inset:0;pointer-events:none;transition:opacity .2s}.day-row>*{pointer-events:auto}.day-row.out{opacity:.45}
+.day-knob{position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(118*var(--u));height:calc(118*var(--u));translate:-50% -50%;border-radius:50%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.day-knob:active{cursor:grabbing}
+.day-knob i{position:absolute;inset:calc((59 - var(--r))*var(--u));transform:rotate(var(--a));border-radius:50%}
+.day-knob i:after{content:'';position:absolute;left:calc(50% - 2.5*var(--u));top:4%;width:calc(5*var(--u));height:36%;border-radius:2px;background:var(--ink);box-shadow:0 0 calc(var(--n)*8px) #5dff9e}
+.day-knob:hover i{background:radial-gradient(#ffffff17,#0000 70%)}
+.day-knob span,.day-knob output{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;text-align:center;line-height:1;text-shadow:0 1px 2px #000}
+.day-knob span{bottom:calc(100% + 13*var(--u));font-size:max(12px,calc(22*var(--u)));font-weight:650;color:var(--ink)}
+.day-knob output{top:calc(100% + 6*var(--u));font-size:max(12px,calc(21*var(--u)));font-weight:600;color:var(--val)}
+.day-knob.held i:after{background:#ff4fc3;box-shadow:0 0 9px #ff4fc3}.day-knob.off{opacity:.4;cursor:default}
+.day-dial{width:calc(220*var(--u));height:calc(220*var(--u))}.day-dial i{inset:0}.day-dial i:after{left:calc(50% - 5*var(--u));top:3%;width:calc(10*var(--u));height:25%}
+.day-knob:focus-visible,.day-face button:focus-visible{outline:3px solid #56dbfa;outline-offset:2px}
+.day-ring{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(306*var(--u));height:calc(306*var(--u));translate:-50% -50%;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(closest-side,#0000 76.5%,#000 77.5% 97%,#0000 98%);mask:radial-gradient(closest-side,#0000 76.5%,#000 77.5% 97%,#0000 98%);opacity:.92;background:conic-gradient(from 270deg,#e88f73,#f5d28f 9%,#bfe0cf 20%,#a6dcdf 25%,#f3da93 36%,#f08a3c 46%,#c33c3e 50%,#ff1fb4 50.6%,#b913ff 58%,#29ff8a 66%,#ff2f7d 72%,#2b4bff 78%,#7dff2f 85%,#ff5fd0 92%,#22ffe0 99.4%,#e88f73)}
+.day-word{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));translate:-50% -50%;font-weight:700;font-size:max(12px,calc(23*var(--u)));line-height:1;color:var(--ink);white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none}.day-name{font:700 calc(25*var(--u))/1 var(--letters)}
+.day-clock{left:calc(162*var(--u));top:calc(748*var(--u));width:calc(426*var(--u));height:calc(62*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(18*var(--u));white-space:nowrap}
+.day-clock b{font:650 max(13px,calc(27*var(--u))) var(--letters);color:color-mix(in srgb,#ffbe62,#6dffae calc(var(--n)*100%));text-shadow:0 0 10px currentColor}.day-clock span{font-size:max(12px,calc(22*var(--u)));font-weight:600;color:var(--ink)}
+.day-lamp{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(72*var(--u));border-radius:calc(7*var(--u));cursor:pointer;font:750 max(13px,calc(27*var(--u))) var(--body);color:#c2b593;background:linear-gradient(#2a261d,#191610);box-shadow:inset 0 1px #ffffff2b,inset 0 0 0 2px #000}
+.day-lamp[aria-pressed=true]{color:#201404;background:radial-gradient(ellipse at 50% 40%,#fff3c8,var(--c) 75%);box-shadow:0 0 calc(24*var(--u)) var(--c),inset 0 0 0 2px #0006}
+.day-switch{left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:calc(90*var(--u));height:calc(124*var(--u));cursor:pointer;border-radius:8px}
+.day-pitch{position:absolute;top:calc(1030*var(--u));left:calc(1650*var(--u));display:grid;gap:calc(8*var(--u));width:calc(270*var(--u))}
+.day-pitch button{height:calc(48*var(--u));border-radius:4px;cursor:pointer;font:700 max(12px,calc(21*var(--u))) var(--body);color:#c2b8a0;background:linear-gradient(#2c2a27,#1a1917);box-shadow:inset 0 1px #ffffff2b,0 0 0 1px #000}.day-pitch button[aria-checked=true]{color:#1a0b22;background:#d5a2ff;box-shadow:0 0 10px #b266ff}
+.day-gauge{left:calc(758*var(--u));top:calc(452*var(--u));width:calc(200*var(--u));height:calc(200*var(--u));color:var(--ink);pointer-events:none;font-family:var(--body)}
+.day-close{position:fixed;z-index:1;margin:-19px;width:38px;height:38px;border-radius:50%;font:400 25px/1 var(--body);color:#fff0c9;background:#14150e;border:2px solid #8b8a62;box-shadow:0 2px 5px #000;cursor:pointer}.day-close:hover{background:#ffd36b;color:#1b1706}
+.day-plug{left:calc(1390*var(--u));bottom:2px;translate:-50% 0;white-space:nowrap;display:flex;align-items:center;gap:10px;background:#0c0d08f2;border:1px solid #c9a53c;border-radius:7px;padding:2px 3px 2px 13px;font-size:15px;font-weight:600;color:#fff0c9}.day-plug[hidden],.day-plug button[hidden]{display:none}.day-plug button{min-height:25px;padding:0 13px;border-radius:5px;font:700 15px var(--body);color:#1f1804;background:linear-gradient(#ffe08a,#d9a838);cursor:pointer}
+/* The card in the rack */
+#labModules [data-type=daylight]{--case:#4b5130;--mark:#f0c95c;--text:#fbf4dc;--glass:#d9ec8a;--pilot:#c8e05a;background:var(--brushing),radial-gradient(circle at 78% 20%,#7a7446aa,#0000 42%),radial-gradient(circle at 22% 90%,#2a2d18cc,#0000 45%),linear-gradient(160deg,#5b6238,#3d4226 70%,#343920);background-blend-mode:soft-light,normal,normal,normal}
+#labModules [data-type=daylight] h3{text-transform:uppercase;letter-spacing:.03em}
+.day-port{position:relative;margin:auto;width:min(100%,236px);aspect-ratio:1;border-radius:50%;border:11px solid #3b4024;background:#0b0c08;box-shadow:0 0 0 2px #1a1c10,0 5px 9px #000a,inset 0 0 0 3px #0c0d08,inset 0 3px 1px 3px #ffffff30;overflow:hidden;cursor:pointer}.day-port canvas{display:block;width:100%;height:100%}.day-port.blank{background:linear-gradient(#5a6ea0,#f0a35e 55%,#a8482a 56%)}
+#labModules .day-foot{grid-area:pots;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.day-time{margin:0;padding:11px 18px;border-radius:5px;background:#0d0e09;box-shadow:inset 0 2px 5px #000,0 1px #fff3;font:620 clamp(14px,1.2vw,19px) var(--letters);color:#ffc46e;white-space:pre-wrap}
+#labModules .day-open{text-shadow:none;cursor:pointer;min-height:46px;padding:0 30px;border-radius:5px;font:720 17px var(--body);color:#1f1804;background:linear-gradient(#ffe08a,#d9a838);box-shadow:inset 0 1px #fff9,0 2px 2px #000a}
+@media(min-width:1041px){#labModules .fxSpecial[data-type=daylight]{grid-column:1/-1;grid-template-columns:minmax(200px,25%) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.day-face{animation:none}}

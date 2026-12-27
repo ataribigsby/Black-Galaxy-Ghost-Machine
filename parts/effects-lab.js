@@ -28,7 +28,7 @@
         showBay(this.board.hidden);
       };
       fitBay();
-      this.buildChannels();this.build();this.panel=new window.GhostScratchPanel(this);this.render();
+      this.buildChannels();this.build();this.panel=new window.GhostScratchPanel(this);this.daylight=new DaylightPanel(this);this.render();
       new ResizeObserver(()=>{this.draw();this.panel.thumbs();}).observe(this.board);
       new ResizeObserver(()=>this.panel.thumbs()).observe(document.getElementById('labModules'));
       document.getElementById('labBypass').addEventListener('change',e=>{this.onBeforeChange();this.state.bypass=e.target.checked;this.changed();});
@@ -128,7 +128,7 @@
     buildRack(){
       this.rack.replaceChildren();this.instruments=new Map();
       const bay=document.getElementById('labIO');bay.querySelectorAll('.station').forEach(el=>el.remove());
-      const priority=m=>m.type==='flux'||m.type==='proton'?0:m.type==='colony'?.5:1;
+      const priority=m=>m.type==='flux'||m.type==='proton'?0:m.type==='colony'?.5:m.type==='daylight'?.4:1;
       const ordered=this.state.modules.slice().sort((a,b)=>priority(a)-priority(b));
       for(const {id,type,params}of ordered){
         const def=L.types[type],card=document.createElement('section');card.className='lab-module';card.dataset.module=id;card.style.setProperty('--module-color',def.color);card.setAttribute('aria-label',label(id));
@@ -139,7 +139,9 @@
         card.dataset.type=type;
         header.dataset.maker=def.maker||({drive:'Vulcan  •  OD–3',crusher:'Hexa  /  08',lofi:'Lark Audio',tape:'Meridian  •  T4',glitch:'Parallax  //  μ5',scratch:'Séance  ·  No. 9'})[type]||'Auxiliary';
         const jacks=document.createElement('div');jacks.className='module-jacks';jacks.append(this.makeJack(id,'input'),this.makeJack(id,'output'));const port=document.createElement('div'),name=document.createElement('strong');
-        port.className='station';port.dataset.module=id;port.style.setProperty('--module-color',def.color);name.textContent=def.short?label(id).replace(def.name,def.short):label(id);port.append(name,jacks);bay.insertBefore(port,bay.lastElementChild);card.append(header);
+        port.className='station';port.dataset.module=id;port.style.setProperty('--module-color',def.color);name.textContent=def.short?label(id).replace(def.name,def.short):label(id);port.append(name,jacks);bay.insertBefore(port,bay.lastElementChild);
+        if(def.partOf){name.title=label(id);continue;}                 // the other side of an effect whose card is already there
+        card.append(header);
         if(type==='flux'||type==='proton'){
           card.classList.add('fxSpecial');port.dataset.fx=type;
           name.title=label(id);
@@ -150,12 +152,13 @@
           card.classList.add('fxSpecial');port.dataset.fx=type;name.title=label(id);
           this.instruments.set(id,combPanel(id,card));
         }
+        if(type==='daylight'){card.classList.add('fxSpecial');port.dataset.fx=type;this.instruments.set(id,daylightCard(this,card));}
         const controls=document.createElement('div');controls.className='lab-sliders';
         const pair=document.createElement('div');
         pair.className='plug-pair';pair.setAttribute('role','group');pair.setAttribute('aria-label','Plug in to '+label(id));
-        for(const target of this.keys){
+        for(const target of def.sides?Object.keys(def.sides):this.keys){
           const plug=document.createElement('button');plug.type='button';plug.className='plug-in';plug.dataset.targetBus=target;
-          plug.addEventListener('click',()=>this.plugIn(id,target));pair.append(plug);
+          plug.addEventListener('click',()=>this.plugIn(def.sides?.[target]||id,target));pair.append(plug);
         }
         card.append(pair);
         for(const type of ['pointerenter','focusin'])card.addEventListener(type,()=>{this.traced=id;this.draw();});
@@ -183,7 +186,7 @@
           slider.addEventListener('input',()=>{const live=L.find(this.state,id).params;live[key]=Number(slider.value);output.value=this.format(live[key],unit);if(this.engine)this.engine.update(id,live);if(panel)panel.paint(live,null,0,true);this.onChange();});
           wrap.append(text,output,slider);controls.append(wrap);
         }
-        if(def.screen){
+        if(def.screen==='daylight'){}else if(def.screen){
           const body=document.createElement('div'),open=document.createElement('button'),cue=document.createElement('span');body.className='scratch-body';
           open.type='button';open.className='scratch-open';open.setAttribute('aria-label',`Open ${label(id)}`);cue.textContent='Open';open.append(document.createElement('canvas'),cue);
           card.addEventListener('click',e=>{if(!e.target.closest('.plug-pair,.module-remove,.control'))this.panel.open(id);});
@@ -191,9 +194,10 @@
         }else card.append(controls);
         this.rack.append(card);
       }
+      for(const {id,type}of ordered)if(L.types[type].last||L.types[type].late){const port=bay.querySelector(`.patch-jack[data-module="${id}"]`).closest('.station');bay.insertBefore(port,bay.lastElementChild);}   // what goes last sits last
       const tile=document.createElement('section');tile.className='lab-add';tile.setAttribute('aria-label','Add a module');
       const title=document.createElement('h3');title.textContent='Add a module';const choices=document.createElement('div');choices.className='add-choices';
-      for(const [type,def]of Object.entries(L.types)){const b=document.createElement('button');b.type='button';b.textContent=`+ ${def.name}`;b.style.setProperty('--module-color',def.color);b.disabled=this.state.modules.length>=L.MAX_MODULES;b.addEventListener('click',()=>this.add(type));choices.append(b);}
+      for(const [type,def]of Object.entries(L.types)){if(def.partOf)continue;const b=document.createElement('button');b.type='button';b.textContent=`+ ${def.name}`;b.style.setProperty('--module-color',def.color);b.disabled=L.places(this.state.modules)>=L.MAX_MODULES||!!def.single&&this.state.modules.some(m=>m.type===type);b.addEventListener('click',()=>this.add(type));choices.append(b);}
       tile.append(title,choices);this.rack.append(tile);window.bindDials(this.rack);
     }
     // Keep the small card in step when a knob moves on the open panel.
@@ -261,15 +265,16 @@
         if(b===this.picker)b.querySelector('b').textContent=label(id);
       });
       this.rack.querySelectorAll('.lab-module').forEach(card=>{
-        const id=card.dataset.module;
-        card.classList.toggle('idle',!edges.some(e=>e.from===id||e.to===id));
-        card.classList.toggle('wired',!this.state.bypass&&L.sources(edges).some(s=>L.reaches(edges,s,id)));
-        card.querySelectorAll('.plug-in').forEach(plug=>this.dressKey(plug,plug.dataset.targetBus,id));
+        const id=card.dataset.module,sides=L.types[card.dataset.type].sides,all=sides?Object.values(sides):[id];
+        card.classList.toggle('idle',!edges.some(e=>all.includes(e.from)||all.includes(e.to)));
+        card.classList.toggle('wired',!this.state.bypass&&L.sources(edges).some(s=>all.some(id=>L.reaches(edges,s,id))));
+        card.querySelectorAll('.plug-in').forEach(plug=>this.dressKey(plug,plug.dataset.targetBus,sides?.[plug.dataset.targetBus]||id));
         // The keys cannot show the instruments that are out of view, so the caption names them.
         const off=synths().filter(i=>i.id!==this.synth&&L.reaches(edges,'synth:'+i.id,id)),tag=card.querySelector('header small');
         tag.textContent=!off.length?L.types[card.dataset.type].tag:(card.querySelector('.plug-in[aria-pressed=true]')?'Also on ':'On ')+(off.length>2?off.length+' other instruments':L.listed(off.map(i=>i.name)));
         tag.classList.toggle('shared',!!off.length);tag.title=off.length?L.listed(off.map(i=>i.name)):'';
       });
+      for(const port of this.bay.querySelectorAll('.station')){const only=L.types[L.find(this.state,port.dataset.module)?.type]?.only;port.hidden=!!only&&only!==here;}   // a one-sided effect shows only on its own patch bay
       document.getElementById('labCancel').hidden=!this.pending;
       this.board.dispatchEvent(new Event('rackchange'));this.board.classList.toggle('lab-bypassed',this.state.bypass);
       for(const {id,type,params}of this.state.modules)for(const [key,,,,,,unit]of L.types[type].params){
@@ -284,7 +289,7 @@
       window.syncDials(this.rack);this.bay.querySelectorAll('.patch-jack').forEach(j=>{const on=shown.some(e=>e[j.dataset.kind==='input'?'to':'from']===j.dataset.module);j.classList.toggle('patched',on);j.classList.toggle('selected',this.pending===j.dataset.module&&j.dataset.kind==='output');j.setAttribute('aria-pressed',String(j.classList.contains('selected')));});
       this.list.replaceChildren();
       this.state.connections.forEach((edge,index)=>{const row=document.createElement('div');row.className='cable-row';row.style.setProperty('--cable-color',color(edge.from));const text=document.createElement('span');text.textContent=`${label(edge.from)} → ${label(edge.to)}`;const remove=document.createElement('button');remove.textContent='Unplug';remove.setAttribute('aria-label',`Unplug ${label(edge.from)} to ${label(edge.to)}`);remove.addEventListener('click',()=>{this.onBeforeChange();this.state.connections.splice(index,1);this.changed();});row.append(text,remove);this.list.append(row);});
-      requestAnimationFrame(()=>{this.draw();this.panel?.thumbs();});this.panel?.sync();
+      requestAnimationFrame(()=>{this.draw();this.panel?.thumbs();});this.panel?.sync();this.daylight?.sync();
     }
     draw(pointer){
       if(document.getElementById('labPanel').hidden)return;
@@ -306,11 +311,12 @@
       if(this.pending&&pointer)path(point(this.pending,'output'),{x:pointer.x-rect.left,y:pointer.y-rect.top},color(this.pending),true);
     }
     tick(){
-      if(!this.engine||document.getElementById('labPanel').hidden)return;
+      if(document.getElementById('labPanel').hidden)return;
       const now=performance.now();
       for(const [id,panel] of this.instruments){
-        panel.paint(L.find(this.state,id).params,this.engine.units.get(id)?.display,now);
+        if(this.engine||panel.always)panel.paint(L.find(this.state,id).params,this.engine?.units.get(id)?.display,now);   // `always`: alive before the first Play
       }
+      if(!this.engine)return;
       const peak=this.engine.level(),db=20*Math.log10(Math.max(peak,1e-5));
       document.getElementById('labMeterFill').style.width=`${Math.max(0,Math.min(100,(db+60)/60*100))}%`;
       document.getElementById('labMeterValue').textContent=db<=-60?'−∞ dB':`${Math.round(db)} dB`;
