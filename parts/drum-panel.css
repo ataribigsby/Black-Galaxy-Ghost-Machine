@@ -190,4 +190,4 @@
  #kitNames button.loadName{font-size:9.5px}
 }
 /* On a phone, Blank project, Load demo and Clear notes share a row of their own. */
-@media(max-width:560px){#studio .studio-bar .tabs{flex:1 0 100%}#studio .studio-bar .tabs button{flex:1}#studio .studio-bar :is(#blank,#demo,#clear){flex:1}}
+@media(max-width:560px){#studio .studio-bar:has(#blank:not([hidden])) .tabs{flex:1 0 100%}#studio .studio-bar:has(#blank:not([hidden])) .tabs button{flex:1}#studio .studio-bar:has(#blank:not([hidden])) :is(#blank,#demo,#clear){flex:1}}
