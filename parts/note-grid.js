@@ -47,12 +47,33 @@ function moveWindow(nextOctave,page){
   const p=currentPattern();
   if(nextOctave<M.LOW||nextOctave>M.HIGH||page<0||page>=M.PAGES)return;
   if(octave===nextOctave&&p.page===page)return;
+  // Choosing a bar by hand while the music plays means "stay here".
+  if(follow&&playing&&page!==p.page){setFollow(false);status('Follow is off, so the grid stays on bar '+(page+1)+'.');}
   endPaint();finishFader();
   octave=p.octave=nextOctave;p.page=page;
   // Keep the selection only when a boundary C or a held note is still in view.
   if(chosen&&!inWindow(chosen.r,chosen.c))chosen=null;
   labelNotes();render(false);persist();
 }
+// FOLLOW: turn the grid to the bar being heard. The browser remembers the switch; projects don't hold it.
+let follow=false;
+function setFollow(on){
+  follow=on;$('follow').setAttribute('aria-pressed',String(on));
+  $('follow').title=on?'The grid turns to the bar you hear. Click to keep it still.':'Turn the grid to each bar as it plays';
+  try{localStorage.setItem('grid-follow',on?'on':'off');}catch{}
+  followBar();
+}
+function followBar(){
+  if(!follow||!playing||displayedStep<0||sourceMode!=='pattern'||view!=='keys'||synthOpen||loopPanel)return;
+  // Never move the grid under a drag or an open question. It catches up on the next step.
+  if(gesture||fader||beatDrag||drumFader||document.querySelector('dialog[open]'))return;
+  const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
+  if(p.page===bar)return;
+  p.page=bar;render(false);
+}
+$('follow').onclick=()=>setFollow(!follow);
+try{follow=localStorage.getItem('grid-follow')==='on';}catch{}
+setFollow(follow);
 function inWindow(r,c){
   const key=pattern[r]?.[c],first=columnStart();
   return key&&r>=rowStart()&&r<rowStart()+ROWS&&c<first+COLS&&c+key.length>first;

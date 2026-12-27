@@ -107,7 +107,10 @@
 #navigator #barLamps [aria-pressed=true]{background:linear-gradient(#ffc17f,#f4984e 76%,#d27539);border-color:#592506;color:#28190d;box-shadow:0 0 7px #ff8c3b33,inset 0 1px 1px #ffeacf;text-shadow:none}
 #navigator #barLamps [aria-pressed=true]:after{background:#753c21}
 #navigator #barLamps [aria-pressed=true].filled:after{background:#274d46}
-#navigator #barLamps .running:after{background:#fffaad;box-shadow:0 0 6px 1px #ffb529}
+/* The bar being heard. [class] lets it win over the note lights above, and the dark rim keeps it clear on amber. */
+#navigator #barLamps button.running[class]:after{bottom:3px;height:5px;background:#ffe23d;box-shadow:0 0 0 1px #2a1c08,0 0 9px 2px #ffc21f}
+#navigator #follow{padding:0 11px;font-size:14px;flex:none}
+#navigator #follow[aria-pressed=true]{background:linear-gradient(#ffe977,#f3c22c);border-color:#5b4306;color:#28190d;box-shadow:0 0 8px #ffc21f55,inset 0 1px 1px #fff6cf;text-shadow:none}
 #grid .noteBar.incoming{border-left:2px dashed #154e49;border-top-left-radius:0;border-bottom-left-radius:0}
 #grid .noteBar.outgoing{border-right:2px dashed #154e49;border-top-right-radius:0;border-bottom-right-radius:0}
 #grid .noteBar.outgoing:after{display:none}
@@ -133,6 +136,7 @@
  #navigator .windowDial{padding-inline:5px;min-width:76px;gap:5px}
  #navigator .rocker:last-child .windowDial{min-width:105px}
  #navigator button{min-width:29px}
+ #navigator #follow{padding:0 6px;font-size:12px}
  #navigator output{font-size:14px}
  #barLamps{gap:2px}
  #navigator{gap:7px}

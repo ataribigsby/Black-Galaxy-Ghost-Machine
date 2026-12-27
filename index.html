@@ -17,7 +17,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
 <link rel="stylesheet" href="parts/effects-lab.css?v=a51ab248">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
-<link rel="stylesheet" href="parts/note-grid.css?v=85b96ed4">
+<link rel="stylesheet" href="parts/note-grid.css?v=5fd59b88">
 <link rel="stylesheet" href="parts/drum-panel.css?v=64296777">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
 <link rel="stylesheet" href="parts/drum-kits.css?v=afa60d32">
@@ -129,6 +129,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
               <button type="button" id="octaveUp" data-icon="up" title="Show higher octave" aria-label="Octave up"></button>
             </div>
             <div id="barLamps" role="group" aria-label="Jump to bar"></div>
+            <button type="button" id="follow" aria-pressed="false">Follow</button>
             <div class="rocker" role="group" aria-label="Step range">
               <button type="button" id="pageLeft" data-icon="left" title="Previous 16 steps" aria-label="Previous 16 steps"></button>
               <div class="windowDial"><span>Steps</span><output id="stepRange">01–16</output></div>
@@ -574,7 +575,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Press <b>Play</b> to hear the demo song. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
-  <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Each loop runs for up to eight bars, or 128 steps.</p>
+  <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Switch on <b>Follow</b> to turn the grid to each bar as it plays. Choosing a bar yourself while the music plays switches it off. Each loop runs for up to eight bars, or 128 steps.</p>
   <p>Looking ahead leaves the loop alone. Draw in a later bar to include it, or set the number of bars with <b>Loop</b>. Shorten the loop and later notes stay on the glass for when you extend it again. <b>Clear notes</b> clears all bars and octaves of this pattern.</p>
   <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to edit it, and it stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
   <p>The keyboard on the left shows each row’s pitch. Press a key to hear it, or slide along the keys. Keys light up as the pattern plays.</p>
@@ -723,7 +724,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/sequencer-panels.js?v=b8dcc869"></script>
 <script src="parts/loops.js?v=d63cd93a"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
-<script src="parts/note-grid.js?v=c44d88f7"></script>
+<script src="parts/note-grid.js?v=8857ff68"></script>
 <script src="parts/patterns.js?v=3c367e1b"></script>
 <script src="parts/navigation.js?v=466418b9"></script>
 <script src="parts/song.js?v=e07b0a1c"></script>
@@ -740,7 +741,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=c1bc2c70"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
-<script src="parts/transport.js?v=f5abe0cc"></script>
+<script src="parts/transport.js?v=ee0bdbc6"></script>
 <script src="parts/tape-deck.js?v=2c78acb0"></script>
 <script src="parts/demo-song.js?v=67ce8779"></script>
 <script src="parts/blank-project.js?v=6459312e"></script>

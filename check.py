@@ -10,6 +10,7 @@ code = {n: (here / n).read_text(encoding='utf-8') for n in listed if (here / n).
 PARTS = {  # part: text that must be somewhere in the studio. Add a line for each new part.
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
+    'Grid follows playback': ['id="follow"', 'function followBar('],
     'Synth keyboard': ['Vertical keyboard beside', "#noteLabels>i')"],
     'Drum machine': ['id="sampler"', 'id="copyBar"'],
     'Loops': ['id="loopPanelKey"', 'id="loopEditor"', 'function scheduleLoops(', 'function stretchHits(', 'M.songLoops('],

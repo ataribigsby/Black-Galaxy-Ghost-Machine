@@ -78,7 +78,7 @@ function showStep(s){
   lamps.forEach((lamp,i)=>lamp.classList.toggle('on',i===s%COLS));
   updateClock();
   if(sourceMode==='pattern'){
-    paintPlayhead();
+    followBar();paintPlayhead();
     if(s>=0&&drumPanel)currentPattern().hits.forEach((row,i)=>{if(row[s])flashHit(i);});
   }
 }
