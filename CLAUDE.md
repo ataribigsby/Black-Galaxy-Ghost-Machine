@@ -36,7 +36,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Loops: sound and loading, then the panel | `loops.js`, `loops-panel.*` |
 | Patterns, then the song | `patterns.js`, `song.*` |
 | Which instrument plays, its knobs, the drawer | `instruments.*` |
-| Each instrument | `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
+| Each instrument | `orbit*` (Backyard Orbit, the main synth; see `orbit/README.md`), `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
 | Channels: the paths from drums, synths and loops to the Lab, then the Mixer page | `mixer.js`, `mixer-panel.*` |
 | Effects Lab: rack and simple effects, cable rules, sound engine, board | `effects-rack.js`, `effects-model.js`, `effects-engine.js`, `effects-lab.*`, `effects-plugs.css`, `effects-tools.css`, `cable-warning.js` |
 | Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`, `effect-crunch.*` with its sound in `effect-crunch-dsp.js` (Gaggintosh, the bitcrusher), `effect-daylight.*` with its sound in `effect-daylight-dsp.js`; `effects-dsp.js` is the sound of flux, proton, the classic crusher, lo-fi and glitch |

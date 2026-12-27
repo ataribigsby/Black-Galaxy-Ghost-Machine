@@ -1,0 +1,42 @@
+/* BACKYARD ORBIT: the dashboard, and the strip of keys above it. */
+@font-face{font-family:OrbitMarker;src:url(../media/orbit-marker.woff2) format('woff2')}
+#orbitPanel{min-width:0;grid-column:1/-1}#orbitPanel[hidden]{display:none}
+/* the dashboard takes the whole width */
+#studio.inst-open[data-kind=orbit] #synthSound{display:none}
+#studio[data-kind=orbit] :is(#voicePanel .legend,#voices,#mainControls .control[for=cutoff]){display:none}
+.orb-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 10px}
+.orb-bar button,.orb-bar select{min-height:40px;font-size:16px}
+.orb-bar select{min-width:260px}
+/* BACKYARD ORBIT. --u is one dot of the 2000 x 1460 picture. */
+.orbit{position:relative;container-type:inline-size;width:100%;aspect-ratio:2000/1460;user-select:none;-webkit-user-select:none}
+.orbit>*{--u:calc(100cqw / 2000);position:absolute}
+.orb-art{inset:0;width:100%;height:100%;border-radius:calc(46*var(--u))}
+.orb-view{left:calc(108*var(--u));top:calc(106*var(--u));width:calc(384*var(--u));height:calc(384*var(--u));border-radius:50%;box-shadow:inset 0 0 0 #000,0 0 calc(12*var(--u)) #000}
+.orb-tv{left:calc(640*var(--u));top:calc(92*var(--u));width:calc(518*var(--u));height:calc(420*var(--u));border-radius:calc(62*var(--u))/calc(56*var(--u))}
+.orb-knob{width:calc(118*var(--u));height:calc(118*var(--u));transform:translate(-50%,-50%);border:0;border-radius:50%;background:none;padding:0;cursor:grab;touch-action:none}
+.orb-knob:active{cursor:grabbing}
+.orb-knob i{position:absolute;inset:0;display:block}
+.orb-knob i::after{content:"";position:absolute;left:50%;top:calc(17*var(--u));width:calc(7*var(--u));height:calc(27*var(--u));margin-left:calc(-3.5*var(--u));border-radius:9px;background:#f6efdc;box-shadow:0 0 calc(3*var(--u)) #0008}
+.orb-knob.washer i::after{background:#8d1c16;top:calc(14*var(--u));height:calc(26*var(--u))}
+.orb-knob.radio i::after{background:#1c1408;top:calc(20*var(--u));height:calc(30*var(--u))}
+.orb-knob:focus-visible,.orb-lever:focus-visible{outline:calc(6*var(--u)) solid #7dffc4;outline-offset:calc(2*var(--u))}
+/* while Thrust is up, a small green light shows where each knob is being pushed to */
+.orb-knob::before{content:"";position:absolute;left:50%;top:50%;width:calc(13*var(--u));height:calc(13*var(--u));margin:calc(-6.5*var(--u));border-radius:50%;background:#7dffc4;box-shadow:0 0 calc(14*var(--u)) #3dffa8;transform:rotate(var(--heard)) translateY(calc(-68*var(--u)));opacity:0;transition:opacity .2s}
+.orb-knob.pushed::before{opacity:1}
+.orb-knob.idle{opacity:.45}
+.orb-label{transform:translate(-50%,-50%);text-align:center;color:#1d1a24;pointer-events:none;line-height:1.05;white-space:nowrap}
+.orb-label b{display:block;font:400 calc(25*var(--u))/1.15 OrbitMarker,cursive}
+.orb-label span{display:block;font:600 calc(23.5*var(--u))/1.15 Inter,system-ui,sans-serif;color:#7c1712}
+.orb-lever{left:calc(1912*var(--u));width:calc(200*var(--u));height:calc(120*var(--u));transform:translate(-50%,-50%);background:none;border:0;padding:0;cursor:ns-resize;touch-action:none;border-radius:calc(30*var(--u))}
+.orb-lever img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 calc(9*var(--u)) calc(7*var(--u)) #000a)}
+.orb-plan{left:calc(1428*var(--u));top:calc(541*var(--u));width:calc(300*var(--u));height:calc(44*var(--u));font:400 calc(25*var(--u))/1 OrbitMarker,cursive;color:#1d1a24;background:#e6dcb8;border:0;cursor:pointer;white-space:nowrap;padding:0;transform:rotate(-1.2deg);box-shadow:0 calc(3*var(--u)) calc(6*var(--u)) #0007;clip-path:polygon(0 8%,2% 30%,.5% 60%,2% 100%,99% 100%,98% 62%,100% 34%,98.5% 0)}
+.orb-plan:hover{text-decoration:underline}
+.orb-bulb{width:calc(96*var(--u));height:calc(96*var(--u));margin:calc(-48*var(--u));border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c) 16%,transparent 68%);mix-blend-mode:screen;pointer-events:none;opacity:.16}
+.orb-tip{z-index:5;width:calc(340*var(--u));padding:calc(16*var(--u)) calc(20*var(--u));background:#10131c;color:#f3f0e4;border:1px solid #7dffc466;border-radius:calc(14*var(--u));font:500 calc(25*var(--u))/1.35 Inter,system-ui,sans-serif;pointer-events:none;box-shadow:0 8px 24px #000a}
+.orb-tip[hidden]{display:none}
+/* the studio's keys are raised and shaded; the dashboard's knobs are already in the picture */
+#orbitPanel .orbit button{min-width:0;min-height:0;margin:0;padding:0;border:0;text-shadow:none;letter-spacing:normal;text-transform:none;translate:none;filter:none}
+#orbitPanel .orbit button:is(.orb-knob,.orb-lever){background:none;box-shadow:none;font-size:0}
+#orbitPanel .orbit button.orb-plan{background:#e6dcb8;color:#1d1a24;border-radius:0;box-shadow:0 calc(3*var(--u)) calc(6*var(--u)) #0007;font:400 calc(25*var(--u))/1 OrbitMarker,cursive}
+#orbitPanel .orbit button.orb-knob{width:calc(118*var(--u));height:calc(118*var(--u));border-radius:50%}
+#orbitPanel .orbit button.orb-lever{width:calc(200*var(--u));height:calc(120*var(--u));border-radius:calc(30*var(--u))}

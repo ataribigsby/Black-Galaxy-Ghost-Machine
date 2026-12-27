@@ -2,6 +2,7 @@
 // INSTRUMENTS: the table of kinds, the sound panel and its knobs, the nameplate and the drawer.
 // What a new instrument of each kind is made of.
 const KINDS={
+  orbit:{model:'Backyard Orbit',name:'Orbit',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
   studio:{model:'Studio synth',name:'Synth',sounds,keys:patchKeys,base:defaults},
   seance:{model:'The Séance Cabinet',name:'Choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
   undertow:{model:'The Undertow',name:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
@@ -9,7 +10,8 @@ const KINDS={
 };
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
-const INSTRUMENTS={rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
+const INSTRUMENTS={orbit:{name:'Backyard Orbit',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
+  rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
   undertow:{name:'The Undertow',build:buildUndertow,update:updateUndertow,play:playUndertow,follow:followUndertow,dispose:disposeUndertow},
   studio:{name:'Studio synth',build:buildStudio,update:updateStudio,play:playStudio,follow:updateLayers,dispose:disposeStudio},
   seance:{name:'Séance Cabinet',build:buildSeance,update:updateSeance,play:playSeance,follow:followSeance,dispose:disposeSeance}};
@@ -33,7 +35,7 @@ function refreshPatch(){
 
 function syncSoundPanel(){
   [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs].forEach(([id,,,,,initial,,format])=>{const v=settings[id]??initial;$(id).value=v;$(id+'Value').value=format(v);});
-  renderVoices();
+  renderVoices();showOrbit();
 }
 function recallSound(i){
   const {sounds,keys,base}=KINDS[inst.type];
@@ -52,6 +54,11 @@ const FINISHES=[['#4a4a43','#86f4df','Graphite'],['#8e2f22','#ffb27a','Oxblood']
 const finishOf=i=>(i.type==='seance'?SHADES:i.type==='rumple'?SPINS:FINISHES)[i.finish%FINISHES.length];
 
 function machine(i){
+  if(i.type==='orbit'){const [metal,light]=finishOf(i);return '<svg viewBox="0 0 120 64" aria-hidden="true" class="machine"><rect x="3" y="4" width="114" height="57" rx="7" fill="#b3251a" stroke="'+metal+'" stroke-width="3"/>'+
+    '<circle cx="23" cy="21" r="13" fill="#d8d6ca"/><circle cx="23" cy="21" r="9" fill="#141a3c"/><circle cx="26" cy="18" r="3" fill="#f3ead0"/>'+
+    '<rect x="42" y="9" width="42" height="26" rx="5" fill="#ddd3b4"/><rect x="46" y="12" width="29" height="20" rx="4" fill="#05080c"/><path d="M49 24q4-9 8 0t8 0 7-3" fill="none" stroke="'+light+'" stroke-width="1.8"/>'+
+    '<rect x="102" y="9" width="7" height="26" fill="#e0a81e"/><rect x="99" y="17" width="13" height="5" rx="2" fill="#8e1512"/><rect x="10" y="40" width="100" height="17" rx="2" fill="#7cbcb2"/>'+
+    [0,1,2,3,4,5,6].map(k=>'<circle cx="'+(19+k*13.6)+'" cy="48.5" r="4.6" fill="'+['#14130f','#efe6d0','#d9a51c','#1f5aa0'][k%4]+'"/>').join('')+'</svg>';}
   if(i.type==='undertow')return fish(i);
   if(i.type==='rumple')return wheelPicture(i);
   if(i.type==='seance')return cabinet(i);
@@ -132,10 +139,10 @@ function fillDrawer(){
     }
     return card;
   }));
-  $('drawerNew').disabled=$('drawerChoir').disabled=$('drawerBass').disabled=$('drawerStrings').disabled=$('drawerCopy').disabled=full;$('drawerCopy').textContent='Copy '+instruments.find(i=>i.id===p.synth).name;
+  $('drawerOrbit').disabled=$('drawerNew').disabled=$('drawerChoir').disabled=$('drawerBass').disabled=$('drawerStrings').disabled=$('drawerCopy').disabled=full;$('drawerCopy').textContent='Copy '+instruments.find(i=>i.id===p.synth).name;
   $('drawerNote').textContent=full?'The drawer is full. Remove an instrument no pattern uses to make room.':'Patterns that share an instrument share its knobs.';
 }
-for(const [id,copy,type] of [['drawerNew',false,'studio'],['drawerChoir',false,'seance'],['drawerBass',false,'undertow'],['drawerStrings',false,'rumple'],['drawerCopy',true]])$(id).onclick=()=>{const p=patterns.find(p=>p.id===drawerFor);newInstrument(p,copy,type);closeDrawer(true);};
+for(const [id,copy,type] of [['drawerOrbit',false,'orbit'],['drawerNew',false,'studio'],['drawerChoir',false,'seance'],['drawerBass',false,'undertow'],['drawerStrings',false,'rumple'],['drawerCopy',true]])$(id).onclick=()=>{const p=patterns.find(p=>p.id===drawerFor);newInstrument(p,copy,type);closeDrawer(true);};
 $('instMenu').onclick=()=>openDrawer($('instMenu'),currentPattern());
 addEventListener('pointerdown',e=>{if(!drawer.hidden&&!drawer.contains(e.target)&&!drawerFrom?.contains(e.target))closeDrawer();},true);
 addEventListener('resize',()=>closeDrawer());
@@ -271,7 +278,7 @@ function note(row,time,gate,register=M.HIGH,velocity=100,who=inst){
 function toggleSynth(open){
   if(drumPanel||loopPanel||synthOpen===open)return;
   endPaint();finishFader();synthOpen=open;updateMode();
-  const panel=$(open?({seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):sourceMode==='song'?'songPanel':'patternPanel');
+  const panel=$(open?({orbit:'orbitPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):sourceMode==='song'?'songPanel':'patternPanel');
   if(!reduced.matches)panel.animate([
     {transform:'perspective(980px) rotateX(10deg) translateY(-4px)',opacity:.35},
     {transform:'perspective(980px) rotateX(0deg) translateY(0)',opacity:1}
