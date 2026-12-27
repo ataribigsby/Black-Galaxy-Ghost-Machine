@@ -121,7 +121,7 @@ dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right
 .tabs{margin-left:15px;display:flex;background:#141414;padding:3px;box-shadow:inset 0 1px 4px #000,0 1px #fff4;border-radius:6px;gap:4px}
 .tabs button{min-width:100px!important}
 .face button:is([aria-selected=true],[aria-expanded=true],.primary),.face button[role=radio][aria-checked=true]{background:linear-gradient(#ffc084,#f79545 67%,#fa9f5b)!important;color:#281910!important;text-shadow:0 1px #fff4!important;box-shadow:inset 1px 1px 2px #ffd998,0 2px 1px #61350e,0 0 6px #ff760527!important}
-#demo{margin-left:auto}#demo[hidden]+#clear{margin-left:auto}
+#blank{margin-left:auto}#demo[hidden]+#clear{margin-left:auto}
 .face select,#patternName{appearance:none;background:#191a17 linear-gradient(120deg,#fff1,transparent);border-color:#0b0a09;box-shadow:inset 0 2px 4px #0008,0 1px #fff4;padding-right:32px;text-overflow:ellipsis;font-weight:550;color:#ffdfa3;font-size:15px}
 .face select{background-image:url("data:image/svg+xml,%3Csvg width='14' height='9' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23e6ca92' stroke-width='1.8'/%3E%3C/svg%3E");background-position:right 9px center;background-repeat:no-repeat}
 .console{display:grid;grid-template-columns:minmax(0,1fr) 31%;gap:clamp(18px,2.4vw,45px);padding-top:20px}

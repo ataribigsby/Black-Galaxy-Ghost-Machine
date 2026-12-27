@@ -19,7 +19,7 @@ function updateMode(){
   if($('kitDisplay').parentElement!==kitParent)kitParent.prepend($('kitDisplay'));
   $('clear').title=songView?'Clear the arrangement':loopPanel?'Turn off every loop in this pattern, keeping the sounds':drumPanel?'Clear all hits in this pattern, keeping samples':'Clear synth notes across all octaves and bars';
   $('clear').hidden=synthOpen;
-  $('demo').hidden=!songView&&(drumPanel||loopPanel)||synthOpen;$('clear').textContent=songView?'Clear song':loopPanel?'Clear loops':drumPanel?'Clear hits':'Clear notes';
+  $('blank').hidden=$('demo').hidden=!songView&&(drumPanel||loopPanel)||synthOpen;$('clear').textContent=songView?'Clear song':loopPanel?'Clear loops':drumPanel?'Clear hits':'Clear notes';
   $('screen').classList.toggle('song-wide',songView&&!songSound);$('songSound').setAttribute('aria-pressed',String(songSound));
   $('songLoop').checked=loop;$('labSource').value=sourceMode;
   if(view==='lab')requestAnimationFrame(()=>lab.draw());

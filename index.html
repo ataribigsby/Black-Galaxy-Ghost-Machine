@@ -13,14 +13,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </script>
 <!-- THE LOOK, one file per part. The order matters: later files win. -->
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
-<link rel="stylesheet" href="parts/studio.css?v=75354e70">
+<link rel="stylesheet" href="parts/studio.css?v=7a93d050">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
 <link rel="stylesheet" href="parts/effects-lab.css?v=d11ec718">
-<link rel="stylesheet" href="parts/studio-sizes.css?v=66ee5922">
+<link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
 <link rel="stylesheet" href="parts/note-grid.css?v=85b96ed4">
-<link rel="stylesheet" href="parts/drum-panel.css?v=6b8025f8">
+<link rel="stylesheet" href="parts/drum-panel.css?v=2b45d2f0">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
-<link rel="stylesheet" href="parts/drum-kits.css?v=970a2c69">
+<link rel="stylesheet" href="parts/drum-kits.css?v=afa60d32">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
 <link rel="stylesheet" href="parts/song.css?v=c31fbbd9">
@@ -93,7 +93,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           <button type="button" id="auditionSynth" data-icon="monitor" title="Hear one note with these synth settings">Audition</button>
           <button type="button" id="leaveSynth" data-icon="back"><span id="leaveLabel">Grid</span></button>
         </div>
-        <button id="demo">Load demo</button><button id="clear" title="Clear this pattern across all octaves and bars">Clear notes</button>
+        <button id="blank" title="Start a new, empty project">Blank project</button><button id="demo">Load demo</button><button id="clear" title="Clear this pattern across all octaves and bars">Clear notes</button>
       </div>
       <div class="console">
         <section id="patternPanel" role="tabpanel" aria-labelledby="patternMode">
@@ -478,6 +478,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     </div>
   </div>
 </dialog>
+<dialog id="blankDialog" aria-labelledby="blankTitle" aria-describedby="blankInfo">
+  <div id="blankForm">
+    <div class="kit-engraving"><span>Studio 79</span><span>Blank project</span><i></i></div>
+    <h2 id="blankTitle">Start a blank project?</h2>
+    <p id="blankInfo">It clears everything in the project you have open: patterns, song, instruments, effects, loaded loops and the tape. Undo brings yours back if you press it before changing anything else. To be safe, use Save first.</p>
+    <div class="kit-commands">
+      <button type="button" id="blankCancel" autofocus>Keep my project</button>
+      <button type="button" id="blankCommit">Start blank</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="kitDialog" aria-labelledby="kitHeading" aria-describedby="kitInfo">
   <form id="kitForm">
     <div class="kit-engraving"><span>DS–13</span><span>Kit memory</span><i></i></div>
@@ -664,7 +675,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/loops.js?v=d63cd93a"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
 <script src="parts/note-grid.js?v=c44d88f7"></script>
-<script src="parts/patterns.js?v=9e440acd"></script>
+<script src="parts/patterns.js?v=d56aa4b9"></script>
 <script src="parts/navigation.js?v=50a7c780"></script>
 <script src="parts/song.js?v=71203709"></script>
 <script src="parts/synth-studio.js?v=99425da4"></script>
@@ -676,6 +687,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/transport.js?v=8973856d"></script>
 <script src="parts/tape-deck.js?v=77e8589b"></script>
 <script src="parts/demo-song.js?v=67ce8779"></script>
+<script src="parts/blank-project.js?v=eb59e4a1"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/start.js?v=5ade664d"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>

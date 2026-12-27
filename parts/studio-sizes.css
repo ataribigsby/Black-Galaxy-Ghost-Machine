@@ -120,7 +120,7 @@
   #status{font-size:14px}
 }
 @media(max-width:400px){
- .studio-bar{gap:5px;padding-inline:0}.tabs button,#demo,#clear{font-size:12px!important;padding:6px!important}
+ .studio-bar{gap:5px;padding-inline:0}.tabs button,#blank,#demo,#clear{font-size:12px!important;padding:6px!important}
  .studio-bar h1{padding-left:10px}.pattern-editor label{font-size:10px}
  #work .face{padding-inline:7px}.badge{font-size:12px;padding:0 6px}
  .brand{font-size:10px}.files button{min-width:27px}

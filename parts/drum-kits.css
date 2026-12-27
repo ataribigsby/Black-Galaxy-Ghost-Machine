@@ -46,13 +46,13 @@
   #navigator #kitSelect{padding-left:6px;font-size:12px}
 }
 /* A small metal panel over the sequencer with an amber name window. */
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog){
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog){
   width:min(456px,94vw);padding:5px;border:1px solid #110f0b;color:var(--ink);
   background:linear-gradient(#706858,#282621 15%,#1b1813 90%,#3a352e);
   border-radius:9px;box-shadow:0 22px 66px #000d,0 4px 5px #0009,inset 0 1px 1px #fff8
 }
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog)::backdrop{background:#070502a6;backdrop-filter:blur(3px)}
-:is(#kitForm,#transferForm,#fitForm,#demoForm){
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog)::backdrop{background:#070502a6;backdrop-filter:blur(3px)}
+:is(#kitForm,#transferForm,#fitForm,#demoForm,#blankForm){
   padding:20px clamp(16px,5vw,25px) 23px;
   border:1px solid #110e0c;border-radius:5px;background:var(--brushing),var(--metal);
   background-blend-mode:overlay;box-shadow:inset 0 1px 1px #fffb;overflow-wrap:anywhere
@@ -64,8 +64,8 @@
 }
 .kit-engraving span:first-child{font-family:var(--letters);letter-spacing:.07em;color:#ffb976}
 .kit-engraving i{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#ffbe70;box-shadow:0 0 7px 1px #ff8d4ea3,inset 0 1px #fffd}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) h2{font:650 clamp(17px,4.2vw,21px)/1.3 var(--letters);margin:0 0 9px;letter-spacing:-.025em}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) p{font-size:15px;line-height:1.42;text-wrap:pretty}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) h2{font:650 clamp(17px,4.2vw,21px)/1.3 var(--letters);margin:0 0 9px;letter-spacing:-.025em}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) p{font-size:15px;line-height:1.42;text-wrap:pretty}
 :is(#namePlate,#transferPlate){display:block;margin-top:19px;color:#dfd4c2;font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.13em}
 :is(#kitInput,#transferName){
   display:block;width:100%;height:47px;margin-top:6px;padding:0 11px;color:#ffcb89;
@@ -74,19 +74,19 @@
 }
 :is(#kitInput,#transferName)::placeholder{color:#bca27e;font-weight:400}
 :is(#kitInput,#transferName):focus-visible{outline:2px solid #ffb362a8;outline-offset:1px}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) :is(#kitNote,#transferNote){margin-top:10px;font-size:13px;color:#cfc4af}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) :is(#kitError,#transferError){margin-top:10px;color:#ffaf87;font-size:14px}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) :is(#kitNote,#transferNote){margin-top:10px;font-size:13px;color:#cfc4af}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) :is(#kitError,#transferError){margin-top:10px;color:#ffaf87;font-size:14px}
 .kit-commands{margin-top:22px;display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) button{
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) button{
  float:none;width:auto;height:auto;min-height:37px;font-size:14px;padding:6px 14px;
  color:var(--ink);text-shadow:0 1px 1px #0009;
  border:1px solid #15110c;border-radius:4px;background:linear-gradient(#57534b,#36332d);
  box-shadow:inset 0 1px 1px #fff9,0 2px 1px #100d0b
 }
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) :is(#kitCommit,#fitCommit,#demoCommit){color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:0 1px #fff7}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) #kitCommit.danger{background:linear-gradient(#ffac87,#ea734a)}
-:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) #kitAlt{margin-right:auto;padding-inline:0;background:none;border:none;color:#edcdac;box-shadow:none;font-weight:550;text-decoration:underline;text-underline-offset:4px;font-size:13px}
-@media(max-width:422px){:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog) #kitAlt{flex:1 0 100%;justify-content:flex-start}.kit-commands{margin-top:14px}}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) :is(#kitCommit,#fitCommit,#demoCommit,#blankCommit){color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:0 1px #fff7}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) #kitCommit.danger{background:linear-gradient(#ffac87,#ea734a)}
+:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) #kitAlt{margin-right:auto;padding-inline:0;background:none;border:none;color:#edcdac;box-shadow:none;font-weight:550;text-decoration:underline;text-underline-offset:4px;font-size:13px}
+@media(max-width:422px){:is(#kitDialog,#kitFileDialog,#fitDialog,#demoDialog,#blankDialog) #kitAlt{flex:1 0 100%;justify-content:flex-start}.kit-commands{margin-top:14px}}
 
 @media(min-width:931px) and (max-width:1130px),(max-width:760px){
   #navigator .kit-window>span{display:none}
