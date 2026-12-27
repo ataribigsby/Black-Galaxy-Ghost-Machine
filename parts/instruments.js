@@ -1,12 +1,13 @@
 'use strict';
 // INSTRUMENTS: the table of kinds, the sound panel and its knobs, the nameplate and the drawer.
 // What a new instrument of each kind is made of.
+// name: what the menu calls it, and a new one's name before the number. is: what it does, in a word or two.
 const KINDS={
-  orbit:{model:'Soultron',name:'Soultron',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
-  studio:{model:'Studio synth',name:'Synth',sounds,keys:patchKeys,base:defaults},
-  seance:{model:'The Séance Cabinet',name:'Choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
-  undertow:{model:'The Undertow',name:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
-  rumple:{model:'Rumplestiltsong',name:'Strings',sounds:rumpleSounds,keys:[...rumpleKnobs.map(d=>d[0]),'delay','reverb'],base:rumpleDefaults}
+  orbit:{model:'Soultron',name:'Soultron',is:'The main synth',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
+  seance:{model:'The Séance Cabinet',name:'Séance Cabinet',is:'Ghost choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
+  undertow:{model:'The Undertow',name:'The Undertow',is:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
+  rumple:{model:'Rumplestiltsong',name:'Rumplestiltsong',is:'Cello and viola',sounds:rumpleSounds,keys:[...rumpleKnobs.map(d=>d[0]),'delay','reverb'],base:rumpleDefaults},
+  studio:{model:'Studio synth',name:'Studio synth',is:'The original synth',sounds,keys:patchKeys,base:defaults}
 };
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
@@ -53,24 +54,6 @@ const FINISHES=[['#4a4a43','#86f4df','Graphite'],['#8e2f22','#ffb27a','Oxblood']
 
 const finishOf=i=>(i.type==='seance'?SHADES:i.type==='rumple'?SPINS:FINISHES)[i.finish%FINISHES.length];
 
-function machine(i){
-  if(i.type==='orbit'){const [metal,light]=finishOf(i);return '<svg viewBox="0 0 120 64" aria-hidden="true" class="machine"><rect x="3" y="4" width="114" height="57" rx="7" fill="#b3251a" stroke="'+metal+'" stroke-width="3"/>'+
-    '<circle cx="23" cy="21" r="13" fill="#d8d6ca"/><circle cx="23" cy="21" r="9" fill="#141a3c"/><circle cx="26" cy="18" r="3" fill="#f3ead0"/>'+
-    '<rect x="42" y="9" width="42" height="26" rx="5" fill="#ddd3b4"/><rect x="46" y="12" width="29" height="20" rx="4" fill="#05080c"/><path d="M49 24q4-9 8 0t8 0 7-3" fill="none" stroke="'+light+'" stroke-width="1.8"/>'+
-    '<rect x="102" y="9" width="7" height="26" fill="#e0a81e"/><rect x="99" y="17" width="13" height="5" rx="2" fill="#8e1512"/><rect x="10" y="40" width="100" height="17" rx="2" fill="#7cbcb2"/>'+
-    [0,1,2,3,4,5,6].map(k=>'<circle cx="'+(19+k*13.6)+'" cy="48.5" r="4.6" fill="'+['#14130f','#efe6d0','#d9a51c','#1f5aa0'][k%4]+'"/>').join('')+'</svg>';}
-  if(i.type==='undertow')return fish(i);
-  if(i.type==='rumple')return wheelPicture(i);
-  if(i.type==='seance')return cabinet(i);
-  const [metal,light]=finishOf(i),keys=Array.from({length:12},(_,k)=>'<rect x="'+(11+k*8.2)+'" y="38" width="7.5" height="19" rx="1" fill="#efe6d0"/>').join('')+
-    [0,1,3,4,5,7,8,10].map(k=>'<rect x="'+(16.6+k*8.2)+'" y="38" width="4.8" height="11.5" rx=".8" fill="#17130f"/>').join('');
-  const knobs=[0,1,2,3].map(k=>'<g transform="translate('+(62+k*12.4)+' 21) rotate('+(-60+k*47)+')"><circle r="4.9" fill="#120f0c"/><circle r="3.6" fill="#d9d0bb"/><path d="M0-1V-4.6" stroke="#fff6dc" stroke-width="1.5"/></g>').join('');
-  return '<svg viewBox="0 0 120 64" aria-hidden="true" class="machine"><rect x="1" y="7" width="118" height="54" rx="4" fill="#0a0806"/>'+
-    '<rect x="8" y="8" width="104" height="51" fill="'+metal+'"/><path d="M8 8H112V11H8Z" fill="#fff" opacity=".35"/><path d="M8 11H112V20Q60 30 8 22Z" fill="#fff" opacity=".1"/>'+
-    '<rect x="14" y="14" width="35" height="15" rx="2" fill="#0b1c19"/><path d="M17 22q4-9 8 0t8 0 8 0 5-3" fill="none" stroke="'+light+'" stroke-width="1.9"/>'+knobs+
-    '<rect x="9" y="35.500" width="102" height="23" fill="#0f0c0a"/>'+keys+
-    '<path d="M2 9q0-2 2-2h5v53H4q-2 0-2-2ZM118 9q0-2-2-2h-5v53h5q2 0 2-2Z" fill="#7a4526"/><path d="M4 9V58M116 9V58" stroke="#a9693f" stroke-width="1"/></svg>';
-}
 const users=id=>patterns.filter(p=>p.synth===id);
 // Point the knobs at the open pattern's instrument.
 function plugIn(){
@@ -80,7 +63,7 @@ function plugIn(){
 function showInstrument(){
   const [metal,light]=finishOf(inst);
   $('studio').style.setProperty('--inst-metal',metal);$('studio').style.setProperty('--inst-light',light);
-  $('studio').dataset.kind=inst.type;$('instModel').textContent=KINDS[inst.type].model;refreshSwitch();
+  $('studio').dataset.kind=inst.type;$('instModel').textContent=coolNamed(inst)?'':KINDS[inst.type].model;refreshSwitch();
   $('morePicture').innerHTML=machine(inst);$('moreName').textContent=inst.name;
   if(document.activeElement!==$('instName'))$('instName').value=inst.name;
   lab.follow(inst.id);
@@ -90,12 +73,16 @@ function assignInstrument(p,id){
   if(p.synth===id)return;
   remember();p.synth=id;refreshInstrument();status(p.name+' now plays '+instruments.find(i=>i.id===id).name+'.');
 }
+// The finish a new instrument of this kind gets: the first one no other of its kind is wearing.
+function freshFinish(type){let f=0;while(instruments.some(i=>i.type===type&&i.finish%FINISHES.length===f))f++;return f;}
+// Whether an instrument's own name already says which kind it is, as "Soultron 2" does and "Lead" does not.
+const coolNamed=i=>i.name.startsWith(KINDS[i.type].name);
 function newInstrument(p,copy,type){
   if(instruments.length>=M.MAX_INSTRUMENTS){status('The drawer holds '+M.MAX_INSTRUMENTS+' instruments. Remove one no pattern uses.');return;}
   remember();
   const from=instruments.find(i=>i.id===p.synth),taken=new Set(instruments.map(i=>i.name));if(copy)type=from.type;
   const kind=KINDS[type];let n=1;while(taken.has(kind.name+' '+n))n++;
-  let finish=0;while(instruments.some(i=>i.type===type&&i.finish%FINISHES.length===finish))finish++;
+  const finish=freshFinish(type);
   const made={id:crypto.randomUUID(),type,name:kind.name+' '+n,finish,wave:from.wave,settings:{...from.settings}};
   let sound=null;
   if(!copy){
@@ -118,7 +105,7 @@ function closeDrawer(focus){
 }
 function openDrawer(from,p){
   if(!drawer.hidden&&drawerFrom===from){closeDrawer();return;}
-  closeDrawer();drawerFrom=from;drawerFor=p.id;fillDrawer();drawer.hidden=false;from.setAttribute('aria-expanded','true');
+  closeDrawer();drawerFrom=from;drawerFor=p.id;fillDrawer();drawer.hidden=false;drawer.scrollTop=0;from.setAttribute('aria-expanded','true');
   const at=from.getBoundingClientRect(),w=drawer.offsetWidth,h=drawer.offsetHeight,room=innerHeight-10;
   drawer.style.left=Math.max(10,Math.min(innerWidth-w-10,at.right-w))+'px';
   drawer.style.top=Math.max(10,at.bottom+8+h<room?at.bottom+8:Math.min(at.top,room-h))+'px';
@@ -127,11 +114,17 @@ function openDrawer(from,p){
 function fillDrawer(){
   const p=patterns.find(p=>p.id===drawerFor),full=instruments.length>=M.MAX_INSTRUMENTS;
   $('drawerTitle').textContent='What plays '+p.name+'?';
+  const current=instruments.find(i=>i.id===p.synth);
+  // One card: a picture, a big name and a small line under it.
+  const face=(b,i,title,line)=>{
+    const name=document.createElement('strong'),use=document.createElement('small');
+    b.type='button';b.innerHTML=machine(i);name.textContent=title;use.textContent=line;b.append(name,use);b.style.setProperty('--inst-light',finishOf(i)[1]);return b;
+  };
   $('drawerCards').replaceChildren(...instruments.map(i=>{
-    const card=document.createElement('div'),pick=document.createElement('button'),name=document.createElement('strong'),use=document.createElement('small'),n=users(i.id).length;
-    card.className='inst-card';card.style.setProperty('--inst-light',finishOf(i)[1]);
-    pick.type='button';pick.innerHTML=machine(i);name.textContent=i.name;use.textContent=n?n+(n===1?' pattern':' patterns'):'Not in use';
-    pick.append(name,use);pick.setAttribute('aria-pressed',String(p.synth===i.id));
+    const card=document.createElement('div'),n=users(i.id).length,use=n?n+(n===1?' pattern':' patterns'):'Not in use',own=coolNamed(i);
+    // Lead with the instrument's cool name. A name the player gave it goes on the line below.
+    const pick=face(document.createElement('button'),i,own?i.name:KINDS[i.type].name,own?use:i.name+' · '+use);
+    card.className='inst-card';pick.setAttribute('aria-pressed',String(p.synth===i.id));
     pick.onclick=()=>{assignInstrument(p,i.id);closeDrawer(true);};card.append(pick);
     if(!n&&instruments.length>1){
       const bin=document.createElement('button');bin.type='button';bin.className='inst-bin';bin.textContent='×';bin.title='Remove '+i.name;bin.setAttribute('aria-label','Remove '+i.name);
@@ -139,10 +132,13 @@ function fillDrawer(){
     }
     return card;
   }));
-  $('drawerOrbit').disabled=$('drawerNew').disabled=$('drawerChoir').disabled=$('drawerBass').disabled=$('drawerStrings').disabled=$('drawerCopy').disabled=full;$('drawerCopy').textContent='Copy '+instruments.find(i=>i.id===p.synth).name;
+  // Then one card for each kind there is, and one to copy what plays now. A new kind in KINDS appears by itself.
+  const adds=(b,label,copy,type)=>{b.className='inst-add';b.dataset.add=copy?'copy':type;b.setAttribute('aria-label',label);b.disabled=full;b.onclick=()=>{newInstrument(p,copy,type);closeDrawer(true);};return b;};
+  $('drawerKinds').replaceChildren(...Object.entries(KINDS).map(([type,kind])=>
+    adds(face(document.createElement('button'),{type,finish:freshFinish(type)},kind.name,kind.is),'Add '+kind.name+', '+kind.is,false,type)),
+    adds(face(document.createElement('button'),current,'Make a copy','Of '+current.name),'Copy '+current.name,true));
   $('drawerNote').textContent=full?'The drawer is full. Remove an instrument no pattern uses to make room.':'Patterns that share an instrument share its knobs.';
 }
-for(const [id,copy,type] of [['drawerOrbit',false,'orbit'],['drawerNew',false,'studio'],['drawerChoir',false,'seance'],['drawerBass',false,'undertow'],['drawerStrings',false,'rumple'],['drawerCopy',true]])$(id).onclick=()=>{const p=patterns.find(p=>p.id===drawerFor);newInstrument(p,copy,type);closeDrawer(true);};
 $('instMenu').onclick=()=>openDrawer($('instMenu'),currentPattern());
 addEventListener('pointerdown',e=>{if(!drawer.hidden&&!drawer.contains(e.target)&&!drawerFrom?.contains(e.target))closeDrawer();},true);
 addEventListener('resize',()=>closeDrawer());

@@ -32,7 +32,6 @@
 .sc-face>#auditionSynth{font-size:0}.sc-face>:is(.sc-shut,#auditionSynth){position:absolute;left:calc(1945*var(--u));translate:-50% 0;width:max(36px,calc(60*var(--u)));height:max(36px,calc(60*var(--u)));min-height:0;padding:0;border-radius:50%;color:#ffe4b0;background:radial-gradient(circle at 40% 30%,#3a2716,#120b06);border:2px solid #b98a45;box-shadow:0 2px 6px #000c,inset 0 1px #ffe9bd44;cursor:pointer}
 .sc-face>button.sc-shut{top:calc(82*var(--u));font:400 27px/1 var(--body)}.sc-face>#auditionSynth{top:calc(172*var(--u))}#auditionSynth svg{width:20px;height:20px}
 .sc-face>:is(.sc-shut,#auditionSynth):hover{color:#1b1208;background:#eebd76}
-.cabinet-pic{box-sizing:border-box;border-radius:5px;border:0 solid;border-bottom-width:3px}
 @media(prefers-reduced-motion:reduce){.sc-face{animation:none}}
 #seancePanel .pots{--size:clamp(58px,5.4vw,88px);padding:14px 8px 10px;border-radius:7px;background:#0e0b08a6}
 #seancePanel .control{--size:clamp(58px,5.4vw,88px)}
@@ -40,4 +39,3 @@
 #seancePanel .control>span:first-child,#seanceMainControls .control>span:first-child{font-size:14px;letter-spacing:.06em}
 #seancePanel output,#seanceMainControls output{font-size:15px;white-space:nowrap}
 #studio[data-kind=seance] :is(#voicePanel .legend,#voices,#mainControls .control[for=cutoff]){display:none}
-#instDrawer #drawerChoir{color:#0e2019;background:linear-gradient(#c9f7e4,#7cc9b1)}

@@ -118,8 +118,6 @@ const seanceSounds=[
 
 const SHADES=[['#3b2417','#bff3dc'],['#1f2f2b','#ffcf9a'],['#40202a','#ffd3dc'],['#2b2a3a','#c4d8ff'],['#4a3a1c','#fff0b0'],['#232323','#e9e4d6'],['#1e3340','#a8ecff'],['#33402a','#dcf5a4']];
 
-const cabinet=i=>'<img class="machine cabinet-pic" alt="" src="'+window.SEANCE_ART.img.thumb+'" style="border-color:'+finishOf(i)[1]+'">';
-
 // THE SÉANCE CABINET'S FACE. The pictures are Blender renders (see seance-cabinet/), all drawn on one
 // 2000 x 974 sheet so they line up: smoke at the back, up to six singers, curtains and candles, then
 // the frame. Each singer has five mouths, and the knobs and notes decide how to blend them.

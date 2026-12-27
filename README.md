@@ -54,11 +54,11 @@ Loops are shared by all patterns, and each pattern has its own squares. **Save**
 
 ## Choose an instrument
 
-Each pattern chooses its own synth. The nameplate beside the notes shows which one. Click its picture to open the synth and turn its knobs, or the arrow to pick another, make a new one, or copy it. Patterns on different synths play together without interfering. Patterns that share a synth share its knobs. A project holds up to eight.
+Each pattern chooses its own synth. The nameplate beside the notes shows which one. Click its picture to open the synth and turn its knobs, or the arrow to open the menu of instruments. The top cards are the ones already in your project. The cards under **Add an instrument** bring in a new Soultron, Séance Cabinet, Undertow, Rumplestiltsong or Studio synth, or a copy of the one playing now. Patterns on different synths play together without interfering. Patterns that share a synth share its knobs. A project holds up to eight.
 
 ### The Séance Cabinet
 
-A choir of ghosts, made without recordings. In the instrument drawer, press **New ghost choir**. **Mouth** morphs the vowel from ooh to aah to eee, **Breath** turns singing into whispering, and **Crowd** sets how many ghosts sing each note. Open it for **Throat** (the size of the singers), **Drift**, **Swell** and **Fade**.
+A choir of ghosts, made without recordings. In the menu of instruments, press **Séance Cabinet**. **Mouth** morphs the vowel from ooh to aah to eee, **Breath** turns singing into whispering, and **Crowd** sets how many ghosts sing each note. Open it for **Throat** (the size of the singers), **Drift**, **Swell** and **Fade**.
 
 ## Build a song
 
