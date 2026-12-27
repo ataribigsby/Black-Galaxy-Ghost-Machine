@@ -1,20 +1,56 @@
-/* Ghost Veil */
-#ghostVeil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .9s}
-body:not([data-view=home]) #ghostVeil{visibility:hidden}
-.files #veilKey{min-width:36px;margin-left:clamp(-22px,-1vw,-6px);opacity:.42;transition:opacity .2s}
+/* Light in the room shares the artwork's position and leaves every hit area alone. */
+#ghostVeil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .62s ease-out}
+#ghostVeil.lit{opacity:var(--strength,.78);transition-duration:1.05s}
+body:not([data-view=home]) #ghostVeil,body.haunt-open #ghostVeil{visibility:hidden}
+.files #veilKey{min-width:36px;margin-left:clamp(-22px,-1vw,-6px);opacity:.58;transition:opacity .2s}
 .files #veilKey svg{width:19px;height:19px}
 .files #veilKey:is(:hover,:focus-visible,[aria-expanded=true]){opacity:1;color:#a9f0e6}
 body:not([data-view=home]) :is(#veilKey,#veilPlate){display:none}
-#scene.codex #stations{visibility:hidden}
-#veilPlate{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:clamp(10px,2.4vh,30px);width:min(960px,94%);display:grid;grid-template-columns:48px minmax(0,1fr) 48px auto 44px;align-items:center;gap:clamp(8px,1.4vw,20px);padding:14px 16px;border:1px solid #bea17c99;border-radius:9px;background:linear-gradient(#2b251df2,#120f0cf2);box-shadow:0 8px 30px #000b,inset 0 1px #fff3;color:#fff3e0}
-#veilPlate>button{height:48px;border-radius:6px;color:#ffd9a4;border:1px solid #bea17c66;background:#0004}
-#veilPlate>button svg{width:24px;height:24px}#veilPlate #veilClose{border:0;background:none;color:#e3d6c0}
-.veilText{min-height:104px}
-#veilCount{font:650 13px/1 var(--body);letter-spacing:.06em;color:#a9f0e6}
-#veilName{display:block;font:650 clamp(17px,1.5vw,23px)/1.25 var(--letters);letter-spacing:-.02em;margin:5px 0 4px}
-#veilCall{font-size:clamp(15px,1.1vw,17px);line-height:1.4;color:#e6dac5;text-wrap:pretty}
-.veilSet{display:grid;gap:5px;justify-items:center;font-size:13px;font-weight:600;color:#d9ccb6;padding-left:clamp(8px,1.2vw,18px);border-left:1px solid #fff2}
-.veilSet input{width:104px}
-#veilOn{min-width:74px;min-height:34px;border-radius:5px;background:#0006;border:1px solid #bea17c88;font-weight:650}
-#veilOn[aria-checked=true]{background:linear-gradient(#b5f2da,#67bdab);color:#10271f}
-@media(max-width:760px){#veilPlate{grid-template-columns:44px minmax(0,1fr) 44px;padding:12px 10px}#veilPlate #veilClose{position:absolute;top:2px;right:2px;height:36px;width:36px}.veilSet{grid-column:1/-1;border:0;padding:0;display:flex;justify-content:center;gap:12px}.veilText{padding-right:8px}#veilName{padding-right:20px}}
+.files #veilKey.lit{color:#b3ecdc;opacity:.9}
+#veilPlate[hidden],body.haunt-open #veilPlate{display:none}
+#veilPlate{
+  --lit:#a3e4d4;position:fixed;z-index:60;width:min(328px,calc(100vw - 24px));overflow:auto;overscroll-behavior:contain;
+  padding:12px 16px 14px;border:1px solid #9a8060;border-radius:10px;box-sizing:border-box;
+  background:linear-gradient(155deg,#41392ffb,#1c1916fc 38%,#191615fa);
+  color:#f4e5cc;box-shadow:0 14px 46px #000c,inset 0 1px 1px #ffefce66,inset 0 -2px 3px #080606;
+  font:500 14px/1.35 var(--body);scrollbar-color:#80715e #171410;
+}
+#veilPlate button{display:flex;justify-content:center;align-items:center;color:inherit;cursor:pointer}
+.veilHeader{display:flex;align-items:center;gap:10px}
+.veilHeader strong{font:650 18px/1.2 var(--letters);letter-spacing:-.035em;margin-right:auto}
+#veilPlate #veilClose{font:400 24px/1 var(--body);width:28px;height:30px;border:none;background:none}
+#veilPlate #veilClose:hover{color:#ffbe83}
+#veilLevel{display:flex;align-items:center;gap:14px;margin:8px 0 11px;font-size:13px;color:#e6dbcc}
+#veilLevel input{flex:1;accent-color:var(--lit);min-width:0;margin:0;cursor:pointer}
+#veilOn{min-width:63px;min-height:28px;border-radius:5px;background:#0006;border:1px solid #bea17c88;font-weight:650}
+#veilPlate #veilOn[aria-checked=true]{background:linear-gradient(#b5f2da,#67bdab);color:#10271f}
+.apLayer{border-top:1px solid #fff2;padding:8px 0 11px}
+.apLayerTitle,#apCountRow{display:flex;align-items:center;justify-content:space-between}
+.apLayerTitle{height:26px;margin-bottom:5px}
+.apLayerTitle b{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:.16em;color:#ffcd94}
+.apLayerTitle button{border-radius:4px;gap:7px;height:24px;min-width:57px;border:1px solid #090909;font-size:12px;background:linear-gradient(#48463f,#232220);box-shadow:0 1px 1px #fff2,inset 0 1px #fff2}
+.apLayerTitle button:before{content:'';border-radius:50%;height:6px;width:6px;background:#362b20;box-shadow:inset 0 1px 2px #000,0 1px #fff2}
+.apLayerTitle button[aria-pressed=true]:before{background:#ffdeae;box-shadow:0 0 6px 1px #ff8e31}
+.apLayerPair,.apSliders{display:grid;grid-template-columns:minmax(0,1.43fr) minmax(0,1fr);gap:8px}
+#veilPlate select{color:var(--lit);background-color:#0b1a19;box-shadow:inset 0 1px 5px #000,0 1px #fff2;border:1px solid #08090b;border-radius:4px;font:550 13px var(--body);min-width:0;width:100%;padding:6px 5px;height:33px;cursor:pointer}
+#veilPlate select+select{background-color:#201913;color:#ffcd95}
+#veilPlate select:focus-visible{outline:2px solid #ffc47d;outline-offset:1px}
+#veilPlate select:disabled{cursor:default}
+.apSliders{grid-template-columns:1fr 1fr;gap:16px;margin-top:9px}
+.apSliders label,#apCountRow{font-size:12px;color:#ded8ca;font-weight:510}
+.apSliders label{display:flex;align-items:center;gap:7px}
+.apSliders input{display:block;accent-color:#e9aa69;width:100%;min-width:0;margin:0;height:19px;cursor:pointer}
+#apDepthRow{display:flex;align-items:center;gap:9px;margin-top:8px;color:#dfd8c9;font-size:12px}
+#apDepthRow input{flex:1;min-width:0;margin:0;accent-color:#a3e4d4;cursor:pointer}
+#apCountRow{margin-top:8px}
+#apVoices{display:flex;gap:3px;padding:3px;border-radius:5px;background:#070706;box-shadow:0 1px 1px #fff3}
+#apVoices button{font:600 13px var(--body);color:#e8dbc9;width:38px;height:24px;background:linear-gradient(#494741,#262523);box-shadow:inset 0 1px #fff4;border-radius:3px}
+#veilPlate #apVoices button[aria-pressed=true]{color:#ffcd94;box-shadow:inset 0 1px 3px #000;border:1px solid #745135;background:#312219}
+.apLayer.bypassed>:not(.apLayerTitle){opacity:.38}
+#apLayerHint{border-top:1px solid #fff2;color:#cabfad;font-size:12px;line-height:1.4;padding-top:10px;margin:0}
+#veilListen{margin-top:8px;font-size:12px;color:#dfd4bf}
+#veilListen summary{cursor:pointer;color:var(--lit);padding:4px 0}
+#veilMap>div{display:grid;align-items:center;grid-template-columns:51px auto 90px;gap:9px;padding:3px 0}
+#veilMap i{display:block;height:4px;background:linear-gradient(90deg,#85c8b5 var(--signal,0%),#080909 0);box-shadow:0 1px #fff2}
+@media (pointer:coarse){#veilPlate button:not(#veilClose){min-height:30px}#veilPlate select{height:38px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){#ghostVeil,#ghostVeil.lit{transition-duration:.24s}}
