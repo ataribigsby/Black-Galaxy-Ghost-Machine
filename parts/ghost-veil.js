@@ -6,10 +6,10 @@
   const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ease=x=>x*x*(3-2*x);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const KEY='studio79-ghost-veil';
-  let prefs={on:!reduced.matches,power:.78};
+  let prefs={on:!reduced.matches,power:.8};
   try{prefs={...prefs,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{}
   prefs.on=typeof prefs.on==='boolean'?prefs.on:!reduced.matches;
-  prefs.power=Number.isFinite(prefs.power)?clamp(prefs.power,.1,1):.78;
+  prefs.power=Number.isFinite(prefs.power)?clamp(prefs.power,.1,1):.8;
   const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}};
 
   /* ---------- library ---------- */
