@@ -13,12 +13,12 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </script>
 <!-- THE LOOK, one file per part. The order matters: later files win. -->
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
-<link rel="stylesheet" href="parts/studio.css?v=7a93d050">
+<link rel="stylesheet" href="parts/studio.css?v=45c07773">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
 <link rel="stylesheet" href="parts/effects-lab.css?v=a51ab248">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
 <link rel="stylesheet" href="parts/note-grid.css?v=9772d5b1">
-<link rel="stylesheet" href="parts/drum-panel.css?v=64296777">
+<link rel="stylesheet" href="parts/drum-panel.css?v=6b8a6c1b">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
 <link rel="stylesheet" href="parts/drum-kits.css?v=afa60d32">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
@@ -31,6 +31,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
+<link rel="stylesheet" href="parts/note-lasso.css?v=8f83d536">
 <link rel="stylesheet" href="parts/note-zoom.css?v=cf752db5">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
@@ -130,11 +131,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
               <button type="button" id="octaveUp" data-icon="up" title="Show higher octave" aria-label="Octave up"></button>
             </div>
             <div id="barLamps" role="group" aria-label="Jump to bar"></div>
+            <button type="button" id="lasso" data-icon="lasso" aria-pressed="false" title="Draw a box around notes to change them together">Lasso</button>
             <button type="button" id="follow" aria-pressed="false">Follow</button>
             <div class="rocker" role="group" aria-label="Step range">
-              <button type="button" id="pageLeft" data-icon="left" title="Previous 16 steps" aria-label="Previous 16 steps"></button>
+              <button type="button" id="pageLeft" data-icon="left2" title="Back a bar" aria-label="Back a bar"></button>
+              <button type="button" id="stepLeft" data-icon="left" title="Back one step. Hold to keep going." aria-label="Back one step"></button>
               <div class="windowDial"><span>Steps</span><output id="stepRange">01–16</output></div>
-              <button type="button" id="pageRight" data-icon="right" title="Next 16 steps" aria-label="Next 16 steps"></button>
+              <button type="button" id="stepRight" data-icon="right" title="Ahead one step. Hold to keep going." aria-label="Ahead one step"></button>
+              <button type="button" id="pageRight" data-icon="right2" title="Ahead a bar" aria-label="Ahead a bar"></button>
             </div>
           </div>
           <div id="synthFace">
@@ -164,7 +168,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
               <button type="button" class="pasteKey" id="pasteSynthBar" disabled>Paste bar</button>
             </div>
           </div>
-          <p class="caption"><span id="gestureHint" role="status" aria-atomic="true">Click to add or remove. Drag a note’s edge for length, or up and down for velocity.</span><span id="noteCount"></span></p>
+          <p class="caption"><span id="gestureHint" role="status" aria-atomic="true">Click to add or remove. Drag a note to move it, or its end for length. Hold Option and drag for velocity.</span><span id="noteCount"></span></p>
           </div>
           <div id="drumFace" hidden>
             <div class="matrix glass" id="beatMatrix">
@@ -583,14 +587,16 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Press <b>Play</b> to hear the demo song. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
-  <p><b>Steps</b> moves 16 steps at a time. The numbered keys jump straight to a bar. Amber shows the bar you’re editing. A yellow light follows playback. Switch on <b>Follow</b> to turn the grid to each bar as it plays. Choosing a bar yourself while the music plays switches it off. Each loop runs for up to eight bars, or 128 steps.</p>
+  <p><b>Steps</b> slides the glass one step at a time with the single arrows, so you can see a note cross into the next bar. Hold an arrow to keep sliding. The numbered keys jump straight to a bar. On a phone, the double arrows do that instead. Amber shows the bar you’re editing. A yellow light follows playback. Switch on <b>Follow</b> to turn the grid to each bar as it plays. Choosing a bar yourself while the music plays switches it off. Each loop runs for up to eight bars, or 128 steps.</p>
   <p>Looking ahead leaves the loop alone. Draw in a later bar to include it, or set the number of bars with <b>Loop</b>. Shorten the loop and later notes stay on the glass for when you extend it again. <b>Clear notes</b> clears all bars and octaves of this pattern.</p>
-  <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to edit it, and it stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
+  <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to move it to another step or pitch. It stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
   <p>The keyboard on the left shows each row’s pitch. Press a key to hear it, or slide along the keys. Keys light up as the pattern plays.</p>
   <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
   <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
-  <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Drag the note up for a stronger strike or down for a softer one. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
+  <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Hold Option (Alt on Windows) and drag the note up for a stronger strike or down for a softer one, or use the fader. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
   <p>The slider at the right of the glass makes the notes bigger. When the grid no longer fits, scroll it or drag the thin bars along its edges. Double-click the slider to see the whole grid again.</p>
+  <p>Pull a note or its end past the side of the glass and the view follows into the next bar. A note dropped on another of the same pitch takes its place, and a note it overlaps is shortened.</p>
+  <p><b>Lasso</b> works on several notes at once. Switch it on and draw a box around them, across bars if you like. Drag any one of them to move them all, pull its end to change every length, or use the faders to raise or lower them together. Shift and click adds or removes one note. Delete erases them all. While Lasso is on, clicking never draws or removes a note.</p>
   <p>Click a note again to remove it, or press Delete. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Enter to add or remove, Shift + left or right for length and Shift + up or down for velocity.</p>
   <p><b>Copy bar</b> takes every synth note that starts in the displayed bar from C1 to C7, with its exact length and velocity. Choose another bar and press <b>Paste bar</b>. This replaces note starts across all octaves and leaves the drums alone. An empty copy clears those starts. Each instrument has its own copy, available across patterns until you replace it or reload.</p>
   <p>Notes that ring across a bar line belong to the bar where they begin. A paste can extend the loop. If a note would run past step 128 or overlap the next note of the same pitch, choose <b>Fit and paste</b> to shorten the conflicting notes or <b>Cancel</b> to leave everything alone. The copy keeps the full lengths. <b>Undo</b> restores your last edit.</p>
@@ -705,7 +711,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/room-3d.js?v=17505879"></script>
 <script src="parts/ghost-veil.js?v=d114e7c9"></script>
 <script src="parts/tape-stretch.js?v=5b4595bf"></script>
-<script src="parts/dials.js?v=260c54b9"></script>
+<script src="parts/dials.js?v=8f1bfc1c"></script>
 <script src="parts/effects-rack.js?v=ae313f42"></script>
 <script src="parts/effects-model.js?v=f4e6ef95"></script>
 <script src="parts/effects-dsp.js?v=dda78d1f"></script>
@@ -729,12 +735,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drums.js?v=c36dfce2"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
-<script src="parts/drum-panel.js?v=04c59c7b"></script>
+<script src="parts/drum-panel.js?v=42fe9324"></script>
 <script src="parts/sequencer-panels.js?v=b8dcc869"></script>
 <script src="parts/loops.js?v=1d65a669"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
-<script src="parts/note-grid.js?v=1f3f7a93"></script>
-<script src="parts/note-zoom.js?v=0fb9c288"></script>
+<script src="parts/note-grid.js?v=f85784fd"></script>
+<script src="parts/note-lasso.js?v=5fb1c36d"></script>
+<script src="parts/note-zoom.js?v=06bcb8bd"></script>
 <script src="parts/patterns.js?v=3c367e1b"></script>
 <script src="parts/navigation.js?v=466418b9"></script>
 <script src="parts/song.js?v=e07b0a1c"></script>

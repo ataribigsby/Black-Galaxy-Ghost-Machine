@@ -140,7 +140,7 @@ dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right
 .cell:before{content:'';position:absolute;inset:1px;border:1px solid #72c8bd29;background:#76d5c510;border-radius:3px}
 .cell.sharp:before{background:#0d1e1f68}
 .cell.alt{background:#4a9d9c14}
-.cell:nth-child(4n+1):not(:first-child){box-shadow:-1px 0 #82e0d453}
+.cell.onBeat,.loopLane .cell:nth-child(4n+1):not(:first-child){box-shadow:-1px 0 #82e0d453}
 .cell.playhead{background:#ffac573b}
 .cell:hover:before{border-color:#fff3c2}.cell:active{translate:none!important}
 #stepLabels .current{color:#ffbc62;text-shadow:0 0 8px #ffae53}

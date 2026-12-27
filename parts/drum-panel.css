@@ -52,7 +52,7 @@
 #beatGrid .cell{background:#f5c68607;touch-action:none;min-width:0}
 #beatGrid .cell.alt{background:#eab78016}
 #beatGrid .cell:before{border-color:#f6c58b36;background:linear-gradient(#ecb6801a,#5c422c0d)}
-#beatGrid .cell:nth-child(4n+1){box-shadow:-1px 0 #daa46863}
+#beatGrid .cell.onBeat{box-shadow:-1px 0 #daa46863}
 #beatGrid .cell:hover:before{border-color:#ffdcab}
 #beatGrid .cell[aria-pressed=true]:before{
  opacity:calc(.32 + .68 * var(--strike));inset:10% 5% 12%;border-color:#ffdc95;

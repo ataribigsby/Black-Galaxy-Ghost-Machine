@@ -11,6 +11,8 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
     'Note size slider': ['id="noteZoom"', 'const noteZoom=', 'function edgeAt('],
+    'View slides one step at a time': ['id="stepLeft"', 'function moveView(', 'function walkView('],
+    'Moving notes and the Lasso': ['id="lasso"', 'function moveNotes(', 'function changePicked('],
     'Grid follows playback': ['id="follow"', 'function followBar('],
     'Synth keyboard': ['Vertical keyboard beside', "#noteLabels>i')"],
     'Drum machine': ['id="sampler"', 'id="copyBar"'],

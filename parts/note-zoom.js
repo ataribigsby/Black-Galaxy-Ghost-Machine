@@ -53,8 +53,6 @@ const noteZoom=(()=>{
     for(const event of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(event,()=>{from=null;});
   }
   const api={
-    left:()=>view.scrollLeft,
-    top:()=>view.scrollTop,
     // Bring a step into view, for the arrow keys.
     show(cell){
       const box=cell.getBoundingClientRect(),glass=view.getBoundingClientRect();
@@ -67,17 +65,26 @@ const noteZoom=(()=>{
       const wide=view.scrollWidth/COLS,x=step*wide;
       if(x<view.scrollLeft-1||x+wide>view.scrollLeft+view.clientWidth+1)view.scrollLeft=x;
     },
-    // Pulling a note's end to the edge of the glass slides the grid along.
+    // Dragging a note, its end or the lasso to the edge of the glass slides the grid along. Past the edge, once the
+    // enlarged grid can slide no further, the view walks on into the next bar, faster the further out the pointer is.
     slide(g){
-      if(size===1||sliding)return;
-      const tick=()=>{
+      if(sliding)return;
+      let last=performance.now();
+      const tick=now=>{
         sliding=0;
         if(gesture!==g)return;
-        const glass=view.getBoundingClientRect(),near=30,before=view.scrollLeft;
+        const glass=view.getBoundingClientRect(),near=30,left=view.scrollLeft,top=view.scrollTop;
+        const ease=d=>Math.sign(d)*Math.min(14,1+Math.abs(d)/4);
         const push=Math.max(0,g.px-glass.right+near)-Math.max(0,glass.left+near-g.px);
-        if(!push)return;
-        view.scrollLeft+=Math.sign(push)*Math.min(14,1+Math.abs(push)/4);
-        if(view.scrollLeft===before)return;
+        const down=g.axis==='length'?0:Math.max(0,g.py-glass.bottom+12)-Math.max(0,glass.top+12-g.py);
+        if(size>1&&g.moved){if(push)view.scrollLeft+=ease(push);if(down)view.scrollTop+=ease(down)/2;}
+        let going=view.scrollLeft!==left||view.scrollTop!==top;
+        const out=g.px>glass.right?1:g.px<glass.left?-1:0;
+        if(out&&g.moved&&view.scrollLeft===left&&canWalk(g,out)){
+          going=true;
+          if(now-last>Math.max(45,170-(out>0?g.px-glass.right:glass.left-g.px)*1.5)){last=now;walkView(out);}
+        }
+        if(!going)return;
         dragNote(g);sliding=requestAnimationFrame(tick);
       };
       sliding=requestAnimationFrame(tick);

@@ -1,0 +1,36 @@
+/* The Lasso key, the box it draws, and the pointer over notes that can be moved. */
+#navigator #lasso{padding:0 11px;font-size:14px;flex:none;gap:6px}
+#navigator #lasso svg{width:16px;height:16px}
+#navigator #lasso[aria-pressed=true]{background:linear-gradient(#ffc17f,#f4984e 76%,#d27539);border-color:#592506;color:#28190d;box-shadow:0 0 8px #ff8c3b55,inset 0 1px 1px #ffeacf;text-shadow:none}
+#studio:not([data-instrument=synth]) #lasso{display:none}
+#grid{position:relative}
+#grid.lassoing .cell{cursor:crosshair}
+#grid[data-reach=move] .cell{cursor:grab}
+#grid[data-reach=length] .cell{cursor:ew-resize}
+#grid[data-drag=move]{cursor:grabbing}
+#lassoBox{position:absolute;z-index:4;pointer-events:none;border:2px dashed #ffc17f;border-radius:4px;background:#ff99261f;box-shadow:0 0 0 1px #0008}
+/* Where one bar ends and the next begins, when the view sits across both. */
+#grid .cell.onBar{box-shadow:-2px 0 #ffbc62b0}
+#beatGrid .cell.onBar{box-shadow:-2px 0 #ffd9a0b0}
+#navigator #barLamps .partly{border-color:#f4984e;box-shadow:inset 0 0 0 1px #f4984e88}
+/* The numbered keys already jump by bars, so the double arrows only show where there is no room for those keys. */
+@media(min-width:681px){#navigator :is(#pageLeft,#pageRight){display:none}}
+@media(min-width:931px) and (max-width:1300px){
+ #navigator :is(#lasso,#follow){padding:0 7px;font-size:13px}
+ #navigator #lasso svg{display:none}
+}
+/* Name above number, so the bar keys keep a width that is easy to hit. */
+@media(min-width:681px) and (max-width:1500px){
+ #navigator .windowDial,#navigator .rocker:last-child .windowDial{flex-direction:column;gap:2px;min-width:62px;padding:0 4px;font-size:9px;line-height:1}
+ #navigator output{font-size:15px}
+}
+@media(max-width:680px){
+ #navigator{flex-wrap:wrap}
+ #navigator .rocker:last-child{flex:1 0 200px}
+ #navigator .rocker:last-child button{min-width:33px}
+ #navigator #octaveRocker{flex:1 0 120px}
+ #navigator #octaveRocker button{min-width:33px}
+ #navigator :is(#lasso,#follow){order:1;flex:1}
+ #studio[data-instrument=drums] #navigator #kitDisplay{flex:1 0 200px}
+ #studio[data-instrument=drums] #navigator #follow{order:0;flex:none}
+}

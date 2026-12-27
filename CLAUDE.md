@@ -31,6 +31,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Television and boombox | `tv.*`, `boombox.*`, `tv-boombox-doors.js` |
 | Moving between views | `navigation.js` |
 | Synth notes and the keyboard beside them | `note-grid.*`, `keyboard.css` |
+| Moving notes, and the Lasso that works on several at once | `note-lasso.*` |
 | The slider that makes the notes bigger, and scrolling the enlarged grid | `note-zoom.*` |
 | Drums: playing, panel, kits and kit files | `drums.js`, `drum-panel.*`, `drum-kits.*` |
 | Synth, Drums and Loops switch | `sequencer-panels.js` |

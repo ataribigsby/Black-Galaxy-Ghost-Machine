@@ -3,12 +3,16 @@
 let chosen=null;
 
 const rowStart=()=>M.topRow(octave);
-const columnStart=()=>currentPattern().page*COLS;
+// The glass looks at 16 steps. They start at a bar (page), or some steps past it (shift).
+const viewShift=p=>p.page<M.PAGES-1&&Number.isInteger(p.shift)&&p.shift>0&&p.shift<COLS?p.shift:0;
+const columnStart=()=>{const p=currentPattern();return p.page*COLS+viewShift(p);};
+const LAST_VIEW=M.STEPS-COLS;
 const pitchName=r=>noteNames[(M.HEIGHT-1-r)%12]+Math.floor((M.HEIGHT-1-r)/12+M.LOW);
 const stepText=n=>n+(n===1?' step':' steps');
 const barText=n=>n+(n===1?' bar':' bars');
 const stepNumber=n=>String(n).padStart(2,'0');
-const rangeText=page=>stepNumber(page*COLS+1)+'–'+stepNumber((page+1)*COLS);
+const spanText=first=>stepNumber(first+1)+'–'+stepNumber(first+COLS);
+const rangeText=page=>spanText(page*COLS);
 const keyAtSelection=()=>chosen?.grid===pattern?pattern[chosen.r][chosen.c]:null;
 const isChosen=(r,c)=>chosen?.grid===pattern&&chosen.r===r&&chosen.c===c;
 const visibleCell=(r,c)=>cells[(r-rowStart())*COLS+Math.max(0,c-columnStart())];
@@ -22,39 +26,57 @@ for(let i=0;i<M.PAGES;i++){
   $('barLamps').append(b);barButtons.push(b);
 }
 function showRanges(){
-  const p=currentPattern(),page=p.page;
+  const p=currentPattern(),page=p.page,first=columnStart(),range=spanText(first);
   $('octave').value=octave;
   $('octaveDown').disabled=octave===M.LOW;
   $('octaveUp').disabled=octave===M.HIGH;
-  $('pageLeft').disabled=page===0;
-  $('pageRight').disabled=page===M.PAGES-1;
-  $('stepRange').value=rangeText(page);
+  $('pageLeft').disabled=$('stepLeft').disabled=first===0;
+  $('pageRight').disabled=$('stepRight').disabled=first===LAST_VIEW;
+  $('stepRange').value=range;
   $('barCount').value=p.bars;
-  $('grid').setAttribute('aria-label','Octave '+octave+', steps '+rangeText(page)+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
+  $('grid').setAttribute('aria-label','Octave '+octave+', steps '+range+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
   const notes=M.barMap(p,drumPanel?'drums':'synth');
   barButtons.forEach((b,i)=>{
     const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
     b.setAttribute('aria-label',label);b.title=label;
     b.setAttribute('aria-pressed',String(i===page));
+    b.classList.toggle('partly',first>page*COLS&&i===page+1);
     b.classList.toggle('included',i<p.bars);
     b.classList.toggle('filled',!!notes[i]);
   });
-  stepLabels.forEach((label,i)=>label.textContent=columnStart()+i+1);
-  $('stepLabels').classList.toggle('threeDigits',columnStart()+COLS>=100);
+  stepLabels.forEach((label,i)=>label.textContent=first+i+1);
+  markBeats(cells,first);
+  $('stepLabels').classList.toggle('threeDigits',first+COLS>=100);
   paintPlayhead();
 }
-function moveWindow(nextOctave,page){
+// The shading of beats and the lines between bars travel with the steps. The drum grid uses this too.
+function markBeats(list,first){
+  list.forEach((cell,i)=>{
+    const c=first+i%COLS;
+    cell.classList.toggle('alt',Math.floor(c/4)%2===1);
+    cell.classList.toggle('onBeat',c%4===0);
+    cell.classList.toggle('onBar',c%COLS===0&&c>first);
+  });
+}
+function lookAt(first){
   const p=currentPattern();
-  if(nextOctave<M.LOW||nextOctave>M.HIGH||page<0||page>=M.PAGES)return;
-  if(octave===nextOctave&&p.page===page)return;
+  p.page=Math.floor(first/COLS);p.shift=first%COLS;
+}
+const moveWindow=(nextOctave,page)=>moveView(nextOctave,page*COLS);
+function moveView(nextOctave,first,save=true){
+  const p=currentPattern();
+  if(nextOctave<M.LOW||nextOctave>M.HIGH||first<0||first>LAST_VIEW)return;
+  if(octave===nextOctave&&columnStart()===first)return;
   // Choosing a bar by hand while the music plays means "stay here".
-  if(follow&&playing&&page!==p.page){setFollow(false);status('Follow is off, so the grid stays on bar '+(page+1)+'.');}
+  if(follow&&playing&&first!==columnStart()){setFollow(false);status('Follow is off, so the grid stays on steps '+spanText(first)+'.');}
   endPaint();finishFader();
-  octave=p.octave=nextOctave;p.page=page;
+  octave=p.octave=nextOctave;lookAt(first);
   // Keep the selection only when a boundary C or a held note is still in view.
   if(chosen&&!inWindow(chosen.r,chosen.c))chosen=null;
-  labelNotes();render(false);persist();
+  labelNotes();render(false);if(save)persist();
 }
+// Copy and Paste work on a whole bar, so show that bar squarely first.
+function squareUp(){moveWindow(octave,currentPattern().page);}
 // FOLLOW: turn the grid to the bar being heard. The browser remembers the switch; projects don't hold it.
 let follow=false;
 function setFollow(on){
@@ -68,7 +90,7 @@ function followBar(){
   // Never move the grid under a drag or an open question. It catches up on the next step.
   if(gesture||fader||beatDrag||drumFader||document.querySelector('dialog[open]'))return;
   const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
-  if(p.page!==bar){p.page=bar;render(false);}
+  if(columnStart()!==bar*COLS){lookAt(bar*COLS);render(false);}
   noteZoom.follow(displayedStep%COLS);
 }
 $('follow').onclick=()=>setFollow(!follow);
@@ -80,14 +102,29 @@ function inWindow(r,c){
 }
 $('octaveDown').onclick=()=>moveWindow(octave-1,currentPattern().page);
 $('octaveUp').onclick=()=>moveWindow(octave+1,currentPattern().page);
-$('pageLeft').onclick=()=>moveWindow(octave,currentPattern().page-1);
+$('pageLeft').onclick=()=>moveWindow(octave,Math.ceil(columnStart()/COLS)-1);
 $('pageRight').onclick=()=>moveWindow(octave,currentPattern().page+1);
+// The inner arrows go one step at a time, and keep going while held.
+for(const [id,by] of [['stepLeft',-1],['stepRight',1]]){
+  const key=$(id);let timer=0;
+  const nudge=save=>moveView(octave,columnStart()+by,save);
+  const rest=()=>{if(!timer)return;clearTimeout(timer);timer=0;persist();};
+  key.addEventListener('pointerdown',e=>{
+    if(e.button!==0||!e.isPrimary||key.disabled)return;
+    nudge(false);
+    const again=()=>{if(key.disabled){rest();return;}nudge(false);timer=setTimeout(again,85);};
+    timer=setTimeout(again,380);
+  });
+  for(const event of ['pointerup','pointercancel','pointerleave'])key.addEventListener(event,rest);
+  window.addEventListener('blur',rest);
+  key.addEventListener('click',e=>{if(e.detail===0)nudge(true);});   // from the keyboard
+}
 $('barCount').onchange=()=>{
   const bars=Number($('barCount').value),p=currentPattern();
   if(bars===p.bars)return;
   endPaint();remember();p.bars=bars;
   const outside=M.barMap(p).slice(bars).some(Boolean);
-  if(p.page>=bars){p.page=bars-1;chosen=null;}
+  if(p.page>=bars){lookAt((bars-1)*COLS);chosen=null;}
   render(false);persist();
   if(outside)status('Notes beyond the loop are kept. Extend the loop to hear them again.');
 };
@@ -108,7 +145,7 @@ function renderRow(r){
   const row=pattern[r],name=pitchName(r),first=columnStart(),last=first+COLS;
   if(r<rowStart()||r>=rowStart()+ROWS)return;
   for(let c=first;c<last;c++){
-    const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start);
+    const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start)||isPicked(r,start);
     cell.dataset.row=r;cell.dataset.col=c;
     let label=name+', step '+(c+1);
     if(key){
@@ -129,19 +166,20 @@ function renderRow(r){
     bar.classList.toggle('lit',displayedStep>=start&&displayedStep<start+key.length);
     bar.classList.toggle('incoming',start<first);
     bar.classList.toggle('outgoing',start+key.length>last);
-    bar.classList.toggle('muted',first>=M.span(currentPattern()));
+    bar.classList.toggle('muted',c>=M.span(currentPattern()));
     bar.style.setProperty('--length',Math.min(last,start+key.length)-c);
     bar.style.setProperty('--force',(key.velocity/127).toFixed(3));
   }
 }
 function updateStrip(){
-  const selected=keyAtSelection(),key=selected||noteDefaults;
+  const group=pickedNotes(),many=group.length>1,lead=group.length?leadNote(group):null;
+  const selected=lead?pattern[lead.r][lead.c]:keyAtSelection(),key=selected||noteDefaults,at=lead||chosen;
   const length=$('noteLength'),velocity=$('noteVelocity'),hear=$('hearNote');
-  hear.disabled=!selected;
-  $('noteStrip').setAttribute('aria-label',selected?'Selected note':'Next note');
-  $('pitchDisplay').textContent=selected?pitchName(chosen.r):'Next';
-  hear.title=selected?'Hear '+pitchName(chosen.r)+' at step '+(chosen.c+1):'Set the next note with the faders';
-  length.max=selected?M.limitAt(pattern[chosen.r],chosen.c):COLS;
+  hear.disabled=!keyAtSelection()||many;
+  $('noteStrip').setAttribute('aria-label',many?'Selected notes':selected?'Selected note':'Next note');
+  $('pitchDisplay').textContent=many?group.length+' notes':selected?pitchName(at.r):'Next';
+  hear.title=many?'The faders change all '+group.length+' notes together':selected?'Hear '+pitchName(at.r)+' at step '+(at.c+1):'Set the next note with the faders';
+  length.max=selected&&!many?M.limitAt(pattern[at.r],at.c):COLS;
   length.value=key.length;velocity.value=key.velocity;
   $('lengthValue').value=stepText(key.length);$('velocityValue').value=key.velocity;
   length.setAttribute('aria-valuetext',stepText(key.length));
@@ -152,13 +190,13 @@ function updateStrip(){
   $('pasteSynthBar').title=!synthClip?'Copy a synth bar first':synthClip.notes.length?
     'Replace all synth notes starting in bar '+bar+' with the notes from bar '+(synthClip.page+1):
     'Clear all synth notes starting in bar '+bar;
-  $('gestureHint').textContent=synthClip&&!synthClip.notes.length?'Empty bar copied. Paste clears note starts in bar '+bar+'.':
+  $('gestureHint').textContent=lassoOn?lassoHint(group.length):synthClip&&!synthClip.notes.length?'Empty bar copied. Paste clears note starts in bar '+bar+'.':
     synthClip&&p.page>=p.bars?'Paste notes here to extend the loop.':
     synthClip&&!selected?'Paste replaces the synth notes in bar '+bar+' across all octaves.':
     p.page>=p.bars?
     'Outside loop. Draw here to extend it to '+barText(p.page+1)+'.':
     selected?'Next note  ·  '+stepText(noteDefaults.length)+'  ·  velocity '+noteDefaults.velocity:
-    'Click to add or remove. Drag a note’s edge for length, or up and down for velocity.';
+    'Click to add or remove. Drag a note to move it, or its end for length. Hold Option and drag for velocity.';
 }
 function chooseNote(r,c){
   const old=chosen;
@@ -246,6 +284,7 @@ function beginEdit(action){
   if(!action.changed){remember();action.changed=true;}
 }
 function changeKey(action,field,value){
+  if(pickedNotes().length){changePicked(action,field,value);return;}
   const key=keyAtSelection();
   const max=field==='length'?(key?M.limitAt(pattern[chosen.r],chosen.c):COLS):127;
   const next=Math.max(field==='length' ? .25 : 1,Math.min(max,value));
@@ -281,6 +320,7 @@ function paintCell(action,cell){
   countNotes();showRanges();
 }
 function removeSelected(){
+  if(removePicked())return;
   if(!keyAtSelection())return;
   const {r,c}=chosen;
   paintCell({kind:'erase'},visibleCell(r,c));persist();
@@ -292,10 +332,12 @@ function endPaint(e){
   gesture=null;
   if(gridPane.hasPointerCapture(g.id))gridPane.releasePointerCapture(g.id);
   gridPane.removeAttribute('data-drag');
+  if(e?.type==='pointerup'&&lassoOn&&g.kind==='edit'&&!g.moved){pickOnly(g.r,g.start);audition();return;}
+  if(g.kind==='box'){closeBox(g);return;}
   // A click without a drag switches an existing note off. On the empty step beside a note, it adds one.
   if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind=g.cell.classList.contains('occupied')?'erase':'paint';paintCell(g,g.cell);}
   if(g.changed)saveGesture();
-  if(e?.type==='pointerup'&&g.kind!=='erase')audition();
+  if(e?.type==='pointerup'&&g.kind!=='erase'&&!g.heard)audition();
 }
 // Which note's right edge is within reach of the pointer? Rows are thin, so the whole height of the row counts,
 // and so does the first sliver of an empty step just after the note.
@@ -312,48 +354,49 @@ function edgeAt(cell,x){
 gridPane.addEventListener('pointermove',e=>{
   if(gesture)return;
   const cell=e.target.closest('.cell');
-  gridPane.dataset.reach=!cell||e.shiftKey?'':edgeAt(cell,e.clientX)>=0?'length':cell.classList.contains('occupied')?'velocity':'';
+  gridPane.dataset.reach=!cell||e.shiftKey?'':edgeAt(cell,e.clientX)>=0?'length':cell.classList.contains('occupied')?(e.altKey?'velocity':'move'):'';
 });
 gridPane.addEventListener('pointerleave',()=>gridPane.removeAttribute('data-reach'));
 gridPane.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.cell');
   if(!cell||e.button!==0||!e.isPrimary||gesture||fader)return;
   e.preventDefault();focusCell(cell);
-  const r=+cell.dataset.row,c=+cell.dataset.col,edge=e.shiftKey?-1:edgeAt(cell,e.clientX);
+  const r=+cell.dataset.row,c=+cell.dataset.col,edge=e.shiftKey||e.altKey?-1:edgeAt(cell,e.clientX);
   const start=edge>=0?edge:M.ownerAt(pattern[r],c);
-  const kind=e.shiftKey?'erase':start<0?'paint':'edit';
-  // Positions count from the start of the grid, not the window, so the glass can slide during a drag.
-  const g=gesture={id:e.pointerId,x:e.clientX+noteZoom.left(),y:e.clientY+noteZoom.top(),kind,cell,width:cell.getBoundingClientRect().width};
+  const kind=lassoOn?(start<0?'box':'edit'):e.shiftKey?'erase':start<0?'paint':'edit';
+  // Places are kept in steps and rows of the pattern, not of the window, so the view can slide during a drag.
+  const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,from:gridPlace(e.clientX,e.clientY),kind,cell,r,start};
   gridPane.setPointerCapture(g.id);
+  if(lassoOn&&!lassoPress(g,e.shiftKey))return;
   if(kind!=='edit'){paintCell(g,cell);return;}
   chooseNote(r,start);
   const key=pattern[r][start];
   g.length=key.length;g.velocity=key.velocity;
-  if(edge>=0)g.axis='length';
+  g.axis=edge>=0?'length':e.altKey?'velocity':'move';
 });
 gridPane.addEventListener('pointermove',e=>{
   const g=gesture;
-  if(!g||g.id!==e.pointerId)return;
-  if(g.kind!=='edit'){
+  if(!g||g.id!==e.pointerId||g.kind==='toggle')return;
+  g.px=e.clientX;g.py=e.clientY;
+  if(g.kind==='erase'||g.kind==='paint'){
     const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');
     if(hit)paintCell(g,hit);
     return;
   }
-  g.px=e.clientX;g.py=e.clientY;dragNote(g);
-  if(g.axis==='length')noteZoom.slide(g);
+  dragNote(g);
+  if(g.axis!=='velocity')noteZoom.slide(g);
 });
 function dragNote(g){
-  const dx=g.px+noteZoom.left()-g.x,dy=g.py+noteZoom.top()-g.y;
-  if(!g.moved&&Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+  if(!g.moved&&Math.max(Math.abs(g.px-g.x),Math.abs(g.py-g.y))<5)return;
   g.moved=true;
-  if(!g.axis){
-    g.axis=Math.abs(dx)>Math.abs(dy)?'length':'velocity';
-  }
+  const to=gridPlace(g.px,g.py),across=to.x-g.from.x;
+  if(g.kind==='box'){stretchBox(g,to);return;}
   gridPane.dataset.drag=g.axis;
   if(g.axis==='length'){
-    const length=Math.abs(dx)<g.width*.35?g.length:Math.max(1,Math.round(g.length+dx/g.width));
+    const length=Math.abs(across)<.35?g.length:Math.max(1,Math.round(g.length+across));
     changeKey(g,'length',length);
-  }else changeKey(g,'velocity',g.velocity-Math.round(dy*.85));
+  }else if(g.axis==='velocity')changeKey(g,'velocity',g.velocity-Math.round((g.py-g.y)*.85));
+  else moveNotes(g,Math.round(to.y-g.from.y),Math.round(across));
 }
 for(const event of ['pointerup','pointercancel','lostpointercapture'])gridPane.addEventListener(event,endPaint);
 window.addEventListener('blur',endPaint);
@@ -362,6 +405,7 @@ gridPane.addEventListener('click',e=>{
   const cell=e.target.closest('.cell');
   if(!cell)return;
   const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  if(lassoOn){if(start>=0)togglePick(r,start);return;}
   paintCell({kind:start<0?'paint':'erase'},cell);persist();
   if(start<0)audition();
 });
@@ -371,14 +415,17 @@ gridPane.addEventListener('keydown',e=>{
   const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
   if(e.key==='Delete'||e.key==='Backspace'){
     e.preventDefault();
+    if(removePicked())return;
     if(start>=0){chooseNote(r,start);removeSelected();}
     return;
   }
+  if(e.key==='Escape'&&pickedNotes().length){e.preventDefault();e.stopPropagation();clearPicks();return;}
   const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
   if(!delta)return;
   e.preventDefault();
   const [dr,dc]=delta;
   if(e.shiftKey&&start>=0){
+    if(lassoOn&&!isPicked(r,start))pickOnly(r,start);
     chooseNote(r,start);
     const key=keyAtSelection(),edit={};
     changeKey(edit,dc?'length':'velocity',dc?key.length+dc*.25:key.velocity-dr);
@@ -408,7 +455,7 @@ for(const [id,field] of [['noteLength','length'],['noteVelocity','velocity']]){
   });
 }
 $('copySynthBar').onclick=()=>{
-  endPaint();finishFader();
+  endPaint();finishFader();squareUp();
   synthClip=M.copySynthBar(currentPattern());
   const bar=synthClip.page+1,n=synthClip.notes.length;
   $('synthBarMemory').textContent=stepNumber(bar);
@@ -417,7 +464,7 @@ $('copySynthBar').onclick=()=>{
   if(n)$('gestureHint').textContent='Bar '+bar+' copied · '+n+(n===1?' note':' notes')+' across all octaves. Choose a bar to paste.';
 };
 function pasteSynth(fit=false){
-  endPaint();finishFader();
+  endPaint();finishFader();squareUp();
   const p=currentPattern(),bar=p.page+1,plan=M.planSynthPaste(p,synthClip);
   if(!plan)return;
   if(!plan.changed){

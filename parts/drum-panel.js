@@ -126,15 +126,16 @@ function updateHitStrip(){
 function renderHits(){
   const p=currentPattern(),first=columnStart();
   if(selectedHit&&(selectedHit.owner!==p||selectedHit.step<first||selectedHit.step>=first+COLS||!rowHits(activeDrum)[selectedHit.step]))selectedHit=null;
-  padGrid.setAttribute('aria-label','Drum steps '+rangeText(p.page)+'. Enter toggles a hit. Shift and up or down change velocity.');
+  padGrid.setAttribute('aria-label','Drum steps '+spanText(first)+'. Enter toggles a hit. Shift and up or down change velocity.');
   drumSteps.forEach((label,i)=>label.textContent=first+i+1);
+  markBeats(pads,first);
   $('beatSteps').classList.toggle('threeDigits',first+COLS>=100);
   pads.forEach((b,i)=>{
     const r=Math.floor(i/COLS),step=first+i%COLS,v=p.hits[r][step];
     b.setAttribute('aria-label',displayDrum(r)+', step '+(step+1)+(v?', velocity '+v:''));
     b.setAttribute('aria-pressed',String(!!v));
     b.classList.toggle('chosenHit',!!v&&r===activeDrum&&selectedHit?.step===step);
-    b.classList.toggle('inactiveBar',p.page>=p.bars);
+    b.classList.toggle('inactiveBar',step>=M.span(p));
     if(v)b.style.setProperty('--strike',(v/127).toFixed(3));
   });
   showHitColumn();updateHitStrip();
@@ -225,8 +226,8 @@ padGrid.onkeydown=e=>{
   e.preventDefault();const [dr,dc]=move;
   if(e.shiftKey&&dr&&v){remember();selectDrum(r,c);changeVelocity(v-dr);persist();return;}
   const next=Math.max(0,Math.min(M.STEPS-1,c+dc));
-  if(Math.floor(next/COLS)!==currentPattern().page)moveWindow(octave,Math.floor(next/COLS));
-  beatFocus(pads[Math.max(0,Math.min(ROWS-1,r-dr))*COLS+next%COLS]);
+  if(next<columnStart()||next>=columnStart()+COLS)moveWindow(octave,Math.floor(next/COLS));
+  beatFocus(pads[Math.max(0,Math.min(ROWS-1,r-dr))*COLS+next-columnStart()]);
 };
 for(const id of ['hitForce','drumVolume']){
   const f=$(id);
@@ -239,7 +240,7 @@ for(const id of ['hitForce','drumVolume']){
   f.onchange=f.onblur=()=>{drumFader=false;};
 }
 $('copyBar').onclick=()=>{
-  endBeat();
+  endBeat();squareUp();
   drumClip=M.copyDrumBar(currentPattern());
   $('barMemory').textContent=stepNumber(drumClip.page+1);
   $('barMemory').setAttribute('aria-label','Copied drum bar '+(drumClip.page+1));
@@ -248,7 +249,7 @@ $('copyBar').onclick=()=>{
 };
 $('pasteBar').onclick=()=>{
   if(!drumClip)return;
-  endBeat();
+  endBeat();squareUp();
   const p=currentPattern(),bar=p.page+1;
   if(!M.pasteDrumBar(p,drumClip,remember)){
     $('hitHint').textContent='Bar '+bar+' already matches the copied drums.';

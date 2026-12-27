@@ -2,6 +2,7 @@
 'use strict';
 (() => {
   const shapes={
+    left2:'M12 5 5 12l7 7M20 5l-7 7 7 7',right2:'M12 5l7 7-7 7M4 5l7 7-7 7',lasso:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M8.5 12h7',
     left:'M15 5 8 12l7 7',right:'M9 5l7 7-7 7',
     eject:'M4 16h16v3H4z M4 13h16L12 4z',
     monitor:'M3 9h4l5-4v14l-5-4H3z M15 9q3 3 0 6 M18 6q6 6 0 12',
