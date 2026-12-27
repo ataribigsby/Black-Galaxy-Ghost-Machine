@@ -2,13 +2,16 @@
 // THE SAMPLE CRATE: looks through a folder of sounds on this computer, plays any of them, then loads
 // the one you like into Loops, Drums or the Tape Deck. The page reads the files where they are:
 // nothing is uploaded or moved. Chrome and Edge can remember the folder (showDirectoryPicker, kept
-// in the browser's database as 'crate'). Safari and Firefox cannot, so there it is picked again after
+// in the browser's database by library). Safari and Firefox cannot, so there it is picked again after
 // each reload. A preview goes straight to the speakers, past the effects and the Mixer.
 const Crate=(()=>{
   const box=$('crate'),list=$('crateList'),sheet=$('crateSheet'),sound=/\.(wav|wave|aif|aiff|aifc|mp3|m4a|aac|flac|ogg|opus|caf)$/i;
   const ROW=46,MOST=30000,BIGGEST=60000000,order=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'}).compare;
   const remembers=typeof window.showDirectoryPicker==='function';
-  let files=[],shown=[],shelf='',folder='',handle=null,scanning=0,looked=false,chosen=null,opened=null,token=0,voice=null,loading=false,ticking=false;
+  // The opener chooses the library. Changing the load destination never changes the folder.
+  const library=(slot,picker)=>({slot,picker,files:[],folder:'',handle:null,shelf:'',query:'',scan:null,restore:null});
+  const loops=library('crate','ghost-crate'),drums=library('crate-drums','ghost-crate-drums');
+  let active=loops,shown=[],chosen=null,opened=null,token=0,voice=null,loading=false,ticking=false;
   const tidy=name=>name.replace(/\.[a-z0-9]{2,5}$/i,''),clock=s=>s<10?s.toFixed(1)+' sec':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   const say=text=>{$('crateSay').textContent=text;};
 
@@ -18,73 +21,103 @@ const Crate=(()=>{
     return {name,dir,get,find:(dir+'/'+name).toLowerCase(),tempo:n>=40&&n<=240?n:0};
   }
   const sorted=found=>found.sort((x,y)=>order(x.dir,y.dir)||order(x.name,y.name));
-  function fill(found,name){files=sorted(found);folder=name;shelves();sift();}
-  async function scan(from){
-    const run=++scanning,found=[],waiting=[[from,'']];let drawn=performance.now(),blocked=0;
-    hush();chosen=opened=null;shelf='';handle=from;$('crateFind').value='';fill([],from.name);face();showChosen();
+  function fill(lib,found){
+    lib.files=sorted(found);
+    if(lib===active){shelves();sift();face();}
+  }
+  function resetLibrary(lib,name,handle=null){
+    Object.assign(lib,{folder:name,handle,shelf:'',query:'',restore:null,scan:null});
+    if(lib===active){
+      hush();chosen=opened=null;$('crateFind').value='';list.scrollTop=0;showChosen();
+    }
+  }
+  async function scan(lib,from){
+    resetLibrary(lib,from.name,from);
+    const run=lib.scan=Symbol(),found=[],waiting=[[from,'']];let drawn=performance.now(),blocked=0;
+    fill(lib,[]);
     while(waiting.length&&found.length<MOST){
       const [dir,path]=waiting.shift();
       try{
         for await(const [name,item] of dir.entries()){
-          if(run!==scanning)return;
+          if(run!==lib.scan)return;
           if(name[0]==='.')continue;
           if(item.kind==='directory')waiting.push([item,path?path+'/'+name:name]);
           else if(sound.test(name)){found.push(entry(name,path,()=>item.getFile()));if(found.length>=MOST)break;}
-          if(performance.now()-drawn>400){fill(found.slice(),from.name);say('Looking through '+from.name+'. '+found.length.toLocaleString()+' sounds so far.');drawn=performance.now();}
+          if(performance.now()-drawn>400){fill(lib,found.slice());if(lib===active)say('Looking through '+from.name+'. '+found.length.toLocaleString()+' sounds so far.');drawn=performance.now();}
         }
       }catch{blocked++;}
     }
-    if(run!==scanning)return;
-    scanning=0;fill(found,from.name);face();tell(blocked);
+    if(run!==lib.scan)return;
+    lib.scan=null;fill(lib,found);if(lib===active)tell(blocked);
   }
   function tell(blocked=0){
+    const {files}=active;
     say(!files.length?(blocked?'The folder could not be opened. Choose it again.':'No sound files in this folder. Try another one.'):
       files.length.toLocaleString()+' sounds. Click one to hear it.'+(files.length>=MOST?' Only the first '+MOST.toLocaleString()+' are shown.':'')+(blocked?' '+blocked+' folder'+(blocked>1?'s':'')+' could not be opened.':''));
   }
+  let fallbackLibrary;
   async function choose(){
-    if(!remembers){$('crateFolder').value='';$('crateFolder').click();return;}
+    const lib=active;
+    if(!remembers){fallbackLibrary=lib;$('crateFolder').value='';$('crateFolder').click();return;}
     try{
-      const picked=await window.showDirectoryPicker({id:'ghost-crate',startIn:'documents',mode:'read'});
-      tapeStore(picked,'crate').catch(()=>{});await scan(picked);
+      const picked=await window.showDirectoryPicker({id:lib.picker,startIn:'documents',mode:'read'});
+      tapeStore(picked,lib.slot).catch(()=>{});await scan(lib,picked);
     }catch(e){if(e.name!=='AbortError')say('That folder could not be opened. '+e.message);}
   }
   $('crateFolder').onchange=()=>{                           // Safari and Firefox hand over the whole list at once
     const all=[...$('crateFolder').files];if(!all.length)return;
-    ++scanning;scanning=0;hush();chosen=opened=null;shelf='';$('crateFind').value='';
+    const lib=fallbackLibrary;
     const found=[];
     for(const f of all){
       const path=(f.webkitRelativePath||f.name).split('/');
       if(found.length<MOST&&sound.test(f.name)&&!path.some(p=>p[0]==='.'))found.push(entry(f.name,path.slice(1,-1).join('/'),async()=>f));
     }
-    fill(found,(all[0].webkitRelativePath||'').split('/')[0]||'Your folder');face();showChosen();tell();
+    resetLibrary(lib,(all[0].webkitRelativePath||'').split('/')[0]||'Your folder');
+    fill(lib,found);if(lib===active)tell();
   };
-  async function again(){                                   // the folder from last time, if this browser kept it
-    if(looked)return;looked=true;if(!remembers)return;
+  async function again(lib){
+    if(!remembers||lib.restore||lib.handle||lib.files.length)return;
+    const run=lib.restore=Symbol();
     try{
-      const kept=await tapeStore(undefined,'crate');if(!kept?.queryPermission||files.length||scanning)return;
-      handle=kept;folder=kept.name;
-      if(await kept.queryPermission({mode:'read'})==='granted')await scan(kept);else face();
-    }catch{}
+      const kept=await tapeStore(undefined,lib.slot);
+      if(!kept?.queryPermission||run!==lib.restore)return;
+      const permission=await kept.queryPermission({mode:'read'});
+      if(run!==lib.restore)return;
+      if(permission==='granted')await scan(lib,kept);
+      else{lib.handle=kept;if(lib===active)face();}
+    }catch{if(run===lib.restore)lib.restore=null;}
   }
   $('crateAgain').onclick=async()=>{
-    try{if(await handle.requestPermission({mode:'read'})==='granted')await scan(handle);else say('The browser was not allowed to open it. Try again, or choose another folder.');}
-    catch{say('That folder has moved. Choose it again.');handle=null;face();}
+    const lib=active,{handle}=lib;
+    try{
+      const permission=await handle.requestPermission({mode:'read'});
+      if(lib.handle!==handle)return;
+      if(permission==='granted')await scan(lib,handle);
+      else if(lib===active)say('The browser was not allowed to open it. Try again, or choose another folder.');
+    }catch{
+      if(lib.handle===handle)lib.handle=null;
+      if(lib===active){say('That folder has moved. Choose it again.');face();}
+    }
   };
   function face(){
+    const {files,scan:scanning,folder,handle}=active;
+    $('crateTitle').textContent=active===drums?'Drum Crate':'Sample Crate';
+    $('crateIntro').textContent=active===drums?'Choose your Samples folder for Drums. Your Loops folder stays connected.':'Loops and Tape Deck share this folder. Drums has its own folder.';
     const empty=!files.length&&!scanning;
     $('crateWelcome').hidden=!empty;$('crateShelves').hidden=$('crateMain').hidden=$('crateFoot').hidden=empty;
     $('crateName').textContent=files.length||scanning?folder:'';$('crateChange').hidden=empty;
     const back=empty&&handle&&remembers;$('crateAgain').hidden=!back;if(back)$('crateAgain').textContent='Open “'+handle.name+'” again';
     $('crateChoose').classList.toggle('main',!back);$('crateChoose').textContent=back?'Choose another folder':'Choose a folder';
-    $('crateMemory').textContent=remembers?'Pick a folder inside Documents, such as Loops. Chrome refuses Documents itself. If it asks, “Allow on every visit” makes it remember.':
+    $('crateMemory').textContent=remembers?'Pick a folder inside Documents, such as '+(active===drums?'Samples':'Loops')+'. If Chrome asks, choose “Allow on every visit” to reconnect automatically.':
       'This browser cannot remember a folder, so you choose it again each time the page is loaded. Chrome remembers it. If the browser says “upload”, it only means letting this page read the files.';
   }
 
   // SHELVES (the folders inside) AND SEARCH
   function shelves(){
+    const {files}=active;let {shelf}=active;
     const count=new Map();
     for(const f of files){const p=f.dir?f.dir.split('/'):[];for(let i=1;i<=p.length;i++){const d=p.slice(0,i).join('/');count.set(d,(count.get(d)||0)+1);}}
-    if(shelf&&!count.has(shelf))shelf='';
+    if(shelf&&!count.has(shelf))active.shelf=shelf='';
     const key=(d,label,n,deep)=>{
       const b=document.createElement('button'),t=document.createElement('span'),c=document.createElement('small');
       b.type='button';b.dataset.dir=d;b.style.setProperty('--deep',Math.min(4,deep));b.setAttribute('aria-pressed',String(d===shelf));b.title=d||label;
@@ -95,17 +128,18 @@ const Crate=(()=>{
         .map(([d,n])=>key(d,d.split('/').pop(),n,d.split('/').length-1)));
   }
   $('crateShelves').onclick=e=>{
-    const b=e.target.closest('button');if(!b)return;shelf=b.dataset.dir;
+    const b=e.target.closest('button');if(!b)return;active.shelf=b.dataset.dir;
     for(const k of $('crateShelves').children)k.setAttribute('aria-pressed',String(k===b));
     list.scrollTop=0;sift();
   };
   function sift(){
+    const {files,shelf,scan:scanning}=active;
     const words=$('crateFind').value.toLowerCase().split(/\s+/).filter(Boolean);
     shown=files.filter(f=>(!shelf||f.dir===shelf||f.dir.startsWith(shelf+'/'))&&words.every(w=>f.find.includes(w)));
     sheet.style.height=shown.length*ROW+'px';$('crateNone').hidden=!!shown.length||!!scanning;
     $('crateCount').textContent=shown.length.toLocaleString()+(shown.length===1?' sound':' sounds');draw();
   }
-  $('crateFind').oninput=()=>{list.scrollTop=0;sift();};
+  $('crateFind').oninput=()=>{active.query=$('crateFind').value;list.scrollTop=0;sift();};
   // Only the rows in sight exist, so a folder of thousands scrolls as easily as a small one.
   function draw(){
     const first=Math.max(0,Math.floor(list.scrollTop/ROW)-4),last=Math.min(shown.length,first+Math.ceil((list.clientHeight||600)/ROW)+9),rows=[];
@@ -254,9 +288,15 @@ const Crate=(()=>{
   // OPENING AND CLOSING
   function show(want){
     if(capture){status('Finish recording first.');return;}
+    if(loading){status('Wait for the sound to finish loading.');return;}
+    const lib=want.startsWith('drum:')?drums:loops;
+    if(lib!==active){
+      hush();chosen=opened=null;active=lib;
+      $('crateFind').value=lib.query;list.scrollTop=0;shelves();sift();
+    }
     stopHearing();places(want);say('');face();showChosen();box.showModal();
-    if(files.length){tell();draw();}
-    again().then(()=>{if(box.open)(files.length||scanning?list:$('crateAgain').hidden?$('crateChoose'):$('crateAgain')).focus({preventScroll:true});});
+    if(lib.files.length){tell();draw();}
+    again(lib).then(()=>{if(box.open&&active===lib)(lib.files.length||lib.scan?list:$('crateAgain').hidden?$('crateChoose'):$('crateAgain')).focus({preventScroll:true});});
   }
   box.addEventListener('close',hush);$('crateDone').onclick=()=>box.close();
   $('crateChoose').onclick=$('crateChange').onclick=choose;
