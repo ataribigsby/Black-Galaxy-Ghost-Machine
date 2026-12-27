@@ -1,0 +1,59 @@
+/* THE SAMPLE CRATE: a walnut crate with a metal face, folders on the left, sounds on the right. */
+.crateKey{width:100%;min-height:38px;gap:8px;font-size:15px;color:#2a1d10;text-shadow:0 1px #fff6;border:1px solid #15110c;border-radius:4px;background:linear-gradient(#f0d9ae,#cfa768);box-shadow:inset 0 1px 1px #fffb,0 2px 1px #100d0b}
+#studio .crateKey{color:#2a1d10;background:linear-gradient(#f0d9ae,#cfa768);text-shadow:0 1px #fff6;font-size:15px;min-height:38px}
+.crateKey svg{width:1.2em;height:auto}#tapeBrowse{margin-top:8px}
+#studio #loopBrowse{min-height:0;font-size:14px}#loopPlate .sampleTools button{padding-inline:5px;gap:5px}
+#crate{width:min(1240px,96vw);max-width:none;height:min(820px,94svh);max-height:none;padding:0 22px;border:1px solid #110a05;border-radius:9px;color:var(--ink);background:var(--wood);background-blend-mode:overlay;box-shadow:0 26px 80px #000e,inset 0 2px 2px #ffcc8480}
+#crate:not([open]){display:none}
+#crate::backdrop{background:#070502b0;backdrop-filter:blur(3px)}
+#crateBox{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto/clamp(170px,22%,270px) minmax(0,1fr);gap:12px 14px;padding:16px 20px 12px;background:var(--brushing),var(--metal);background-blend-mode:overlay;border-inline:1px solid #0d0907;box-shadow:inset 0 0 18px #0009}
+#crate header{grid-column:1/-1;display:flex;align-items:center;gap:14px;min-width:0}
+#crate h2{font:660 clamp(19px,1.8vw,27px)/1.2 var(--letters);letter-spacing:-.025em;margin:0;white-space:nowrap}
+#crateName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:600;color:#ffcb89}
+#crate button{float:none;width:auto;height:auto;font-size:16px;min-height:42px;padding:6px 16px;color:var(--ink);text-shadow:0 1px 1px #0009;border:1px solid #15110c;border-radius:4px;background:linear-gradient(#57534b,#36332d);box-shadow:inset 0 1px 1px #fff9,0 2px 1px #100d0b}
+#crate button svg{width:1.1em;height:auto}
+#crate button.main{color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:0 1px #fff7}
+#crateWelcome{grid-area:2/1/4/-1;align-self:center;justify-self:center;max-width:620px;text-align:center;font-size:18px;line-height:1.5;text-wrap:balance}
+#crateWelcome h3{font:650 clamp(20px,2.2vw,28px)/1.25 var(--letters);margin:0 0 14px}
+#crateMemory{font-size:16px;color:#d8ccb6}
+.crateKeys{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:24px 0}
+#crate .crateKeys button{font-size:19px;min-height:54px;padding:8px 26px}
+#crateShelves{display:block;order:0;align-self:stretch;overflow:auto;padding:6px;border-radius:6px;background:#12100dcc;box-shadow:inset 0 2px 5px #000,0 1px 1px #fff3}
+#crate #crateShelves button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:5px 10px 5px calc(10px + var(--deep)*15px);border:0;background:none;box-shadow:none;font-weight:550;color:#e2d8c4}
+#crateShelves span{overflow:hidden;text-overflow:ellipsis}#crateShelves small{font-size:14px;color:#b9ad98}
+#crate #crateShelves button[aria-pressed=true]{background:linear-gradient(#5b4a35,#392c1e);color:#ffcf96;box-shadow:inset 0 1px #fff3}
+#crateShelves button:after{display:none}
+#crateMain{display:flex;flex-direction:column;gap:9px;min-height:0;min-width:0}
+#crateSearch{display:flex;align-items:center;gap:14px}#crateCount{font-size:16px;color:#d8ccb6;white-space:nowrap}
+#crateFind{flex:1;min-width:0;height:46px;padding:0 13px;color:#ffcb89;font:600 18px var(--body);border:3px solid #15110d;border-radius:5px;background:linear-gradient(#130f0a,#332619);box-shadow:inset 0 3px 5px #0008,0 1px 1px #fff4}
+#crateFind::placeholder{color:#bca27e;font-weight:400}
+#crateList{flex:1;min-height:0;overflow:auto;position:relative;border:4px solid #100e0c;border-radius:7px;background:radial-gradient(ellipse at 40% 20%,#2c2114,#120d08 90%);box-shadow:0 1px 1px #fff3,inset 0 0 9px 3px #050201c9}
+#crateList:focus-visible{outline:3px solid #ffb362a8;outline-offset:1px}
+#crateSheet{position:relative}#crateNone{padding:26px;text-align:center;font-size:17px}
+.crateRow{position:absolute;left:0;right:0;height:46px;display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,26%) 86px;align-items:center;gap:11px;padding:0 14px;border-bottom:1px solid #ffdca614;cursor:pointer;font-size:17px;user-select:none}
+.crateRow:hover{background:#ffcf960f}
+.crateRow i{border-left:11px solid #a98b62;border-block:7px solid transparent}
+.crateRow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crateRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3b59d;font-size:15px}.crateRow em{font-style:normal;text-align:right;color:#ffcb89;font-size:15px;white-space:nowrap}
+.crateRow[aria-selected=true]{background:linear-gradient(#ffc889,#eb9d50);color:#22150a}
+.crateRow[aria-selected=true] :is(span,em){color:#432a10}.crateRow[aria-selected=true] i{border-left-color:#432a10}
+.crateRow.sounding i{border:0;width:12px;height:12px;background:#432a10}
+#crateFoot{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center}
+#crateScope{position:relative;height:66px;border:4px solid #100e0c;border-radius:7px;background:#140e08;box-shadow:0 1px 1px #fff3,inset 0 0 9px 3px #050201c9;overflow:hidden}
+#crateWave{width:100%;height:100%;display:block}#crateHead{position:absolute;inset-block:0;width:2px;background:#fff;box-shadow:0 0 6px #ffe7a6}
+#crateFacts{width:clamp(250px,33vw,420px);display:grid;gap:3px}
+#cratePick{font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#crateInfo{font-size:16px;color:#ddd2be;min-height:2.7em}
+#crateListen,#crateSend,#crate label{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600}
+#crateListen{flex-wrap:wrap}#crateSend{justify-content:flex-end}#crateMatch{width:20px;height:20px}
+#crate #crateHear{min-width:122px}#crate #crateSong[aria-pressed=true]{color:#241709;background:linear-gradient(#ffc889,#eb913d);text-shadow:none}
+#crateWhere{height:42px;width:clamp(150px,20vw,260px);padding:0 30px 0 11px;font-size:16px;text-overflow:ellipsis;color:#ffcb89;border:1px solid #15110d;border-radius:4px;background:#1f170f;box-shadow:inset 0 2px 4px #0008,0 1px 1px #fff4}
+#crateSay{grid-column:1/-1;min-height:1.4em;font-size:16px;color:#ffcb89}
+@media(max-width:860px){
+  #crate{padding:0 7px;height:96svh}
+  #crateBox{grid-template:auto auto minmax(150px,1fr) auto auto/minmax(0,1fr);padding:12px 10px;gap:9px}
+  #crateWelcome{grid-area:2/1/5/-1}#crate header{gap:7px}#crate h2{flex:1;font-size:17px;white-space:normal}#crateName{display:none}#crate header button{padding-inline:10px;font-size:15px}
+  #crateShelves{display:flex;gap:4px;padding:4px}#crate #crateShelves button{flex:none;width:auto;max-width:200px;padding-left:10px}
+  #crateFoot{grid-template-columns:minmax(0,1fr)}#crateFacts{width:auto}#crateInfo{min-height:0}#crateSend{justify-content:space-between}#crateSend label{min-width:0}#crateWhere{min-width:0}
+  .crateRow{grid-template-columns:18px minmax(0,1fr) auto}.crateRow span{display:none}
+}
+@media(max-height:680px){#crateScope{height:46px}#crateBox{gap:8px 14px;padding-block:10px 6px}}
