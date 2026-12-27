@@ -25,7 +25,7 @@ function renderSong(){
     const ink=starMap(p);ink.setAttribute('preserveAspectRatio','none');ink.setAttribute('width',160);ink.setAttribute('height',58);
     const art=new XMLSerializer().serializeToString(ink).replaceAll('#86f4df','#0a1f1a').replaceAll('#ffad60','#4c1c06').replaceAll('#9cc9ec','#0c2a4a').replaceAll('#21403d','#0004');
     row.style.setProperty('--ink','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
-    name.type='button';name.className='arr-name';name.title='Open '+p.name+' to edit it';
+    name.type='button';name.className='arr-name';name.title='Open '+p.name+' to edit it'+(arpOf(p).on?'. Arkadia Retrocade is on':'');
     const title=document.createElement('strong'),size=document.createElement('small');title.textContent=p.name;const plays=instruments.find(i=>i.id===p.synth)||instruments[0],loops=loopKit.some((s,r)=>s&&M.count([p.loops[r]])),drumsOnly=!M.count(p.grid)&&(M.count(p.hits)>0||loops);
     size.textContent=barText(p.bars)+' · '+(drumsOnly?[M.count(p.hits)&&'Drums',loops&&'Loops'].filter(Boolean).join(' + '):plays.name);name.append(title,size);
     name.onclick=()=>{switchMode('pattern');if(selectedId!==p.id)selectPattern(p.id);};

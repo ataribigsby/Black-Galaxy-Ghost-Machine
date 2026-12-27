@@ -29,12 +29,18 @@ function schedule(){
     const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
     if(inSong){
       const now=M.songStep(song,patterns,songBar,step);
-      for(const key of now.notes.values())note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst);
+      for(const key of now.notes.values())if(!key.run)note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst);
+      for(const b of song){
+        const p=songBar>=b.at&&songBar<b.at+b.bars&&patterns.find(p=>p.id===b.id);if(!p||!arpOf(p).on)continue;
+        const played=(songBar-b.at)*COLS+step;playArp(p,played,played%M.span(p),nextTime,sixteenth,settings.swing);
+      }
       for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime);
       if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar),step,nextTime);
     }
     if(!inSong)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
-    for(let r=0;!inSong&&r<M.HEIGHT;r++){
+    const runs=!inSong&&arpOf(source).on;            // Arkadia Retrocade plays these notes instead
+    if(runs)playArp(source,loopBars*COLS+step,step,nextTime,sixteenth,settings.swing);
+    for(let r=0;!inSong&&!runs&&r<M.HEIGHT;r++){
       const key=source.grid[r][step];
       if(key)note(r,nextTime,M.gate(Math.min(key.length,passSteps-step),step,bpm,settings.swing),M.HIGH,key.velocity);
     }
@@ -94,7 +100,7 @@ async function start(){
 }
 function stop(){
   if(capture && !capture.end)finishCapture(true);
-  stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
+  forgetArps();stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
   window.GhostVeil?.hush();
   ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
   restSong();

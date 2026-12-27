@@ -1,0 +1,75 @@
+/* ARKADIA RETROCADE, the arpeggiator. Sizes are measured on the Blender sheet, 1600 by 660: --u is one of its dots. */
+@font-face{font-family:Righteous;src:url(../media/righteous.woff2) format('woff2');font-display:swap}
+#studio.arcade-open :is(.heading-unit,.tabs,#panelSwitch,#blank,#demo,#clear,#patternPanel,#synthSound){display:none!important}
+#studio.arcade-open .console{grid-template-columns:minmax(0,1fr);padding-top:12px}#studio.arcade-open .studio-bar{padding-bottom:10px}
+#arkTools{display:flex;align-items:center;gap:10px;flex:1}#arkTools[hidden],#arkadiaPanel[hidden]{display:none}
+#arkFor{margin-right:auto;font-size:19px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studio #arkTools button{padding:0 16px;font-size:16px;min-height:38px}#studio #arkTips[aria-pressed=true]{background:linear-gradient(#ffd27a,#f08a2c);color:#2a1004}#arkTools .resting{opacity:.55}
+
+/* The door: a small lit sign above the instrument */
+#studio #arkOpen{display:flex;width:100%;min-height:36px;margin:0;padding:0 14px;gap:10px;justify-content:flex-start;border:2px solid #0b0705;border-radius:8px;background:linear-gradient(#7a3a1c,#4a1d10);color:#ffd9a0;font:400 19px/1 Righteous,sans-serif;text-shadow:0 1px 2px #000}
+#studio #arkOpen[hidden]{display:none}#arkOpen i{width:12px;height:12px;border-radius:50%;background:#3a0d06;box-shadow:inset 0 0 0 1px #000,0 0 0 2px #c9963c55}
+#arkOpen small{margin-left:auto;font:600 15px var(--body,inherit)}
+#studio #arkOpen.on{background:linear-gradient(#ffcf6b,#f8893a 55%,#d9481f);color:#2f0a10;text-shadow:0 1px #ffe2a4;box-shadow:0 0 16px #ff8a3c66}#arkOpen.on i{background:#ff4a1c;box-shadow:0 0 0 2px #fff0cf,0 0 8px #ff4a1c}
+/* On laptop screens the sound column gives up a little height, so the page is no longer than before */
+@media(min-width:681px) and (max-height:900px){
+ #synthSound:has(#arkOpen:not([hidden])){gap:7px}#studio #synthSound #arkOpen{min-height:32px}
+ #synthSound:has(#arkOpen:not([hidden])) #voices button{height:clamp(34px,5.4vh,46px)}#synthSound:has(#arkOpen:not([hidden])) #voicePanel .legend{margin:5px 0}
+ #synthSound:has(#arkOpen:not([hidden])) #mainControls{margin:2px 0 4px}
+}
+
+#arkFace{position:relative;width:100%;max-width:max(640px,calc((100svh - 312px)*2.4242));margin-inline:auto;aspect-ratio:1600/660;container-type:inline-size;filter:drop-shadow(0 10px 20px #000a)}
+#arkArt{position:absolute;inset:0;width:100%;height:100%;border-radius:1.7cqw;pointer-events:none;user-select:none}
+#arkFace>*,#arkDeck>*{--u:calc(100cqw/1600);--h:calc(50*var(--u));position:absolute}#arkDeck{inset:0;pointer-events:none}#arkDeck>*{pointer-events:auto}
+#arkFace button{min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#ffe9c4;font-weight:650;font-size:clamp(12px,calc(23*var(--u)),26px);line-height:1.05;text-shadow:0 1px 2px #000}
+#arkFace button:hover:enabled{filter:brightness(1.18)}
+#arkFace .arkPad{height:100%;flex:1 1 0;min-width:0;border:0 solid transparent;border-image:url(../media/arkadia-pad.webp) 0 110 fill/0 calc(var(--h)*.61);filter:drop-shadow(0 2px 3px #0009)}
+#arkFace .arkPad[aria-pressed=true]{border-image-source:url(../media/arkadia-pad-lit.webp);color:#2f0c02;text-shadow:0 1px #ffd59a88;filter:drop-shadow(0 0 calc(9*var(--u)) #ff8a2caa)}
+.arkRow,#arkGames{display:flex;gap:calc(8*var(--u))}
+#arkGames,#arkWaves{--h:calc(66*var(--u))!important}#arkGames{left:calc(1124*var(--u));top:calc(32*var(--u));width:calc(420*var(--u));height:calc(68*var(--u))}
+#arkTube{left:calc(60*var(--u));top:calc(138*var(--u));width:calc(712*var(--u));height:calc(400*var(--u));border-radius:calc(14*var(--u));overflow:hidden;box-shadow:0 0 calc(30*var(--u)) #5d6bff40}
+#arkGlass{display:block;width:100%;height:100%;image-rendering:pixelated;background:#080614}
+#arkTube:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 28% 6%,#ffffff1c,transparent 42%),radial-gradient(ellipse at center,transparent 74%,#0008),repeating-linear-gradient(#0000 0 2px,#0003 2px 4px);box-shadow:inset 0 0 34px #000}
+#arkFace #arkCoin{left:calc(834*var(--u));top:calc(164*var(--u));width:calc(140*var(--u));height:calc(190*var(--u));align-items:flex-end;padding-bottom:calc(20*var(--u));background:url(../media/arkadia-coin.webp) 0 0/200% 100%;font-size:clamp(11px,calc(21*var(--u)),24px);color:#fff}
+#arkFace #arkCoin[aria-pressed=true]{background-position:100% 0;filter:drop-shadow(0 0 calc(12*var(--u)) #ff5a2499)}
+#arkStick{left:calc(1005*var(--u));top:calc(146*var(--u));width:calc(200*var(--u));height:calc(200*var(--u))}
+#arkStick i{position:absolute;inset:calc(-6*var(--u));background:url(../media/arkadia-stick.webp) calc(var(--frame,0)*12.5%) 0/900% 100%;pointer-events:none;filter:drop-shadow(0 calc(7*var(--u)) calc(6*var(--u)) #000a);z-index:1}
+#arkFace .arkWay{position:absolute;left:calc(76*var(--u));top:calc(76*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));transform:rotate(var(--turn)) translateY(calc(-100*var(--u)))}
+#arkFace .arkWay:after{content:"";width:52%;height:46%;background:#1c120c;clip-path:polygon(50% 0,100% 100%,0 100%)}
+#arkFace .arkWay:is([aria-pressed=true],:hover):after{background:#fff3cf;filter:drop-shadow(0 0 4px #fff)}#arkFace .arkWay[hidden]{display:none}
+#arkRoute,.arkLabel{font-size:clamp(12px,calc(24*var(--u)),27px);font-weight:650;color:#fff3da;text-shadow:0 1px 3px #000,0 0 5px #000;white-space:nowrap}
+#arkRoute{left:calc(1105*var(--u));top:calc(357*var(--u));translate:-50% 0}
+.arkLabel{left:calc(1252*var(--u))}.arkRow{height:calc(50*var(--u));left:calc(1246*var(--u));width:calc(298*var(--u))}
+.arkLabel[data-row=octaves]{top:calc(146*var(--u))}#arkOctaves{top:calc(180*var(--u))}
+.arkLabel[data-row=hold]{top:calc(246*var(--u))}#arkHold{top:calc(280*var(--u))}
+.arkLabel[data-row=speed],.arkLabel[data-row=length]{left:calc(840*var(--u))}#arkSpeed,#arkLength{left:calc(930*var(--u));width:calc(614*var(--u))}
+.arkLabel[data-row=speed]{top:calc(405*var(--u))}#arkSpeed{top:calc(396*var(--u))}.arkLabel[data-row=length]{top:calc(462*var(--u))}#arkLength{top:calc(453*var(--u))}
+#arkFace #arkFire{left:calc(1294*var(--u));top:calc(150*var(--u));width:calc(204*var(--u));height:calc(204*var(--u));border-radius:50%;background:url(../media/arkadia-fire.webp) 0 0/200% 100%;font:400 calc(38*var(--u)) Righteous,sans-serif;color:#fff2dc;filter:drop-shadow(0 calc(8*var(--u)) calc(8*var(--u)) #0009)}
+#arkFace #arkFire:active{background-position:100% 0;translate:0}
+#arkFleets{left:calc(836*var(--u));top:calc(396*var(--u));width:calc(708*var(--u))}#arkFace #arkEdit{flex:none;left:calc(836*var(--u));top:calc(455*var(--u));width:calc(708*var(--u));height:calc(50*var(--u))}
+#arkFloor,#arkWaves{left:calc(45*var(--u));top:calc(574*var(--u));width:calc(1510*var(--u));height:calc(64*var(--u));display:grid;grid-template-columns:repeat(16,1fr);gap:calc(6*var(--u))}#arkWaves{grid-template-columns:repeat(6,1fr);gap:calc(12*var(--u))}
+#arkFace .arkTile{background:url(../media/arkadia-tiles.webp) 0 0/400% 100%}.arkTile:nth-child(4n+1):not(:first-child){margin-left:calc(5*var(--u))!important}
+#arkFace .arkTile[data-k="."]{background-position:33.333% 0}#arkFace .arkTile[data-k="^"]{background-position:66.667% 0}#arkFace .arkTile[data-k="2"]{background-position:100% 0}
+#arkFace .arkTile.now{filter:brightness(1.5) drop-shadow(0 0 calc(9*var(--u)) #fff);outline:calc(3*var(--u)) solid #fff;outline-offset:calc(-2*var(--u));border-radius:calc(10*var(--u))}#arkFace .arkTile.off{opacity:.28}
+#arkFace[data-game=shoot] :is(#arkFloor,#arkOctaves,#arkHold,#arkSpeed,#arkLength,.arkLabel),#arkFace[data-game=climb] :is(#arkWaves,#arkFire,#arkFleets,#arkEdit){display:none}
+#arkFace button:focus-visible{outline:3px solid #72e5ff;outline-offset:1px}
+
+#arkTip{position:fixed;z-index:60;width:max-content;max-width:min(350px,calc(100vw - 20px));padding:13px 17px 14px;border-radius:12px;background:#fff1d2;color:#2a130a;box-shadow:0 0 0 3px #d9481f,0 12px 30px #000c;pointer-events:none}
+#arkTip[hidden]{display:none}#arkTip strong{display:block;margin-bottom:3px;font:400 21px/1.15 Righteous,sans-serif;color:#a62a10}#arkTip p{font-size:16.5px;line-height:1.4;font-weight:500}
+#arkTip:after{content:"";position:absolute;left:var(--tail);width:16px;height:16px;margin-left:-8px;background:#fff1d2;rotate:45deg}
+#arkTip[data-side=above]:after{bottom:-9px;box-shadow:3px 3px #d9481f}#arkTip[data-side=below]:after{top:-9px;box-shadow:-3px -3px #d9481f}#arkTip[data-side=none]:after{display:none}
+
+/* On a phone the cabinet's picture steps aside and the controls stack up */
+@media(max-width:680px){
+ #arkTools{flex-wrap:wrap}#arkFor{flex:1 0 100%}#studio #arkTools button{flex:1;padding:0 8px}
+ #arkFace{max-width:none;aspect-ratio:auto;padding:12px 10px 14px;border-radius:14px;border:3px solid #c9622a;background:linear-gradient(#3b1e10,#1f0f08)}#arkArt{display:none}
+ #arkFace:before{content:"Arkadia Retrocade";display:block;margin-bottom:10px;padding:8px;border-radius:9px;text-align:center;font:400 27px/1.1 Righteous,sans-serif;color:#2f0a10;background:linear-gradient(#ffcf6b,#f8893a 55%,#d9481f)}
+ #arkFace>*,#arkDeck>*{--u:.62px;position:relative;inset:auto!important;left:auto;top:auto}
+ #arkFace>*,#arkDeck>*{--h:43px!important}#arkFace button{font-size:15px}#arkGames{width:100%;height:44px;margin-bottom:10px}#arkTube{width:100%;height:auto;aspect-ratio:16/9;margin-bottom:12px}#arkGlass{height:100%}
+ #arkDeck{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:center;justify-items:center}
+ #arkFace #arkCoin{width:100px;height:136px;padding-bottom:15px;font-size:15px}#arkStick{--u:.68px;margin:14px 0 6px}#arkRoute{translate:none;grid-column:2;font-size:16px}
+ .arkLabel{grid-column:1/-1;justify-self:start;font-size:16px}.arkRow{grid-column:1/-1;width:100%!important;height:42px;gap:5px}
+ #arkFace #arkFire{--u:.68px;font-size:24px}#arkFace[data-game=shoot] #arkRoute{grid-column:2}#arkFace[data-game=shoot] #arkFire{grid-column:1/-1}#arkFace #arkEdit{grid-column:1/-1;width:100%;height:44px}
+ #arkFloor{width:100%;height:auto;margin-top:14px;grid-template-columns:repeat(8,1fr);gap:5px}#arkFace .arkTile{aspect-ratio:88/64;height:auto;margin:0!important}
+ #arkWaves{width:100%;height:auto;margin-top:14px;grid-template-columns:1fr 1fr;gap:7px}#arkFace #arkWaves .arkPad{height:44px}
+}

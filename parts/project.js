@@ -1,7 +1,7 @@
 'use strict';
 // THE PROJECT: remembering it in the browser, Undo, Save and Open.
 function syncConsole(){
-  warnCables();
+  warnCables();Arkadia.refresh();
   syncDials($('studio'));syncDials($('volumeControls'));updateClock();
   if(capture)return;
   if(sourceMode==='song'){
@@ -22,7 +22,11 @@ function persist(){
   try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,loopPanel,loopSlots:loopsBooting?loopSaved:loopKit.map(loopNotes),kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&reelNotes(reel),deck:{side:deckSide,out:tapeOut}}));}
   catch{status('Browser storage unavailable. Use Save to keep your work.');}
 }
-function validatePatch(p){return M.normalize(p,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs});}
+function validatePatch(raw){
+  const p=M.normalize(raw,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs});
+  for(const pattern of p.patterns)pattern.arp=readArp(pattern.arp);
+  return p;
+}
 function applyPatch(raw,restoring=false){
   const p=validatePatch(raw);stop();
   mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);

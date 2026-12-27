@@ -288,8 +288,8 @@
       if(bar<b.at||bar>=b.at+b.bars)continue;
       const p=patterns.find(p=>p.id===b.id);if(!p)continue;
       const span=p.bars*COLS,local=(pos-b.at*COLS)%span,left=Math.min(span-local,(b.at+b.bars)*COLS-pos);
-      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const slot=p.synth+'\n'+r,old=notes.get(slot);
-        notes.set(slot,{r,synth:p.synth,length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
+      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const run=p.arp?.on===true,slot=p.synth+'\n'+r+(run?'\nrun':''),old=notes.get(slot);
+        notes.set(slot,{r,run,synth:p.synth,length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
       p.hits.forEach((row,r)=>{if(row[local])hits.set(r,Math.max(hits.get(r)||0,row[local]));});
     }
     return {notes,hits};

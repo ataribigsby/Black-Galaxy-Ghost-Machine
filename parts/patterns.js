@@ -46,7 +46,7 @@ function selectPattern(id){
 function makePattern(copy){
   if(patterns.length>=M.MAX_PATTERNS)return;remember();syncPattern();
   const id=crypto.randomUUID(),name=copy?`${currentPattern().name.slice(0,33)} copy`:`Pattern ${patterns.length+1}`;
-  patterns.push({id,name,grid:copy?M.clone(pattern):emptyGrid(),hits:copy?M.clone(currentPattern().hits):M.emptyHits(),loops:copy?M.clone(currentPattern().loops):M.emptyLoops(),octave,bars:copy?currentPattern().bars:1,page:copy?currentPattern().page:0,synth:inst.id});selectPattern(id);
+  patterns.push({id,name,grid:copy?M.clone(pattern):emptyGrid(),hits:copy?M.clone(currentPattern().hits):M.emptyHits(),loops:copy?M.clone(currentPattern().loops):M.emptyLoops(),octave,bars:copy?currentPattern().bars:1,page:copy?currentPattern().page:0,synth:inst.id,arp:copy?readArp(currentPattern().arp):undefined});selectPattern(id);
   editName(true);status(copy?'Pattern copied. Give it a name and make it your own.':'New pattern ready. Give it a name and add some notes.');
 }
 function starMap(p){

@@ -40,6 +40,8 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Boombox: cassette shelf': ['class="haunt-plate tape-shelf"', 'haunted-cassettes', 'async rollSong('],
     'Demo song': ['const DEMO_SONG=', 'function loadDemo(', 'id="demoDialog"', 'applyPatch(DEMO_SONG,true)'],
     'Blank project': ['id="blank"', 'function startBlank(', 'id="blankDialog"'],
+    'Arkadia Retrocade arpeggiator': ['id="arkadiaPanel"', 'id="arkOpen"', 'function playArp(', 'const Arkadia=', 'for(const b of song){\n        const p=songBar', 'pattern.arp=readArp('],
+    'Arkadia Retrocade tips and printing': ['id="arkTips"', 'const TIPS=', 'function printArp('],
     '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }

@@ -43,6 +43,7 @@ $('help').onclick=()=>$('manual').showModal();
 document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>go(b.dataset.target));
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!e.target.closest('input,select')){
+    if(view==='keys'&&Arkadia.isOpen){Arkadia.show(false);return;}
     if(view==='keys'&&synthOpen){toggleSynth(false);return;}
     if(lab.pending)$('labCancel').click();else if(!e.defaultPrevented)go('home');
   }

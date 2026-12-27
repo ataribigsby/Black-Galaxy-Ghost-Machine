@@ -28,6 +28,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=79699591">
 <link rel="stylesheet" href="parts/undertow.css?v=ef76d4d7">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=c3912baf">
+<link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
@@ -92,6 +93,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
         <div id="synthTools" hidden>
           <button type="button" id="auditionSynth" data-icon="monitor" title="Hear one note with these synth settings">Audition</button>
           <button type="button" id="leaveSynth" data-icon="back"><span id="leaveLabel">Grid</span></button>
+        </div>
+        <div id="arkTools" hidden>
+          <strong id="arkFor"></strong>
+          <button type="button" id="arkChords">Starter chords</button>
+          <button type="button" id="arkPrint">Print to grid</button>
+          <button type="button" id="arkTips" aria-pressed="false">Tips</button>
+          <button type="button" id="arkLeave" data-icon="back">Grid</button>
         </div>
         <button id="blank" title="Start a new, empty project">Blank project</button><button id="demo">Load demo</button><button id="clear" title="Clear this pattern across all octaves and bars">Clear notes</button>
       </div>
@@ -300,7 +308,29 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <div id="rumpleControls"></div>
           </div>
         </section>
+        <!-- ARKADIA RETROCADE, the arpeggiator. arkadia.js fills it in -->
+        <section id="arkadiaPanel" aria-label="Arkadia Retrocade, the arpeggiator" hidden>
+          <div id="arkFace"><img id="arkArt" alt="" src="media/arkadia-face.webp">
+            <div id="arkGames" role="group" aria-label="Choose a game"></div>
+            <div id="arkTube"><canvas id="arkGlass" width="320" height="180" role="img" aria-label="The game, playing the notes of this pattern"></canvas></div>
+            <div id="arkDeck">
+              <button type="button" id="arkCoin"></button>
+              <div id="arkStick" role="group" aria-label="Joystick"><i></i></div><span id="arkRoute"></span>
+              <span class="arkLabel" data-row="octaves">Octaves</span><div id="arkOctaves" class="arkRow" role="group" aria-label="Octaves"></div>
+              <span class="arkLabel" data-row="hold">Hold chord</span><div id="arkHold" class="arkRow" role="group" aria-label="Hold chord"></div>
+              <span class="arkLabel" data-row="speed">Speed</span><div id="arkSpeed" class="arkRow" role="group" aria-label="Speed"></div>
+              <span class="arkLabel" data-row="length">Notes</span><div id="arkLength" class="arkRow" role="group" aria-label="Note length"></div>
+              <button type="button" id="arkFire">Fire</button>
+              <div id="arkFleets" class="arkRow" role="group" aria-label="Fleets of presets"></div>
+              <button type="button" id="arkEdit" class="arkPad">Open in Phantom Climb</button>
+            </div>
+            <div id="arkFloor" role="group" aria-label="Floor tiles"></div>
+            <div id="arkWaves" role="group" aria-label="Presets in this fleet"></div>
+          </div>
+          <div id="arkTip" role="tooltip" hidden><strong></strong><p></p></div>
+        </section>
         <section class="sound" id="synthSound" aria-label="Sound">
+          <button type="button" id="arkOpen" title="Open the arpeggiator: it plays this pattern’s chords one note at a time"><i></i><span>Arkadia Retrocade</span><small></small></button>
           <div id="nameplate" role="group" aria-label="Instrument for this pattern">
             <button type="button" id="more" aria-expanded="false" aria-controls="moreSound" title="Open this instrument"><span id="morePicture"></span><span class="plate"><strong id="moreName">Synth 1</strong><small id="moreHint">Open</small></span></button>
             <button type="button" id="instMenu" data-icon="down" aria-haspopup="dialog" aria-expanded="false" aria-controls="instDrawer" aria-label="Choose an instrument" title="Choose an instrument"></button>
@@ -557,6 +587,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The green trace shows the <b>amplitude envelope</b>. Watch the amber line travel as a note plays. Attack raises the level, Decay takes it down to Sustain, and Release lets the sound fade after the note ends. Changes shape the next note you play.</p>
   <p><b>Brightness</b> sets the filter frequency. Low pass softens the highs, high pass thins the bottom, and band pass leaves a band in the middle. Resonance emphasizes the edge. Bass and Treble shape the remaining sound. Swing adjusts the shared timing of synth and drums.</p>
   <p><b>Modulation</b> uses a low-frequency oscillator (LFO). Choose a wave and set its speed with Rate. Raise Vibrato to move pitch, Sweep to move the filter or Tremolo to pulse the volume. With all three at zero, modulation is off. <b>Synth mix</b> sets the level going into the patch bay independently of the drums.</p>
+  <h3>Arkadia Retrocade</h3>
+  <p>An arpeggiator plays the notes of a chord one at a time, in a repeating run. Draw a chord in the grid, press <b>Arkadia Retrocade</b> above the instrument, and click the coin slot. Press <b>Tips</b> there and point at any control to learn what it does.</p>
+  <p>In <b>Phantom Climb</b>, each note of your chord is a platform and every landing is a note you hear. The joystick picks the ghost’s route, and the floor tiles set the rhythm. In <b>Starfall</b> you pick a preset from four fleets, or press <b>Fire</b> for a surprise. Every pattern has its own setting and works with any instrument. <b>Print to grid</b> turns the run into ordinary notes you can edit.</p>
   <h3>Drum sequencer</h3>
   <p>Switch between <b>Synth</b> and <b>Drums</b> while the pattern runs. Play starts both on the same step. The Mute key controls the instrument you’re looking at. Each remembers its own setting. A red light on the other panel key means it’s muted.</p>
   <p><b>Dust ’79</b> comes loaded with 13 lo-fi one-shots, including a clap and rim click on the two auxiliary rows. Click a triangle to listen. Click the drum name to choose your own file. <b>Original</b> restores just the selected sample. Eject leaves the row silent. Your hits stay in place. Level, Tune and Pan affect the selected sound. Drum mix controls the whole kit.</p>
@@ -660,11 +693,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/effect-colony.js?v=f9b0e1fd"></script>
 <script src="parts/effects-engine.js?v=0e99f6e6"></script>
 <script src="parts/effects-lab.js?v=eb0c72c1"></script>
-<script src="parts/project-format.js?v=eb1fe842"></script>
+<script src="parts/project-format.js?v=f615dfcf"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
 <script src="parts/mixer-panel.js?v=e01cff85"></script>
-<script src="parts/project.js?v=6ab8b6fd"></script>
+<script src="parts/project.js?v=5b86d3a1"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=c36dfce2"></script>
@@ -675,16 +708,18 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/loops.js?v=d63cd93a"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
 <script src="parts/note-grid.js?v=c44d88f7"></script>
-<script src="parts/patterns.js?v=d56aa4b9"></script>
-<script src="parts/navigation.js?v=50a7c780"></script>
-<script src="parts/song.js?v=71203709"></script>
+<script src="parts/patterns.js?v=3c367e1b"></script>
+<script src="parts/navigation.js?v=466418b9"></script>
+<script src="parts/song.js?v=e07b0a1c"></script>
 <script src="parts/synth-studio.js?v=99425da4"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
 <script src="parts/seance-cabinet.js?v=94986cd2"></script>
 <script src="parts/undertow.js?v=97b31494"></script>
 <script src="parts/rumplestiltsong.js?v=9891a5f4"></script>
 <script src="parts/instruments.js?v=89b07b08"></script>
-<script src="parts/transport.js?v=8973856d"></script>
+<script src="parts/arpeggiator.js?v=e4fc6323"></script>
+<script src="parts/arkadia.js?v=a335a97e"></script>
+<script src="parts/transport.js?v=7c9e68e3"></script>
 <script src="parts/tape-deck.js?v=77e8589b"></script>
 <script src="parts/demo-song.js?v=67ce8779"></script>
 <script src="parts/blank-project.js?v=eb59e4a1"></script>
