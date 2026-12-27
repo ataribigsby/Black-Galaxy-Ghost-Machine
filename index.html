@@ -20,10 +20,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/note-grid.css?v=9772d5b1">
 <link rel="stylesheet" href="parts/drum-panel.css?v=6b8a6c1b">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
-<link rel="stylesheet" href="parts/drum-kits.css?v=afa60d32">
+<link rel="stylesheet" href="parts/drum-kits.css?v=82dedba4">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
-<link rel="stylesheet" href="parts/song.css?v=c31fbbd9">
+<link rel="stylesheet" href="parts/song.css?v=4bce2eff">
 <link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
 <link rel="stylesheet" href="parts/orbit.css?v=571fc422">
@@ -232,14 +232,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
         </section>
         <section id="songPanel" role="tabpanel" aria-labelledby="songMode" hidden>
-        <div class="song-head"><span id="songPosition" aria-live="off"></span><button type="button" id="songSound" aria-pressed="false" title="Show the synth and drum sound controls beside the song">Sound</button><label class="check"><input id="songLoop" type="checkbox" checked> Loop</label></div>
+        <div class="song-head"><span id="songPosition" aria-live="off"></span><button type="button" id="songSound" aria-pressed="false" title="Show the synth and drum sound controls beside the song">Sound</button><button type="button" id="songDelete" data-icon="trash" aria-label="Delete selected pattern" title="Delete selected pattern" disabled></button><label class="check"><input id="songLoop" type="checkbox" checked> Loop</label></div>
         <div id="arranger" class="glass" role="group" aria-label="Song arrangement"><div id="arrSheet">
           <div id="arrTop"><span>Patterns</span><div id="arrRuler" title="Click a bar to play from there"></div></div>
           <div id="arrRows"></div>
           <button type="button" id="arrNew" data-icon="plus">New pattern</button>
           <i id="arrHead" hidden></i>
         </div></div>
-        <p class="caption"><span>Click a bar to place a pattern. Drag to paint. Click a block to remove it, drag it to move, or drag its right edge to change its length.</span></p>
+        <p class="caption"><span>Select a name, then choose Pattern to edit. Click a bar to place a pattern. Drag to paint. Click a block to remove it, drag it to move, or drag its right edge to change its length.</span></p>
       </section>
 
       
@@ -546,6 +546,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     </div>
   </div>
 </dialog>
+<dialog id="removeDialog" aria-labelledby="removeTitle" aria-describedby="removeInfo">
+  <div id="removeForm">
+    <div class="kit-engraving"><span>Studio 79</span><span>Patterns</span><i></i></div>
+    <h2 id="removeTitle">Delete pattern?</h2>
+    <p id="removeInfo"></p>
+    <div class="kit-commands">
+      <button type="button" id="removeCancel" autofocus>Keep pattern</button>
+      <button type="button" id="removeCommit">Delete pattern</button>
+    </div>
+  </div>
+</dialog>
 <dialog id="blankDialog" aria-labelledby="blankTitle" aria-describedby="blankInfo">
   <div id="blankForm">
     <div class="kit-engraving"><span>Studio 79</span><span>Blank project</span><i></i></div>
@@ -628,7 +639,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
-  <p>Press <b>Play</b> to hear <b>First Song</b>, the demo. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
+  <p>Press <b>Play</b> to hear <b>First Song</b>, the demo. Open the Sequencer to see how its parts stack up, and select a part’s name followed by <b>Pattern</b> to edit it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> slides the glass one step at a time with the single arrows, so you can see a note cross into the next bar. Hold an arrow to keep sliding. The numbered keys jump straight to a bar. On a phone, the double arrows do that instead. Amber shows the bar you’re editing. A yellow light follows playback. Switch on <b>Follow</b> to turn the grid to each bar as it plays. Choosing a bar yourself while the music plays switches it off. Each loop runs for up to eight bars, or 128 steps.</p>
@@ -647,7 +658,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The studio opens earlier projects. For a portable backup of the entire session, use Save in the main toolbar.</p>
   <h3>Song</h3>
   <p>Every pattern has its own row, with bars running from left to right. Click a bar to place the pattern there, or drag to paint several. Blocks in the same column play together, so you can stack a beat, a bass line and a melody.</p>
-  <p>Click a block to remove it. Drag it to move it. Drag its right edge to cut it short or let it repeat. Hold Shift and drag to erase several. Click a bar number to play from there, and a pattern’s name to edit it. You can change the song while it plays.</p>
+  <p>Click a block to remove it. Drag it to move it. Drag its right edge to cut it short or let it repeat. Hold Shift and drag to erase several. Click a bar number to play from there. You can change the song while it plays.</p>
+  <p>Click a pattern name to highlight it. Choose <b>Pattern</b> to edit it, or use the trash can beside <b>Sound</b> to delete the row and all its blocks. <b>Undo</b> restores them before your next edit.</p>
   <h3>Synth controls</h3>
   <p>The green window above <b>Oscillator A</b> holds eight presets. Try <b>Walnut Bass</b> for low end or <b>String Room</b> for a slow swell. Choose <b>Studio ’79</b> to return to the original sound. Changing presets keeps your notes, drum kit, swing, routing and mix. The window reads <b>Custom</b> when you shape a new sound. Use <b>Save</b> in the top bar to keep it with the project.</p>
   <p>Open <b>Synth controls</b> while a pattern plays, or use <b>Audition</b> when stopped. The button plays the selected pitch or the lower C in your current octave. Use <b>Grid</b> or <b>Song</b> to return. Drag a knob up or down, hold Shift for fine adjustments and double-click to reset.</p>
@@ -771,13 +783,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="media/crunch-ghost.js?v=db10801a"></script>
 <script src="parts/effect-crunch-dsp.js?v=c46901c6"></script>
 <script src="parts/effect-crunch.js?v=89e8655c"></script>
-<script src="parts/effects-engine.js?v=49c763a4"></script>
+<script src="parts/effects-engine.js?v=ce2edbba"></script>
 <script src="parts/effects-lab.js?v=55bfffa5"></script>
-<script src="parts/project-format.js?v=f615dfcf"></script>
+<script src="parts/project-format.js?v=2a51c356"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
 <script src="parts/mixer-panel.js?v=dbce4193"></script>
-<script src="parts/project.js?v=60bb8b3a"></script>
+<script src="parts/project.js?v=f338343a"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=c36dfce2"></script>
@@ -790,13 +802,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/note-grid.js?v=71c70a04"></script>
 <script src="parts/note-lasso.js?v=dc1d473a"></script>
 <script src="parts/note-zoom.js?v=06bcb8bd"></script>
-<script src="parts/patterns.js?v=3c367e1b"></script>
+<script src="parts/patterns.js?v=aabf23d2"></script>
 <script src="parts/navigation.js?v=466418b9"></script>
-<script src="parts/song.js?v=e07b0a1c"></script>
+<script src="parts/song.js?v=282289a0"></script>
 <script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
 <script src="parts/seance-cabinet.js?v=784ea7f1"></script>
-<script src="parts/orbit-dsp.js?v=eb150a47"></script>
+<script src="parts/orbit-dsp.js?v=5d3a10ba"></script>
 <script src="parts/orbit-sounds.js?v=af5bb244"></script>
 <script src="parts/orbit-panel.js?v=13584367"></script>
 <script src="parts/orbit.js?v=6550ab8e"></script>
@@ -806,11 +818,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=bd63177e"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
-<script src="parts/transport.js?v=f9fc07d2"></script>
+<script src="parts/transport.js?v=67fe5d8e"></script>
 <script src="parts/tape-deck.js?v=2c78acb0"></script>
 <script src="media/first-song.js?v=56237c29"></script>
 <script src="parts/demo-song.js?v=be317bd4"></script>
-<script src="parts/blank-project.js?v=6459312e"></script>
+<script src="parts/blank-project.js?v=4b8c7f60"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/sample-crate.js?v=a4b7d6e8"></script>
 <script src="parts/start.js?v=ce9061eb"></script>

@@ -52,12 +52,17 @@ registerProcessor('ghost-lab',GhostLabProcessor);`;
     // Make the audio match the Lab: build new modules, rewire during a brief fade, retire removed ones.
     apply(state,{immediate=false,reset=false}={}){
       if(!this.ready)return;clearTimeout(this.routeTimer);
+      const connections=state.bypass?[...this.channels().map(from=>({from,to:'master'})),{from:'master',to:'output'}]:L.clone(state.connections);
+      // A worklet may keep processing even when its outputs are unplugged. Build only
+      // patched units. Keep input-only taps available to the tape deck as well.
+      const keep=new Set();
+      for(const {from,to} of connections){keep.add(from);keep.add(to);}
       for(const m of state.modules){
+        if(!keep.has(m.id))continue;
         let unit=this.units.get(m.id);
         if(!unit){unit=L.types[m.type].create(this,m.params);this.units.set(m.id,unit);if(this.beat)unit.clock?.(this.beat);}
         unit.update(m.params);if(reset)unit.reset?.();
       }
-      const connections=state.bypass?[...this.channels().map(from=>({from,to:'master'})),{from:'master',to:'output'}]:L.clone(state.connections),keep=new Set(state.modules.map(m=>m.id));
       const rewire=()=>{
         for(const edge of this.edges){edge.from.disconnect(edge.gain);edge.gain.disconnect();}this.edges=[];
         for(const [id,unit]of this.units)if(!keep.has(id)){unit.dispose?.();unit.output.disconnect();this.units.delete(id);}

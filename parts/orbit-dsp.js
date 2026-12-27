@@ -71,6 +71,13 @@ function makeOrbit(sampleRate){
         this.held=[];this.last=null;
         for(const v of this.v)if(v.on){v.stop();v.cutoff=true;}
       }
+      // Tuning and stereo position only change when a control moves.
+      const crew=clamp(Math.round(p.crew),1,CREW),spread=p.spread;
+      this.unison=Array.from({length:crew},(_,c)=>{
+        const o=crew>1?c/(crew-1)*2-1:0;
+        return {det:1+o*spread*spread*.028+(c&1?.0004:0)*(crew>1),
+          second:crew>1?1+o*spread*spread*.031:1,pan:o*Math.min(1,spread*2.2)*.8};
+      });
       this.p=p;
     }
     // time and gate in seconds on the audio clock
@@ -129,8 +136,11 @@ function makeOrbit(sampleRate){
       const hz=p.lock?this.bpm/60*[.25,.5,1,1.5,2,3,4,8][clamp(Math.round(p.rate*7),0,7)]:.08*Math.pow(250,p.rate);
       this.lfo+=hz*dt;if(this.lfo>=1){this.lfo%=1;this.sh=rnd()*2-1;}
       const q=this.lfo,wave=[Math.sin(TAU*q),1-4*Math.abs(q-.5),q<.5?1:-1,1-2*q,this.sh][p.lfo|0];
-      const crew=clamp(Math.round(p.crew),1,CREW),wa=p.wave1|0,wb=p.wave2|0,kind=p.kind|0,amt=p.kind?p.spark:0;
-      const tA=p.age*p.age;
+      const crew=this.unison.length,wa=p.wave1|0,wb=p.wave2|0,kind=p.kind|0,amt=p.kind?p.spark:0;
+      // Keep the control clock running, but skip oversampling when no note or FIR tail remains.
+      const sounding=this.busy;
+      if(!sounding&&!this.tailFrames){L.fill(0,at,at+n);R.fill(0,at,at+n);return;}
+      this.tailFrames=sounding?64:Math.max(0,this.tailFrames-M);
       for(const v of this.v){
         if(!v.on)continue;
         v.age+=dt;const s=v.age;
@@ -165,14 +175,14 @@ function makeOrbit(sampleRate){
         const type=p.filter|0,k=2-1.93*Math.pow(p.reso,.7),drive=1+p.grit*p.grit*14,post=1/(1+p.grit*1.9),bodyFix=1+p.reso*1.1;
         const loud=v.vel*(1-.0)*1,ga=a0*loud*ampMul,gb=v.amp*loud*ampMul;const gP=v.gain??ga;v.gain=gb;
         const nz=p.noise*p.noise*.9,sub=p.sub*.8,la=Math.cos(mix*Math.PI/2),lb=Math.sin(mix*Math.PI/2),norm=.5/Math.sqrt(crew);
-        const z=v.z,zf=v.zf,spread=p.spread,hum=kind===1?amt*.62:0,glassA=kind===1?amt*.5:0,line=kind===3?amt:0;
+        const z=v.z,zf=v.zf,hum=kind===1?amt*.62:0,glassA=kind===1?amt*.5:0,line=kind===3?amt:0;
         const fmt=(kind===3||kind===1)?this.formants(v,kind,s):null;
         for(let j=0;j<M;j++){
           const u=j/M,gg=g0+(g1-g0)*u,ampj=gP+(gb-gP)*u;let l=0,rr=0;
           for(let c=0;c<crew;c++){
-            const o=crew>1?(c/(crew-1)*2-1):0,det=1+o*spread*spread*.028+(c&1?.0004:0)*(crew>1),pan=o*Math.min(1,spread*2.2)*.8;
+            const {det,pan,second}=this.unison[c];
             const A=v.a[c],was=A.p,ia=f*det,ya=A.step(wa,ia,width,-1),wrapped=A.p<was;
-            const yb=lb>.001||sync?v.b[c].step(wb,Math.min(.45,f2*(crew>1?1+o*spread*spread*.031:1)),width,sync&&wrapped?clamp(A.p/ia,0,1):-1):0;
+            const yb=lb>.001||sync?v.b[c].step(wb,Math.min(.45,f2*second),width,sync&&wrapped?clamp(A.p/ia,0,1):-1):0;
             const y=(ya*la+yb*lb)*norm;l+=y*(1-pan);rr+=y*(1+pan);
           }
           v.subP+=f*.5;if(v.subP>=1)v.subP-=1;const sb=(Math.sin(TAU*v.subP)*1.15)*sub*.55;

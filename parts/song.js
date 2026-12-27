@@ -19,16 +19,19 @@ function renderSong(){
     const mark=document.createElement('button');mark.type='button';mark.textContent=i+1;mark.dataset.bar=i;mark.tabIndex=-1;
     mark.className=i%4?'':'four';mark.setAttribute('aria-label','Play from bar '+(i+1));ruler.append(mark);
   }
-  $('arrRows').replaceChildren(...patterns.map((p,i)=>{
+  $('arrRows').replaceChildren(...patterns.filter(p=>!p.draft).map((p,i)=>{
     const row=document.createElement('div'),name=document.createElement('button'),lane=document.createElement('div');
     row.className='arr-row';row.dataset.id=p.id;row.style.setProperty('--tone',tones[i%tones.length]);
     const ink=starMap(p);ink.setAttribute('preserveAspectRatio','none');ink.setAttribute('width',160);ink.setAttribute('height',58);
     const art=new XMLSerializer().serializeToString(ink).replaceAll('#86f4df','#0a1f1a').replaceAll('#ffad60','#4c1c06').replaceAll('#9cc9ec','#0c2a4a').replaceAll('#21403d','#0004');
     row.style.setProperty('--ink','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
-    name.type='button';name.className='arr-name';name.title='Open '+p.name+' to edit it'+(arpOf(p).on?'. Arkadia Retrocade is on':'');
+    name.type='button';name.className='arr-name';name.title='Select '+p.name+'. Choose Pattern to edit'+(arpOf(p).on?'. Arkadia Retrocade is on':'');
     const title=document.createElement('strong'),size=document.createElement('small');title.textContent=p.name;const plays=instruments.find(i=>i.id===p.synth)||instruments[0],loops=loopKit.some((s,r)=>s&&M.count([p.loops[r]])),drumsOnly=!M.count(p.grid)&&(M.count(p.hits)>0||loops);
     size.textContent=barText(p.bars)+' · '+(drumsOnly?[M.count(p.hits)&&'Drums',loops&&'Loops'].filter(Boolean).join(' + '):plays.name);name.append(title,size);
-    name.onclick=()=>{switchMode('pattern');if(selectedId!==p.id)selectPattern(p.id);};
+    name.onclick=()=>{
+      if(selectedId===p.id)return;
+      closeDrawer(false);selectPattern(p.id);markSongSelection();
+    };
     lane.className='arr-lane';lane.tabIndex=0;lane.setAttribute('role','group');lane.dataset.cursor=0;
     row.append(name);
     if(!drumsOnly){
@@ -38,9 +41,19 @@ function renderSong(){
     }
     row.append(lane);paintLane(row);return row;
   }));
+  markSongSelection();
   $('arrNew').disabled=patterns.length>=M.MAX_PATTERNS;
   markCue();if(playing&&displayedBar>=0)moveHead(displayedBar,Math.max(0,displayedStep));else restSong();
 }
+function markSongSelection(){
+  for(const row of $('arrRows').children){
+    row.querySelector('.arr-name').setAttribute('aria-pressed',String(row.dataset.id===selectedId));
+  }
+  const p=currentPattern(),trash=$('songDelete');
+  trash.disabled=!!p.draft;
+  trash.title=p.draft?'No pattern selected':'Delete pattern “'+p.name+'”';
+}
+$('songDelete').onclick=()=>askDeletePattern(currentPattern());
 function paintLane(row){
   const p=patterns.find(p=>p.id===row.dataset.id),lane=row.lastElementChild,mine=M.songRow(song,p.id);
   lane.replaceChildren(...mine.map(b=>{

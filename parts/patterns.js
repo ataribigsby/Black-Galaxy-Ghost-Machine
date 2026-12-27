@@ -2,10 +2,12 @@
 // PATTERNS: the bank, new, copy, rename, delete, and Pattern or Song mode.
 function renderBank(){
   $('patternSelect').replaceChildren();
-  for(const p of patterns){const option=document.createElement('option');option.value=p.id;option.textContent=p.name;$('patternSelect').append(option);}
+  for(const p of patterns){const option=document.createElement('option');option.value=p.id;option.textContent=p.draft?'New pattern':p.name;$('patternSelect').append(option);}
   $('patternSelect').value=selectedId;$('patternName').value=currentPattern().name;
-  $('deletePattern').disabled=patterns.length===1;
-  $('newPattern').disabled=$('duplicatePattern').disabled=patterns.length>=M.MAX_PATTERNS;
+  const draft=!!currentPattern().draft;
+  $('patternSelect').disabled=$('deletePattern').disabled=draft;
+  $('newPattern').disabled=patterns.length>=M.MAX_PATTERNS;
+  $('duplicatePattern').disabled=draft||$('newPattern').disabled;
 }
 function updateMode(){
   const songView=sourceMode==='song';
@@ -40,11 +42,16 @@ function endName(){
 }
 
 function selectPattern(id){
-  endPaint();syncPattern();stop();selectedId=id;pattern=currentPattern().grid;octave=currentPattern().octave;plugIn();
+  endPaint();syncPattern();
+  if(sourceMode!=='song')stop();
+  chosen=null;selectedHit=null;selectedId=id;pattern=currentPattern().grid;octave=currentPattern().octave;plugIn();
   labelNotes();render();renderBank();persist();
 }
 function makePattern(copy){
   if(patterns.length>=M.MAX_PATTERNS)return;remember();syncPattern();
+  if(currentPattern().draft){
+    delete currentPattern().draft;renderBank();persist();editName(true);return;
+  }
   const id=crypto.randomUUID(),name=copy?`${currentPattern().name.slice(0,33)} copy`:`Pattern ${patterns.length+1}`;
   patterns.push({id,name,grid:copy?M.clone(pattern):emptyGrid(),hits:copy?M.clone(currentPattern().hits):M.emptyHits(),loops:copy?M.clone(currentPattern().loops):M.emptyLoops(),octave,bars:copy?currentPattern().bars:1,page:copy?currentPattern().page:0,synth:inst.id,arp:copy?readArp(currentPattern().arp):undefined});selectPattern(id);
   editName(true);status(copy?'Pattern copied. Give it a name and make it your own.':'New pattern ready. Give it a name and add some notes.');
@@ -91,10 +98,36 @@ $('labSource').addEventListener('change',()=>{stop();sourceMode=$('labSource').v
 for(const name of ['pattern','song'])$(`${name}Mode`).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'pattern':e.key==='End'?'song':name==='song'?'pattern':'song';switchMode(next);$(`${next}Mode`).focus();}});
 $('patternSelect').addEventListener('change',()=>selectPattern($('patternSelect').value));
 
-$('patternName').addEventListener('input',()=>{const value=$('patternName').value.trim();if(value){currentPattern().name=value;$('patternSelect').selectedOptions[0].textContent=value;persist();}});
+$('patternName').addEventListener('input',()=>{const value=$('patternName').value.trim();if(value){
+    if(currentPattern().draft){delete currentPattern().draft;renderBank();$('patternName').value=value;}
+    currentPattern().name=value;$('patternSelect').selectedOptions[0].textContent=value;persist();}});
 $('patternName').addEventListener('blur',()=>{$('patternName').value=currentPattern().name;endName();});
 $('newPattern').addEventListener('click',()=>makePattern(false));$('duplicatePattern').addEventListener('click',()=>makePattern(true));
-$('deletePattern').addEventListener('click',()=>{if(patterns.length===1)return;remember();stop();const old=selectedId;patterns=patterns.filter(p=>p.id!==old);song=song.filter(b=>b.id!==old);selectedId=patterns[0].id;pattern=currentPattern().grid;octave=currentPattern().octave;plugIn();labelNotes();render();renderBank();renderSong();persist();status('Pattern and its song placements removed. Undo restores them.');});
+function askDeletePattern(p){
+  if(p.draft)return;
+  const n=song.filter(b=>b.id===p.id).length;
+  $('removeInfo').textContent='Delete “'+p.name+'”'+(n?' and '+n+' song '+(n===1?'block':'blocks'):'')+'? Undo restores it until your next edit.';
+  $('removeCommit').onclick=()=>{
+    $('removeDialog').close();
+    if(!patterns.includes(p))return;
+    endPaint();remember();stop();closeDrawer(false);endName();
+    const index=patterns.indexOf(p);
+    patterns.splice(index,1);
+    song=song.filter(b=>b.id!==p.id);
+    if(songCue>=M.songLength(song))songCue=0;
+    if(!patterns.length)patterns.push(draftPattern(inst.id));
+    if(selectedId===p.id){
+      chosen=null;selectedHit=null;
+      selectedId=patterns[Math.min(index,patterns.length-1)].id;
+      pattern=currentPattern().grid;octave=currentPattern().octave;plugIn();
+    }
+    labelNotes();render();renderBank();renderSong();updateAudio();persist();
+    status('Pattern deleted. Undo restores it and its song blocks.');
+  };
+  $('removeDialog').showModal();
+}
+$('removeCancel').onclick=()=>$('removeDialog').close();
+$('deletePattern').onclick=()=>askDeletePattern(currentPattern());
 $('songLoop').addEventListener('change',()=>{remember();loop=$('songLoop').checked;persist();status(loop?'Song looping enabled.':'Song will play once, then stop.');});
 
 $('rename').onclick=editName;

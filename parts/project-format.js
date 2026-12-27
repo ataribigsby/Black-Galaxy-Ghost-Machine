@@ -215,6 +215,9 @@
     }
     for(const pattern of p.patterns)if(!plugs.has(pattern.synth))pattern.synth=p.instruments[0].id;
     p.song=readSong(p.song,p.patterns);if(!p.song)fail();
+    for(const row of p.patterns){
+      if(row.draft!==true||p.patterns.length>1||p.song.length||count(row.grid)||count(row.hits)||count(row.loops))delete row.draft;
+    }
     if(p.mode!=='lab')p.sourceMode=p.mode;
     if(p.version<6)p.noteDefaults=makeNote();
     if(!validNote(p.noteDefaults))fail();

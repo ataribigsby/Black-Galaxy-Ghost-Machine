@@ -10,14 +10,19 @@ function syncConsole(){
     $('program').textContent='Song • Bar '+String(bar+1).padStart(2,'0');
     return;
   }
-  $('title').textContent=currentPattern()?.name;
+  $('title').textContent=currentPattern()?.draft?'New pattern':currentPattern()?.name;
   $('program').textContent='Pattern '+String(patterns.findIndex(p=>p.id===selectedId)+1).padStart(2,'0');
 }
 
-function syncPattern(){const p=currentPattern();p.grid=pattern;p.octave=octave;}
+function syncPattern(){
+  const p=currentPattern();p.grid=pattern;p.octave=octave;
+  if(p.draft&&(M.count(p.grid)||M.count(p.hits)||M.count(p.loops))){
+    delete p.draft;renderBank();
+  }
+}
 function snapshot(){syncPattern();song=M.fitSong(song,patterns);return M.clone({version:7,mixer,noteDefaults,patterns,selectedId,song,mode,sourceMode,loop,instruments,settings,wave:inst.wave,bpm,lab:lab.getState()});}
 function persist(){
-  syncConsole();
+  syncPattern();syncConsole();
   if(bootingKit)return;
   try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,loopPanel,loopSlots:loopsBooting?loopSaved:loopKit.map(loopNotes),kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&reelNotes(reel),deck:{side:deckSide,out:tapeOut}}));}
   catch{status('Browser storage unavailable. Use Save to keep your work.');}
@@ -28,7 +33,7 @@ function validatePatch(raw){
   return p;
 }
 function applyPatch(raw,restoring=false){
-  const p=validatePatch(raw);stop();
+  const p=validatePatch(raw);stop();arrDrag=null;
   mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
   pattern=currentPattern().grid;octave=currentPattern().octave;bpm=p.bpm;plugIn();
   $('tempo').value=bpm;mixDrums();

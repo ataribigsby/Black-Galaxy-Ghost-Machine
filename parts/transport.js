@@ -20,7 +20,10 @@ let passSteps=COLS;
 function schedule(){
   if(!playing||scheduleDone)return;
   if(nextTime<ctx.currentTime-.1){nextTime=ctx.currentTime+.02;queue=[];}
-  while(nextTime<ctx.currentTime+.1){
+  // Give song playback more margin for a busy animation frame. Keep the shorter
+  // scheduling window for live edits and tape synchronization.
+  const horizon=sourceMode==='song'&&!capture ? .18 : .1;
+  while(nextTime<ctx.currentTime+horizon){
     if(capture?.stopAll&&capture.end&&frame(nextTime)>=capture.end)return;
     const inSong=sourceMode==='song',source=currentPattern();
     if(inSong&&!song.length){stop();return;}
@@ -96,7 +99,7 @@ async function start(){
   if(playing||starting)return;
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
-  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken)return;stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+.05;schedule();timer=setInterval(schedule,25);
+  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken)return;stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);schedule();timer=setInterval(schedule,25);
     $('play').setAttribute('aria-pressed','true');syncConsole();
     if(reel?.match&&loopNode)playLoop();
   }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
