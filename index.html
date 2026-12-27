@@ -13,11 +13,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </script>
 <!-- THE LOOK, one file per part. The order matters: later files win. -->
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
-<link rel="stylesheet" href="parts/studio.css?v=45c07773">
+<link rel="stylesheet" href="parts/studio.css?v=b4c0d155">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
 <link rel="stylesheet" href="parts/effects-lab.css?v=a51ab248">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
-<link rel="stylesheet" href="parts/note-grid.css?v=9772d5b1">
+<link rel="stylesheet" href="parts/note-grid.css?v=1f9d31a5">
 <link rel="stylesheet" href="parts/drum-panel.css?v=6b8a6c1b">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
 <link rel="stylesheet" href="parts/drum-kits.css?v=82dedba4">
@@ -116,6 +116,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <button id="rename" data-icon="edit" aria-label="Rename pattern" title="Rename pattern"></button>
             <input aria-label="Pattern name" id="patternName" maxlength="40" hidden>
             <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern" title="Copy the whole pattern, including synth and drums">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
+            <button type="button" id="clearLoopSlot" data-icon="trash" aria-label="Clear selected loop slot" title="Clear selected loop slot" hidden disabled></button>
             <label>Loop<select id="barCount" aria-label="Pattern loop length" title="Set the number of bars to play. Each bar is 16 steps."></select></label>
           </div>
           <div id="navigator" aria-label="Grid view" role="group">
@@ -685,6 +686,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>On the Drums panel, choose <b>Export kit</b> to download the current sounds as one <b>.s79kit</b> file. It includes the original sample files and names, empty slots and each row’s level, tuning and pan. You can export unsaved edits too. Check the samples before sharing.</p>
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
   <h3>Loops</h3>
+  <p>Select a loaded loop by name, then click the trash can beside <b>New</b> to unload its sample from the project. The bars stay in place for a replacement. <b>Undo</b> brings the sample back.</p>
   <p>Press <b>Loops</b> beside Drums, then click a row to load a loop, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Each square is one bar. Tap to switch the loop on or off there.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
@@ -796,9 +798,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=42fe9324"></script>
-<script src="parts/sequencer-panels.js?v=b8dcc869"></script>
+<script src="parts/sequencer-panels.js?v=405ef9ea"></script>
 <script src="parts/loops.js?v=1d65a669"></script>
-<script src="parts/loops-panel.js?v=8933f2f5"></script>
+<script src="parts/loops-panel.js?v=3d4fb509"></script>
 <script src="parts/note-grid.js?v=71c70a04"></script>
 <script src="parts/note-lasso.js?v=dc1d473a"></script>
 <script src="parts/note-zoom.js?v=06bcb8bd"></script>

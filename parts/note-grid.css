@@ -172,5 +172,5 @@
  #barCount{min-width:70px;padding-left:5px;padding-right:21px}
  #stepLabels.threeDigits{font-size:8px}
  #patternPanel .pattern-editor{gap:4px}
- #patternPanel #newPattern,#patternPanel #duplicatePattern,#patternPanel #deletePattern{padding-inline:6px}
+ #patternPanel #newPattern,#patternPanel #duplicatePattern,#patternPanel #deletePattern,#patternPanel #clearLoopSlot{padding-inline:6px}
 }

@@ -2,6 +2,8 @@
 // THE PANEL SWITCH: Synth, Drums and Loops share one glass.
 function refreshSwitch(){
   const active=loopPanel?'loops':drumPanel?'drums':'synth',muted=mixer[active.replace(/s$/,'')+'Mute'];
+  $('duplicatePattern').hidden=$('deletePattern').hidden=loopPanel;
+  $('clearLoopSlot').hidden=!loopPanel;
   $('muteActive').setAttribute('aria-pressed',String(muted));
   $('muteActive').setAttribute('aria-label','Mute '+active);
   $('muteActive').title=(muted?'Unmute ':'Mute ')+active;

@@ -140,6 +140,7 @@ function refreshLoops(){
     name.firstChild.textContent=label;name.title=loopKit[r]?label:'Load a loop here';name.setAttribute('aria-label',loopKit[r]?'Select '+label:'Load a loop into row '+(r+1));
     hear.title=loopKit[r]?'Hear '+label:'Load a loop here';hear.setAttribute('aria-label',hear.title);
   });
+  $('clearLoopSlot').title=s?'Unload “'+loopLabel(activeLoop)+'” from slot '+(activeLoop+1)+' and keep its bars':'Loop slot '+(activeLoop+1)+' is empty';
   $('loopStatus').textContent=loopKit.filter(Boolean).length+' / '+M.LOOPS;
   $('loopTitle').textContent=loopLabel(activeLoop);$('loopTitle').title=s?.name||'';
   $('loopSize').textContent=loopBusy?'LOADING':s?beatText(s.beats):'EMPTY';
@@ -148,7 +149,7 @@ function refreshLoops(){
     $('loopMatch').textContent=(Math.abs(own-Math.round(own))<.06?Math.round(own):own.toFixed(1))+' → '+bpm+' BPM';
     $('loopMatchNote').textContent=Math.abs(shift)<.01?'Already at the song’s tempo':s.fit==='keep'?(own<bpm?'Sped up':'Slowed down')+', pitch kept':(own<bpm?'Sped up':'Slowed down')+', pitch '+(shift>0?'+':'')+shift.toFixed(1)+' st';
   }else{$('loopMatch').textContent='– –';$('loopMatchNote').textContent='Loads at the song’s tempo';}
-  $('loopLoad').disabled=loopBusy;for(const id of ['loopHear','loopEject','loopKeep','loopVari','loopBeats','loopReverse','loopReset'])$(id).disabled=off;
+  $('loopLoad').disabled=loopBusy;for(const id of ['loopHear','loopEject','clearLoopSlot','loopKeep','loopVari','loopBeats','loopReverse','loopReset'])$(id).disabled=off;
   for(const [id,fit] of [['loopKeep','keep'],['loopVari','pitch']]){const on=!!s&&s.fit===fit;$(id).setAttribute('aria-pressed',String(on));$(id).classList.toggle('primary',on);}
   for(const [field,,,,,value,fmt] of loopKnobs){const v=s?.[field]??value,dial=$('loop-'+field),free=field!=='tune'||s?.fit!=='pitch';dial.disabled=off||!free;dial.value=v;$('loop-'+field+'Value').value=free?fmt(v):'By speed';}
   const beats=s?.beats||4,lengths=[...new Set([1,2,4,8,16,32,64,beats])].sort((a,b)=>a-b);
@@ -184,10 +185,10 @@ $('loopReset').onclick=()=>{const s=loopKit[activeLoop],{beats,b}=freshLoop(s);c
 $('loopBeats').onchange=()=>changeLoop({beats:+$('loopBeats').value});
 $('loopKeep').onclick=()=>changeLoop({fit:'keep'});$('loopVari').onclick=()=>changeLoop({fit:'pitch'});
 $('loopLoad').onclick=()=>pickLoops(activeLoop);$('loopHear').onclick=()=>hearLoop(activeLoop);
-$('loopEject').onclick=()=>{
+$('clearLoopSlot').onclick=$('loopEject').onclick=()=>{
   if(!loopKit[activeLoop]||loopBusy)return;
   remember();if(loopHeard===activeLoop)stopHearing();if(ctx)endLoop(activeLoop,ctx.currentTime);
-  loopKit=loopKit.slice();loopKit[activeLoop]=null;storeLoops();persist();refreshLoops();status('Loop unloaded. Undo brings it back.');
+  loopKit=loopKit.slice();loopKit[activeLoop]=null;storeLoops();persist();refreshLoops();status('Loop slot '+(activeLoop+1)+' cleared. Bars kept. Undo restores the sample.');
 };
 $('loopFx').onclick=()=>{lab.show('loops');go('lab');};
 {
