@@ -28,7 +28,9 @@
       io.input.connect(pre).connect(shape).connect(tone).connect(trim).connect(io.wet);
       return {input:io.input,output:io.output,update(p){audio.param(pre.gain,p.drive);audio.param(tone.frequency,Math.min(p.tone,c.sampleRate*.45));io.mix(p.mix);}};
     }});
-  register({type:'crusher',name:'Bitcrusher',tag:'Old video game grit',color:'#c6b5ff',
+  // The first Bitcrusher. Projects that have it plugged in keep it, so they sound as they did; `legacy` keeps it out
+  // of new projects and Add a module. The new one is effect-crunch.js.
+  register({type:'crusher',name:'Classic Crusher',tag:'The first Bitcrusher',color:'#c6b5ff',legacy:true,
     params:[['bits','Bit depth',2,16,1,7,'bit'],['rate','Sample rate',1000,48000,100,9000,'Hz'],['mix','Mix',0,1,.01,.65,'%']],
     create:(audio,params)=>audio.dsp('crusher',params)});
   register({type:'lofi',name:'Lo-fi',tag:'A worn-out tape or radio',color:'#ffd16e',

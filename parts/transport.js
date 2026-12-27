@@ -48,6 +48,7 @@ function schedule(){
       const velocity=source.hits[r][step];if(velocity)triggerHit(r,velocity,nextTime);
     }
     if(step===0)notifyStart(nextTime);
+    if(step%4===0)window.GhostCrunch.sync(lab,nextTime,step);
     queue.push({step,bar:songBar,time:nextTime});nextTime+=duration;
     if(step===passSteps-1){notifyEnd(nextTime);loopBars+=passSteps/COLS;}
     const cursor=M.advance(step,songBar,sourceMode,M.songLength(song),loop,passSteps);

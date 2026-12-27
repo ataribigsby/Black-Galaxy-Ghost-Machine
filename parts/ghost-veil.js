@@ -845,7 +845,7 @@
     lfo=[(st.vibrato||0)/60+(st.sweep||0)/16,(clock*(st.lfoRate||0)%1000)*tau,amount('drive',p=>p.mix*(p.drive/20)*1.1)];
     tremolo=1-(st.tremolo||0)*.45*(.5+.5*Math.sin(lfo[1]));
     hueShift=((st.cutoff??.73)-.73)*-.35;
-    voxel=amount('crusher',p=>p.mix*(17-p.bits)/15)*.16;
+    voxel=Math.max(amount('crusher',p=>p.mix*(17-p.bits)/15),amount('crunch',p=>Math.max(p.crush,p.corrupt*.7)))*.16;
     // Keep flutter, bend and quantization slight enough to reveal the shape.
     lfo[0]*=.42*lead.prefs.speed;lfo[2]*=.23*lead.prefs.speed;
     tremolo=mix(1,tremolo,.4);voxel*=.38;
