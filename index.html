@@ -27,7 +27,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
 <link rel="stylesheet" href="parts/orbit.css?v=37a316cf">
-<link rel="stylesheet" href="parts/undertow.css?v=fcc4d606">
+<link rel="stylesheet" href="parts/undertow.css?v=6d66d1c8">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
@@ -320,9 +320,22 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           <div class="orbit" id="orbitBoard"></div>
         </section>
         <section id="undertowPanel" aria-label="Undertow bass controls" hidden>
-          <div id="uwConsole"><img id="uwArt" alt="" src="media/undertow-console.webp">
-            <canvas id="undertowGlass" width="868" height="436" role="img" aria-label="Radar screen showing the bass wave"></canvas>
-            <svg id="uwCracks" viewBox="0 0 868 436" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#d8fff0" stroke-opacity=".28" stroke-width="1.5"><path d="M868 62 792 94 751 90 702 131 668 134M792 94 776 142 790 188M751 90 733 52 741 0M702 131 690 170"/><path d="M0 372 46 357 71 378 118 369M46 357 52 318"/></g></svg>
+          <div id="uwConsole">
+            <div class="uwHead">
+              <div class="uwFlag">
+                <div class="uwOrbit" aria-hidden="true"></div>
+                <b>Undertow</b><span>Station 6</span>
+                <div class="uwLights" aria-hidden="true"><i></i><i id="uwSignal"></i><i id="uwPeak"></i></div>
+              </div>
+              <div class="uwTube">
+                <span id="uwVoice"></span><span id="uwHint"></span>
+                <canvas id="undertowGlass" width="868" height="436" role="img" aria-label="Radar screen showing the bass wave"></canvas>
+              </div>
+              <div class="uwBank" aria-hidden="true">
+                <div class="uwMeter"><div class="uwFace"><span>Fathoms</span><i id="uwNeedle"></i></div></div>
+                <div class="uwVent"></div>
+              </div>
+            </div>
             <div id="underControls"></div>
           </div>
         </section>
@@ -525,8 +538,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="demoDialog" aria-labelledby="demoTitle" aria-describedby="demoInfo">
   <div id="demoForm">
     <div class="kit-engraving"><span>Studio 79</span><span>Demo song</span><i></i></div>
-    <h2 id="demoTitle">Load the demo song?</h2>
-    <p id="demoInfo">It takes the place of the project you have open. Undo brings yours back if you press it before changing anything else. To be safe, use Save first.</p>
+    <h2 id="demoTitle">Load First Song?</h2>
+    <p id="demoInfo">The demo replaces the current arrangement, drum kit, loops and tape. Undo brings yours back if you press it before changing anything else. To be safe, use Save first.</p>
     <div class="kit-commands">
       <button type="button" id="demoCancel" autofocus>Keep my project</button>
       <button type="button" id="demoCommit">Load demo</button>
@@ -615,7 +628,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
-  <p>Press <b>Play</b> to hear the demo song. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
+  <p>Press <b>Play</b> to hear <b>First Song</b>, the demo. Open the Sequencer to see how its parts stack up, and click a part’s name to change it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
   <p><b>Steps</b> slides the glass one step at a time with the single arrows, so you can see a note cross into the next bar. Hold an arrow to keep sliding. The numbered keys jump straight to a bar. On a phone, the double arrows do that instead. Amber shows the bar you’re editing. A yellow light follows playback. Switch on <b>Follow</b> to turn the grid to each bar as it plays. Choosing a bar yourself while the music plays switches it off. Each loop runs for up to eight bars, or 128 steps.</p>
@@ -641,6 +654,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p><b>Oscillator B</b> adds a second waveform. Choosing a shape or tuning B brings it in at 35% if it was silent. <b>Blend</b> mixes the two oscillators from all A to all B. <b>Interval</b> tunes B in semitones. <b>Detune</b> shifts it in cents for a slow shimmer. <b>Sub</b> adds a sine wave one octave below A.</p>
   <p>The green trace shows the <b>amplitude envelope</b>. Watch the amber line travel as a note plays. Attack raises the level, Decay takes it down to Sustain, and Release lets the sound fade after the note ends. Changes shape the next note you play.</p>
   <p><b>Brightness</b> sets the filter frequency. Low pass softens the highs, high pass thins the bottom, and band pass leaves a band in the middle. Resonance emphasizes the edge. Bass and Treble shape the remaining sound. Swing adjusts the shared timing of synth and drums.</p>
+  <p><b>Undertow · Station 6</b> plays bass. Try Pocket 79 with First Song. Raise Low End for weight or Brightness to hear the string. Pick adds an edge and Palm mute shortens each note. Pluck changes how hard the note starts. Sustain works while a key is held, Release after you let go. Amp Drive adds grit, Slide connects close notes and Octave sets the range. Hold Shift for small adjustments.</p>
   <p><b>Modulation</b> uses a low-frequency oscillator (LFO). Choose a wave and set its speed with Rate. Raise Vibrato to move pitch, Sweep to move the filter or Tremolo to pulse the volume. With all three at zero, modulation is off. <b>Synth mix</b> sets the level going into the patch bay independently of the drums.</p>
   <h3>Arkadia Retrocade</h3>
   <p>An arpeggiator plays the notes of a chord one at a time, in a repeating run. Draw a chord in the grid, press <b>Arkadia Retrocade</b> above the instrument, and click the coin slot. Press <b>Tips</b> there and point at any control to learn what it does.</p>
@@ -745,7 +759,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/room-3d.js?v=17505879"></script>
 <script src="parts/ghost-veil.js?v=d114e7c9"></script>
 <script src="parts/tape-stretch.js?v=5b4595bf"></script>
-<script src="parts/dials.js?v=10b68b24"></script>
+<script src="parts/dials.js?v=47bc8ad9"></script>
 <script src="parts/effects-rack.js?v=ae313f42"></script>
 <script src="parts/effects-model.js?v=f4e6ef95"></script>
 <script src="parts/effects-dsp.js?v=dda78d1f"></script>
@@ -786,19 +800,20 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/orbit-sounds.js?v=5ae5a30e"></script>
 <script src="parts/orbit-panel.js?v=3111a349"></script>
 <script src="parts/orbit.js?v=d3ac829c"></script>
-<script src="parts/undertow.js?v=97b31494"></script>
+<script src="parts/undertow.js?v=d1531b46"></script>
 <script src="parts/rumplestiltsong.js?v=62adde59"></script>
-<script src="parts/instrument-pictures.js?v=cc519ce4"></script>
-<script src="parts/instruments.js?v=c1bc2c70"></script>
+<script src="parts/instrument-pictures.js?v=881e4c56"></script>
+<script src="parts/instruments.js?v=bd63177e"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
 <script src="parts/transport.js?v=f9fc07d2"></script>
 <script src="parts/tape-deck.js?v=2c78acb0"></script>
-<script src="parts/demo-song.js?v=67ce8779"></script>
+<script src="media/first-song.js?v=56237c29"></script>
+<script src="parts/demo-song.js?v=be317bd4"></script>
 <script src="parts/blank-project.js?v=6459312e"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/sample-crate.js?v=a4b7d6e8"></script>
-<script src="parts/start.js?v=bf0205fe"></script>
+<script src="parts/start.js?v=ce9061eb"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>
 <script src="parts/tv.js?v=cbdb751c"></script>
 </body></html>

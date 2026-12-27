@@ -32,16 +32,19 @@ const PICTURES=(()=>{
         knobs([[90.500,32],[98.500,32],[106.500,32],[94.500,45],[102.500,45]],3.700,'#efe6d0','#3a1d0d');
     },
 
-    // The Undertow: a rusted depth-sounding console, with something large swimming past on its radar.
-    undertow:(metal,light)=>shell('#a9bdb0',metal)+
-      '<path d="M4.500 47q9 1 10 12.500H9q-4.500 0-4.500-4.500ZM115.500 27q-9-2-9-12 0-6 4-9.500h1q4 0 4 4ZM60 59.500q3-6 9-4t8 4Z" fill="#a34a1c"/><path d="M4.500 53q4 1 5 6.500-5 0-5-4.500ZM115.500 20q-5-2-5-8l1-6.500q4 0 4 4Z" fill="#6f2c10"/>'+
+    // The Undertow: Station 6, with a striped mission insignia and a depth gauge.
+    undertow:(metal,light)=>shell('#e9dfc2',metal)+
+      '<path d="M5 18h25" stroke="#d94a2e" stroke-width="5"/><path d="M5 23h25" stroke="#f4aa3f" stroke-width="5"/>'+
+      '<circle cx="17" cy="21" r="9" fill="#183452" stroke="#fff2cf"/><ellipse cx="17" cy="21" rx="11" ry="3" transform="rotate(-32 17 21)" stroke="#ffad41" fill="none"/>'+
       '<rect x="29" y="10" width="58" height="32" rx="6" fill="#26302b"/><rect x="32" y="13" width="52" height="26" rx="4" fill="#03170f"/>'+
       '<g fill="none" stroke="'+light+'" opacity=".28"><circle cx="58" cy="26" r="6"/><circle cx="58" cy="26" r="12"/><path d="M33 26H83M58 13.500V38.500"/></g>'+
       '<path class="pic-float" d="M40 25Q47 17 59 20 67 21.500 71 25L78 19.500Q76.500 25.500 78.500 31.500L71 27Q64 33 52 32.500 43 32 40 25Z" fill="'+light+'"/><circle cx="46.500" cy="24.500" r="1.300" fill="#03170f"/><path d="M41.500 28q4 1.500 7.500 0" fill="none" stroke="#03170f" stroke-width="1.200"/>'+
       '<circle cx="100" cy="19" r="9" fill="#2a2723"/><circle cx="100" cy="19" r="7" fill="#f0e9d2"/><path d="M95 17a5.500 5.500 0 0 1 10 0" fill="none" stroke="#5b564a"/><path class="pic-needle" d="M100 21L96 15.500" stroke="#c0301c" stroke-width="1.500"/>'+
       '<path d="M94 33h12M94 36.500h12M94 40h12" stroke="#2a3530" stroke-width="2"/>'+
-      '<path d="M7 7Q15 11 13 19T18 32" fill="none" stroke="#4d6b2c" stroke-width="1.600"/><g fill="#6f9440"><path d="M13 12q6-5 8-1-3 4-8 1ZM13 19q-7-1-7 3 4 3 7-3ZM15 26q6-4 8 0-4 4-8 0Z"/></g>'+
-      dots([[13.500,39],[20.500,39]],2.300,'#d9402b')+knobs(row(6,23,14.800,51),5,'#b4592a','#fff1d0'),
+      '<rect x="6" y="43" width="108" height="15" rx="3" fill="#22384b"/>'+
+      dots([[12,36],[17,36],[22,36]],1.9,'#df4c2d')+'<path d="M17 45v11M33 45v11" stroke="#080e16" stroke-width="4"/><path d="M11 49h12M27 52h12" stroke="#ff793d" stroke-width="5"/>'+
+      knobs(row(2,46,13,50),5,'#ffbe55','#fff1d0')+
+      knobs(row(2,72,13,50),5,'#75bab9','#fff1d0')+'<path d="M97 47v7m8-7v7" stroke="#e9dcbd" stroke-width="3"/>',
 
     // Rumplestiltsong: under a harvest moon, the wheel spins three straw strings into one gold thread.
     rumple:(metal,light)=>{

@@ -56,6 +56,11 @@ Loops are shared by all patterns, and each pattern has its own squares. **Save**
 
 Each pattern chooses its own synth. The nameplate beside the notes shows which one. Click its picture to open the synth and turn its knobs, or the arrow to open the menu of instruments. The top cards are the ones already in your project. The cards under **Add an instrument** bring in a new Soultron, Séance Cabinet, Undertow, Rumplestiltsong or Walter Whitekeys, or a copy of the one playing now. Patterns on different synths play together without interfering. Patterns that share a synth share its knobs. A project holds up to eight.
 
+**First Song** opens in Song mode on a first visit. Existing sessions still reopen where you left off. Choose **Load demo** to bring back all 14 bars at 110 BPM, including the kit, two loops and tape. Save your current project first. Undo restores it until your next edit.
+
+**Undertow · Station 6** — Open the bass on **Intro w Undertow** to try 36 presets. Use the two throttles to balance Low End and Brightness. Flip Pick for a firmer attack or Palm mute for shorter notes. Drag Pluck for the strength of the attack, Sustain for the held sound and Release for the tail. Amp Drive adds grit. Slide connects adjacent notes. Octave follows the grid or moves down one or two octaves. A harder note plays louder and brings out the string. Older projects still open, though their Undertow parts use the new bass engine. The retired synth modulation controls have no effect.
+
+
 ### The Séance Cabinet
 
 A choir of ghosts, made without recordings. In the menu of instruments, press **Séance Cabinet**. **Mouth** morphs the vowel from ooh to aah to eee, **Breath** turns singing into whispering, and **Crowd** sets how many ghosts sing each note. Open it for **Throat** (the size of the singers), **Drift**, **Swell** and **Fade**.

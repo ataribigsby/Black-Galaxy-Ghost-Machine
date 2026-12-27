@@ -5,7 +5,7 @@ bindDials($('studio'));bindDials($('volumeControls'));bindDials($('tape'));
 $('screen').addEventListener('animationend',()=>{if(view==='lab')lab.draw();});
 
 labelNotes();render();renderBank();renderSong();plugIn();updateMode();refreshSources();updateReelUI();
-let startupKit;
+let startupKit,firstVisit=false;
 const restoreWarning=()=>status('Tape unavailable here. Open a saved project to restore your take.');
 try{
   const saved=JSON.parse(localStorage.getItem(STORAGE));
@@ -19,11 +19,11 @@ try{
         if(t?.key===saved.reelKey){reel=unpack({...t,...saved.trim});drawTape();}else restoreWarning();
       }).catch(restoreWarning).finally(()=>{deckBusy=false;persist();updateReelUI();});
     }
-  }else applyPatch(DEMO_SONG,true);
+  }else{applyPatch(DEMO_SONG,true);firstVisit=true;}
 }catch{status('Last session unavailable. Open a saved project to restore it.');}
 if(typeof startupKit?.kitRef?.name==='string')kitRef=startupKit.kitRef;
 kitRestore=restoreKit(startupKit?.kitKeys,startupKit?.kitInitialized===true);
-loopRestore=restoreLoops(startupKit?.loopSlots);
+loopRestore=firstVisit?loadDemo(true):restoreLoops(startupKit?.loopSlots);
 cabinetReady=true;go('keys');go('home',true);
 // The Ghost Veil only reads these. It has no way to change them.
 window.SolidStudio?.attach({get ctx(){return ctx;},get meters(){return meters;},get playing(){return playing;},get step(){return displayedStep;},

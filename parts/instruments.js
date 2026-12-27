@@ -21,14 +21,35 @@ const patchSelect=$('patchSelect');
 
 const customSound=new Option('Custom','custom');customSound.disabled=true;
 let listed='';
+const bassPreset=new WeakMap();
 function listSounds(){
   if(listed===inst.type)return;listed=inst.type;
-  patchSelect.replaceChildren(...KINDS[inst.type].sounds.map(([name],i)=>new Option(stepNumber(i+1)+'  '+name,i)),customSound);
+  const kind=inst.type==='undertow'?'Bass':'Synth',short=kind.toLowerCase();
+  $('patchWindow').setAttribute('aria-label',kind+' presets');
+  patchSelect.setAttribute('aria-label',kind+' preset');patchSelect.title='Choose a '+short+' preset';
+  for(const [id,direction] of [['prevPatch','Previous'],['nextPatch','Next']]){
+    $(id).title=direction+' '+short+' preset';$(id).setAttribute('aria-label',$(id).title);
+  }
+  $('mixControls').querySelector('label').textContent=kind+' mix';
+  $('synthLevel').setAttribute('aria-label',kind+' mix');$('synthLevel').title='Set the '+short+' level independently of the drums';
+  patchSelect.replaceChildren();
+  let bank=patchSelect;
+  KINDS[inst.type].sounds.forEach(([name,,,group],i)=>{
+    if(inst.type==='undertow'&&bank.label!==group){
+      bank=document.createElement('optgroup');bank.label=group;patchSelect.append(bank);
+    }
+    bank.append(new Option(stepNumber(i+1)+'  '+name,i));
+  });
+  patchSelect.append(customSound);
 }
 
 function refreshPatch(){
   listSounds();const index=KINDS[inst.type].sounds.findIndex(x=>wears(inst,x));
   patchSelect.value=index<0?'custom':String(index);
+  if(inst.type==='undertow'){
+    if(index>=0)bassPreset.set(inst,index);
+    $('uwVoice').textContent=bassStrings[inst.wave].name;
+  }
   $('layerPanel').classList.toggle('active',settings.blend>0||settings.sub>0);
   $('motionPanel').classList.toggle('active',!!(settings.vibrato||settings.sweep||settings.tremolo));
   drawEnvelope();
@@ -150,7 +171,7 @@ $('instName').onblur=()=>{$('instName').value=inst.name;};
 $('instName').onkeydown=e=>{if(e.key==='Enter')e.target.blur();e.stopPropagation();if(e.key==='Escape'){e.preventDefault();e.target.blur();}};
 patchSelect.onchange=()=>recallSound(+patchSelect.value);
 function stepPatch(d){
-  const i=patchSelect.value==='custom'?(d===1?-1:0):+patchSelect.value;
+  const i=patchSelect.value==='custom'?(bassPreset.get(inst)??(d===1?-1:0)):+patchSelect.value;
   const n=KINDS[inst.type].sounds.length;recallSound((i+d+n)%n);
 }
 $('prevPatch').onclick=()=>stepPatch(-1);$('nextPatch').onclick=()=>stepPatch(1);
@@ -226,7 +247,24 @@ for(const [id,label,min,max,increment,value,group,format,hint] of [...definition
   }
   wrap.append(name,output,slider);wrap.title=(hint?hint+'. ':'')+'Drag up or down to adjust.';$(`${group}Controls`).append(wrap);
 }
-underKnobs.forEach(([id],i)=>{const k=$(id).closest('.control');k.style.setProperty('--c',i%7);k.style.setProperty('--r',i<7?60.9:82.6);});
+for(const [id,label,,,,,,,hint] of underKnobs){
+  const input=$(id),wrap=input.parentElement;
+  if(id==='uwFloor'||id==='uwTone'){
+    wrap.classList.add('throttle');input.dataset.throttle='1';
+    input.setAttribute('aria-orientation','vertical');
+  }else if(id==='uwPick'||id==='uwMute'){
+    wrap.classList.add('toggle');input.dataset.knob='switch';input.hidden=true;
+    const key=document.createElement('button');
+    key.type='button';key.className='uwSwitch';key.setAttribute('role','switch');
+    key.setAttribute('aria-label',label);key.setAttribute('aria-description',hint);
+    key.onclick=e=>{e.preventDefault();input.value=+input.value?0:1;input.dispatchEvent(new Event('input',{bubbles:true}));};
+    wrap.removeAttribute('for');wrap.prepend(key);wrap.title=hint+'. Click to switch.';
+  }
+  const help=()=>{$('uwHint').textContent=hint;};
+  const clear=()=>{$('uwHint').textContent='';};
+  wrap.addEventListener('pointerenter',help);wrap.addEventListener('pointerleave',clear);
+  wrap.addEventListener('focusin',help);wrap.addEventListener('focusout',clear);
+}
 rumpleKnobs.forEach(([id],i)=>{const k=$(id).closest('.control'),low=i>2;k.classList.toggle('bobbin',!low);k.style.setProperty('--x',low?6.25+(i-3)*12.5:9.375);k.style.setProperty('--y',low?80:[12.5,34.09,55.68][i]);});
 
 // The instruments being played: each one a pattern uses, and the open pattern's.
@@ -291,7 +329,7 @@ $('leaveSynth').onclick=()=>toggleSynth(false);
 $('auditionSynth').onclick=async()=>{
   if(playing||starting){status('Stop playback to audition one note.');return;}
   if(silent('synth:'+inst.id)){status(silent('synth:'+inst.id));return;}
-  if(settings.synthLevel===0){status('Turn up Synth mix to audition.');return;}
+  if(settings.synthLevel===0){status('Turn up '+$('mixControls').querySelector('label').textContent+' to audition.');return;}
   hushPreview();
   const token=previewToken,r=keyAtSelection()?chosen.r:M.topRow(octave)+ROWS-1;
   try{

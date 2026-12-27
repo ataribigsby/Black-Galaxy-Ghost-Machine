@@ -23,6 +23,8 @@
   function sync(slider){
     const ratio=(+slider.value-slider.min)/(slider.max-slider.min);
     slider.parentElement.style.setProperty('--angle',(-135+270*ratio)+'deg');
+    if(slider.dataset.throttle)slider.parentElement.style.setProperty('--travel',1-ratio);
+    if(slider.dataset.knob==='switch')slider.parentElement.querySelector('.uwSwitch').setAttribute('aria-checked',String(!!ratio));
     const out=slider.parentElement.querySelector('output');
     if(out)slider.setAttribute('aria-valuetext',out.value);
   }
@@ -42,6 +44,11 @@
     s.onpointermove=e=>{
       if(hold?.id!==e.pointerId)return;
       const dx=e.clientX-hold.x,dy=hold.y-e.clientY;
+      if(s.dataset.throttle){
+        const travel=label.querySelector('.dial').offsetHeight-label.querySelector('.dial b').offsetHeight;
+        update(hold.v+dy*(s.max-s.min)/(Math.max(1,travel)*(e.shiftKey?5:1)));
+        return;
+      }
       const delta=Math.abs(dx)>Math.abs(dy)?dx:dy;
       update(hold.v+delta*(s.max-s.min)/(e.shiftKey?680:135));
     };
