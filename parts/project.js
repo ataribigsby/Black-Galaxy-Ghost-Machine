@@ -39,8 +39,10 @@ function applyPatch(raw,restoring=false){
   $('tempo').value=bpm;mixDrums();
   labelNotes();render();renderBank();renderSong();updateMode();updateAudio();if(!restoring)persist();else syncConsole();
 }
+// Keep the suggestion with the open project, including across Undo. Never retain write access.
+let projectFile={name:'studio-79-project.json'};
 function undoState(){
-  return {patch:snapshot(),reel,loopKit,kit,kitRef,selection:chosen&&{r:chosen.r,c:chosen.c}};
+  return {patch:snapshot(),projectFile,reel,loopKit,kit,kitRef,selection:chosen&&{r:chosen.r,c:chosen.c}};
 }
 function remember(){undoProject=undoState();$('undo').disabled=false;}
 
@@ -105,7 +107,7 @@ $('undo').onclick=()=>{
   if(!undoProject||capture||deckBusy||kitBusy||loopBusy){if(capture)status('Finish the take before undoing.');return;}
   const previous=undoState();
   stopLoop();
-  kitRef=undoProject.kitRef;
+  projectFile=undoProject.projectFile;kitRef=undoProject.kitRef;
   if(kit!==undoProject.kit){kit=undoProject.kit;storeKit();}
   if(loopKit!==undoProject.loopKit){loopKit=undoProject.loopKit;storeLoops();}
   applyPatch(undoProject.patch);
@@ -115,9 +117,7 @@ $('undo').onclick=()=>{
   if(reel!==undoProject.reel)setReel(undoProject.reel);
   undoProject=previous;status('Restored the previous edit.');
 };
-$('save').onclick=()=>{
-  if(kitBusy||loopBusy){status('Wait for samples to load.');return;}
-  if(capture||deckBusy){status('Finish recording before saving the project.');return;}
+function projectBlob(){
   const patch=snapshot();
   patch.kitInitialized=true;
   if(kitRef?.name)patch.kitName=kitRef.name;
@@ -125,9 +125,54 @@ $('save').onclick=()=>{
   if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),audio:encode(s.bytes)});
   if(reel)patch.tape={...reelNotes(reel),wav:encode(waveFile(reel.buffer))};
   const blob=new Blob([JSON.stringify(patch)],{type:'application/json'});
-  if(blob.size>350000000){status('This project is too large. Export the tape and use shorter samples.');return;}
-  download(blob,'studio-79-project.json');
-  status(reel?'Project saved with the full reel.':'Project saved.');
+  if(blob.size>350000000)throw new Error('This project is too large. Export the tape and use shorter samples.');
+  return blob;
+}
+function projectFilename(name){
+  const stem=name.trim().replace(/\.json$/i,'').trim();
+  return stem?stem+'.json':'';
+}
+function downloadName(suggested){
+  const dialog=$('projectDialog'),input=$('projectName');
+  dialog.returnValue='';input.value=suggested.replace(/\.json$/i,'');
+  dialog.showModal();input.select();
+  return new Promise(resolve=>{
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='download'?projectFilename(input.value):''),{once:true});
+  });
+}
+$('save').onclick=async()=>{
+  if(bootingKit||loopsBooting||kitBusy||loopBusy){status('Wait for samples to load.');return;}
+  if(capture||deckBusy){status('Finish recording before saving the project.');return;}
+  const file=projectFile,button=$('save');
+  if(button.disabled)return;
+  button.disabled=true;
+  try{
+    // Invoke the system picker directly from the click, before encoding large recordings.
+    let handle;
+    if(typeof window.showSaveFilePicker==='function'){
+      try{
+        handle=await window.showSaveFilePicker({
+          id:'studio-79-project',suggestedName:file.name,excludeAcceptAllOption:true,
+          types:[{description:'Studio 79 project',accept:{'application/json':['.json']}}]
+        });
+      }catch(e){
+        if(e.name==='AbortError')return;
+        if(!['SecurityError','NotAllowedError','NotSupportedError'].includes(e.name))throw e;
+      }
+    }
+    if(!handle){
+      const name=await downloadName(file.name);
+      if(!name)return;
+      download(projectBlob(),name);file.name=name;
+      status('Download requested for '+name+'.');return;
+    }
+    const blob=projectBlob(),stream=await handle.createWritable();
+    try{await stream.write(blob);await stream.close();}
+    catch(e){try{await stream.abort();}catch{}throw e;}
+    file.name=handle.name;
+    status('Saved '+file.name+'.');
+  }catch(e){status('Could not save project. '+e.message);}
+  finally{button.disabled=false;}
 };
 $('load').onclick=()=>kitBusy||loopBusy?status('Wait for samples to load.'):capture||deckBusy?status('Finish recording first.'):$('fileInput').click();
 $('fileInput').onchange=async()=>{
@@ -143,7 +188,7 @@ $('fileInput').onchange=async()=>{
     const nextKit=raw.kitInitialized===true?imported:imported.map((s,i)=>s||factory[i]);
     const nextRef=await identifyKit(raw.kitName,nextKit);
     if(deckBusy||capture)throw new Error('Finish recording first.');
-    remember();stopLoop();kitRef=nextRef;kit=nextKit;storeKit();loopKit=nextLoops;storeLoops();applyPatch(p);if(track)deckSide=track.from==='take'?'record':'stretch';setReel(track);go(p.mode==='lab'?'lab':'keys');status('Project opened.');
+    remember();stopLoop();kitRef=nextRef;kit=nextKit;storeKit();loopKit=nextLoops;storeLoops();applyPatch(p);projectFile={name:projectFilename(file.name)||'studio-79-project.json'};if(track)deckSide=track.from==='take'?'record':'stretch';setReel(track);go(p.mode==='lab'?'lab':'keys');status('Project opened.');
   }catch(e){status('Could not open project. '+e.message);}
   finally{kitBusy=false;refreshSampler();$('fileInput').value='';}
 };

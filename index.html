@@ -20,7 +20,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/note-grid.css?v=1f9d31a5">
 <link rel="stylesheet" href="parts/drum-panel.css?v=6b8a6c1b">
 <link rel="stylesheet" href="parts/effects-plugs.css?v=0a5f66dd">
-<link rel="stylesheet" href="parts/drum-kits.css?v=82dedba4">
+<link rel="stylesheet" href="parts/drum-kits.css?v=90800b44">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
 <link rel="stylesheet" href="parts/song.css?v=4bce2eff">
@@ -596,6 +596,20 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     <input type="file" id="crateFolder" webkitdirectory multiple hidden>
   </div>
 </dialog>
+<dialog id="projectDialog" aria-labelledby="projectHeading" aria-describedby="projectInfo">
+  <form id="projectForm" method="dialog">
+    <div class="kit-engraving"><span>Studio 79</span><span>Project</span><i></i></div>
+    <h2 id="projectHeading">Save project as</h2>
+    <p id="projectInfo">The system file picker is unavailable here. Your browser’s download settings determine where the file goes.</p>
+    <label id="projectPlate">File name (.json)
+      <input id="projectName" type="text" required pattern=".*\S.*" maxlength="180" autocomplete="off" spellcheck="false" autofocus>
+    </label>
+    <div class="kit-commands">
+      <button id="projectCommit" value="download">Download</button>
+      <button value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="kitDialog" aria-labelledby="kitHeading" aria-describedby="kitInfo">
   <form id="kitForm">
     <div class="kit-engraving"><span>DS–13</span><span>Kit memory</span><i></i></div>
@@ -712,7 +726,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p><b>Stretch a loop</b> makes any loop fit your song. Load one and the deck works out its tempo and length from the file, from its name, or by listening. <b>Match the song</b> then turns the tape speed for you and follows when you change the tempo. If the tempo it found is wrong, press Half or Double, or type the right one. Turn the speed knob yourself to let go of the match. <b>Keep pitch</b> changes only the speed. <b>Pitch follows</b> works like real tape. A loop is never squeezed to fit a pattern. When the two lengths differ, the deck says so and offers to make the pattern longer or trim the loop.</p>
   <p>Drag the amber handles to trim. When a loop is longer than your pattern, a splice switch appears under the tape. <b>Cut</b> slices it to fit, the way engineers cut tape with a razor blade, and <b>Full</b> tapes it back together. Nothing is thrown away, so flip between them as often as you like. Each side remembers where you left its handles. <b>Send to Loops</b> puts the tape in the first empty row of Loops, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
-  <p>The browser remembers the current project when storage is available. <b>Save</b> downloads a project, including any tape. Use <b>Open</b> to bring it back.</p>
+  <p>The browser remembers the current project when storage is available. <b>Save</b> lets you name the project and choose a folder in supported browsers. Otherwise, your browser handles the download. The file includes your samples, loops and tape. Use <b>Open</b> to bring it back.</p>
 </dialog>
 </main>
 <!-- THE INSTRUMENT DRAWER -->
@@ -791,7 +805,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
 <script src="parts/mixer-panel.js?v=dbce4193"></script>
-<script src="parts/project.js?v=f338343a"></script>
+<script src="parts/project.js?v=da2683bf"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=c36dfce2"></script>
@@ -823,8 +837,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/transport.js?v=67fe5d8e"></script>
 <script src="parts/tape-deck.js?v=2c78acb0"></script>
 <script src="media/first-song.js?v=56237c29"></script>
-<script src="parts/demo-song.js?v=be317bd4"></script>
-<script src="parts/blank-project.js?v=4b8c7f60"></script>
+<script src="parts/demo-song.js?v=f12817e4"></script>
+<script src="parts/blank-project.js?v=2ec12620"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/sample-crate.js?v=05fb077d"></script>
 <script src="parts/start.js?v=ce9061eb"></script>

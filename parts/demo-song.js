@@ -36,7 +36,7 @@ async function loadDemo(firstVisit=false){
     kitRef=null;loopsBooting=false;storeKit();storeLoops();
     if(!firstVisit)applyPatch(DEMO_SONG,true);
     else if(ctx)mixDrums();
-    setReel(tape);
+    projectFile={name:'First Song.json'};setReel(tape);
     if(!firstVisit)status('First Song loaded. Press Play. Undo brings your project back.');
   }catch(error){status('Could not load First Song. '+error.message);}
   finally{
