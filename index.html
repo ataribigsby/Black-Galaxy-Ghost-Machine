@@ -15,7 +15,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
 <link rel="stylesheet" href="parts/studio.css?v=7a93d050">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
-<link rel="stylesheet" href="parts/effects-lab.css?v=d11ec718">
+<link rel="stylesheet" href="parts/effects-lab.css?v=a51ab248">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
 <link rel="stylesheet" href="parts/note-grid.css?v=85b96ed4">
 <link rel="stylesheet" href="parts/drum-panel.css?v=64296777">
@@ -24,11 +24,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
 <link rel="stylesheet" href="parts/song.css?v=c31fbbd9">
-<link rel="stylesheet" href="parts/instruments.css?v=be3835cd">
-<link rel="stylesheet" href="parts/seance-cabinet.css?v=79699591">
+<link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
+<link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
 <link rel="stylesheet" href="parts/orbit.css?v=37a316cf">
-<link rel="stylesheet" href="parts/undertow.css?v=ef76d4d7">
-<link rel="stylesheet" href="parts/rumplestiltsong.css?v=c3912baf">
+<link rel="stylesheet" href="parts/undertow.css?v=fcc4d606">
+<link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
@@ -40,7 +40,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/loops-panel.css?v=f3a964fd">
-<link rel="stylesheet" href="parts/mixer-panel.css?v=875b8a0f">
+<link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 </head>
 <body data-view="home">
@@ -75,7 +75,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     <div class="studio face" id="studio" hidden>
       <div class="studio-bar">
         <div class="heading-unit"><h1>Sequencer <small>BG–16</small></h1></div>
-        <label id="instTitle" hidden><input id="instName" maxlength="24" aria-label="Instrument name" title="Click to rename" autocomplete="off" spellcheck="false"><span id="instModel">Studio synth</span></label>
+        <label id="instTitle" hidden><input id="instName" maxlength="24" aria-label="Instrument name" title="Click to rename" autocomplete="off" spellcheck="false"><span id="instModel">Walter Whitekeys</span></label>
         <div class="tabs" role="tablist" aria-label="Compose">
           <button id="patternMode" role="tab" aria-selected="true" aria-controls="patternPanel">Pattern</button>
           <button id="songMode" role="tab" aria-selected="false" aria-controls="songPanel" tabindex="-1">Song</button>
@@ -641,7 +641,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <div id="instDrawer" role="dialog" aria-labelledby="drawerTitle" hidden>
   <h2 id="drawerTitle">Instruments</h2>
   <div id="drawerCards"></div>
-  <div class="drawer-keys"><button type="button" id="drawerOrbit">New Soultron</button><button type="button" id="drawerNew">New studio synth</button><button type="button" id="drawerChoir">New ghost choir</button><button type="button" id="drawerBass">New bass</button><button type="button" id="drawerStrings">New strings</button><button type="button" id="drawerCopy">Copy</button></div>
+  <h3 id="kindsTitle">Add an instrument</h3>
+  <div id="drawerKinds" role="group" aria-labelledby="kindsTitle"></div>
   <p id="drawerNote"></p>
 </div>
 <!-- TELEVISION AND BOOMBOX, up close -->
@@ -711,7 +712,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/project-format.js?v=f615dfcf"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
-<script src="parts/mixer-panel.js?v=e01cff85"></script>
+<script src="parts/mixer-panel.js?v=dbce4193"></script>
 <script src="parts/project.js?v=60bb8b3a"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
@@ -726,16 +727,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/patterns.js?v=3c367e1b"></script>
 <script src="parts/navigation.js?v=466418b9"></script>
 <script src="parts/song.js?v=e07b0a1c"></script>
-<script src="parts/synth-studio.js?v=99425da4"></script>
+<script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
-<script src="parts/seance-cabinet.js?v=94986cd2"></script>
+<script src="parts/seance-cabinet.js?v=784ea7f1"></script>
 <script src="parts/orbit-dsp.js?v=a29d93b8"></script>
 <script src="parts/orbit-sounds.js?v=5ae5a30e"></script>
 <script src="parts/orbit-panel.js?v=3111a349"></script>
 <script src="parts/orbit.js?v=d3ac829c"></script>
 <script src="parts/undertow.js?v=97b31494"></script>
-<script src="parts/rumplestiltsong.js?v=9891a5f4"></script>
-<script src="parts/instruments.js?v=ad3a24a0"></script>
+<script src="parts/rumplestiltsong.js?v=62adde59"></script>
+<script src="parts/instrument-pictures.js?v=cc519ce4"></script>
+<script src="parts/instruments.js?v=c1bc2c70"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
 <script src="parts/transport.js?v=d16a511f"></script>

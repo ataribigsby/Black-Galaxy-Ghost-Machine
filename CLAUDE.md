@@ -35,8 +35,9 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Synth, Drums and Loops switch | `sequencer-panels.js` |
 | Loops: sound and loading, then the panel | `loops.js`, `loops-panel.*` |
 | Patterns, then the song | `patterns.js`, `song.*` |
-| Which instrument plays, its knobs, the drawer | `instruments.*` |
-| Each instrument | `orbit*` (Soultron, the main synth; see `orbit/README.md`), `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
+| Which instrument plays, its knobs, the menu of instruments (the drawer) | `instruments.*` |
+| The little picture of each instrument, shown in the menu, nameplate, song, Mixer and Lab | `instrument-pictures.js` |
+| Each instrument | `orbit*` (Soultron, the main synth; see `orbit/README.md`), `synth-studio.*` (Walter Whitekeys, the original synth), `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
 | Channels: the paths from drums, synths and loops to the Lab, then the Mixer page | `mixer.js`, `mixer-panel.*` |
 | Effects Lab: rack and simple effects, cable rules, sound engine, board | `effects-rack.js`, `effects-model.js`, `effects-engine.js`, `effects-lab.*`, `effects-plugs.css`, `effects-tools.css`, `cable-warning.js` |
 | Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`, `effect-crunch.*` with its sound in `effect-crunch-dsp.js` (Gaggintosh, the bitcrusher), `effect-daylight.*` with its sound in `effect-daylight-dsp.js`; `effects-dsp.js` is the sound of flux, proton, the classic crusher, lo-fi and glitch |
@@ -73,7 +74,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 
 ## Adding a new part
 - Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.
-- Each pattern names its instrument in `pattern.synth`; the project lists them in `instruments`. A new kind of instrument goes in the `INSTRUMENTS` table (`build`, `update`, `play`, `dispose`), and `normalize` must accept its `type`. Keep its knobs, factory sounds, sound and screen in its own file, as `undertow.js` does, and add it to `KINDS`, `INSTRUMENTS`, the knob list and the drawer in `instruments.js`. `settings` always means the open pattern's instrument.
+- Each pattern names its instrument in `pattern.synth`; the project lists them in `instruments`. A new kind of instrument goes in the `INSTRUMENTS` table (`build`, `update`, `play`, `dispose`), and `normalize` must accept its `type`. Keep its knobs, factory sounds, sound and screen in its own file, as `undertow.js` does, and add it to `KINDS`, `INSTRUMENTS` and the knob list in `instruments.js`, and draw its picture in `instrument-pictures.js`. The menu then shows a card for it by itself. `settings` always means the open pattern's instrument.
 - An effect goes in through `window.GhostModules.register({type:...})` in its own `effect-*.js`, and then appears in the Lab by itself.
 - Give the holograms something to react to where it makes sense. `window.GhostVeil` listens to notes and hits.
 - Anything needing Python on Fabian's Mac cannot run on the public page. Keep it in its own project, and make the page work without it.

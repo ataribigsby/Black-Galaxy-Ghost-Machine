@@ -1,5 +1,4 @@
 /* The Undertow (bass) */
-#instDrawer #drawerBass{color:#eafaff;background:linear-gradient(#2f6f86,#15323f)}
 #undertowPanel{display:grid;align-content:center;min-width:0}#undertowPanel[hidden]{display:none}
 #uwConsole{position:relative;width:100%;max-width:max(560px,calc((100svh - 285px)*1.468));margin-inline:auto;aspect-ratio:1600/1090;container-type:inline-size;filter:drop-shadow(0 10px 22px #000b)}
 #uwArt{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;pointer-events:none;user-select:none}

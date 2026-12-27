@@ -1,5 +1,5 @@
 'use strict';
-// THE STUDIO SYNTH: its waves, factory sounds, envelope picture and sound.
+// WALTER WHITEKEYS, the original studio synth: its waves, factory sounds, envelope picture and sound.
 const voiceChoices=[['triangle','Velvet','M2 16 12 4 34 28 44 16'],['sine','Pure','M2 16C9 0 16 0 23 16S37 32 44 16'],['sawtooth','Golden','M2 26 22 6V26L44 6V26'],['square','Electric','M2 26V6H23V26H44V6']];
 // Factory patches contain sound settings only. Level, master volume and swing stay put.
 const patchKeys=Object.keys(defaults).filter(k=>!['volume','synthLevel','swing'].includes(k));

@@ -36,7 +36,7 @@
 #labIO{display:flex;flex-wrap:wrap;padding:12px 8px 3px}
 #labIO>div{flex:1 1 110px;min-width:0;padding:0 4px 50px;position:relative}
 #labIO>div+div:before{content:'';background:#83827944;width:1px;position:absolute;top:0;bottom:55px;left:0}
-#labIO strong{display:block;text-align:center;color:var(--module-color);font-size:14px;white-space:nowrap}
+#labIO strong{display:block;max-width:100%;text-align:center;color:var(--module-color);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #labIO small{display:none}
 .module-jacks,.lab-terminal{display:flex;justify-content:center;align-items:center;gap:1px}
 .lab-terminal{flex-direction:column;gap:0}

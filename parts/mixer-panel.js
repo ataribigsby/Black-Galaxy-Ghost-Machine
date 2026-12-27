@@ -33,7 +33,7 @@ function buildStrip(c){
     '<div class="mix-run">'+(c.part?'':'<div class="mix-meter" aria-hidden="true"><i></i><i></i></div>')+'<div class="mix-fader"><input type="range" min="0" max="1" step=".01"></div></div><output class="mix-level"></output>'+
     (c.part?'':'<button type="button" class="mix-fx">Effects</button>')+(c.folds?'<button type="button" class="mix-fold"></button>':'');
   const q=s=>el.querySelector(s),row={c,el,fader:q('.mix-fader input'),level:q('.mix-level'),pan:q('.mix-pan input'),panOut:q('.mix-pan output'),mute:q('.mix-mute'),solo:q('.mix-solo'),fold:q('.mix-fold'),bars:[...el.querySelectorAll('.mix-meter i')],pos:[0,0]};
-  q('h2').textContent=c.name;q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
+  q('h2').textContent=c.name.replace('Rumplestiltsong','Rumple\u00adstiltsong');q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
   row.getPan=c.pan||(()=>deskOf(c.id).pan);row.setPan=c.setPan||(v=>setDesk(c.id,{pan:v}));
   row.fader.setAttribute('aria-label',c.name+' level');
   // One Undo step for each drag, however far it goes. The Master fader is the Volume knob, which does its own.

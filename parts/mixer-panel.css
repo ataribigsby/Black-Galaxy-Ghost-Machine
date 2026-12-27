@@ -33,6 +33,8 @@ body[data-view=mixer] #work{padding-block:clamp(8px,.9vw,24px)}
 .mix-fader input:focus-visible{outline:3px solid #56dbfa;outline-offset:-3px;border-radius:6px}
 .mix-level{font:650 17px var(--letters);font-variant-numeric:tabular-nums;color:#ffd9a0}
 .mix-strip .mix-fx,.mix-strip .mix-fold{align-self:stretch;min-height:36px;padding:0 4px;font-size:14px}
+/* Instruments' names are long, so on a synth's strip they take two lines, and its neighbors keep level with it */
+.mix-strip:not(.part) h2{font-size:14px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere;min-height:2.4em}
 .mix-strip.quiet :is(.mix-art,h2,.mix-pan,.mix-run,.mix-level){opacity:.45}
 .mix-strip.part{flex:0 0 84px;justify-content:flex-start;background:linear-gradient(#2a2824,#191815)}
 .mix-strip.part h2{font-size:14px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere;min-height:2.4em}

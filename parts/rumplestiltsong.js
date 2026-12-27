@@ -234,11 +234,3 @@ const rumpleSounds=[
 
 const SPINS=[['#4a2c17','#ffc64a'],['#4d1f1a','#ffb27a'],['#2c3a24','#ffe08a'],['#26344a','#ffd58a'],['#5a4420','#ffe9a6'],['#3a2438','#ffc0a0'],['#23211f','#f1c65b'],['#1f4340','#ffd77a']];
 
-function fish(i){const [metal,light]=finishOf(i);
-  return '<svg viewBox="0 0 120 64" aria-hidden="true" class="machine"><rect x="1" y="7" width="118" height="54" rx="4" fill="#77806f"/><path d="M1 44q14 4 12 17H5q-4 0-4-4ZM119 20q-13-2-12-13h8q4 0 4 4Z" fill="#8a4518"/><rect x="11" y="13" width="98" height="42" rx="9" fill="#03140f" stroke="'+metal+'" stroke-width="3"/>'+
-    '<path d="M16 34h20l6-13 9 27 9-20 7 6h37" fill="none" stroke="'+light+'" stroke-width="2.500" stroke-linejoin="round"/></svg>';}
-function wheelPicture(i){const [metal,light]=finishOf(i);   // a spinning wheel: straw in, gold out
-  const spokes=[0,30,60,90,120,150].map(a=>'<path d="M60 14V54" transform="rotate('+a+' 60 34)"/>').join('');
-  return '<svg viewBox="0 0 120 64" aria-hidden="true" class="machine"><rect x="1" y="7" width="118" height="54" rx="4" fill="'+metal+'"/><rect x="7" y="12" width="106" height="44" rx="5" fill="#0d0a10"/><circle cx="60" cy="34" r="21" fill="#a8652a"/>'+
-    '<g fill="none" stroke="#1d0f07" stroke-width="2">'+spokes+'<circle cx="60" cy="34" r="19.500" stroke-width="3.500"/></g>'+
-    '<path d="M8 20Q36 20 60 34M8 34H60M8 48Q36 48 60 34" fill="none" stroke="#e2cc8c" stroke-width="2.200"/><path d="M60 34q6-13 12 0t12 0 12 0 16 0" fill="none" stroke="'+light+'" stroke-width="3.200" stroke-linecap="round"/></svg>';}

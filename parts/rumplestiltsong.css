@@ -1,5 +1,4 @@
 /* Rumplestiltsong (cello and viola) */
-#instDrawer #drawerStrings{color:#2a1804;background:linear-gradient(90deg,#d9c48a,#d9c48a 38%,#e8ad35 62%,#c98a1e)}
 .drawer-keys #drawerCopy{grid-column:1/-1}
 #rumplePanel{display:grid;align-content:center;min-width:0}#rumplePanel[hidden]{display:none}
 #rsFace{position:relative;width:100%;max-width:max(620px,calc((100svh - 285px)*1.818));margin-inline:auto;aspect-ratio:1600/880;container-type:inline-size;filter:drop-shadow(0 10px 22px #000b)}
