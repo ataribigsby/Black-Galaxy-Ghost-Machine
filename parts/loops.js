@@ -81,7 +81,9 @@ function runLoop(r,beat,time){
   endLoop(r,time);
   const node=ctx.createBufferSource(),gain=ctx.createGain();
   node.buffer=buffer;node.loop=true;node.playbackRate.value=rate;
-  if(phase>.001){gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(1,time+.004);}
+  // Easing in stops a click when the first moment heard is already mid-wave.
+  let abrupt=phase>.001;for(let ch=0;ch<buffer.numberOfChannels;ch++)if(Math.abs(buffer.getChannelData(ch)[0])>.003)abrupt=true;
+  if(abrupt){gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(1,time+.004);}
   node.connect(gain).connect(loopChannels[r].gain);node.onended=()=>{node.disconnect();gain.disconnect();};
   node.start(time,phase*rate);
   loopVoices[r]={node,gain,buffer,rate,origin:time-phase,length};

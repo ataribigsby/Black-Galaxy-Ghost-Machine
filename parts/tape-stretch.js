@@ -110,8 +110,13 @@ const makeStretch=()=>{
     let out;
     if(mode==='pitch')out=parts.map(c=>resample(c,frames));
     else{const n=Math.max(64,Math.round(parts[0].length/2**(tune/12)));out=stretchHits(tune?parts.map(c=>resample(c,n)):parts,frames,rate);}
-    const tail=Math.min(Math.round(rate*.003),frames>>2);       // a cut can land mid-wave: ease out so the join never clicks
-    for(const c of out)for(let i=0;i<tail;i++)c[frames-1-i]*=i/tail;
+    // A cut can land mid-wave, and the end jumping to the start would click on every repeat. Bend the last
+    // few milliseconds to arrive exactly where the loop begins. The start keeps its attack, untouched.
+    const tail=Math.min(Math.round(rate*.006),frames>>2);
+    for(const c of out){
+      const jump=c[0]-c[frames-1];
+      for(let i=0;i<tail;i++)c[frames-1-i]+=jump*(.5+.5*Math.cos(Math.PI*(i+1)/(tail+1)));
+    }
     return out;
   }
   return {guess,hear,resample,stretchHits,fit};

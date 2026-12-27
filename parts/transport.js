@@ -4,7 +4,9 @@ async function ensureAudio() {
   if(!ctx){
     const AudioContext=window.AudioContext||window.webkitAudioContext;
     if(!AudioContext)throw new Error('This browser does not support Web Audio. Try a current browser.');
-    ctx=new AudioContext();master=ctx.createGain();
+    // 'playback' keeps more sound ready in advance, so a busy moment on the computer doesn't become a crackle.
+    // Notes answer a click about a twentieth of a second later in exchange.
+    ctx=new AudioContext({latencyHint:'playback'});master=ctx.createGain();
     const length=Math.floor(ctx.sampleRate*2.2),impulse=roomSound=ctx.createBuffer(2,length,ctx.sampleRate);
     for(let channel=0;channel<2;channel++){const data=impulse.getChannelData(channel);for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);}
     initBuses();master.connect(ctx.destination);audioReady=Promise.all([lab.attach(ctx,channelSound,master).then(()=>initMeters()),loadOrbit(ctx)]);updateAudio(true);
