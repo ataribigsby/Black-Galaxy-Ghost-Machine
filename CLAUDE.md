@@ -37,7 +37,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Patterns, then the song | `patterns.js`, `song.*` |
 | Which instrument plays, its knobs, the drawer | `instruments.*` |
 | Each instrument | `synth-studio.*`, `seance-cabinet.*`, `undertow.*`, `rumplestiltsong.*` |
-| Channels: the paths from drums, synths and loops to the Lab | `mixer.js` |
+| Channels: the paths from drums, synths and loops to the Lab, then the Mixer page | `mixer.js`, `mixer-panel.*` |
 | Effects Lab: rack and simple effects, cable rules, sound engine, board | `effects-rack.js`, `effects-model.js`, `effects-engine.js`, `effects-lab.*`, `effects-plugs.css`, `effects-tools.css`, `cable-warning.js` |
 | Each big effect | `effect-scratch.*`, `effect-flux-proton.*`, `effect-colony.*`; `effects-dsp.js` is the sound of flux, proton, bitcrusher, lo-fi and glitch |
 | Play, Stop, tempo and the clock | `transport.js` |
@@ -63,6 +63,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 - `check.py` lists the finished parts. Add a line for each new part.
 
 - The Effects Lab's cables start from channels: `drums`, `loops` and one `synth:<instrument id>` for each instrument. Each channel's cables end at `master`, and one more run goes from `master` to `output`. `effects-model.js` holds those rules, and `normalize` there turns the two cables of older projects (`source` and `drums`) into one set for each channel, sounding the same. `mixer.js` gives each instrument its own `strip`. The board shows one channel at a time (`lab.show(id)`), and slides one place, up then down in turn. A new instrument needs nothing extra: `newInstrument` runs its cable straight to Master.
+- The Mixer page only shows and changes levels that live elsewhere: an instrument's `synthLevel`, `mixer.drumLevel`, `mixer.loopLevel`, `mixer.slots`, each loop's own level and pan, and the main `volume`. Its own additions, pan, mute and solo for each channel, are in `mixer.desk`. To ask whether a channel can be heard, use `silent('drums')`, `silent('loops')` or `silent('synth:'+id)`, never the mute switches directly, because Solo counts too.
 
 ## Adding a new part
 - Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.

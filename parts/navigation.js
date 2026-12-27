@@ -1,5 +1,5 @@
 'use strict';
-// MOVING AROUND: Studio, Sequencer, Effects Lab and Tape Deck.
+// MOVING AROUND: Studio, Sequencer, Effects Lab, Mixer and Tape Deck.
 let retreat=null;
 function go(next,returning=false){
   if(retreat){
@@ -25,16 +25,17 @@ function go(next,returning=false){
   document.body.classList.toggle('lean',prior==='home'||next==='home');
   view=next;roomMechanics.restore();
   document.body.dataset.view=next;
-  $('work').hidden=next==='home';$('studio').hidden=next!=='keys';$('labPanel').hidden=next!=='lab';$('tape').hidden=next!=='tape';
+  $('work').hidden=next==='home';$('studio').hidden=next!=='keys';$('labPanel').hidden=next!=='lab';$('tape').hidden=next!=='tape';$('mixerPanel').hidden=next!=='mixer';
   $('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.target===view?'page':'false'));
   window.scrollTo(0,0);$('status').classList.remove('show');
-  if(next!=='home')document.body.style.setProperty('--focus',({tape:'14% 56%',keys:'51% 70%',lab:'88% 56%'})[next]);
+  if(next!=='home')document.body.style.setProperty('--focus',({tape:'14% 56%',keys:'51% 70%',mixer:'51% 88%',lab:'88% 56%'})[next]);
   mode=next==='lab'?'lab':sourceMode;
   if(view==='tape'){refreshSources();updateReelUI();drawTape();}
   updateMode();if(view==='keys'&&sourceMode==='song')renderSong();
 syncConsole();
+  if(next==='mixer')refreshMixer();else if(prior==='mixer')leaveMixer();
   if(next==='lab'){lab.render();requestAnimationFrame(()=>lab.draw());}
-  if(document.activeElement!==document.body&&document.activeElement?.offsetParent===null)(next==='home'?document.querySelector('#stations [data-target='+prior+']'):$('nav').querySelector('[aria-current=page]')).focus({preventScroll:true});
+  if(document.activeElement!==document.body&&document.activeElement?.offsetParent===null)(next==='home'?document.querySelector('#stations [data-target='+prior+'],.meters [data-target='+prior+']'):$('nav').querySelector('[aria-current=page]')).focus({preventScroll:true});
 }
 
 $('help').onclick=()=>$('manual').showModal();

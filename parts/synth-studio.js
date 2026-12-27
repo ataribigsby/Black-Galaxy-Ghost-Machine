@@ -31,7 +31,7 @@ function drawEnvelope(){
 function traceEnvelope(){
   if(!synthOpen||view!=='keys')return;
   let active;
-  if(ctx&&!mixer.synthMute&&settings.synthLevel&&!reduced.matches){
+  if(ctx&&!silent('synth:'+inst.id)&&settings.synthLevel&&!reduced.matches){
     const t=ctx.currentTime;
     for(const v of voices)if(!v.stopping&&v.rig.inst===inst&&t>=v.time&&t<v.end-.02)active=v;
   }

@@ -36,6 +36,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-colony.css?v=a959b8d4">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/loops-panel.css?v=f3a964fd">
+<link rel="stylesheet" href="parts/mixer-panel.css?v=875b8a0f">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 </head>
 <body data-view="home">
@@ -47,7 +48,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     </svg>
     <span>Black Galaxy<small>Ghost Machine</small></span>
   </button>
-  <nav aria-label="Studio stations" id="nav"><button data-target="home" data-icon="back">Studio</button><button data-target="tape">Tape Deck</button><button data-target="keys">Sequencer</button><button data-target="lab">Effects Lab</button></nav>
+  <nav aria-label="Studio stations" id="nav"><button data-target="home" data-icon="back">Studio</button><button data-target="tape">Tape Deck</button><button data-target="keys">Sequencer</button><button data-target="lab">Effects Lab</button><button data-target="mixer" id="mixerKey">Mixer</button></nav>
   <div class="files">
     <button id="undo" data-icon="undo" disabled title="Undo" aria-label="Undo"><span>Undo</span></button>
     <button id="load" data-icon="open" title="Open project" aria-label="Open project"><span>Open</span></button>
@@ -342,6 +343,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
       <div id="labModules"></div><details class="patch-list"><summary>All cables</summary><p id="labPath"></p><div id="cableList"></div></details><p id="labEngine"></p>
     </section>
     <!-- TAPE DECK -->
+<!-- MIXER: mixer-panel.js fills in the strips -->
+<section id="mixerPanel" class="face" aria-label="Mixer" hidden>
+  <div class="studio-bar"><div class="heading-unit"><h1>Mixer <small>MX–12</small></h1></div><p id="mixerNote"></p><button type="button" id="mixerClear">Turn Solo off</button></div>
+  <div class="mix-desk"><div id="mixStrips" tabindex="-1"></div><div id="mixMaster"></div></div>
+</section>
 <section id="tape" class="face" aria-label="Tape Deck" data-side="record" hidden>
       <header class="tape-top">
         <div class="heading-unit"><h1>Tape Deck</h1></div>
@@ -443,7 +449,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
       <span class="line"><span id="program">Pattern 01</span><span id="clock">01 / 16</span></span>
       <strong id="title">Night Transmission</strong><span id="steps"></span>
     </button>
-    <div class="meters" aria-label="Stereo meters"><div class="vu"></div><div class="vu"></div></div>
+    <div class="meters" aria-label="Stereo meters"><div class="vu"></div><div class="vu"></div><button type="button" data-target="mixer" title="Open the mixer" aria-label="Open the mixer"></button></div>
     <div id="volumeControls" class="pots"></div>
   </div>
 </section>
@@ -560,6 +566,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Effects Lab</h3><p>Press <b>Patch bay</b> to show or hide the cables. The connections keep working with the bay closed. Every instrument has a patch bay of its own, and so do Drums, Loops and Master. Pick one at the top and it slides into view. Each effect has a key for the instrument you picked, <b>Drums</b>, <b>Loops</b> and <b>Master</b>. Press one to plug it in, and again to unplug it.</p>
   <p>When two sounds use the same effect, they share its knobs and everything it runs into. The card says who else is on it. To give one of them different settings, add a second copy with <b>Add a module</b>. <b>Master</b> comes last, after everything is blended, so its effects change the whole song. An effect can be on Master or on single sounds, not both.</p>
   <p>To wire by hand, drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. <b>Starter chain</b>, <b>Reset cables</b> and <b>Unplug all</b> change only the patch bay in view.</p>
+  <h3>Mixer</h3><p>Open <b>Mixer</b> in the top menu, or press the two needle meters at the bottom of any page. Every instrument has a strip of its own, and so do <b>Drums</b>, <b>Loops</b> and <b>Master</b>. The slider sets how loud it is. <b>Pan</b> places it between your left and right speakers. The two bars beside the slider show what each speaker gets.</p>
+  <p><b>Mute</b> silences a channel. <b>Solo</b> lets you hear it alone, or together with anything else on Solo. <b>Show each</b> opens Drums or Loops so you can balance the sounds inside. Everything here happens before the effects, so echoes ring on after you mute. <b>Effects</b> takes you to that channel’s patch bay. Double-click a slider or knob to put it back where it started.</p>
   <h3>Flux Capacitor</h3>
   <p>Three heads play your sound back at different times. <b>Time</b> sets the center echo. <b>Spacing</b> moves the other two earlier and later. At 50%, you hear echoes at half, one and one-and-a-half times the center delay. <b>Charge</b> sends the echoes back through the circuit. <b>Width</b> spreads the outer heads left and right. Each glass tube lights up with its own echo.</p>
   <p>The lit <b>88 MPH</b> switch sends the early echo forward at double speed and plays the late one backward. Switch it off for three clean echoes. Try plugging in Drums with a low Charge, then bring it up slowly. <b>Mix</b> blends the effect with the original sound.</p>
@@ -641,31 +649,32 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/effect-colony.js?v=f9b0e1fd"></script>
 <script src="parts/effects-engine.js?v=0e99f6e6"></script>
 <script src="parts/effects-lab.js?v=eb0c72c1"></script>
-<script src="parts/project-format.js?v=a9b2be73"></script>
+<script src="parts/project-format.js?v=eb1fe842"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
-<script src="parts/mixer.js?v=33af3df6"></script>
+<script src="parts/mixer.js?v=d8058e1c"></script>
+<script src="parts/mixer-panel.js?v=e01cff85"></script>
 <script src="parts/project.js?v=6ab8b6fd"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
-<script src="parts/cable-warning.js?v=8f85edd2"></script>
-<script src="parts/drums.js?v=677231a0"></script>
+<script src="parts/cable-warning.js?v=5e0b11df"></script>
+<script src="parts/drums.js?v=c36dfce2"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=04c59c7b"></script>
 <script src="parts/sequencer-panels.js?v=84935a14"></script>
-<script src="parts/loops.js?v=af1abea5"></script>
+<script src="parts/loops.js?v=d63cd93a"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
 <script src="parts/note-grid.js?v=c44d88f7"></script>
 <script src="parts/patterns.js?v=9e440acd"></script>
-<script src="parts/navigation.js?v=121aa06b"></script>
+<script src="parts/navigation.js?v=50a7c780"></script>
 <script src="parts/song.js?v=71203709"></script>
-<script src="parts/synth-studio.js?v=a98e4a75"></script>
+<script src="parts/synth-studio.js?v=99425da4"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
-<script src="parts/seance-cabinet.js?v=0a800449"></script>
+<script src="parts/seance-cabinet.js?v=94986cd2"></script>
 <script src="parts/undertow.js?v=97b31494"></script>
 <script src="parts/rumplestiltsong.js?v=9891a5f4"></script>
-<script src="parts/instruments.js?v=a2a5544d"></script>
-<script src="parts/transport.js?v=2a78f643"></script>
-<script src="parts/tape-deck.js?v=5b38a919"></script>
+<script src="parts/instruments.js?v=89b07b08"></script>
+<script src="parts/transport.js?v=8973856d"></script>
+<script src="parts/tape-deck.js?v=77e8589b"></script>
 <script src="parts/demo-song.js?v=67ce8779"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
 <script src="parts/start.js?v=5ade664d"></script>

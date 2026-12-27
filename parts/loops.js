@@ -7,11 +7,11 @@ let loopPanel=false,activeLoop=0,loopKit=Array(M.LOOPS).fill(null),loopBusy=fals
 let loopBus,loopBars=0,loopTarget=0,loopHeard=-1,loopHeardAt=0;
 const loopChannels=[],loopVoices=Array(M.LOOPS).fill(null),fits=new Map(),fitting=new Map();
 function initLoops(){
-  loopBus=ctx.createGain();loopBus.connect(dryMix);
+  loopBus=ctx.createGain();loopBus.connect(strip('loops').gate);
   for(let r=0;r<M.LOOPS;r++){const gain=ctx.createGain(),pan=ctx.createStereoPanner();gain.connect(pan).connect(loopBus);loopChannels.push({gain,pan});}
 }
 function mixLoops(set){
-  set(loopBus.gain,mixer.loopMute?0:mixer.loopLevel);
+  set(loopBus.gain,mixer.loopLevel);
   loopChannels.forEach(({gain,pan},r)=>{set(gain.gain,loopKit[r]?.level??.8);set(pan.pan,loopKit[r]?.pan??0);});
 }
 // MATCHING THE TEMPO. Each cut is rebuilt to fill its beats exactly. That work happens in a
@@ -103,7 +103,7 @@ async function hearLoop(r){
   if(loopHeard===r){stopHearing();return;}
   if(!loopKit[r]){pickLoops(r);return;}
   if(playing||starting){status('Press Stop first to hear one loop on its own.');return;}
-  if(mixer.loopMute){status('Loops are muted. Use the lit Mute key to hear them.');return;}
+  if(silent('loops')){status(silent('loops'));return;}
   try{await ensureAudio();stopHearing();await askFit(r);if(playing||starting||!loopKit[r])return;loopHeard=r;keepHearing();markHeard();}
   catch(e){status(e.message);}
 }

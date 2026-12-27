@@ -23,11 +23,11 @@ function triggerHit(r,velocity,time){
   const voice={node,gain,row:r,time,endsAt:Infinity};drumVoices.add(voice);
   node.onended=()=>{node.disconnect();gain.disconnect();drumVoices.delete(voice);};
   node.start(time);
-  window.GhostVeil?.hit(r,velocity,time);if(!mixer.drumMute)window.SolidStudio?.hit(r,velocity,time);
+  if(!silent('drums')){window.GhostVeil?.hit(r,velocity,time);window.SolidStudio?.hit(r,velocity,time);}
 }
 async function previewHit(r,velocity=mixer.velocity){
   if(!kit[r]){status('Choose '+M.drumNames[r]+' on the left to load a sound.');return;}
-  if(mixer.drumMute){status('Drums are muted. Use the lit Mute key to hear them.');return;}
+  if(silent('drums')){status(silent('drums'));return;}
   try{await ensureAudio();triggerHit(r,velocity,ctx.currentTime+.01);flashHit(r);}
   catch(e){status(e.message);}
 }

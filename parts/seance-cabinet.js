@@ -194,7 +194,7 @@ const Cabinet=(()=>{
     if(!ready())return;last=performance.now();
     const dpr=Math.min(2,devicePixelRatio||1),k=Math.min(1.25,u*dpr),w=Math.round(ww*k),h=Math.round(wh*k);if(!w||!h)return;
     if(glass.width!==w||glass.height!==h){glass.width=w;glass.height=h;}
-    const now=reduced.matches?0:last/1000,s=settings,t=ctx&&!mixer.synthMute?ctx.currentTime:-1;let choir=0;
+    const now=reduced.matches?0:last/1000,s=settings,t=ctx&&!silent('synth:'+inst.id)?ctx.currentTime:-1;let choir=0;
     g.setTransform(k,0,0,k,-wx*k,-wy*k);g.globalCompositeOperation='source-over';g.globalAlpha=1;
     const drift=Math.sin(now*.13)*16;g.drawImage(pics.back,wx-24+drift,wy-14+Math.cos(now*.1)*7,ww+48,wh+28);
     for(let i=5;i>=0;i--){

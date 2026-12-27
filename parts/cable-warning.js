@@ -6,9 +6,9 @@ function cutOff(){
   const heard=sourceMode==='song'?patterns.filter(p=>song.some(b=>b.id===p.id)):[currentPattern()];
   const lost=new Set();
   for(const p of heard){
-    if(!mixer.synthMute&&M.count(p.grid))lost.add('synth:'+p.synth);
-    if(!mixer.drumMute&&M.count(p.hits))lost.add('drums');
-    if(!mixer.loopMute&&loopKit.some((s,r)=>s&&M.count([p.loops[r]])))lost.add('loops');
+    if(!silent('synth:'+p.synth)&&M.count(p.grid))lost.add('synth:'+p.synth);
+    if(!silent('drums')&&M.count(p.hits))lost.add('drums');
+    if(!silent('loops')&&loopKit.some((s,r)=>s&&M.count([p.loops[r]])))lost.add('loops');
   }
   return [...lost].filter(id=>!L.route(connections,id));
 }

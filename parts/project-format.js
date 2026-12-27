@@ -21,7 +21,7 @@
     const known=new Map(patterns.map(p=>[p.id,p])),lit=(r,at)=>song.some(b=>{const p=known.get(b.id);return p&&at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
     return Array.from({length:LOOPS},(_,r)=>{if(!lit(r,bar))return -1;let n=0;while(n<bar&&lit(r,bar-n-1))n++;return n;});
   }
-  const mixerDefaults=()=>({loopMute:false,loopLevel:.8,synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
+  const mixerDefaults=()=>({desk:{},loopMute:false,loopLevel:.8,synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
     slots:drumNames.map(()=>({level:.8,tune:0,pan:0}))});
   const hitVelocity=n=>Number.isInteger(n)&&n>=1&&n<=127;
   const validHits=hits=>Array.isArray(hits)&&hits.length===drumNames.length&&hits.every(row=>
@@ -225,6 +225,12 @@
     if(!validMixer(p.mixer))fail();
     if(typeof p.mixer.loopMute!=='boolean')p.mixer.loopMute=false;
     if(!(p.mixer.loopLevel>=0&&p.mixer.loopLevel<=1))p.mixer.loopLevel=.8;
+    // What the mixer page adds to each channel. Projects saved before it have everything centered and heard.
+    const desk=p.mixer.desk&&typeof p.mixer.desk==='object'?p.mixer.desk:{};p.mixer.desk={};
+    for(const id of [...p.instruments.map(i=>'synth:'+i.id),'drums','loops']){
+      const d=Object.hasOwn(desk,id)&&desk[id];
+      if(d)p.mixer.desk[id]={pan:Number.isFinite(d.pan)?Math.max(-1,Math.min(1,d.pan)):0,mute:d.mute===true,solo:d.solo===true};
+    }
     // Loops used to borrow the drums' or the synths' effects. Now they have cables of their own.
     p.lab=Lab.normalize(p.lab,{synths:p.instruments.map(i=>i.id),loops:['source','output'].includes(p.mixer.loopPath)?p.mixer.loopPath:'drums'});delete p.mixer.loopPath;
     p.version=7;

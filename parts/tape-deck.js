@@ -297,7 +297,7 @@ async function recordTake(){
   try{
     await ensureAudio();
     const tap=await makeTap(),id=$('takeFrom').value;
-    const source=id==='mix'?lab.engine.analyser:id==='source'?dryMix:id==='synth'?synthBus:id==='drums'?drumBus:id==='loops'?loopBus:lab.engine.units.get(id)?.output;
+    const source=id==='mix'?lab.engine.analyser:id==='source'?dryMix:id==='synth'?synthBus:id==='drums'||id==='loops'?channelSound(id):lab.engine.units.get(id)?.output;
     if(!source)throw new Error('Choose an available recording source.');
     stopLoop();
     const take=capture={tap,source,id,sync,name:takeName(),pass:0,start:sync?0:Math.max(1,frame(ctx.currentTime)),end:0,edge:0,blocks:[]};

@@ -236,7 +236,7 @@ function syncRigs(){
   for(const i of live){
     let rig=rigs.get(i.id);
     if(rig)rig.inst=i;
-    else{rig=INSTRUMENTS[i.type].build(i,strip(i.id));rig.inst=i;rigs.set(i.id,rig);INSTRUMENTS[i.type].update(rig,true);}
+    else{rig=INSTRUMENTS[i.type].build(i,strip('synth:'+i.id).gate);rig.inst=i;rigs.set(i.id,rig);INSTRUMENTS[i.type].update(rig,true);}
   }
   // The tape's "Synth path" joins the first instrument in use, as it always has.
   const first=rigs.get(live[0].id);
@@ -264,7 +264,7 @@ function updateAudio(immediate=false){
 function note(row,time,gate,register=M.HIGH,velocity=100,who=inst){
   const rig=rigs.get(who.id),midi=M.pitch(row,register);
   const voice=INSTRUMENTS[who.type].play(rig,midi,time,gate,velocity);
-  window.GhostVeil?.note(midi,time,gate,velocity);
+  if(!silent('synth:'+who.id))window.GhostVeil?.note(midi,time,gate,velocity);
   return voice;
 }
 
@@ -287,7 +287,8 @@ $('more').onclick=()=>toggleSynth(!synthOpen);
 $('leaveSynth').onclick=()=>toggleSynth(false);
 $('auditionSynth').onclick=async()=>{
   if(playing||starting){status('Stop playback to audition one note.');return;}
-  if(mixer.synthMute||settings.synthLevel===0){status('Unmute the synth and turn up Synth mix to audition.');return;}
+  if(silent('synth:'+inst.id)){status(silent('synth:'+inst.id));return;}
+  if(settings.synthLevel===0){status('Turn up Synth mix to audition.');return;}
   hushPreview();
   const token=previewToken,r=keyAtSelection()?chosen.r:M.topRow(octave)+ROWS-1;
   try{
