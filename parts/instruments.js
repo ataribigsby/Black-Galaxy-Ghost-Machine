@@ -2,7 +2,7 @@
 // INSTRUMENTS: the table of kinds, the sound panel and its knobs, the nameplate and the drawer.
 // What a new instrument of each kind is made of.
 const KINDS={
-  orbit:{model:'Backyard Orbit',name:'Orbit',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
+  orbit:{model:'Soultron',name:'Soultron',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
   studio:{model:'Studio synth',name:'Synth',sounds,keys:patchKeys,base:defaults},
   seance:{model:'The Séance Cabinet',name:'Choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
   undertow:{model:'The Undertow',name:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
@@ -10,7 +10,7 @@ const KINDS={
 };
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
-const INSTRUMENTS={orbit:{name:'Backyard Orbit',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
+const INSTRUMENTS={orbit:{name:'Soultron',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
   rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
   undertow:{name:'The Undertow',build:buildUndertow,update:updateUndertow,play:playUndertow,follow:followUndertow,dispose:disposeUndertow},
   studio:{name:'Studio synth',build:buildStudio,update:updateStudio,play:playStudio,follow:updateLayers,dispose:disposeStudio},

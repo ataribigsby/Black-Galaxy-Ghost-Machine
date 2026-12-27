@@ -1,5 +1,5 @@
 'use strict';
-// BACKYARD ORBIT, THE CONTROLS AND SOUNDS. Knobs are listed in the order they sit on the dashboard.
+// SOULTRON, THE CONTROLS AND SOUNDS. Knobs are listed in the order they sit on the dashboard.
 const orbPct=v=>Math.round(v*100)+'%',orbSec=v=>v<1?Math.round(v*1000)+' ms':v.toFixed(1)+' s',orbSign=(v,u)=>(v>0?'+':'')+v+u,orbPick=(...n)=>v=>n[Math.round(v)];
 const orbWaves=orbPick('Saw','Pulse','Triangle','Sine');
 const ORB_RATES=['1 bar','1/2','1/4','1/4 trip','1/8','1/8 trip','1/16','1/32'];

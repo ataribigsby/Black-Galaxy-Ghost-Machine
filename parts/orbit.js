@@ -1,5 +1,5 @@
 'use strict';
-// BACKYARD ORBIT, PLUGGED IN: what a project keeps, the sound's way into the studio, and the panel's hookup.
+// SOULTRON, PLUGGED IN: what a project keeps, the sound's way into the studio, and the panel's hookup.
 const ORB_PLANKNOB=['plan','Flight plan',0,6,1,0];
 // Echo and Space are the studio's own settings; every other knob is kept as ob_<id>.
 const orbKey=id=>id==='delay'||id==='reverb'?id:'ob_'+id;

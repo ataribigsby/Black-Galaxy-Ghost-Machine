@@ -1,4 +1,4 @@
-"""Backyard Orbit's face: a spaceship dashboard three kids built out of a scrapyard.
+"""Soultron's face: a spaceship dashboard three kids built out of a scrapyard.
    python3 build.py face [samples] [scale%]   -> art/face.png       python3 build.py lever -> art/lever.png
 Units are dots on a 2000 x 1460 sheet, y measured downward, so the page can place knobs by the same numbers."""
 import bpy, math, random, pathlib, sys, json

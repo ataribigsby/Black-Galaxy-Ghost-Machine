@@ -33,7 +33,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Gaggintosh': ["type:'crunch'", 'class GhostCrunchDSP', 'window.CRUNCH_GHOST=', 'class CrunchPanel', 'window.GhostCrunch.sync('],
     'Strange Daylight': ["type:'daylight'", "type:'daydrums'", 'class GhostDaylightDSP', 'const DaylightWindow=', 'class DaylightPanel', 'function daylightCard('],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'id="drawerChoir"'],
-    'Backyard Orbit synth': ['function makeOrbit(', 'const orbSounds=', 'function OrbitPanel(', 'function playOrbit(', 'id="orbitPanel"', 'id="drawerOrbit"', "type:'orbit'"],
+    'Soultron synth': ['function makeOrbit(', 'const orbSounds=', 'function OrbitPanel(', 'function playOrbit(', 'id="orbitPanel"', 'id="drawerOrbit"', "type:'orbit'"],
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'id="drawerBass"'],
     'Rumplestiltsong strings': ['window.RUMPLE_ART=', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'id="drawerStrings"'],
     'Ghost Veil': ['window.GHOST_FORMS=', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],

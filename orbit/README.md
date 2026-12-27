@@ -1,4 +1,5 @@
-# Backyard Orbit, the main synth
+# Soultron, the main synth
+Its files and saved-project type are still called `orbit`, its first name, so projects made with it keep opening.
 A plug-in instrument of type `orbit`. New and blank projects start on it.
 - `parts/orbit-dsp.js` is the sound, one function that runs in the audio thread. `orbit-sounds.js` holds the knobs, the Thrust flight plans and the factory sounds. `orbit-panel.js` draws the dashboard, TV and window. `orbit.js` plugs it into the studio.
 - A project keeps each knob as `ob_<id>`, except Echo and Space, which are the studio's own `delay` and `reverb`. Never rename a knob id or a sound.

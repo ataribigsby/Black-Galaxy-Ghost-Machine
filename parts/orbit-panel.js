@@ -1,5 +1,5 @@
 'use strict';
-// BACKYARD ORBIT, THE DASHBOARD: knobs, the TV, the washing machine window and the Christmas lights.
+// SOULTRON, THE DASHBOARD: knobs, the TV, the washing machine window and the Christmas lights.
 const ORB_COLS=[...Array(10)].map((_,i)=>130+i*193.3),ORB_ROWS=[672,884,1096,1308];
 const orbSpots={};orbKnobs.slice(0,40).forEach(([id],i)=>orbSpots[id]={x:ORB_COLS[i%10],y:ORB_ROWS[i/10|0],skin:i<10?'stove':i<18?'washer':i<20?'radio':i<28?'jar':i<30?'radio':i<37?'stove':'washer'});
 Object.assign(orbSpots,{kind:{x:1585,y:160,skin:'jar',w:184},spark:{x:1585,y:398,skin:'jar',w:184},age:{x:1275,y:150,skin:'radio',w:150},level:{x:1275,y:346,skin:'radio',w:150}});

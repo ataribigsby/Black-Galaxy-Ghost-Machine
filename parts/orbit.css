@@ -1,4 +1,4 @@
-/* BACKYARD ORBIT: the dashboard, and the strip of keys above it. */
+/* SOULTRON: the dashboard, and the strip of keys above it. */
 @font-face{font-family:OrbitMarker;src:url(../media/orbit-marker.woff2) format('woff2')}
 #orbitPanel{min-width:0;grid-column:1/-1}#orbitPanel[hidden]{display:none}
 /* the dashboard takes the whole width */
@@ -7,7 +7,7 @@
 .orb-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 10px}
 .orb-bar button,.orb-bar select{min-height:40px;font-size:16px}
 .orb-bar select{min-width:260px}
-/* BACKYARD ORBIT. --u is one dot of the 2000 x 1460 picture. */
+/* SOULTRON. --u is one dot of the 2000 x 1460 picture. */
 .orbit{position:relative;container-type:inline-size;width:100%;aspect-ratio:2000/1460;user-select:none;-webkit-user-select:none}
 .orbit>*{--u:calc(100cqw / 2000);position:absolute}
 .orb-art{inset:0;width:100%;height:100%;border-radius:calc(46*var(--u))}

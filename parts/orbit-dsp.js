@@ -1,5 +1,5 @@
 'use strict';
-// BACKYARD ORBIT, THE SOUND. One self-contained function, so the same code runs in the audio thread and in tests.
+// SOULTRON, THE SOUND. One self-contained function, so the same code runs in the audio thread and in tests.
 // Up to eight notes, each with its own two engines, filter, envelopes and small imperfections.
 function makeOrbit(sampleRate){
   const OS=2,FS=sampleRate*OS,TAU=Math.PI*2,VOICES=8,CREW=5,TICK=16;
