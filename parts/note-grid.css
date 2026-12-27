@@ -1,6 +1,9 @@
 /* Illuminated note bars and the two short-throw faders under the glass. */
-#grid .cell{min-width:0;overflow:visible}
-#grid .occupied{cursor:ns-resize}
+/* No brightness filter on hover: a filter lifts the step out of its layer, so a long note would drop behind the
+   steps it covers, lose the pointer, come back, and flicker for as long as the mouse moves. */
+#grid .cell{min-width:0;overflow:visible;filter:none}
+#grid[data-reach="length"] .cell{cursor:ew-resize}
+#grid[data-reach="velocity"] .cell{cursor:ns-resize}
 #grid .noteBar{
   position:absolute;left:1.5px;bottom:12%;z-index:2;
   width:max(6px,calc(100% * var(--length) - 3px));
@@ -10,7 +13,7 @@
   box-shadow:0 0 calc(1px + 8px * var(--force)) #58ffe470,inset 0 1px 2px #fff5;
   opacity:calc(.45 + .55 * var(--force));pointer-events:auto;
 }
-#grid .noteBar:after{content:"";position:absolute;inset:0 -1px 0 auto;width:min(9px,38%);background:linear-gradient(90deg,transparent 25%,#092c2c77 25% 40%,transparent 40% 58%,#092c2c8a 58% 76%,transparent 76%) center/100% 70% no-repeat;cursor:ew-resize}
+#grid .noteBar:after{content:"";position:absolute;inset:0 -1px 0 auto;width:min(9px,38%);background:linear-gradient(90deg,transparent 25%,#092c2c77 25% 40%,transparent 40% 58%,#092c2c8a 58% 76%,transparent 76%) center/100% 70% no-repeat}
 #grid .noteBar.selected{outline:2px solid #ffad52;outline-offset:0;opacity:1;box-shadow:inset 0 0 0 1px #2f322d,0 0 9px #ff992677}
 #grid .noteBar.lit{opacity:1;background:linear-gradient(#fff4b6,#ff9723);border-color:#ffdaa2;box-shadow:0 0 14px #ff9924}
 #grid .noteBar.selected.lit{outline-color:#fff5dc}

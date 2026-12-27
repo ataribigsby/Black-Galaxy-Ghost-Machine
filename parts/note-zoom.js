@@ -1,0 +1,89 @@
+'use strict';
+// NOTE SIZE: the slider at the right of the glass. It stretches the note grid behind a fixed window, then
+// slides the keys and step numbers along with it. The browser remembers the size; projects don't hold it.
+const noteZoom=(()=>{
+  const view=$('gridView'),keys=$('keysView'),steps=$('stepsView'),matrix=view.parentElement,slider=$('noteZoom');
+  const rails=[[$('railAcross'),'scrollLeft','scrollWidth','clientWidth','clientX','width','left'],[$('railDown'),'scrollTop','scrollHeight','clientHeight','clientY','height','top']];
+  let size=1,sliding=0;
+  // Rows grow half as fast as steps, so a chord still fits in the window.
+  const tall=()=>1+(size-1)/2;
+  function align(){
+    keys.scrollTop=view.scrollTop;steps.scrollLeft=view.scrollLeft;
+    for(const [rail,at,all,seen,,long,edge] of rails){
+      rail.firstElementChild.style[long]=view[seen]/view[all]*100+'%';
+      rail.firstElementChild.style[edge]=view[at]/view[all]*100+'%';
+    }
+  }
+  function set(next){
+    next=Math.max(1,Math.min(4,next));
+    // Hold on to the end of the selected note, or else the middle of what is in view.
+    const wide=view.scrollWidth,high=view.scrollHeight,w=view.clientWidth,h=view.clientHeight;
+    let x=(view.scrollLeft+w/2)/wide,y=(view.scrollTop+h/2)/high,atX=w/2,atY=h/2;
+    const key=keyAtSelection();
+    if(key&&w&&inWindow(chosen.r,chosen.c)){
+      x=Math.min(1,(chosen.c+key.length-columnStart())/COLS);y=(chosen.r-rowStart()+.5)/ROWS;
+      atX=Math.max(w*.2,Math.min(w*.7,x*wide-view.scrollLeft));atY=Math.max(h*.2,Math.min(h*.8,y*high-view.scrollTop));
+    }
+    size=next;slider.value=size;
+    matrix.classList.toggle('zoomed',size>1);
+    matrix.style.setProperty('--wide',size);matrix.style.setProperty('--tall',tall());
+    slider.setAttribute('aria-valuetext',size===1?'Whole grid':Math.round(size*100)+' percent');
+    $('zoomOut').disabled=size===1;$('zoomIn').disabled=size===4;
+    view.scrollLeft=x*view.scrollWidth-atX;view.scrollTop=y*view.scrollHeight-atY;
+    align();
+    try{localStorage.setItem('grid-note-size',size);}catch{}
+  }
+  view.addEventListener('scroll',align);
+  slider.addEventListener('input',()=>set(+slider.value));
+  slider.addEventListener('dblclick',()=>set(1));
+  $('zoomIn').onclick=()=>set(size+.5);
+  $('zoomOut').onclick=()=>set(size-.5);
+  for(const [rail,at,all,,point,long,edge] of rails){
+    let from=null;
+    const move=e=>{if(from)view[at]=from.scroll+(e[point]-from.at)/rail.getBoundingClientRect()[long]*view[all];};
+    rail.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      e.preventDefault();rail.setPointerCapture(e.pointerId);
+      const box=rail.getBoundingClientRect(),thumb=rail.firstElementChild.getBoundingClientRect(),p=e[point];
+      // Pressing beside the thumb brings it to the pointer first.
+      if(p<thumb[edge]||p>thumb[edge]+thumb[long])view[at]=(p-box[edge]-thumb[long]/2)/box[long]*view[all];
+      from={at:p,scroll:view[at]};
+    });
+    rail.addEventListener('pointermove',move);
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])rail.addEventListener(event,()=>{from=null;});
+  }
+  const api={
+    left:()=>view.scrollLeft,
+    top:()=>view.scrollTop,
+    // Bring a step into view, for the arrow keys.
+    show(cell){
+      const box=cell.getBoundingClientRect(),glass=view.getBoundingClientRect();
+      view.scrollLeft+=Math.min(0,box.left-glass.left)+Math.max(0,box.right-glass.right);
+      view.scrollTop+=Math.min(0,box.top-glass.top)+Math.max(0,box.bottom-glass.bottom);
+    },
+    // While Follow is on, keep the step being heard in view.
+    follow(step){
+      if(size===1)return;
+      const wide=view.scrollWidth/COLS,x=step*wide;
+      if(x<view.scrollLeft-1||x+wide>view.scrollLeft+view.clientWidth+1)view.scrollLeft=x;
+    },
+    // Pulling a note's end to the edge of the glass slides the grid along.
+    slide(g){
+      if(size===1||sliding)return;
+      const tick=()=>{
+        sliding=0;
+        if(gesture!==g)return;
+        const glass=view.getBoundingClientRect(),near=30,before=view.scrollLeft;
+        const push=Math.max(0,g.px-glass.right+near)-Math.max(0,glass.left+near-g.px);
+        if(!push)return;
+        view.scrollLeft+=Math.sign(push)*Math.min(14,1+Math.abs(push)/4);
+        if(view.scrollLeft===before)return;
+        dragNote(g);sliding=requestAnimationFrame(tick);
+      };
+      sliding=requestAnimationFrame(tick);
+    }
+  };
+  let saved=1;try{saved=+localStorage.getItem('grid-note-size')||1;}catch{}
+  set(saved);
+  return api;
+})();

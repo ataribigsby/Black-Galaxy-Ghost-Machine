@@ -68,8 +68,8 @@ function followBar(){
   // Never move the grid under a drag or an open question. It catches up on the next step.
   if(gesture||fader||beatDrag||drumFader||document.querySelector('dialog[open]'))return;
   const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
-  if(p.page===bar)return;
-  p.page=bar;render(false);
+  if(p.page!==bar){p.page=bar;render(false);}
+  noteZoom.follow(displayedStep%COLS);
 }
 $('follow').onclick=()=>setFollow(!follow);
 try{follow=localStorage.getItem('grid-follow')==='on';}catch{}
@@ -292,25 +292,44 @@ function endPaint(e){
   gesture=null;
   if(gridPane.hasPointerCapture(g.id))gridPane.releasePointerCapture(g.id);
   gridPane.removeAttribute('data-drag');
-  // A click without a drag switches an existing note off.
-  if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind='erase';paintCell(g,g.cell);}
+  // A click without a drag switches an existing note off. On the empty step beside a note, it adds one.
+  if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind=g.cell.classList.contains('occupied')?'erase':'paint';paintCell(g,g.cell);}
   if(g.changed)saveGesture();
   if(e?.type==='pointerup'&&g.kind!=='erase')audition();
 }
+// Which note's right edge is within reach of the pointer? Rows are thin, so the whole height of the row counts,
+// and so does the first sliver of an empty step just after the note.
+function edgeAt(cell,x){
+  const r=+cell.dataset.row,c=+cell.dataset.col,box=cell.getBoundingClientRect();
+  const start=M.ownerAt(pattern[r],c);
+  if(start>=0){
+    const bar=visibleCell(r,start).firstElementChild.getBoundingClientRect();
+    return x>=bar.right-Math.min(14,bar.width*.35)?start:-1;
+  }
+  return c>columnStart()&&x-box.left<=Math.min(7,box.width*.18)?M.ownerAt(pattern[r],c-1):-1;
+}
+// The pointer's shape says what a drag would do.
+gridPane.addEventListener('pointermove',e=>{
+  if(gesture)return;
+  const cell=e.target.closest('.cell');
+  gridPane.dataset.reach=!cell||e.shiftKey?'':edgeAt(cell,e.clientX)>=0?'length':cell.classList.contains('occupied')?'velocity':'';
+});
+gridPane.addEventListener('pointerleave',()=>gridPane.removeAttribute('data-reach'));
 gridPane.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.cell');
   if(!cell||e.button!==0||!e.isPrimary||gesture||fader)return;
   e.preventDefault();focusCell(cell);
-  const r=+cell.dataset.row,c=+cell.dataset.col,start=M.ownerAt(pattern[r],c);
+  const r=+cell.dataset.row,c=+cell.dataset.col,edge=e.shiftKey?-1:edgeAt(cell,e.clientX);
+  const start=edge>=0?edge:M.ownerAt(pattern[r],c);
   const kind=e.shiftKey?'erase':start<0?'paint':'edit';
-  const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,kind,cell,width:cell.getBoundingClientRect().width};
+  // Positions count from the start of the grid, not the window, so the glass can slide during a drag.
+  const g=gesture={id:e.pointerId,x:e.clientX+noteZoom.left(),y:e.clientY+noteZoom.top(),kind,cell,width:cell.getBoundingClientRect().width};
   gridPane.setPointerCapture(g.id);
   if(kind!=='edit'){paintCell(g,cell);return;}
   chooseNote(r,start);
   const key=pattern[r][start];
   g.length=key.length;g.velocity=key.velocity;
-  const bar=visibleCell(r,start).firstElementChild.getBoundingClientRect();
-  if(e.clientX>=bar.right-Math.min(8,bar.width*.32)&&e.clientX<=bar.right+2)g.axis='length';
+  if(edge>=0)g.axis='length';
 });
 gridPane.addEventListener('pointermove',e=>{
   const g=gesture;
@@ -320,7 +339,11 @@ gridPane.addEventListener('pointermove',e=>{
     if(hit)paintCell(g,hit);
     return;
   }
-  const dx=e.clientX-g.x,dy=e.clientY-g.y;
+  g.px=e.clientX;g.py=e.clientY;dragNote(g);
+  if(g.axis==='length')noteZoom.slide(g);
+});
+function dragNote(g){
+  const dx=g.px+noteZoom.left()-g.x,dy=g.py+noteZoom.top()-g.y;
   if(!g.moved&&Math.max(Math.abs(dx),Math.abs(dy))<5)return;
   g.moved=true;
   if(!g.axis){
@@ -331,7 +354,7 @@ gridPane.addEventListener('pointermove',e=>{
     const length=Math.abs(dx)<g.width*.35?g.length:Math.max(1,Math.round(g.length+dx/g.width));
     changeKey(g,'length',length);
   }else changeKey(g,'velocity',g.velocity-Math.round(dy*.85));
-});
+}
 for(const event of ['pointerup','pointercancel','lostpointercapture'])gridPane.addEventListener(event,endPaint);
 window.addEventListener('blur',endPaint);
 gridPane.addEventListener('click',e=>{
@@ -359,12 +382,12 @@ gridPane.addEventListener('keydown',e=>{
     chooseNote(r,start);
     const key=keyAtSelection(),edit={};
     changeKey(edit,dc?'length':'velocity',dc?key.length+dc*.25:key.velocity-dr);
-    if(edit.changed){focusCell(visibleCell(r,start));saveGesture();audition();}
+    if(edit.changed){focusCell(visibleCell(r,start));noteZoom.show(visibleCell(r,start));saveGesture();audition();}
   }else{
     const nextR=Math.max(0,Math.min(M.HEIGHT-1,r+dr)),nextC=Math.max(0,Math.min(M.STEPS-1,c+dc));
     if(nextC<columnStart()||nextC>=columnStart()+COLS)moveWindow(octave,Math.floor(nextC/COLS));
     if(nextR<rowStart()||nextR>=rowStart()+ROWS)moveWindow(octave-dr,currentPattern().page);
-    focusCell(visibleCell(nextR,nextC));
+    focusCell(visibleCell(nextR,nextC));noteZoom.show(visibleCell(nextR,nextC));
   }
 });
 function finishFader(){
