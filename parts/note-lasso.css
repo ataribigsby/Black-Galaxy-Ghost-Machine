@@ -34,3 +34,11 @@
  #studio[data-instrument=drums] #navigator #kitDisplay{flex:1 0 200px}
  #studio[data-instrument=drums] #navigator #follow{order:0;flex:none}
 }
+/* The right-click menu for the notes in the lasso. */
+#noteMenu{position:fixed;z-index:40;min-width:220px;padding:6px;border-radius:9px;border:1px solid #c89a5f88;background:linear-gradient(#2d2720,#15120e);box-shadow:inset 0 1px #ffffff2b,0 14px 40px #000d;color:#f3e7cf;user-select:none;-webkit-user-select:none}
+#noteMenu[hidden]{display:none}
+#noteMenu p{margin:0;padding:6px 12px 8px;font:640 14px/1.2 var(--body);color:#ffb463}
+#noteMenu button{display:block;width:100%;padding:10px 12px;border-radius:5px;text-align:left;font:560 16px/1.2 var(--body);color:inherit}
+#noteMenu button:is(:hover,:focus-visible):enabled{background:#f4984e;color:#28190d;outline:0}
+#noteMenu button:disabled{opacity:.4;cursor:default}
+#noteMenu button:last-child{margin-top:6px;box-shadow:0 -4px 0 -3px #c89a5f66}

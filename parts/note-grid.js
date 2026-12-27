@@ -88,7 +88,7 @@ function setFollow(on){
 function followBar(){
   if(!follow||!playing||displayedStep<0||sourceMode!=='pattern'||view!=='keys'||synthOpen||loopPanel)return;
   // Never move the grid under a drag or an open question. It catches up on the next step.
-  if(gesture||fader||beatDrag||drumFader||document.querySelector('dialog[open]'))return;
+  if(gesture||fader||beatDrag||drumFader||!noteMenu.hidden||document.querySelector('dialog[open]'))return;
   const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
   if(columnStart()!==bar*COLS){lookAt(bar*COLS);render(false);}
   noteZoom.follow(displayedStep%COLS);
@@ -333,7 +333,7 @@ function endPaint(e){
   if(gridPane.hasPointerCapture(g.id))gridPane.releasePointerCapture(g.id);
   gridPane.removeAttribute('data-drag');
   if(e?.type==='pointerup'&&lassoOn&&g.kind==='edit'&&!g.moved){pickOnly(g.r,g.start);audition();return;}
-  if(g.kind==='box'){closeBox(g);return;}
+  if(g.kind==='box'){closeBox(g,e?.type==='pointerup');return;}
   // A click without a drag switches an existing note off. On the empty step beside a note, it adds one.
   if(e?.type==='pointerup'&&g.kind==='edit'&&!g.moved){g.kind=g.cell.classList.contains('occupied')?'erase':'paint';paintCell(g,g.cell);}
   if(g.changed)saveGesture();
@@ -359,7 +359,9 @@ gridPane.addEventListener('pointermove',e=>{
 gridPane.addEventListener('pointerleave',()=>gridPane.removeAttribute('data-reach'));
 gridPane.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.cell');
-  if(!cell||e.button!==0||!e.isPrimary||gesture||fader)return;
+  // Control and press counts as a right click on a Mac, and one browser even calls it button 2. With the lasso on it adds notes.
+  const adding=lassoOn&&(e.shiftKey||e.ctrlKey||e.metaKey);
+  if(!cell||!(e.button===0||adding&&e.ctrlKey&&e.button===2)||!e.isPrimary||gesture||fader)return;
   e.preventDefault();focusCell(cell);
   const r=+cell.dataset.row,c=+cell.dataset.col,edge=e.shiftKey||e.altKey?-1:edgeAt(cell,e.clientX);
   const start=edge>=0?edge:M.ownerAt(pattern[r],c);
@@ -367,7 +369,7 @@ gridPane.addEventListener('pointerdown',e=>{
   // Places are kept in steps and rows of the pattern, not of the window, so the view can slide during a drag.
   const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,from:gridPlace(e.clientX,e.clientY),kind,cell,r,start};
   gridPane.setPointerCapture(g.id);
-  if(lassoOn&&!lassoPress(g,e.shiftKey))return;
+  if(lassoOn&&!lassoPress(g,adding))return;
   if(kind!=='edit'){paintCell(g,cell);return;}
   chooseNote(r,start);
   const key=pattern[r][start];
@@ -376,7 +378,7 @@ gridPane.addEventListener('pointerdown',e=>{
 });
 gridPane.addEventListener('pointermove',e=>{
   const g=gesture;
-  if(!g||g.id!==e.pointerId||g.kind==='toggle')return;
+  if(!g||g.id!==e.pointerId)return;
   g.px=e.clientX;g.py=e.clientY;
   if(g.kind==='erase'||g.kind==='paint'){
     const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.cell');

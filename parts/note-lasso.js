@@ -10,7 +10,7 @@ function pickedNotes(){
 // The faders show one note of the group: the last one touched, or else the earliest.
 const leadNote=group=>group.find(n=>isChosen(n.r,n.c))||group.reduce((a,b)=>b.c<a.c?b:a);
 const lassoHint=n=>!n?'Lasso is on. Draw a box around the notes you want.':
-  (n===1?'1 note picked. Drag it to move it':n+' notes picked. Drag one to move them all')+', or its end for length. Faders change velocity and length.';
+  (n===1?'1 note picked. Drag it to move it':n+' notes picked. Drag one to move them all')+', or its end for length. Right-click for octaves.';
 function setPicks(notes){
   picks={grid:pattern,at:new Set(notes.map(n=>n.r+','+n.c))};
   if(chosen&&!isPicked(chosen.r,chosen.c))chosen=null;
@@ -41,11 +41,10 @@ function gridPlace(x,y){
 
 // Pressing on the grid with the lasso on. Answers whether a drag of notes should follow.
 function lassoPress(g,adding){
-  if(g.kind==='box'){
-    g.keep=adding?pickedNotes():[];
+  if(adding||g.kind==='box'){                               // adding may start on top of a note: only a click there picks it
+    g.kind='box';g.keep=adding?pickedNotes():[];
     setPicks(g.keep);redrawNotes();return false;
   }
-  if(adding){g.kind='toggle';togglePick(g.r,g.start);return false;}
   if(!isPicked(g.r,g.start)){setPicks([{r:g.r,c:g.start}]);redrawNotes();}
   return true;
 }
@@ -61,7 +60,10 @@ function stretchBox(g,to){
     for(const s of Object.keys(pattern[r])){const c=+s;if(c<x1&&c+pattern[r][c].length>x0)caught.push({r,c});}
   setPicks(caught);redrawNotes();
 }
-function closeBox(g){g.box?.remove();updateStrip();}
+function closeBox(g,released){
+  g.box?.remove();
+  if(released&&!g.moved&&g.start>=0)togglePick(g.r,g.start);else updateStrip();
+}
 
 // Move notes by some rows and steps. Always worked out from how things stood when the drag began, so a note that
 // was covered on the way past comes back. On landing, a note ends early where its pitch is struck again.
@@ -75,6 +77,7 @@ function shiftNotes(base,notes,dr,dc){
   }
   return rows;
 }
+function putRows(rows){pattern.forEach((row,r)=>{for(const c of Object.keys(row))delete row[c];Object.assign(row,rows[r]);});}
 function moveNotes(g,dr,dc){
   if(!g.base){
     const group=pickedNotes();
@@ -89,7 +92,7 @@ function moveNotes(g,dr,dc){
   beginEdit(g);
   const newPitch=dr!==g.dr,rows=shiftNotes(g.base,g.notes,dr,dc),p=currentPattern();
   g.dr=dr;g.dc=dc;
-  pattern.forEach((row,r)=>{for(const c of Object.keys(row))delete row[c];Object.assign(row,rows[r]);});
+  putRows(rows);
   const moved=g.notes.map(n=>({r:n.r+dr,c:n.c+dc}));
   p.bars=g.bars;for(const n of moved)extendFor(n.c,pattern[n.r][n.c]);
   if(g.grouped)setPicks(moved);
@@ -135,3 +138,70 @@ function canWalk(g,by){
   return true;
 }
 function walkView(by){lookAt(columnStart()+by);redrawNotes();}
+
+// Raise or lower the group by semitones. After an octave the glass turns with it, so the notes stay in sight.
+const canTranspose=by=>pickedNotes().every(({r})=>r-by>=0&&r-by<M.HEIGHT);
+function transposePicked(by){
+  const group=pickedNotes();
+  if(!group.length||!canTranspose(by))return;
+  endPaint();finishFader();remember();hushPreview();
+  const lead=leadNote(group),before=M.count(pattern);
+  putRows(shiftNotes(M.clone(pattern),group,-by,0));
+  const moved=group.map(({r,c})=>({r:r-by,c})),lost=before-M.count(pattern);
+  setPicks(moved);chosen={grid:pattern,r:lead.r-by,c:lead.c};
+  const seen=moved.some(({r})=>r>=rowStart()&&r<rowStart()+ROWS),turn=octave+Math.sign(by);
+  if((Math.abs(by)===12||!seen)&&turn>=M.LOW&&turn<=M.HIGH){octave=currentPattern().octave=turn;labelNotes();}
+  redrawNotes();persist();audition();
+  status((group.length===1?'1 note':group.length+' notes')+' moved '+(by>0?'up ':'down ')+(Math.abs(by)===12?'an octave':'a semitone')+'.'+
+    (lost?' '+(lost===1?'A note already there was replaced.':lost+' notes already there were replaced.')+' Undo brings '+(lost===1?'it':'them')+' back.':''));
+}
+
+// THE RIGHT-CLICK MENU for the notes in the lasso.
+const noteMenu=document.createElement('div');
+noteMenu.id='noteMenu';noteMenu.hidden=true;noteMenu.setAttribute('role','menu');
+const noteMenuTitle=document.createElement('p');noteMenu.append(noteMenuTitle);
+for(const [label,by] of [['Transpose +1 octave',12],['Transpose −1 octave',-12],['Transpose +1 semitone',1],['Transpose −1 semitone',-1],['Delete',0]]){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=label;b.dataset.by=by;b.setAttribute('role','menuitem');
+  b.onclick=()=>{closeNoteMenu(true);if(by)transposePicked(by);else removePicked();};
+  noteMenu.append(b);
+}
+document.body.append(noteMenu);
+const noteMenuKeys=()=>[...noteMenu.querySelectorAll('button:enabled')];
+function openNoteMenu(x,y){
+  const n=pickedNotes().length;
+  noteMenuTitle.textContent=n===1?'1 note':n+' notes';noteMenu.setAttribute('aria-label',noteMenuTitle.textContent);
+  for(const b of noteMenu.querySelectorAll('button')){
+    b.disabled=!canTranspose(+b.dataset.by);
+    b.title=b.disabled?'A note would go past the '+(+b.dataset.by>0?'highest':'lowest')+' key':'';
+  }
+  noteMenu.hidden=false;
+  noteMenu.style.left=Math.max(8,Math.min(x,innerWidth-noteMenu.offsetWidth-8))+'px';
+  noteMenu.style.top=Math.max(8,Math.min(y,innerHeight-noteMenu.offsetHeight-8))+'px';
+  noteMenuKeys()[0].focus({preventScroll:true});
+}
+function closeNoteMenu(back=false){
+  if(noteMenu.hidden)return;
+  noteMenu.hidden=true;
+  if(back)gridPane.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
+}
+gridPane.addEventListener('contextmenu',e=>{
+  if(!lassoOn)return;
+  // Control and drag on a Mac also asks for this menu. There it means "add to the lasso", so no menu opens.
+  if(gesture||e.ctrlKey){e.preventDefault();return;}
+  const cell=e.target.closest('.cell'),r=+cell?.dataset.row,start=cell?M.ownerAt(pattern[r],+cell.dataset.col):-1;
+  if(start>=0&&!isPicked(r,start))pickOnly(r,start);
+  if(!pickedNotes().length)return;
+  e.preventDefault();finishFader();openNoteMenu(e.clientX,e.clientY);
+});
+noteMenu.addEventListener('contextmenu',e=>e.preventDefault());
+noteMenu.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();closeNoteMenu(true);return;}
+  const by={ArrowDown:1,ArrowUp:-1}[e.key];if(!by)return;
+  e.preventDefault();
+  const keys=noteMenuKeys();keys[(keys.indexOf(document.activeElement)+by+keys.length)%keys.length].focus();
+});
+addEventListener('pointerdown',e=>{if(!noteMenu.contains(e.target))closeNoteMenu();},true);
+addEventListener('wheel',()=>closeNoteMenu(),{capture:true,passive:true});
+for(const event of ['resize','blur'])addEventListener(event,()=>closeNoteMenu());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!noteMenu.hidden){e.preventDefault();e.stopImmediatePropagation();closeNoteMenu(true);}},true);

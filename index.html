@@ -31,7 +31,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
-<link rel="stylesheet" href="parts/note-lasso.css?v=8f83d536">
+<link rel="stylesheet" href="parts/note-lasso.css?v=53055c1d">
 <link rel="stylesheet" href="parts/note-zoom.css?v=cf752db5">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
@@ -627,7 +627,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Hold Option (Alt on Windows) and drag the note up for a stronger strike or down for a softer one, or use the fader. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
   <p>The slider at the right of the glass makes the notes bigger. When the grid no longer fits, scroll it or drag the thin bars along its edges. Double-click the slider to see the whole grid again.</p>
   <p>Pull a note or its end past the side of the glass and the view follows into the next bar. A note dropped on another of the same pitch takes its place, and a note it overlaps is shortened.</p>
-  <p><b>Lasso</b> works on several notes at once. Switch it on and draw a box around them, across bars if you like. Drag any one of them to move them all, pull its end to change every length, or use the faders to raise or lower them together. Shift and click adds or removes one note. Delete erases them all. While Lasso is on, clicking never draws or removes a note.</p>
+  <p><b>Lasso</b> works on several notes at once. Switch it on and draw a box around them, across bars if you like. Drag any one of them to move them all, pull its end to change every length, or use the faders to raise or lower them together. Hold Control (or Shift) and draw another box to add more notes to the group, or click one note to add or remove it. Right-click the group to move it up or down an octave or a semitone. On a Mac, right-click by pressing the trackpad with two fingers. Delete erases them all. While Lasso is on, clicking never draws or removes a note.</p>
   <p>Click a note again to remove it, or press Delete. Hold Shift and drag to erase several. With the grid focused, use arrows to move, Enter to add or remove, Shift + left or right for length and Shift + up or down for velocity.</p>
   <p><b>Copy bar</b> takes every synth note that starts in the displayed bar from C1 to C7, with its exact length and velocity. Choose another bar and press <b>Paste bar</b>. This replaces note starts across all octaves and leaves the drums alone. An empty copy clears those starts. Each instrument has its own copy, available across patterns until you replace it or reload.</p>
   <p>Notes that ring across a bar line belong to the bar where they begin. A paste can extend the loop. If a note would run past step 128 or overlap the next note of the same pitch, choose <b>Fit and paste</b> to shorten the conflicting notes or <b>Cancel</b> to leave everything alone. The copy keeps the full lengths. <b>Undo</b> restores your last edit.</p>
@@ -773,8 +773,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/sequencer-panels.js?v=b8dcc869"></script>
 <script src="parts/loops.js?v=1d65a669"></script>
 <script src="parts/loops-panel.js?v=8933f2f5"></script>
-<script src="parts/note-grid.js?v=f85784fd"></script>
-<script src="parts/note-lasso.js?v=5fb1c36d"></script>
+<script src="parts/note-grid.js?v=71c70a04"></script>
+<script src="parts/note-lasso.js?v=dc1d473a"></script>
 <script src="parts/note-zoom.js?v=06bcb8bd"></script>
 <script src="parts/patterns.js?v=3c367e1b"></script>
 <script src="parts/navigation.js?v=466418b9"></script>
