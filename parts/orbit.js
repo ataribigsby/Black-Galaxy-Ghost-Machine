@@ -74,6 +74,7 @@ function disposeOrbit(rig){
 
 // THE PANEL: the dashboard with its own sound picker, working on whichever instrument is open.
 const ORB_BULBS=[[31, 36, "ff3b28"], [108, 56, "ffb52a"], [187, 27, "3f9bff"], [248, 36, "44d66b"], [339, 46, "ff7ad0"], [405, 43, "ff3b28"], [472, 22, "ffb52a"], [563, 51, "3f9bff"], [629, 42, "44d66b"], [703, 31, "ff7ad0"], [789, 36, "ff3b28"], [857, 55, "ffb52a"], [926, 26, "3f9bff"], [1006, 39, "44d66b"], [1076, 48, "ff7ad0"], [1162, 40, "ff3b28"], [1235, 24, "ffb52a"], [1313, 53, "3f9bff"], [1380, 41, "44d66b"], [1447, 29, "ff7ad0"], [1528, 40, "ff3b28"], [1600, 54, "ffb52a"], [1682, 25, "3f9bff"], [1750, 40, "44d66b"], [1838, 47, "ff7ad0"], [1909, 39, "ff3b28"], [1977, 26, "ffb52a"]];
+const orbOrigins=new WeakMap();
 let orbitPanel=null,orbArmed=false,orbLast=0;
 const orbWave=new Float32Array(2048);
 function showOrbit(){
@@ -84,16 +85,22 @@ function showOrbit(){
       get:()=>orbRead(settings),
       before:()=>{orbArmed=true;},
       set:(k,v)=>{if(orbArmed||performance.now()-orbLast>800)remember();orbArmed=false;orbLast=performance.now();settings[orbKey(k)]=v;refreshPatch();updateAudio();persist();showOrbit();},
-      home:k=>{const i=orbitSounds.findIndex(x=>x[0]===orbitPanel.from);return (i<0?orbDefaults[k]:orbitSounds[i][2][orbKey(k)])??orbDefaults[k];},
+      home:k=>{const i=orbitSounds.findIndex(x=>x[0]===orbOrigins.get(inst));return (i<0?orbDefaults[k]:orbitSounds[i][2][orbKey(k)])??orbDefaults[k];},
       tips:()=>$('orbTips').getAttribute('aria-pressed')==='true',
       live:()=>playing||[...voices].some(v=>v.rig.inst===inst&&!v.stopping&&v.end+2>ctx.currentTime),
       sound:()=>{const rig=rigs.get(inst.id);let level=0;if(rig){rig.scope.getFloatTimeDomainData(orbWave);let q=0;for(const v of orbWave)q+=v*v;level=Math.sqrt(q/orbWave.length);}else orbWave.fill(0);return {wave:orbWave,level,hits:rig?rig.hits:[]};}});
     const pick=$('orbSound');
     for(const [i,[name,group]] of orbSounds.entries()){let g=[...pick.children].find(o=>o.label===group);if(!g){g=document.createElement('optgroup');g.label=group;pick.append(g);}g.append(new Option(name,i));}
     const custom=new Option('Custom','custom');custom.disabled=true;pick.append(custom);
-    pick.onchange=()=>{recallSound(+pick.value);pick.blur();};$('orbPrev').onclick=()=>stepPatch(-1);$('orbNext').onclick=()=>stepPatch(1);
+    pick.onchange=()=>{recallSound(+pick.value);pick.blur();};const step=d=>{
+      const start=orbitSounds.findIndex(x=>x[0]===orbOrigins.get(inst));
+      recallSound(((start<0&&d<0?0:start)+d+orbitSounds.length)%orbitSounds.length);
+    };
+    $('orbPrev').onclick=()=>step(-1);$('orbNext').onclick=()=>step(1);
     $('orbTips').onclick=()=>{$('orbTips').setAttribute('aria-pressed',String($('orbTips').getAttribute('aria-pressed')!=='true'));orbitPanel.hideTip();};
   }
-  const i=orbitSounds.findIndex(x=>wears(inst,x));if(i>=0)orbitPanel.from=orbitSounds[i][0];
+  const i=orbitSounds.findIndex(x=>wears(inst,x));if(i>=0)orbOrigins.set(inst,orbitSounds[i][0]);
+  const origin=orbOrigins.get(inst);
+  $('orbSound').querySelector('[value=custom]').textContent=origin?origin+' *':'Custom';
   $('orbSound').value=i<0?'custom':String(i);orbitPanel.refresh();
 }

@@ -64,13 +64,29 @@ function makeOrbit(sampleRate){
       this.chL=new Float32Array(4096);this.chR=new Float32Array(4096);this.ci=0;this.cp=0;this.hz=[0,0,0,0];this.dc=[0,0,0,0];
     }
     halfband(){const n=31,f=[];let s=0;for(let i=0;i<n;i++){const x=i-15,w=.42+.5*Math.cos(Math.PI*x/16)+.08*Math.cos(2*Math.PI*x/16),y=(x?Math.sin(Math.PI*x*.46)/(Math.PI*x):.46)*w;f.push(y);s+=y;}return f.map(y=>y/s);}
-    set(p){this.p=p;}
+    set(p){
+      // Mono uses a held-note stack, chords use independent release times.
+      // Retire voices from the previous allocator without discarding scheduled notes.
+      if(this.p&&Boolean(this.p.play)!==Boolean(p.play)){
+        this.held=[];this.last=null;
+        for(const v of this.v)if(v.on){v.stop();v.cutoff=true;}
+      }
+      this.p=p;
+    }
     // time and gate in seconds on the audio clock
     note(midi,time,gate,vel,id){const e={midi,time,gate,vel,id,off:time+gate};let i=this.events.length;while(i&&this.events[i-1].time>time)i--;this.events.splice(i,0,e);}
     // Cut one note short, whether it is sounding or still waiting its turn.
     cancel(id){
       this.events=this.events.filter(e=>e.id!==id);const held=this.held.length;this.held=this.held.filter(e=>e.id!==id);
-      for(const v of this.v)if(v.on&&v.id===id&&(!held||!this.held.length))v.stop(),v.cutoff=true;
+      for(const v of this.v)if(v.on&&v.id===id){
+        if(held&&this.held.length&&v===this.v[0])this.resumeHeld(v);
+        else{v.stop();v.cutoff=true;}
+      }
+    }
+    resumeHeld(v){
+      const e=this.held[this.held.length-1];
+      v.id=e.id;v.target=v.note=this.last=e.midi;v.vel=e.vel/127;
+      if(!this.p.glide)v.pitch=e.midi;
     }
     hush(){this.events=[];this.held=[];for(const v of this.v)v.stop(),v.cutoff=true;}
     release(){for(const v of this.v)if(v.gate)v.stop();this.events=[];this.held=[];}
@@ -91,7 +107,7 @@ function makeOrbit(sampleRate){
       if((this.p.play|0)===0){for(const v of this.v)if(v.gate&&now>=v.off)v.stop();}
       else if(this.held.length){
         const top=this.held[this.held.length-1],n=this.held.length;this.held=this.held.filter(e=>now<e.off);
-        if(this.held.length!==n){const v=this.v[0],nt=this.held[this.held.length-1];if(!nt)v.stop();else if(nt!==top){v.target=nt.midi;this.last=nt.midi;if(!this.p.glide)v.pitch=nt.midi;}}
+        if(this.held.length!==n){const v=this.v[0],nt=this.held[this.held.length-1];if(!nt)v.stop();else if(nt!==top)this.resumeHeld(v);}
       }
     }
     // Fill left and right, starting at `time` seconds.

@@ -1,7 +1,13 @@
 'use strict';
 // SOULTRON, THE DASHBOARD: knobs, the TV, the washing machine window and the Christmas lights.
-const ORB_COLS=[...Array(10)].map((_,i)=>130+i*193.3),ORB_ROWS=[672,884,1096,1308];
-const orbSpots={};orbKnobs.slice(0,40).forEach(([id],i)=>orbSpots[id]={x:ORB_COLS[i%10],y:ORB_ROWS[i/10|0],skin:i<10?'stove':i<18?'washer':i<20?'radio':i<28?'jar':i<30?'radio':i<37?'stove':'washer'});
+const orbBanks=[
+  ['Main',['tone','reso','attack','decay','sustain','release','delay','reverb']],
+  ['Oscillators',['wave1','wave2','mix','tune','fine','tow','width','noise']],
+  ['Filter',['filter','kick','fAttack','fDecay','fSustain','fRelease','grit','lowcut']],
+  ['Motion',['lfo','lock','rate','fade','toPitch','toTone','toWidth','chorus']],
+  ['Playing',['play','glide','octave','sub','touch','follow','crew','spread']]
+];
+const orbSpots={};
 Object.assign(orbSpots,{kind:{x:1585,y:160,skin:'jar',w:184},spark:{x:1585,y:398,skin:'jar',w:184},age:{x:1275,y:150,skin:'radio',w:150},level:{x:1275,y:346,skin:'radio',w:150}});
 const ORB_LOOK=[['#7dffc4','#28b083'],['#ff8fc8','#c2478a'],['#9fd4ff','#4478e0'],['#ffc861','#c4842a']];   // one for each Character
 // host: the element to fill. o.get() gives the settings, o.set(id,value) changes one, o.sound() gives {wave:Float32Array,level,hits:[]}, o.bpm()
@@ -11,29 +17,81 @@ function OrbitPanel(host,o){
   const view=el('canvas','orb-view'),tv=el('canvas','orb-tv');view.width=view.height=400;tv.width=520;tv.height=424;
   view.setAttribute('role','img');view.setAttribute('aria-label','A washing machine window. The backyard drops away while you play');tv.setAttribute('role','img');tv.setAttribute('aria-label','Television showing the sound');
   const knobs={},calm=matchMedia('(prefers-reduced-motion: reduce)');let touched=null,touchedAt=-9e9;
-  const tip=el('div','orb-tip');tip.hidden=true;tip.setAttribute('role','tooltip');
+  const rack=el('div','orb-rack',host.parentElement);
+  const tip=el('div','orb-tip',host.parentElement);tip.hidden=true;tip.setAttribute('role','tooltip');
   const def=Object.fromEntries(orbKnobs.map(k=>[k[0],k]));
   const shown=id=>{const v=o.get()[id];return def[id][6](v,o.get());};
-  const place=(id,b,x,y)=>{b.onpointerenter=()=>{if(!o.tips())return;tip.textContent=def[id][7];tip.hidden=false;const left=Math.min(1640,Math.max(20,x-170));tip.style.left=U(left);tip.style.top=y>1200?U(y-250):U(y+136);};b.onpointerleave=()=>tip.hidden=true;};
+  const place=(id,b)=>{
+    const help=()=>{
+      if(!o.tips())return;
+      tip.textContent=def[id][7];tip.hidden=false;
+      const rect=b.getBoundingClientRect(),panel=host.parentElement.getBoundingClientRect();
+      tip.style.left=Math.max(0,Math.min(panel.width-tip.offsetWidth,rect.left-panel.left+(rect.width-tip.offsetWidth)/2))+'px';
+      tip.style.top=(rect.top>tip.offsetHeight+12?rect.top-panel.top-tip.offsetHeight-8:rect.bottom-panel.top+8)+'px';
+    };
+    b.onpointerenter=b.onfocus=help;b.onpointerleave=b.onblur=()=>tip.hidden=true;
+  };
   const turn=(id,v)=>{const [,,a,b,s]=def[id];v=Math.min(b,Math.max(a,a+Math.round((v-a)/s)*s));v=+v.toFixed(4);touched=id;touchedAt=performance.now();if(v!==o.get()[id]){o.set(id,v);}};
   const grab=(id,b,tall)=>{
     // long times get more room at the short end
     const [,,lo,hi]=def[id],curve=/ttack|ecay|elease/.test(id)?3:1,to=v=>Math.pow((v-lo)/(hi-lo),1/curve),from=p=>lo+(hi-lo)*Math.pow(Math.min(1,Math.max(0,p)),curve);b.to=to;
     let start=null;
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);b.focus({preventScroll:true});start={y:e.clientY,x:e.clientX,p:to(o.get()[id])};o.before?.();touched=id;touchedAt=performance.now();e.preventDefault();};
+    b.onpointerdown=e=>{if(e.button!==0)return;b.setPointerCapture(e.pointerId);b.focus({preventScroll:true});start={y:e.clientY,x:e.clientX,p:to(o.get()[id])};o.before?.();touched=id;touchedAt=performance.now();e.preventDefault();};
     b.onpointermove=e=>{if(!start)return;const d=(start.y-e.clientY)+(tall?0:(e.clientX-start.x)*.6);turn(id,from(start.p+d/(tall||(e.shiftKey?900:190))));};
-    b.onpointerup=b.onpointercancel=()=>start=null;
+    b.onpointerup=e=>{
+      if(start&&lo===0&&hi===1&&def[id][4]===1&&Math.hypot(e.clientX-start.x,e.clientY-start.y)<4)turn(id,1-o.get()[id]);
+      start=null;
+    };
+    b.onlostpointercapture=b.onpointercancel=()=>start=null;
     b.ondblclick=()=>turn(id,o.home(id));
     b.addEventListener('wheel',e=>{e.preventDefault();const s=def[id][4],big=(hi-lo)/s<13;b.w=(b.w||0)-e.deltaY;const n=big?Math.trunc(b.w/60):b.w/4;if(big&&!n)return;b.w=0;turn(id,big?o.get()[id]+Math.sign(n)*s:from(to(o.get()[id])+n/220));},{passive:false});
-    b.onkeydown=e=>{const s=def[id][4],few=(hi-lo)/s<50,k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];if(k){turn(id,few?o.get()[id]+Math.sign(k)*s:from(to(o.get()[id])+k*.01));e.preventDefault();e.stopPropagation();}else if(e.key==='Home'||e.key==='End'){turn(id,e.key==='Home'?lo:hi);e.preventDefault();}};
+    b.onkeydown=e=>{if(lo===0&&hi===1&&def[id][4]===1&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();turn(id,1-o.get()[id]);return;}const s=def[id][4],few=(hi-lo)/s<50,k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:10,PageDown:-10}[e.key];if(k){const v=o.get()[id],dir=Math.sign(k);
+      const delta=few?dir*s:dir*Math.max(s,Math.abs(from(to(v)+k*.01)-v));turn(id,v+delta);e.preventDefault();e.stopPropagation();}else if(e.key==='Home'||e.key==='End'){turn(id,e.key==='Home'?lo:hi);e.preventDefault();}};
     b.setAttribute('role','slider');b.setAttribute('aria-label',def[id][1]);b.setAttribute('aria-valuemin',lo);b.setAttribute('aria-valuemax',hi);
   };
   for(const [id,s] of Object.entries(orbSpots)){
     const b=el('button','orb-knob '+s.skin);b.type='button';b.style.left=U(s.x);b.style.top=U(s.y);b.i=el('i','',b);
     const l=el('div','orb-label');l.style.left=U(s.x);l.style.top=U(s.y+94);l.style.width=U(s.w||172);const n=el('b','',l);n.textContent=def[id][1];b.v=el('span','',l);
-    grab(id,b);place(id,b,s.x,s.y);knobs[id]=b;
+    grab(id,b);place(id,b);knobs[id]=b;
   }
-  const lever=el('button','orb-lever');lever.type='button';const li=el('img','',lever);li.src=o.lever;li.alt='';grab('thrust',lever,1);place('thrust',lever,1750,430);
+  // The main strip stays connected while one of four tool drawers is open.
+  const main=el('div','orb-strip main',rack),pulls=el('div','orb-pulls',rack);
+  const drawers=[];
+  function openDrawer(next){
+    tip.hidden=true;
+    for(const {key,strip} of drawers){
+      strip.hidden=key!==next;
+      key.setAttribute('aria-expanded',String(!strip.hidden));
+    }
+    if(next)requestAnimationFrame(()=>{
+      const bottom=rack.getBoundingClientRect().bottom;
+      const edge=Math.min(innerHeight,document.querySelector('.deck.cabinet')?.getBoundingClientRect().top??innerHeight)-12;
+      if(bottom>edge)window.scrollBy({top:bottom-edge,behavior:calm.matches?'instant':'smooth'});
+    });
+  }
+  for(const [i,[label,ids]] of orbBanks.entries()){
+    const strip=i?el('div','orb-strip drawer',rack):main;
+    strip.setAttribute('role','group');strip.setAttribute('aria-label',label);
+    if(i){
+      const key=el('button','orb-pull',pulls);
+      key.type='button';key.textContent=label;key.setAttribute('aria-label',label);strip.id='orbDrawer'+i;
+      key.setAttribute('aria-controls',strip.id);
+      key.onclick=()=>openDrawer(strip.hidden?key:null);
+      drawers.push({key,strip});
+    }
+    for(const id of ids){
+      const slot=el('div','orb-slot',strip);
+      const b=el('button','orb-dial',slot);b.type='button';b.i=el('i','',b);
+      const l=el('div','orb-tag',slot);el('b','',l).textContent=def[id][1];b.v=el('span','',l);
+      grab(id,b);place(id,b);knobs[id]=b;
+    }
+  }
+  openDrawer(null);
+  rack.addEventListener('keydown',e=>{
+    const active=drawers.find(d=>!d.strip.hidden);
+    if(active&&e.key==='Escape'){e.preventDefault();e.stopPropagation();openDrawer(null);active.key.focus({preventScroll:true});}
+  });
+  const lever=el('button','orb-lever');lever.type='button';const li=el('img','',lever);li.src=o.lever;li.alt='';grab('thrust',lever,1);place('thrust',lever);
   // measure the throw of the lever in screen dots, so it stays under the finger
   {const down=lever.onpointerdown;lever.onpointerdown=e=>{down(e);const px=host.clientWidth/2000*330;let y=e.clientY,p=o.get().thrust;lever.onpointermove=m=>turn('thrust',p+(y-m.clientY)/px);};lever.onpointerup=lever.onpointercancel=()=>lever.onpointermove=null;}
   const ll=el('div','orb-label small');ll.style.left=U(1912);ll.style.top=U(520);ll.style.width=U(116);el('b','',ll).textContent='Thrust';
