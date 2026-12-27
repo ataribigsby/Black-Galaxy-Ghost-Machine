@@ -71,12 +71,12 @@
     slideFrom(){
       this.stopSlide();
       if(this.board.hidden||!this.board.offsetParent||!this.bay.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-      // A picture of the old patch bay. It keeps the same ids for a third of a second so it wears the same styles.
+      // A picture of the old patch bay. It keeps the same ids for half a second so it wears the same styles.
       this.leaving=this.bay.cloneNode(true);this.leaving.inert=true;this.leaving.setAttribute('aria-hidden','true');
     }
     slideIn(){
       if(!this.leaving)return;
-      const way=(this.up=!this.up)?-1:1,opt={duration:340,easing:'cubic-bezier(.45,.05,.2,1)'};
+      const way=(this.up=!this.up)?-1:1,opt={duration:480,easing:'cubic-bezier(.45,.05,.2,1)'};
       this.board.append(this.leaving);this.board.classList.add('sliding');this.draw();
       this.sliding=[this.leaving.animate([{transform:'none'},{transform:`translateY(${way*100}%)`}],{...opt,fill:'forwards'}),
         this.bay.animate([{transform:`translateY(${-way*100}%)`},{transform:'none'}],opt)];
