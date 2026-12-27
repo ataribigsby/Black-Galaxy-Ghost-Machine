@@ -7,14 +7,14 @@ const KINDS={
   seance:{model:'The Séance Cabinet',name:'Séance Cabinet',is:'Ghost choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
   undertow:{model:'The Undertow',name:'The Undertow',is:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
   rumple:{model:'Rumplestiltsong',name:'Rumplestiltsong',is:'Cello and viola',sounds:rumpleSounds,keys:[...rumpleKnobs.map(d=>d[0]),'delay','reverb'],base:rumpleDefaults},
-  studio:{model:'Studio synth',name:'Studio synth',is:'The original synth',sounds,keys:patchKeys,base:defaults}
+  studio:{model:'Walter Whitekeys',name:'Walter Whitekeys',is:'The original synth',sounds,keys:patchKeys,base:defaults}
 };
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
 const INSTRUMENTS={orbit:{name:'Soultron',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
   rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
   undertow:{name:'The Undertow',build:buildUndertow,update:updateUndertow,play:playUndertow,follow:followUndertow,dispose:disposeUndertow},
-  studio:{name:'Studio synth',build:buildStudio,update:updateStudio,play:playStudio,follow:updateLayers,dispose:disposeStudio},
+  studio:{name:'Walter Whitekeys',build:buildStudio,update:updateStudio,play:playStudio,follow:updateLayers,dispose:disposeStudio},
   seance:{name:'Séance Cabinet',build:buildSeance,update:updateSeance,play:playSeance,follow:followSeance,dispose:disposeSeance}};
 
 const patchSelect=$('patchSelect');

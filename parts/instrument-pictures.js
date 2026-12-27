@@ -58,7 +58,7 @@ const PICTURES=(()=>{
         '<path d="M12 55.500H108" stroke="#e6d196" stroke-width="2.400" stroke-dasharray="5 3"/><path d="M60 55.500H108" stroke="'+light+'" stroke-width="2.400" stroke-dasharray="5 3"/>';
     },
 
-    // The Studio synth: brushed metal between walnut cheeks, with a row of keys.
+    // Walter Whitekeys, the original synth: brushed metal between walnut cheeks, with a row of keys.
     studio:(metal,light)=>'<rect x="3" y="4" width="114" height="57" rx="7" fill="#7a4526"/><path d="M7 11Q9 30 7 54M113 11Q111 30 113 54" stroke="#a9693f" stroke-width="1.500" fill="none"/>'+
       '<rect x="11" y="4" width="98" height="57" fill="'+metal+'"/><path d="M11 4H109V7H11Z" fill="#fff" opacity=".35"/><path d="M11 7H109V17Q60 27 11 19Z" fill="#fff" opacity=".12"/>'+
       '<rect x="16" y="11" width="36" height="18" rx="3" fill="#0b1c19"/><path class="pic-wave" d="M19 20.500q4-10 8 0t8 0 8 0 6-3" fill="none" stroke="'+light+'" stroke-width="2.200"/>'+
