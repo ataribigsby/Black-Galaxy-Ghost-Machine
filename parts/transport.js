@@ -115,7 +115,7 @@ $('stop').onclick=()=>{
   if(capture?.sync&&capture.start&&!capture.stopping){capture.stopAll=true;finishCapture();if(capture)return;}
   finishCapture(true);stop();
 };
-$('rewind').onclick=()=>{const resume=playing;songCue=0;stop();if(resume)start();else if(loopNode)playLoop();status('Back to the start.');};
+$('rewind').onclick=()=>{const resume=playing;songCue=0;markCue();stop();if(resume)start();else if(loopNode)playLoop();status('Back to the start.');};
 
 $('faster').onclick=()=>{remember();$('tempo').value=bpm+1;commitTempo();};
 $('slower').onclick=()=>{remember();$('tempo').value=bpm-1;commitTempo();};
