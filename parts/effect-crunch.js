@@ -1,7 +1,7 @@
 'use strict';
-// THE BITCRUSHER: its entry in the rack, the card, and the 1984 computer that opens from it.
+// GAGGINTOSH, the bitcrusher: its entry in the rack, the card, and the 1984 computer that opens from it.
 // The sound is in effect-crunch-dsp.js. Pictures are Blender renders (crunch/build.py), pieces named media/crunch-*.
-window.GhostModules.register({type:'crunch',name:'Bitcrusher',tag:'Damage from a 1984 computer',color:'#d9cba6',screen:'crunch',card:['crush','flavor'],maker:'Ghost Computer  •  128K',
+window.GhostModules.register({type:'crunch',name:'Gaggintosh',tag:'Damage from a 1984 computer',color:'#d9cba6',screen:'crunch',card:['crush','flavor'],maker:'Ghost Computer  •  128K',
   params:[['crush','Crush',0,1,.01,.45,'%','How damaged the sound is'],['flavor','Flavor',0,1,.01,.5,'%','Fuzzy to the left, robotic to the right'],
     ['corrupt','Corrupt',0,1,.01,0,'%'],['beat','Beat',0,1,.01,0,'%'],['every','Every',0,4,1,2,''],['kind','Disk',0,6,1,0,'']],
   create:(audio,params)=>audio.dsp('crunch',params)});
@@ -90,7 +90,7 @@ window.GhostModules.register({type:'crunch',name:'Bitcrusher',tag:'Damage from a
   class CrunchPanel{
     constructor(lab){
       this.lab=lab;this.id=null;this.preset='';this.said='';this.saidAt=-1e9;this.last=1;this.holding=false;
-      this.root=el('section');this.root.id='crunchPanel';this.root.hidden=true;this.root.setAttribute('role','dialog');this.root.setAttribute('aria-label','Bitcrusher');
+      this.root=el('section');this.root.id='crunchPanel';this.root.hidden=true;this.root.setAttribute('role','dialog');this.root.setAttribute('aria-label','Gaggintosh');
       this.fitter=el('div','crunch-fitter');const s=this.sheet=el('div','crunch-sheet');this.fitter.append(s);this.root.append(this.fitter);document.body.append(this.root);
       const at=(n,x,y)=>{n.style.left=x+'px';n.style.top=y+'px';s.append(n);return n;};
       for(const [t,x,y,cls]of [['Crush',300,268,'big'],['Flavor',146,742,'mid'],['Corrupt',1700,272,'big'],['Beat',1546,660,'mid'],['clean',142,642,'end'],['wrecked',458,642,'end'],['fuzzy',140,898,'end'],['robotic',464,898,'end']])at(el('div','crunch-word '+cls,t),x,y);
@@ -115,10 +115,10 @@ window.GhostModules.register({type:'crunch',name:'Bitcrusher',tag:'Damage from a
       // on the wall above the two boxes: which sounds are plugged in, and the comparing key
       this.plugs=at(el('div','crunch-plugs'),50,40);this.plugs.append(el('span','','Plug in'));
       for(const t of lab.keys){const b=key('','',()=>{lab.plugIn(this.id,t);this.sync();});b.dataset.bus=t;this.plugs.append(b);}
-      this.clean=at(key('crunch-clean','Hold for clean',null),1520,100);this.clean.title='Hold to hear the sound without the Bitcrusher';
+      this.clean=at(key('crunch-clean','Hold for clean',null),1520,100);this.clean.title='Hold to hear the sound without Gaggintosh';
       const c=this.clean;c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);this.hold(true);};c.onpointerup=c.onlostpointercapture=c.onblur=()=>this.hold(false);
       c.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat){e.preventDefault();this.hold(true);}};c.onkeyup=()=>this.hold(false);
-      this.shut=key('crunch-close','×',()=>this.close());this.shut.setAttribute('aria-label','Close Bitcrusher');this.root.append(this.shut);
+      this.shut=key('crunch-close','×',()=>this.close());this.shut.setAttribute('aria-label','Close Gaggintosh');this.root.append(this.shut);
       this.root.addEventListener('pointerdown',e=>{if(e.target===this.root)this.close();if(!e.target.closest('.crunch-menu'))this.menu(false);});
       document.addEventListener('keydown',e=>{
         if(e.key!=='Escape'||this.root.hidden||document.querySelector('dialog[open]'))return;e.preventDefault();e.stopImmediatePropagation();
