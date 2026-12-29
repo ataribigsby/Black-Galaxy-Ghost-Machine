@@ -32,7 +32,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
 <link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
 <link rel="stylesheet" href="parts/note-lasso.css?v=53055c1d">
-<link rel="stylesheet" href="parts/note-zoom.css?v=cf752db5">
+<link rel="stylesheet" href="parts/note-zoom.css?v=d36ce9c1">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
 <link rel="stylesheet" href="parts/boombox.css?v=55248db0">
@@ -125,6 +125,15 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern" title="Copy the whole pattern, including synth and drums">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
             <button type="button" id="clearLoopSlot" data-icon="trash" aria-label="Clear selected loop slot" title="Clear selected loop slot" hidden disabled></button>
             <label>Loop<select id="barCount" aria-label="Pattern loop length" title="Set the number of bars to play. Each bar is 16 steps."></select></label>
+          </div>
+          <div id="viewTools" role="group" aria-label="Note editor">
+            <button type="button" id="superView" aria-pressed="false" aria-controls="synthFace" title="Expand the note editor"><i></i>SuperView</button>
+            <div id="axisZoom" hidden>
+              <label>Horizontal <input id="zoomX" type="range" min="0" max="15" step="1" value="3"><output for="zoomX">100%</output></label>
+              <label>Vertical <input id="zoomY" type="range" min="0" max="15" step="1" value="3"><output for="zoomY">100%</output></label>
+              <button type="button" id="fitNotes" title="Reset both zoom levels">Fit</button>
+            </div>
+            <button type="button" id="lassoActions" aria-haspopup="menu" aria-controls="noteMenu" aria-expanded="false" disabled>Lasso actions ▾</button>
           </div>
           <div id="navigator" aria-label="Grid view" role="group">
             <div id="kitDisplay" role="group" aria-label="Drum kits" hidden>
@@ -671,6 +680,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
   <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Hold Option (Alt on Windows) and drag the note up for a stronger strike or down for a softer one, or use the fader. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
+  <p>Turn on <b>SuperView</b> to expand the grid. Zoom horizontally for wider steps or vertically for taller keys. Slide left to see up to four bars and four octaves together. Fit returns to one bar and one octave. With Lasso on, select notes and open <b>Lasso actions</b> above the grid to transpose by octave or semitone, or delete the selection.</p>
   <p>The slider at the right of the glass makes the notes bigger. When the grid no longer fits, scroll it or drag the thin bars along its edges. Double-click the slider to see the whole grid again.</p>
   <p>Pull a note or its end past the side of the glass and the view follows into the next bar. A note dropped on another of the same pitch takes its place, and a note it overlaps is shortened.</p>
   <p><b>Lasso</b> works on several notes at once. Switch it on and draw a box around them, across bars if you like. Drag any one of them to move them all, pull its end to change every length, or use the faders to raise or lower them together. Hold Control (or Shift) and draw another box to add more notes to the group, or click one note to add or remove it. Right-click the group to move it up or down an octave or a semitone. On a Mac, right-click by pressing the trackpad with two fingers. Delete erases them all. While Lasso is on, clicking never draws or removes a note.</p>
@@ -823,14 +833,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
-<script src="parts/sequencer-panels.js?v=405ef9ea"></script>
+<script src="parts/sequencer-panels.js?v=49e2b33f"></script>
 <script src="parts/loops.js?v=1d65a669"></script>
 <script src="parts/loops-panel.js?v=3d4fb509"></script>
-<script src="parts/note-grid.js?v=df13c261"></script>
-<script src="parts/note-lasso.js?v=dc1d473a"></script>
-<script src="parts/note-zoom.js?v=06bcb8bd"></script>
+<script src="parts/note-grid.js?v=0fff41da"></script>
+<script src="parts/note-lasso.js?v=bb1a06e4"></script>
+<script src="parts/note-zoom.js?v=f2427311"></script>
 <script src="parts/patterns.js?v=aabf23d2"></script>
-<script src="parts/navigation.js?v=466418b9"></script>
+<script src="parts/navigation.js?v=533154ed"></script>
 <script src="parts/song.js?v=282289a0"></script>
 <script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
@@ -845,7 +855,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=bd63177e"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
-<script src="parts/transport.js?v=4e48d9af"></script>
+<script src="parts/transport.js?v=298649ac"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=acbddbe2"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>

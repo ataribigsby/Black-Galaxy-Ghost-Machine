@@ -21,6 +21,7 @@ function go(next,returning=false){
   }
   if(next===view)return;
   endPaint();
+  if($('studio').classList.contains('superView'))$('superView').click();
   const prior=view;
   document.body.classList.toggle('lean',prior==='home'||next==='home');
   view=next;roomMechanics.restore();
@@ -42,6 +43,9 @@ $('help').onclick=()=>$('manual').showModal();
 
 document.querySelectorAll('[data-target]').forEach(b=>b.onclick=()=>go(b.dataset.target));
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!e.defaultPrevented&&$('studio').classList.contains('superView')&&!document.querySelector('dialog[open]')){
+    $('superView').click();$('superView').focus();return;
+  }
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!e.target.closest('input,select')){
     if(view==='keys'&&Arkadia.isOpen){Arkadia.show(false);return;}
     if(view==='keys'&&synthOpen){toggleSynth(false);return;}

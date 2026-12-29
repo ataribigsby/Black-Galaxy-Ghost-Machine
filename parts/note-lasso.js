@@ -10,13 +10,13 @@ function pickedNotes(){
 // The faders show one note of the group: the last one touched, or else the earliest.
 const leadNote=group=>group.find(n=>isChosen(n.r,n.c))||group.reduce((a,b)=>b.c<a.c?b:a);
 const lassoHint=n=>!n?'Lasso is on. Draw a box around the notes you want.':
-  (n===1?'1 note picked. Drag it to move it':n+' notes picked. Drag one to move them all')+', or its end for length. Right-click for octaves.';
+  (n===1?'1 note picked. Drag it to move it':n+' notes picked. Drag one to move them all')+', or its end for length. Use Lasso actions to transpose.';
 function setPicks(notes){
   picks={grid:pattern,at:new Set(notes.map(n=>n.r+','+n.c))};
   if(chosen&&!isPicked(chosen.r,chosen.c))chosen=null;
 }
 function redrawNotes(){
-  for(let r=rowStart();r<rowStart()+ROWS;r++)renderRow(r);
+  for(let r=rowStart();r<rowStart()+gridRows;r++)renderRow(r);
   countNotes();updateStrip();showRanges();
 }
 function pickOnly(r,c){setPicks([{r,c}]);chosen={grid:pattern,r,c};redrawNotes();}
@@ -36,7 +36,7 @@ $('lasso').onclick=()=>{
 // Where the pointer is, in steps and rows of the whole pattern.
 function gridPlace(x,y){
   const box=gridPane.getBoundingClientRect();
-  return {x:(x-box.left)/box.width*COLS+columnStart(),y:(y-box.top)/box.height*ROWS+rowStart()};
+  return {x:(x-box.left)/box.width*gridCols+gridFirst(),y:(y-box.top)/box.height*gridRows+rowStart()};
 }
 
 // Pressing on the grid with the lasso on. Answers whether a drag of notes should follow.
@@ -50,11 +50,11 @@ function lassoPress(g,adding){
 }
 function stretchBox(g,to){
   if(!g.box){g.box=document.createElement('div');g.box.id='lassoBox';gridPane.append(g.box);}
-  const top=rowStart(),clampY=y=>Math.max(top,Math.min(top+ROWS,y)),clampX=x=>Math.max(0,Math.min(M.STEPS,x));
+  const top=rowStart(),clampY=y=>Math.max(top,Math.min(top+gridRows,y)),clampX=x=>Math.max(0,Math.min(M.STEPS,x));
   const x0=clampX(Math.min(g.from.x,to.x)),x1=clampX(Math.max(g.from.x,to.x)),y0=clampY(Math.min(g.from.y,to.y)),y1=clampY(Math.max(g.from.y,to.y));
   // Only the part of the box that is in view is drawn. What it caught in an earlier bar stays caught.
-  const first=columnStart(),a=Math.max(0,x0-first),b=Math.min(COLS,x1-first);
-  Object.assign(g.box.style,{left:a/COLS*100+'%',width:Math.max(0,b-a)/COLS*100+'%',top:(y0-top)/ROWS*100+'%',height:(y1-y0)/ROWS*100+'%'});
+  const first=gridFirst(),a=Math.max(0,x0-first),b=Math.min(gridCols,x1-first);
+  Object.assign(g.box.style,{left:a/gridCols*100+'%',width:Math.max(0,b-a)/gridCols*100+'%',top:(y0-top)/gridRows*100+'%',height:(y1-y0)/gridRows*100+'%'});
   const caught=[...g.keep];
   for(let r=Math.floor(y0);r<Math.min(M.HEIGHT,Math.ceil(y1));r++)
     for(const s of Object.keys(pattern[r])){const c=+s;if(c<x1&&c+pattern[r][c].length>x0)caught.push({r,c});}
@@ -85,7 +85,7 @@ function moveNotes(g,dr,dc){
     g.notes=group.length?group:[{r:g.r,c:g.start}];g.grouped=group.length>0;
   }
   // The note in hand stays on the glass. The whole group stays inside the pattern.
-  dr=Math.max(rowStart()-g.r,Math.min(rowStart()+ROWS-1-g.r,dr));
+  dr=Math.max(rowStart()-g.r,Math.min(rowStart()+gridRows-1-g.r,dr));
   dr=Math.max(-Math.min(...g.notes.map(n=>n.r)),Math.min(M.HEIGHT-1-Math.max(...g.notes.map(n=>n.r)),dr));
   dc=Math.max(-Math.min(...g.notes.map(n=>n.c)),Math.min(M.STEPS-1-Math.max(...g.notes.map(n=>n.c)),dc));
   if(dr===g.dr&&dc===g.dc)return;
@@ -128,16 +128,16 @@ function removePicked(){
 
 // A drag past the side of the glass walks the view along, one step at a time. noteZoom.slide sets the pace.
 function canWalk(g,by){
-  const first=columnStart(),next=first+by;
-  if(next<0||next>LAST_VIEW||g.axis==='velocity')return false;
+  const first=gridFirst(),next=first+by;
+  if(next<0||next>M.STEPS-gridCols||g.axis==='velocity')return false;
   if(g.kind==='edit'&&g.axis==='length'){
     if(!chosen)return false;
-    return by<0?chosen.c<first:chosen.c+M.limitAt(pattern[chosen.r],chosen.c)>first+COLS;
+    return by<0?chosen.c<first:chosen.c+M.limitAt(pattern[chosen.r],chosen.c)>first+gridCols;
   }
   if(g.kind==='edit'&&g.base&&by>0)return Math.max(...g.notes.map(n=>n.c))+g.dc<M.STEPS-1;
   return true;
 }
-function walkView(by){lookAt(columnStart()+by);redrawNotes();}
+function walkView(by){lookAt(gridFirst()+by);redrawNotes();}
 
 // Raise or lower the group by semitones. After an octave the glass turns with it, so the notes stay in sight.
 const canTranspose=by=>pickedNotes().every(({r})=>r-by>=0&&r-by<M.HEIGHT);
@@ -149,14 +149,14 @@ function transposePicked(by){
   putRows(shiftNotes(M.clone(pattern),group,-by,0));
   const moved=group.map(({r,c})=>({r:r-by,c})),lost=before-M.count(pattern);
   setPicks(moved);chosen={grid:pattern,r:lead.r-by,c:lead.c};
-  const seen=moved.some(({r})=>r>=rowStart()&&r<rowStart()+ROWS),turn=octave+Math.sign(by);
-  if((Math.abs(by)===12||!seen)&&turn>=M.LOW&&turn<=M.HIGH){octave=currentPattern().octave=turn;labelNotes();}
+  const outside=moved.some(({r})=>r<rowStart()||r>=rowStart()+gridRows),turn=bottomOctave()+Math.sign(by);
+  if(((gridRows===ROWS&&Math.abs(by)===12)||outside)&&turn>=M.LOW&&turn<=M.HIGH){octave=currentPattern().octave=turn;labelNotes();}
   redrawNotes();persist();audition();
   status((group.length===1?'1 note':group.length+' notes')+' moved '+(by>0?'up ':'down ')+(Math.abs(by)===12?'an octave':'a semitone')+'.'+
     (lost?' '+(lost===1?'A note already there was replaced.':lost+' notes already there were replaced.')+' Undo brings '+(lost===1?'it':'them')+' back.':''));
 }
 
-// THE RIGHT-CLICK MENU for the notes in the lasso.
+// THE TOOLBAR AND RIGHT-CLICK MENU for the notes in the lasso.
 const noteMenu=document.createElement('div');
 noteMenu.id='noteMenu';noteMenu.hidden=true;noteMenu.setAttribute('role','menu');
 const noteMenuTitle=document.createElement('p');noteMenu.append(noteMenuTitle);
@@ -168,6 +168,13 @@ for(const [label,by] of [['Transpose +1 octave',12],['Transpose −1 octave',-12
 }
 document.body.append(noteMenu);
 const noteMenuKeys=()=>[...noteMenu.querySelectorAll('button:enabled')];
+const lassoActions=$('lassoActions');
+lassoActions.onclick=()=>{
+  if(!noteMenu.hidden){closeNoteMenu(true);return;}
+  const rect=lassoActions.getBoundingClientRect();
+  lassoActions.setAttribute('aria-expanded','true');
+  openNoteMenu(rect.left,rect.bottom+5);
+};
 function openNoteMenu(x,y){
   const n=pickedNotes().length;
   noteMenuTitle.textContent=n===1?'1 note':n+' notes';noteMenu.setAttribute('aria-label',noteMenuTitle.textContent);
@@ -183,7 +190,10 @@ function openNoteMenu(x,y){
 function closeNoteMenu(back=false){
   if(noteMenu.hidden)return;
   noteMenu.hidden=true;
-  if(back)gridPane.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
+  if(lassoActions.getAttribute('aria-expanded')==='true'){
+    lassoActions.setAttribute('aria-expanded','false');
+    if(back)lassoActions.focus({preventScroll:true});
+  }else if(back)gridPane.querySelector('[tabindex="0"]')?.focus({preventScroll:true});
 }
 gridPane.addEventListener('contextmenu',e=>{
   if(!lassoOn)return;
@@ -201,7 +211,7 @@ noteMenu.addEventListener('keydown',e=>{
   e.preventDefault();
   const keys=noteMenuKeys();keys[(keys.indexOf(document.activeElement)+by+keys.length)%keys.length].focus();
 });
-addEventListener('pointerdown',e=>{if(!noteMenu.contains(e.target))closeNoteMenu();},true);
+addEventListener('pointerdown',e=>{if(!noteMenu.contains(e.target)&&!lassoActions.contains(e.target))closeNoteMenu();},true);
 addEventListener('wheel',()=>closeNoteMenu(),{capture:true,passive:true});
 for(const event of ['resize','blur'])addEventListener(event,()=>closeNoteMenu());
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!noteMenu.hidden){e.preventDefault();e.stopImmediatePropagation();closeNoteMenu(true);}},true);

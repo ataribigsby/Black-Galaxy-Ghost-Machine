@@ -2,6 +2,8 @@
 // THE PANEL SWITCH: Synth, Drums and Loops share one glass.
 function refreshSwitch(){
   const active=loopPanel?'loops':drumPanel?'drums':'synth',muted=mixer[active.replace(/s$/,'')+'Mute'];
+  // Loading or undoing a project can switch panels while the studio bar is tucked away.
+  if((active!=='synth'||sourceMode!=='pattern'||synthOpen)&&$('studio').classList.contains('superView'))$('superView').click();
   $('duplicatePattern').hidden=$('deletePattern').hidden=loopPanel;
   $('clearLoopSlot').hidden=!loopPanel;
   $('muteActive').setAttribute('aria-pressed',String(muted));

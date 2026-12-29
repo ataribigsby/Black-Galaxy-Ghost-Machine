@@ -10,6 +10,7 @@ code = {n: (here / n).read_text(encoding='utf-8') for n in listed if (here / n).
 PARTS = {  # part: text that must be somewhere in the studio. Add a line for each new part.
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
+    'SuperView and Lasso actions': ['id="superView"', 'id="zoomX"', 'id="zoomY"', 'id="lassoActions"', 'lassoActions.onclick'],
     'Note size slider': ['id="noteZoom"', 'const noteZoom=', 'function edgeAt('],
     'View slides one step at a time': ['id="stepLeft"', 'function moveView(', 'function walkView('],
     'Moving notes and the Lasso': ['id="lasso"', 'function moveNotes(', 'function changePicked('],

@@ -2,8 +2,12 @@
 // THE NOTE GRID: drawing, selecting and copying synth notes, and the keyboard beside them.
 let chosen=null;
 
-const rowStart=()=>M.topRow(octave);
-// The glass looks at 16 steps. They start at a bar (page), or some steps past it (shift).
+// The editable window can span several bars and octaves. COLS and ROWS remain the model's single-bar units.
+let gridRows=ROWS,gridCols=COLS;
+const bottomOctave=()=>Math.min(octave,M.HIGH-(gridRows-ROWS)/12);
+const rowStart=()=>M.topRow(bottomOctave())-(gridRows-ROWS);
+const gridFirst=()=>Math.min(columnStart(),M.STEPS-gridCols);
+// Keep the active bar for copy/paste even when the window backs up at the pattern end.
 const viewShift=p=>p.page<M.PAGES-1&&Number.isInteger(p.shift)&&p.shift>0&&p.shift<COLS?p.shift:0;
 const columnStart=()=>{const p=currentPattern();return p.page*COLS+viewShift(p);};
 const LAST_VIEW=M.STEPS-COLS;
@@ -11,11 +15,11 @@ const pitchName=r=>noteNames[(M.HEIGHT-1-r)%12]+Math.floor((M.HEIGHT-1-r)/12+M.L
 const stepText=n=>n+(n===1?' step':' steps');
 const barText=n=>n+(n===1?' bar':' bars');
 const stepNumber=n=>String(n).padStart(2,'0');
-const spanText=first=>stepNumber(first+1)+'–'+stepNumber(first+COLS);
+const spanText=(first,count=COLS)=>stepNumber(first+1)+'–'+stepNumber(first+count);
 const rangeText=page=>spanText(page*COLS);
 const keyAtSelection=()=>chosen?.grid===pattern?pattern[chosen.r][chosen.c]:null;
 const isChosen=(r,c)=>chosen?.grid===pattern&&chosen.r===r&&chosen.c===c;
-const visibleCell=(r,c)=>cells[(r-rowStart())*COLS+Math.max(0,c-columnStart())];
+const visibleCell=(r,c)=>cells[(r-rowStart())*gridCols+Math.max(0,c-gridFirst())];
 const barButtons=[];
 for(let i=0;i<M.PAGES;i++){
   const opt=document.createElement('option');opt.value=i+1;opt.textContent=barText(i+1);
@@ -26,33 +30,34 @@ for(let i=0;i<M.PAGES;i++){
   $('barLamps').append(b);barButtons.push(b);
 }
 function showRanges(){
-  const p=currentPattern(),page=p.page,first=columnStart(),range=spanText(first);
-  $('octave').value=octave;
-  $('octaveDown').disabled=octave===M.LOW;
-  $('octaveUp').disabled=octave===M.HIGH;
+  const p=currentPattern(),page=p.page,first=gridFirst(),range=spanText(first,gridCols);
+  const low=bottomOctave(),high=low+(gridRows-ROWS)/12;
+  $('octave').value=low===high?low:low+'–'+high;
+  $('octaveDown').disabled=low===M.LOW;
+  $('octaveUp').disabled=high===M.HIGH;
   $('pageLeft').disabled=$('stepLeft').disabled=first===0;
-  $('pageRight').disabled=$('stepRight').disabled=first===LAST_VIEW;
+  $('pageRight').disabled=$('stepRight').disabled=first===M.STEPS-gridCols;
   $('stepRange').value=range;
   $('barCount').value=p.bars;
-  $('grid').setAttribute('aria-label','Octave '+octave+', steps '+range+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
+  $('grid').setAttribute('aria-label','Octave '+$('octave').value+', steps '+range+'. Enter adds or removes. Shift and arrows adjust length and velocity. Delete erases.');
   const notes=M.barMap(p,drumPanel?'drums':'synth');
   barButtons.forEach((b,i)=>{
     const label='Bar '+(i+1)+', steps '+rangeText(i)+(i>=p.bars?', outside loop':'')+(notes[i]?(drumPanel?', contains drum hits':', contains notes'):'');
     b.setAttribute('aria-label',label);b.title=label;
     b.setAttribute('aria-pressed',String(i===page));
-    b.classList.toggle('partly',first>page*COLS&&i===page+1);
+    b.classList.toggle('partly',i!==page&&i*COLS<first+gridCols&&(i+1)*COLS>first);
     b.classList.toggle('included',i<p.bars);
     b.classList.toggle('filled',!!notes[i]);
   });
   stepLabels.forEach((label,i)=>label.textContent=first+i+1);
-  markBeats(cells,first);
-  $('stepLabels').classList.toggle('threeDigits',first+COLS>=100);
+  markBeats(cells,first,gridCols);
+  $('stepLabels').classList.toggle('threeDigits',first+gridCols>=100);
   paintPlayhead();
 }
 // The shading of beats and the lines between bars travel with the steps. The drum grid uses this too.
-function markBeats(list,first){
+function markBeats(list,first,width=COLS){
   list.forEach((cell,i)=>{
-    const c=first+i%COLS;
+    const c=first+i%width;
     cell.classList.toggle('alt',Math.floor(c/4)%2===1);
     cell.classList.toggle('onBeat',c%4===0);
     cell.classList.toggle('onBar',c%COLS===0&&c>first);
@@ -90,24 +95,24 @@ function followBar(){
   // Never move the grid under a drag or an open question. It catches up on the next step.
   if(gesture||fader||beatDrag||drumFader||!noteMenu.hidden||document.querySelector('dialog[open]'))return;
   const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
-  if(columnStart()!==bar*COLS){lookAt(bar*COLS);render(false);}
-  noteZoom.follow(displayedStep%COLS);
+  if(displayedStep<gridFirst()||displayedStep>=gridFirst()+gridCols||(gridCols===COLS&&columnStart()!==bar*COLS)){lookAt(bar*COLS);render(false);}
+  noteZoom.follow(displayedStep-gridFirst());
 }
 $('follow').onclick=()=>setFollow(!follow);
 try{follow=localStorage.getItem('grid-follow')==='on';}catch{}
 setFollow(follow);
 function inWindow(r,c){
-  const key=pattern[r]?.[c],first=columnStart();
-  return key&&r>=rowStart()&&r<rowStart()+ROWS&&c<first+COLS&&c+key.length>first;
+  const key=pattern[r]?.[c],first=gridFirst();
+  return key&&r>=rowStart()&&r<rowStart()+gridRows&&c<first+gridCols&&c+key.length>first;
 }
-$('octaveDown').onclick=()=>moveWindow(octave-1,currentPattern().page);
-$('octaveUp').onclick=()=>moveWindow(octave+1,currentPattern().page);
-$('pageLeft').onclick=()=>moveWindow(octave,Math.ceil(columnStart()/COLS)-1);
-$('pageRight').onclick=()=>moveWindow(octave,currentPattern().page+1);
+$('octaveDown').onclick=()=>moveView(bottomOctave()-1,columnStart());
+$('octaveUp').onclick=()=>moveView(bottomOctave()+1,columnStart());
+$('pageLeft').onclick=()=>moveWindow(octave,Math.ceil(gridFirst()/COLS)-1);
+$('pageRight').onclick=()=>moveWindow(octave,Math.floor(gridFirst()/COLS)+1);
 // The inner arrows go one step at a time, and keep going while held.
 for(const [id,by] of [['stepLeft',-1],['stepRight',1]]){
   const key=$(id);let timer=0;
-  const nudge=save=>moveView(octave,columnStart()+by,save);
+  const nudge=save=>moveView(octave,gridFirst()+by,save);
   const rest=()=>{if(!timer)return;clearTimeout(timer);timer=0;persist();};
   key.addEventListener('pointerdown',e=>{
     if(e.button!==0||!e.isPrimary||key.disabled)return;
@@ -143,8 +148,8 @@ function lightNotes(){
 }
 function renderRow(r){
   window.SecondScreens?.changed();
-  const row=pattern[r],name=pitchName(r),first=columnStart(),last=first+COLS;
-  if(r<rowStart()||r>=rowStart()+ROWS)return;
+  const row=pattern[r],name=pitchName(r),first=gridFirst(),last=first+gridCols;
+  if(r<rowStart()||r>=rowStart()+gridRows)return;
   for(let c=first;c<last;c++){
     const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start)||isPicked(r,start);
     cell.dataset.row=r;cell.dataset.col=c;
@@ -174,6 +179,8 @@ function renderRow(r){
 }
 function updateStrip(){
   const group=pickedNotes(),many=group.length>1,lead=group.length?leadNote(group):null;
+  $('lassoActions').disabled=!lassoOn||!group.length;
+  $('lassoActions').title=!lassoOn?'Turn on Lasso first':!group.length?'Select notes with Lasso':'Transpose or delete selected notes';
   const selected=lead?pattern[lead.r][lead.c]:keyAtSelection(),key=selected||noteDefaults,at=lead||chosen;
   const length=$('noteLength'),velocity=$('noteVelocity'),hear=$('hearNote');
   hear.disabled=!keyAtSelection()||many;
@@ -209,15 +216,15 @@ function render(pick=true){
   if(!keyAtSelection()||!inWindow(chosen.r,chosen.c)){
     chosen=null;
     if(pick){
-      for(let c=columnStart();c<columnStart()+COLS&&!chosen;c++){
-        for(let r=rowStart()+ROWS-1;r>=rowStart();r--){
+      for(let c=gridFirst();c<gridFirst()+gridCols&&!chosen;c++){
+        for(let r=rowStart()+gridRows-1;r>=rowStart();r--){
           const start=M.ownerAt(pattern[r],c);
           if(start>=0){chosen={grid:pattern,r,c:start};break;}
         }
       }
     }
   }
-  for(let r=rowStart();r<rowStart()+ROWS;r++)renderRow(r);
+  for(let r=rowStart();r<rowStart()+gridRows;r++)renderRow(r);
   countNotes();updateStrip();showRanges();refreshSampler();
 }
 function countNotes(){
@@ -226,12 +233,12 @@ function countNotes(){
 }
 function labelNotes(){
   $('noteLabels').replaceChildren();
-  for(let r=rowStart();r<rowStart()+ROWS;r++){
+  for(let r=rowStart();r<rowStart()+gridRows;r++){
     // A white key reaches halfway under each black neighbour. The grid's edges trim the outer Cs.
     const i=r-rowStart(),name=pitchName(r),black=name.includes('♯'),key=document.createElement('i');
-    const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<ROWS-1&&pitchName(r+1).includes('♯')?.5:0;
+    const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<gridRows-1&&pitchName(r+1).includes('♯')?.5:0;
     key.className=black?'black':'white';key.dataset.row=r;key.title=name;
-    key.style.top=(i-above)/ROWS*100+'%';key.style.height=(1+above+below)/ROWS*100+'%';
+    key.style.top=(i-above)/gridRows*100+'%';key.style.height=(1+above+below)/gridRows*100+'%';
     if(name.startsWith('C')&&!black)key.innerHTML='<b>'+name+'</b>';
     $('noteLabels').append(key);
   }
@@ -251,12 +258,22 @@ function labelNotes(){
   for(const event of ['pointerup','pointercancel','lostpointercapture'])board.addEventListener(event,lift);
 }
 
-for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
-  const b=document.createElement('button');b.type='button';b.className=`cell${Math.floor(c/4)%2?' alt':''}${noteNames[(ROWS-1-r)%12].includes('♯')?' sharp':''}`;
-  b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===ROWS-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
-  $('grid').append(b);cells.push(b);
+function buildNoteGrid(){
+  cells.length=stepLabels.length=0;
+  $('grid').replaceChildren();$('stepLabels').replaceChildren();
+  $('synthFace').style.setProperty('--gridRows',gridRows);
+  $('synthFace').style.setProperty('--gridCols',gridCols);
+  $('grid').setAttribute('aria-label',gridRows+' notes by '+gridCols+' steps');
+  const fragment=document.createDocumentFragment();
+  for(let r=0;r<gridRows;r++) for(let c=0;c<gridCols;c++) {
+    const b=document.createElement('button');b.type='button';b.className=`cell${Math.floor(c/4)%2?' alt':''}${noteNames[(gridRows-1-r)%12].includes('♯')?' sharp':''}`;
+    b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===gridRows-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
+    fragment.append(b);cells.push(b);
+  }
+  for(let c=0;c<gridCols;c++){const label=document.createElement('span');label.textContent=c+1;$('stepLabels').append(label);stepLabels.push(label);}
+  $('grid').append(fragment);
 }
-for(let c=0;c<COLS;c++){const label=document.createElement('span');label.textContent=c+1;$('stepLabels').append(label);stepLabels.push(label);}
+buildNoteGrid();
 
 const gridPane=$('grid');
 let gesture=null,fader=null,previewVoice=null,previewToken=0;
@@ -349,7 +366,7 @@ function edgeAt(cell,x){
     const bar=visibleCell(r,start).firstElementChild.getBoundingClientRect();
     return x>=bar.right-Math.min(14,bar.width*.35)?start:-1;
   }
-  return c>columnStart()&&x-box.left<=Math.min(7,box.width*.18)?M.ownerAt(pattern[r],c-1):-1;
+  return c>gridFirst()&&x-box.left<=Math.min(7,box.width*.18)?M.ownerAt(pattern[r],c-1):-1;
 }
 // The pointer's shape says what a drag would do.
 gridPane.addEventListener('pointermove',e=>{
@@ -435,8 +452,8 @@ gridPane.addEventListener('keydown',e=>{
     if(edit.changed){focusCell(visibleCell(r,start));noteZoom.show(visibleCell(r,start));saveGesture();audition();}
   }else{
     const nextR=Math.max(0,Math.min(M.HEIGHT-1,r+dr)),nextC=Math.max(0,Math.min(M.STEPS-1,c+dc));
-    if(nextC<columnStart()||nextC>=columnStart()+COLS)moveWindow(octave,Math.floor(nextC/COLS));
-    if(nextR<rowStart()||nextR>=rowStart()+ROWS)moveWindow(octave-dr,currentPattern().page);
+    if(nextC<gridFirst()||nextC>=gridFirst()+gridCols)moveWindow(octave,Math.floor(nextC/COLS));
+    if(nextR<rowStart()||nextR>=rowStart()+gridRows)moveView(bottomOctave()-dr,columnStart());
     focusCell(visibleCell(nextR,nextC));noteZoom.show(visibleCell(nextR,nextC));
   }
 });
@@ -486,7 +503,7 @@ function pasteSynth(fit=false){
   pattern=p.grid=plan.rows;p.bars=plan.bars;chosen=null;
   render(false);persist();
   const n=synthClip.notes.length;
-  const visible=synthClip.notes.some(({r})=>r>=rowStart()&&r<rowStart()+ROWS);
+  const visible=synthClip.notes.some(({r})=>r>=rowStart()&&r<rowStart()+gridRows);
   $('gestureHint').textContent=n?n+(n===1?' note':' notes')+' pasted in bar '+bar+'. '+(visible?'Choose another bar to repeat.':'Use the octave arrows to see the notes.'):
     'Note starts cleared in bar '+bar+'. Undo restores them.';
 }

@@ -68,11 +68,11 @@ function updateClock(){
   $('clock').textContent=stepNumber(Math.max(1,displayedStep+1))+' / '+(sourceMode==='song'?COLS:M.span(currentPattern()));
 }
 function paintPlayhead(){
-  const local=displayedStep-columnStart();
+  const local=displayedStep-gridFirst();
   for(const cell of $('grid').querySelectorAll('.playhead'))cell.classList.remove('playhead');
   stepLabels.forEach((label,i)=>label.classList.toggle('current',i===local));
-  if(local>=0&&local<COLS){
-    for(let i=0;i<ROWS;i++)cells[i*COLS+local].classList.add('playhead');
+  if(local>=0&&local<gridCols){
+    for(let i=0;i<gridRows;i++)cells[i*gridCols+local].classList.add('playhead');
   }
   barButtons.forEach((b,i)=>b.classList.toggle('running',i===Math.floor(displayedStep/COLS)));
   lightNotes();showHitColumn();showLoopColumn();

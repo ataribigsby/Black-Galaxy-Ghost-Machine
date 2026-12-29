@@ -30,3 +30,54 @@
  #synthFace .matrix{grid-template-columns:auto minmax(0,1fr) 30px;padding-bottom:12px}
  #zoomFader,#zoomFader .noteFader,.face #zoomFader button{width:24px}
 }
+
+/* SuperView keeps the transport, note controls and bar navigation in place. */
+#studio:not([data-instrument=synth]) #viewTools{display:none}
+#viewTools,#axisZoom,#axisZoom label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#viewTools{margin:0 1px 10px}
+#viewTools button{min-height:32px;padding:0 12px;font-size:14px}
+#superView i{width:26px;height:14px;border-radius:8px;background:#171815;box-shadow:inset 0 1px 3px #000,0 1px #fff3;padding:2px}
+#superView i:before{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#aaa99f}
+#superView[aria-pressed=true] i:before{transform:translateX(12px);background:var(--mint);box-shadow:0 0 7px #70ffdf}
+#superView[aria-pressed=true]{color:var(--mint);border-color:#6fae9f}
+#lassoActions{margin-left:auto}
+#lassoActions:enabled{color:#ffbe78}
+#axisZoom{flex:1;justify-content:center;gap:clamp(10px,2vw,36px)}
+#axisZoom label{font-size:14px;font-weight:600;flex-wrap:nowrap}
+#axisZoom input{width:clamp(80px,12vw,210px);cursor:ew-resize}
+#axisZoom output{color:var(--mint);width:5ch;text-align:right}
+#work:has(#studio.superView){padding:6px}
+#work #screen:has(#studio.superView){width:100%;--rail:10px}
+#studio.superView{padding-block:12px;padding-inline:clamp(10px,2vw,34px)}
+#studio.superView :is(.studio-bar,.pattern-editor,#synthSound,#zoomFader,.caption){display:none}
+#studio.superView .console{display:block;padding:0}
+.superView #patternPanel,.superView #synthFace{display:flex;flex-direction:column}
+.superView #patternPanel{min-height:calc(100svh - var(--deck) - var(--header) - 38px)}
+.superView #synthFace{flex:1}
+.superView #synthFace .matrix{flex:1;grid-template-columns:auto minmax(0,1fr) 5px;grid-template-rows:minmax(312px,1fr) 20px}
+@media(max-width:940px){
+ #axisZoom{order:1;flex-basis:100%;gap:8px}
+ #axisZoom label{gap:4px;font-size:12px}
+ #axisZoom input{width:15vw}
+ #studio.superView:before,#studio.superView:after{display:none}
+}
+@media(max-width:500px){
+ #viewTools button{font-size:12px;padding-inline:7px}
+ #axisZoom{display:grid;grid-template-columns:1fr auto}
+ #axisZoom label{display:grid;grid-template-columns:72px 1fr auto}
+ #axisZoom input{width:100%;min-width:0}
+ #fitNotes{grid-area:1/2/3/3}
+ #work #screen:has(#studio.superView){--rail:0px}
+}
+
+/* The synth can show multiple bars while the drum sequencer stays at 16 steps. */
+#synthFace :is(#grid,#stepLabels){grid-template-columns:repeat(var(--gridCols),minmax(0,1fr))}
+#synthFace #grid{grid-template-rows:repeat(var(--gridRows),minmax(0,1fr))}
+#synthFace #noteLabels .black{height:calc(100% / var(--gridRows) - 2px)!important}
+.superView #stepsView[data-stride="2"] span:nth-child(even),
+.superView #stepsView[data-stride="4"] span:not(:nth-child(4n+1)),
+.superView #stepsView[data-stride="8"] span:not(:nth-child(8n+1)){visibility:hidden}
+.superView #stepsView:not([data-stride="1"]) span{font-size:11px;white-space:nowrap}
+.superView #grid .cell{min-height:0}
+.superView #grid .noteBar{min-height:min(6px,85%);min-width:0;left:min(1.5px,10%);width:max(min(6px,80%),calc(100% * var(--length) - 3px))}
+.superView #noteLabels b{font-size:11px}
