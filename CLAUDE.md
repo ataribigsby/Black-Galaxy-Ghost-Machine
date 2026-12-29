@@ -33,6 +33,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Synth notes and the keyboard beside them | `note-grid.*`, `keyboard.css` |
 | Moving notes, and the Lasso that works on several at once | `note-lasso.*` |
 | The slider that makes the notes bigger, and scrolling the enlarged grid | `note-zoom.*` |
+| Second screen: opening a window on another monitor, then what each window shows | `second-screen.*`, `big-sequencer.js`, `big-mixer.js` |
 | Drums: playing, panel, kits and kit files | `drums.js`, `drum-panel.*`, `drum-kits.*` |
 | Synth, Drums and Loops switch | `sequencer-panels.js` |
 | Loops: sound and loading, then the panel | `loops.js`, `loops-panel.*` |
@@ -75,6 +76,8 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 
 - The Effects Lab's cables start from channels: `drums`, `loops` and one `synth:<instrument id>` for each instrument. Each channel's cables end at `master`, and one more run goes from `master` to `output`. `effects-model.js` holds those rules, and `normalize` there turns the two cables of older projects (`source` and `drums`) into one set for each channel, sounding the same. `mixer.js` gives each instrument its own `strip`. The board shows one channel at a time (`lab.show(id)`), and slides one place, up then down in turn. A new instrument needs nothing extra: `newInstrument` runs its cable straight to Master.
 - The Mixer page only shows and changes levels that live elsewhere: an instrument's `synthLevel`, `mixer.drumLevel`, `mixer.loopLevel`, `mixer.slots`, each loop's own level and pan, and the main `volume`. Its own additions, pan, mute and solo for each channel, are in `mixer.desk`. To ask whether a channel can be heard, use `silent('drums')`, `silent('loops')` or `silent('synth:'+id)`, never the mute switches directly, because Solo counts too.
+
+- The second-screen windows are empty pages that the studio draws into. All code, sound and data stay in the studio's own window, so in those files use `win.document`, never `document` or `$`, to find things on the second screen. Any change to notes, hits, loops or levels must reach `SecondScreens.changed()`, or the second screen shows it late; `persist()`, `renderRow`, `renderHits` and `refreshMixer` already call it. While the studio's window is covered, the second screen keeps the music going through `schedule()` and `oneFrame()`. The Big Sequencer has its own lasso, separate from `note-lasso.js`, but moves notes with the same `shiftNotes`.
 
 ## Adding a new part
 - Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.

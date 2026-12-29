@@ -142,6 +142,7 @@ function lightNotes(){
   for(const key of $('noteLabels').children)key.classList.toggle('lit',sounding.has(+key.dataset.row));
 }
 function renderRow(r){
+  window.SecondScreens?.changed();
   const row=pattern[r],name=pitchName(r),first=columnStart(),last=first+COLS;
   if(r<rowStart()||r>=rowStart()+ROWS)return;
   for(let c=first;c<last;c++){

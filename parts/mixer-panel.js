@@ -11,11 +11,24 @@ const MIX_ART={
   master:'<svg viewBox="0 0 120 64" aria-hidden="true"><rect x="22" y="1" width="76" height="62" rx="5" fill="#6d3a1d"/><rect x="28" y="6" width="64" height="52" rx="3" fill="#15110d"/><circle cx="60" cy="33" r="22" fill="#2c2925" stroke="#8a8272" stroke-width="2"/><circle cx="60" cy="33" r="13" fill="#191612"/><circle cx="60" cy="33" r="5.500" fill="#d8a765"/></svg>'
 };
 function deskMute(id,on){if(id==='drums')mixer.drumMute=on;else if(id==='loops')mixer.loopMute=on;else setDesk(id,{mute:on});}
-// Everything a strip shows, and how to change it.
-function mixChannels(){
+// The Mute and Solo keys, here and on the Big Mixer.
+function pressMute(id){
+  remember();
+  // With every synth muted at once, a lit Mute key lets this one back and leaves the others off.
+  if(id.startsWith('synth:')&&mixer.synthMute){mixer.synthMute=false;for(const i of instruments)setDesk('synth:'+i.id,{mute:'synth:'+i.id!==id});}
+  else deskMute(id,!mutedOf(id));
+  mixDrums();persist();
+}
+function pressSolo(id){
+  remember();const on=!deskOf(id).solo;setDesk(id,{solo:on});
+  if(on){deskMute(id,false);if(id.startsWith('synth:')&&mixer.synthMute){mixer.synthMute=false;for(const i of instruments)if('synth:'+i.id!==id)setDesk('synth:'+i.id,{mute:true});}}
+  mixDrums();persist();
+}
+// Everything a strip shows, and how to change it. The Big Mixer asks for Drums and Loops with every part showing.
+function mixChannels(unfolded=mixOpen){
   const synths=instruments.map(i=>({id:'synth:'+i.id,name:i.name,art:machine(i),light:finishOf(i)[1],note:patterns.some(p=>p.synth===i.id)?'':'Not in a pattern',home:1,
     level:()=>instruments.find(x=>x.id===i.id)?.settings.synthLevel??1,setLevel:v=>{instruments.find(x=>x.id===i.id).settings.synthLevel=v;}}));
-  const group=(id,name,key,parts)=>[{id,name,art:MIX_ART[id],light:id==='drums'?'#ffb27a':'#87ede0',home:.8,level:()=>mixer[key],setLevel:v=>{mixer[key]=v;},folds:true},...(mixOpen.has(id)?parts():[])];
+  const group=(id,name,key,parts)=>[{id,name,art:MIX_ART[id],light:id==='drums'?'#ffb27a':'#87ede0',home:.8,level:()=>mixer[key],setLevel:v=>{mixer[key]=v;},folds:true},...(unfolded.has(id)?parts():[])];
   const drums=()=>mixer.slots.map((_,r)=>({id:'drum:'+r,part:true,name:M.drumNames[r],home:.8,hide:!kit[r],level:()=>mixer.slots[r].level,setLevel:v=>{mixer.slots[r].level=v;},
     pan:()=>mixer.slots[r].pan,setPan:v=>{mixer.slots[r].pan=v;}})).filter(c=>!c.hide);
   const change=(r,fresh)=>{if(!loopKit[r])return;loopKit=loopKit.slice();loopKit[r]={...loopKit[r],...fresh};};
@@ -44,18 +57,7 @@ function buildStrip(c){
   edit(row.fader,c.setLevel);row.fader.addEventListener('dblclick',()=>{row.fader.value=c.home;row.fader.dispatchEvent(new Event('input'));});
   if(row.pan){row.pan.setAttribute('aria-label',c.name+' pan');edit(row.pan,row.setPan);bindDials(el);}
   if(whole){
-    row.mute.onclick=()=>{
-      remember();
-      // With every synth muted at once, a lit Mute key lets this one back and leaves the others off.
-      if(c.id.startsWith('synth:')&&mixer.synthMute){mixer.synthMute=false;for(const i of instruments)setDesk('synth:'+i.id,{mute:'synth:'+i.id!==c.id});}
-      else deskMute(c.id,!mutedOf(c.id));
-      mixDrums();persist();
-    };
-    row.solo.onclick=()=>{
-      remember();const on=!deskOf(c.id).solo;setDesk(c.id,{solo:on});
-      if(on){deskMute(c.id,false);if(c.id.startsWith('synth:')&&mixer.synthMute){mixer.synthMute=false;for(const i of instruments)if('synth:'+i.id!==c.id)setDesk('synth:'+i.id,{mute:true});}}
-      mixDrums();persist();
-    };
+    row.mute.onclick=()=>pressMute(c.id);row.solo.onclick=()=>pressSolo(c.id);
   }
   if(q('.mix-fx')){q('.mix-fx').setAttribute('aria-label',c.name+' effects');q('.mix-fx').onclick=()=>{lab.show(c.id);go('lab');};}
   if(row.fold){
@@ -71,6 +73,7 @@ function buildStrip(c){
 }
 // Bring the page up to date. Strips are only rebuilt when the list of them changes, never during a drag.
 function refreshMixer(){
+  window.SecondScreens?.changed();
   const solo=soloing();$('mixerKey').classList.toggle('solo',solo);$('mixerKey').title=solo?'Something is on Solo':'';
   if(view!=='mixer')return;
   const list=mixChannels(),shape=JSON.stringify([list.map(c=>[c.id,c.name,c.light,c.note]),[...mixOpen]]);

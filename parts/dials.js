@@ -6,6 +6,7 @@
     left:'M15 5 8 12l7 7',right:'M9 5l7 7-7 7',
     eject:'M4 16h16v3H4z M4 13h16L12 4z',
     monitor:'M3 9h4l5-4v14l-5-4H3z M15 9q3 3 0 6 M18 6q6 6 0 12',
+    screens:'M2 5h12v9H2zM8 14v4M5 18h6M17 9h5v8h-7',
     find:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5',
     wide:'M17.5 10.5a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM16 16l5 5M7.5 10.5h6',
     open:'M3 18V5h7l2 3h9v3 M3 19l3-8h16l-3 8z',

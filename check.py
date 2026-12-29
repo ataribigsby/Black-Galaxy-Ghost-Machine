@@ -51,6 +51,8 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Blank project': ['id="blank"', 'function startBlank(', 'id="blankDialog"'],
     'Arkadia Retrocade arpeggiator': ['id="arkadiaPanel"', 'id="arkOpen"', 'function playArp(', 'const Arkadia=', 'for(const b of song){\n        const p=songBar', 'pattern.arp=readArp('],
     'Arkadia Retrocade tips and printing': ['id="arkTips"', 'const TIPS=', 'function printArp('],
+    'Second screen': ['id="secondKey"', 'window.SecondScreens=', 'function pauseHidden(', 'if(document.hidden){schedule();oneFrame();}'],
+    'Big Sequencer and Big Mixer': ['SecondScreens.views.keys=', 'SecondScreens.views.mixer=', 'mixChannels(EACH)'],
     '3D room': ['window.SolidStudio=', 'window.SolidStudio?.hit(', 'window.SolidStudio?.tick(', 'window.SolidStudio?.attach(', 'window.SolidStudio?.lean', 'id="roomOn"'],
     'Opens on the Studio': ["go('keys');go('home',true);"],
 }

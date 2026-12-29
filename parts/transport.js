@@ -87,14 +87,16 @@ function showStep(s){
     if(s>=0&&drumPanel)currentPattern().hits.forEach((row,i)=>{if(row[s])flashHit(i);});
   }
 }
-function animate(){
+// One picture's worth of movement. A second screen calls this while the studio's own window is covered.
+function oneFrame(){
   if(playing&&ctx){
     let latest=null;while(queue.length&&queue[0].time<=ctx.currentTime)latest=queue.shift();
     if(latest?.done){stop();status('Song finished. Press play to hear it again.');}
     else if(latest){showStep(latest.step);if(sourceMode==='song')showSongPosition(latest.bar,latest.step);}
   }
-  lab.tick();meterTick();mixerTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();requestAnimationFrame(animate);
+  lab.tick();meterTick();mixerTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
 }
+function animate(){oneFrame();requestAnimationFrame(animate);}
 async function start(){
   if(playing||starting)return;
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
@@ -132,7 +134,9 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
   e.preventDefault();e.stopImmediatePropagation();
   if(type==='keydown'&&!e.repeat)$('play').click();
 },true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(playing||loopNode||capture||loopHeard>=0)){finishCapture(true);stop();stopLoop();status('Playback paused while the page is hidden. Press play to resume.');}});
+// A second screen in view counts as being watched.
+function pauseHidden(){if(document.hidden&&!window.SecondScreens?.watching()&&(playing||loopNode||capture||loopHeard>=0)){finishCapture(true);stop();stopLoop();status('Playback paused while the page is hidden. Press play to resume.');}}
+document.addEventListener('visibilitychange',pauseHidden);
 $('tempo').addEventListener('focus',remember);$('tempo').addEventListener('input',()=>{const n=Number($('tempo').value);if(Number.isFinite(n)&&n>=30&&n<=300){bpm=Math.round(n);updateAudio();persist();}});
 function commitTempo(){const n=Number($('tempo').value);bpm=$('tempo').value!==''&&Number.isFinite(n)?Math.max(30,Math.min(300,Math.round(n))):bpm;$('tempo').value=bpm;updateAudio();persist();}
 $('tempo').addEventListener('change',commitTempo);$('tempo').addEventListener('blur',commitTempo);

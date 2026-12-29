@@ -124,6 +124,7 @@ function updateHitStrip(){
     'Tap to add or erase. Drag a hit up or down for velocity.';
 }
 function renderHits(){
+  window.SecondScreens?.changed();
   const p=currentPattern(),first=columnStart();
   if(selectedHit&&(selectedHit.owner!==p||selectedHit.step<first||selectedHit.step>=first+COLS||!rowHits(activeDrum)[selectedHit.step]))selectedHit=null;
   padGrid.setAttribute('aria-label','Drum steps '+spanText(first)+'. Enter toggles a hit. Shift and up or down change velocity.');

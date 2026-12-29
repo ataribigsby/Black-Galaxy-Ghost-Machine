@@ -1,0 +1,91 @@
+/* THE SECOND SCREEN: its key and menu in the studio, then the Big Sequencer and Big Mixer in their own windows. */
+[data-view=home] #secondKey:not(.found,.open){display:none}
+#secondKey.found:not(.open){color:#ffd98a}#secondKey.found:not(.open) svg{filter:drop-shadow(0 0 6px #ffb63f)}
+#secondKey.open{color:#87ede0}
+@media(max-width:1420px){#secondKey span{display:none}}
+#secondMenu{position:fixed;z-index:40;top:calc(var(--header) - 6px);right:clamp(20px,3.1vw,70px);width:330px;padding:10px;border-radius:9px;border:1px solid #bea17caa;background:linear-gradient(#31291f,#16120e);box-shadow:0 12px 34px #000c}
+#secondMenu button{display:block;width:100%;padding:11px 13px;border-radius:6px;text-align:left;white-space:normal;font-size:18px;color:#fff2d9}
+#secondMenu button:is(:hover,:focus-visible){background:#ff9b4a2e}
+#secondMenu small{display:block;margin-top:2px;font-size:15px;font-weight:450;line-height:1.35;color:var(--muted)}
+
+body.second{height:100vh;overflow:hidden;display:flex;flex-direction:column;background:#0e0c0a}
+.second button,.second-bar input,.second select{border-radius:5px;border:1px solid #0b0a08;background:linear-gradient(#4b4a43,#2b2a26);box-shadow:inset 0 1px #ffffff33,0 1px 2px #000a;color:#f7ecd6}
+.second button{min-height:38px;padding:0 13px;font-size:15px}
+.second button[aria-pressed=true]{background:linear-gradient(#ffc17f,#e58540);border-color:#592506;color:#28190d}
+.second select{min-height:38px;padding:0 10px;font-size:15px}
+.second-bar{flex:none;display:flex;align-items:center;gap:16px;height:62px;padding:0 18px;border-bottom:2px solid #0a0503;background:var(--wood);background-blend-mode:overlay;box-shadow:inset 0 1px #ffcc8466}
+.second-bar h1{font:780 21px/1 var(--letters);letter-spacing:-.03em;color:#fff2d9;text-shadow:0 2px 4px #000;white-space:nowrap}
+.second-play{display:flex;gap:5px}.second-play button{min-height:42px;font-size:16px}
+.second-bar .s-play[aria-pressed=true]{background:linear-gradient(#a8f5e5,#4fbfae);color:#06231f}
+.s-tempo{display:flex;align-items:center;gap:7px;font-weight:650;font-size:14px}
+.second-bar .s-tempo input{width:76px;height:42px;padding:0 6px;background:#1c1610;font-size:21px;font-weight:650;color:#ffb463;text-align:center}
+.s-clock{font-size:21px;font-weight:600;color:#ffb463;white-space:nowrap}
+.s-note{flex:1;min-width:0;font-size:15px;line-height:1.3;color:#ffe3b5;text-align:right;text-shadow:0 1px 3px #000}
+.second-face{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px;background:var(--brushing),var(--metal);background-blend-mode:soft-light}
+@media(max-width:1000px){.second-bar{gap:9px;padding:0 10px}.second-bar h1{font-size:16px}.s-clock{display:none}}
+
+/* THE BIG SEQUENCER */
+.bs-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:15px}
+.bs-tools label{display:flex;align-items:center;gap:7px;font-weight:600}
+.bs-pattern{max-width:260px}
+.bs-gap{flex:1}.bs-show,.bs-group{display:flex;align-items:center;gap:4px}.bs-group b{padding:0 6px;color:#ffb463}
+.bs-size input{width:clamp(80px,8vw,150px);accent-color:#ff9b42}
+.bs-glass{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px 16px 0;overflow:hidden;border-radius:5px;background:#0d1614;box-shadow:0 0 0 2px #070605,0 1px 0 3px #ffffff2b}
+.bs-row{flex:none;display:flex;min-width:0;border-bottom:2px solid #050807}
+.bs-row[data-row=ruler]{height:34px}.bs-row[data-row=notes]{flex:1;min-height:0}
+.bs-row canvas{display:block;height:100%;touch-action:none}
+.bs-row .side{flex:none;width:118px;background:#1b1713}.bs-row .pane{flex:1;min-width:0;width:0;background:#12201d}
+.bs-row[data-row=ruler] .pane{background:#231c14}.bs-row[data-row=drums] .pane{background:#211a13}.bs-row[data-row=loops] .pane{background:#141b24}
+.bs-row[data-row=notes] .side,.bs-row[data-row=drums] .side{cursor:pointer}.bs-row[data-row=vel] .pane{cursor:ns-resize}
+.bs-across,.bs-down{position:absolute;overflow:auto}
+.bs-across{left:118px;right:16px;bottom:0;height:16px;overflow-y:hidden}.bs-down{right:0;width:16px;overflow-x:hidden}
+.bs-across i{display:block;height:1px}.bs-down i{display:block;width:1px}
+.bs-across::-webkit-scrollbar,.bs-down::-webkit-scrollbar{width:16px;height:16px;background:#0a0908}
+.bs-across::-webkit-scrollbar-thumb,.bs-down::-webkit-scrollbar-thumb{border-radius:8px;border:4px solid #0a0908;background:#a08a68}
+.bs-head{position:absolute;z-index:2;top:0;bottom:16px;left:0;pointer-events:none;border-left:2px solid #ffe23d;background:#ffe23d1f}
+.bs-hint{font-size:15px;color:var(--muted)}
+
+/* THE BIG MIXER */
+.big-mix{overflow-y:auto}
+.bm-tools{flex:none;display:flex;align-items:center;gap:10px}.bm-tools p{flex:1;font-size:15px;color:var(--muted)}
+.bm-main,.bm-parts{scrollbar-color:#a08a68 #1a1712;scrollbar-width:thin}
+.bm-main{flex:1.35 0 510px;min-height:0;display:flex;gap:9px;overflow-x:auto}
+.bm-parts{flex:1 0 330px;min-height:0;display:flex;gap:18px;overflow-x:auto}
+.bm-parts section{flex:1 0 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
+.bm-parts h2{font:680 16px/1.2 var(--letters);color:#ffd9a0}
+.bm-bank{flex:1;min-height:0;display:flex;gap:6px}
+.bm-strip{--light:#ffcd76;flex:1 0 128px;width:0;min-width:128px;max-width:240px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 8px;border-radius:7px;border:1px solid #0b0a08;background:linear-gradient(#35342f,#24231f 40%,#1c1b18);box-shadow:inset 0 1px #ffffff3d,inset 0 -2px 3px #0008,0 2px 4px #0006}
+.bm-strip:before{content:'';flex:none;align-self:stretch;height:3px;border-radius:2px;background:var(--light)}
+.bm-strip.part{flex:1 0 82px;min-width:82px;max-width:140px;gap:5px;padding:7px 5px;background:linear-gradient(#2a2824,#191815)}
+.bm-strip.master{margin-left:auto;border-color:#4a2713;background:linear-gradient(#5a2f17,#3a1d0d 45%,#2a1409)}
+.bm-strip h3{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 14px/1.25 var(--letters);letter-spacing:-.03em;color:#fff2d9}
+.bm-strip.part h3{font-size:13px}.bm-bank[data-bank=drum] h3{cursor:pointer}
+.bm-strip .mix-art{flex:none;height:44px}.bm-strip .mix-keys{flex:none}.bm-strip .mix-keys button{flex:1;padding:0 4px}
+.bm-strip .mix-mute[aria-pressed=true]{color:#ffe0d6;background:linear-gradient(#6e2114,#a83a22)}
+.bm-strip .mix-solo[aria-pressed=true]{color:#241900;background:linear-gradient(#ffe48c,#f0b52e)}
+.bm-knobs{flex:none;display:flex;gap:4px;justify-content:center}
+.bm-knob{--size:46px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;font-size:12px;font-weight:600;cursor:ns-resize;user-select:none}
+.bm-strip.part .bm-knob{--size:30px;width:40px}
+.bm-knob output{font-size:13px;color:#ffd9a0;white-space:nowrap}
+.bm-knob input{position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;opacity:0;cursor:ns-resize;touch-action:none}
+.bm-knob:has(input:focus-visible) .dial{outline:3px solid #56dbfa;border-radius:50%}
+.bm-run{flex:1;min-height:70px;display:flex;gap:6px;align-self:stretch;justify-content:center;padding:12px 0}
+.bm-marks{position:relative;width:20px}.bm-marks i{position:absolute;right:0;translate:0 50%;font:600 12px/1 var(--body);color:#b9ad97}
+.bm-strip.part .bm-marks i:nth-child(even){display:none}
+/* The slider lies on its side and is turned upright. Its length is the height of the box around it. */
+.bm-fader{position:relative;width:42px;container-type:size}
+.bm-strip.part .bm-fader{width:32px}
+.bm-fader input{appearance:none;-webkit-appearance:none;position:absolute;left:50%;top:50%;width:calc(100cqh + 24px);height:42px;margin:0;translate:-50% -50%;rotate:-90deg;background:none;cursor:ns-resize;touch-action:none}
+.bm-fader input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--light) var(--at,50%),#0d0c0a 0);box-shadow:inset 0 0 3px 1px #000b}
+.bm-fader input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--light) var(--at,50%),#0d0c0a 0);box-shadow:inset 0 0 3px 1px #000b}
+.bm-fader input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:38px;margin-top:-15px;border-radius:4px;border:1px solid #0a0908;background:linear-gradient(90deg,#8f8a7c,#e9e1cd 20%,#b9b09c 44%,#211d17 45% 55%,#c9c0ab 56%,#8a8473);box-shadow:-3px 0 5px #000a}
+.bm-fader input::-moz-range-thumb{width:24px;height:38px;box-sizing:border-box;border-radius:4px;border:1px solid #0a0908;background:linear-gradient(90deg,#8f8a7c,#e9e1cd 20%,#b9b09c 44%,#211d17 45% 55%,#c9c0ab 56%,#8a8473);box-shadow:-3px 0 5px #000a}
+.bm-strip.part .bm-fader input::-webkit-slider-thumb{height:30px;margin-top:-11px}.bm-strip.part .bm-fader input::-moz-range-thumb{height:30px}
+.bm-meter{width:18px;display:flex;gap:3px;padding:3px;border-radius:3px;background:#0b0f0d;box-shadow:inset 0 1px 4px #000,0 1px #fff3}
+.bm-strip.part .bm-meter{width:12px;gap:2px;padding:2px}
+.bm-meter i{flex:1;background:linear-gradient(#ff6d3d,#ffc55c 16%,#86eaca 38%,#3a9c8b);clip-path:inset(calc(100% - var(--up,0)*100%) 0 0)}
+.bm-level{flex:none;width:100%;max-width:104px;height:32px;border-radius:4px;border:1px solid #0b0a08;background:#1c1610;box-shadow:inset 0 1px 4px #000;font:650 17px var(--body);color:#ffd9a0;text-align:center}
+.bm-strip.part .bm-level{height:27px;font-size:15px}
+.bm-peak{flex:none;font-size:13px;color:#b9ad97;white-space:nowrap}.bm-peak.over{color:#ff7a5c;font-weight:700}
+.second .bm-fx{flex:none;align-self:stretch;height:44px;padding:3px 6px;font-size:13px;line-height:1.25;white-space:normal;overflow:hidden}
+.bm-strip.quiet :is(.mix-art,h3,.bm-knobs,.bm-run,.bm-level,.bm-peak){opacity:.45}

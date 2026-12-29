@@ -1,7 +1,7 @@
 'use strict';
 // THE PROJECT: remembering it in the browser, Undo, Save and Open.
 function syncConsole(){
-  warnCables();Arkadia.refresh();
+  window.SecondScreens?.changed();warnCables();Arkadia.refresh();
   syncDials($('studio'));syncDials($('volumeControls'));updateClock();
   if(capture)return;
   if(sourceMode==='song'){
