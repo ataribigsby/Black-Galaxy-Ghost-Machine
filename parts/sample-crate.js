@@ -197,29 +197,36 @@ const Crate=(()=>{
     if(v){const t=ctx.currentTime;v.gain.gain.cancelScheduledValues(t);v.gain.gain.setTargetAtTime(0,t,.004);try{v.node.stop(t+.04);}catch{}}
     showVoice();
   }
-  async function hear(f){
+  async function hear(f,together=false){
     hush();const run=token;if(f!==chosen){chosen=f;opened=null;say('');}draw();showChosen();
     try{
       await ensureAudio();const s=await open(f);if(run!==token)return;
       opened=s;showChosen();
       const inTime=$('crateMatch').checked&&s.loop&&!isDrum(),buffer=inTime?await fitted(s):s.buffer;if(run!==token||!box.open)return;
-      const node=ctx.createBufferSource(),gain=ctx.createGain(),t=ctx.currentTime+.03;let from=0;
-      node.buffer=buffer;node.loop=!!inTime;
-      if(inTime&&playing&&!scheduleDone){const n=s.loop.beats;from=((songBeat(t)%n+n)%n)*60/bpm;}
-      gain.gain.setValueAtTime(from>.001?0:.8,t);gain.gain.linearRampToValueAtTime(.8,t+.004);
-      node.connect(gain).connect(master);node.start(t,from);
-      voice={node,gain,t:t-from,length:buffer.duration,span:inTime?s.loop.b:s.buffer.duration,loop:node.loop};
-      const mine=voice;node.onended=()=>{node.disconnect();gain.disconnect();if(voice===mine){voice=null;showVoice();}};
-      showVoice();
+      function playAt(t){
+        const node=ctx.createBufferSource(),gain=ctx.createGain();let from=0;
+        node.buffer=buffer;node.loop=!!inTime;
+        if(!together&&inTime&&playing&&!scheduleDone){const n=s.loop.beats;from=((songBeat(t)%n+n)%n)*60/bpm;}
+        gain.gain.setValueAtTime(from>.001?0:.8,t);gain.gain.linearRampToValueAtTime(.8,t+.004);
+        node.connect(gain).connect(master);node.start(t,from);
+        voice={node,gain,together,t:t-from,length:buffer.duration,span:inTime?s.loop.b:s.buffer.duration,loop:node.loop};
+        const mine=voice;node.onended=()=>{node.disconnect();gain.disconnect();if(voice===mine){voice=null;showVoice();}};
+        showVoice();
+      }
+      if(!together){playAt(ctx.currentTime+.03);return;}
+      if(sourceMode==='song')switchMode('pattern');
+      await start({valid:()=>run===token&&box.open,onStart:playAt});
+      if(run===token&&!playing)say($('status').textContent);
     }catch(e){if(run===token){say(e.message);opened=null;showChosen(e.message);}}
   }
   function toggle(){if(voice)hush();else if(chosen)hear(chosen);else move(1);}
   $('crateHear').onclick=toggle;
   $('crateMatch').onchange=()=>{if(voice)hear(chosen);};
   $('crateSong').onclick=async()=>{
-    if(playing){$('play').click();return;}
+    if(playing){hush();$('play').click();songKey();return;}
     if(starting)return;
-    await start();if(playing&&voice?.loop)hear(chosen);else if(!playing)say($('status').textContent);
+    if(!chosen){say('Choose a sample first.');return;}
+    await hear(chosen,true);songKey();
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();});
 
@@ -303,5 +310,5 @@ const Crate=(()=>{
   $('loopBrowse').onclick=()=>show('loop:'+activeLoop);$('drumBrowse').onclick=()=>show('drum:'+activeDrum);$('tapeBrowse').onclick=()=>show('tape:0');
   function songKey(){const label=playing?'Stop my song':'Play my song with it',b=$('crateSong');if(b.lastChild.textContent!==label){b.lastChild.textContent=label;b.setAttribute('aria-pressed',String(playing));}}
   setInterval(()=>{if(box.open)songKey();},150);
-  return {show};
+  return {show,diagnostics:()=>({playing:!!voice,name:chosen?.name,loop:voice?.loop,matched:$('crateMatch').checked,together:voice?.together}),stopTogether(){if(voice?.together)hush();}};
 })();

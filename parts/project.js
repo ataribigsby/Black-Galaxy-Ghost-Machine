@@ -97,11 +97,19 @@ function setReel(data){
   tapeQueue=tapeQueue.then(()=>tapeStore(take&&{key:take.key,...reelNotes(take),bytes:waveFile(take.buffer)}))
     .catch(()=>status('Local tape storage unavailable. Use Save before closing.'));
 }
+let exportingWav=false;
 $('wav').onclick=async()=>{
-  if(!reel||capture||deckBusy)return;
+  if(!reel||capture||deckBusy||exportingWav)return;
   const r=reel,speed=tapeSpeed(r);
-  try{download(new Blob([Math.abs(speed-1)<.0005?waveFile(r.buffer,r.a,r.b):waveFile(await bakeTape(r,speed))],{type:'audio/wav'}),bareName(r.name)+(r.match?' '+bpm+'bpm':'')+'.wav');}
-  catch(e){status('Could not export the tape. '+e.message);}
+  const name=(bareName(r.name)||'Tape').replace(/[/\:*?"<>|]/g,'-')+(r.match?' '+bpm+'bpm':'')+'.wav';
+  exportingWav=true;$('wav').disabled=true;
+  try{
+    await saveStudioFile(name,'wav',async()=>{
+      const bytes=Math.abs(speed-1)<.0005?waveFile(r.buffer,r.a,r.b):waveFile(await bakeTape(r,speed));
+      return new Blob([bytes],{type:'audio/wav'});
+    });
+  }catch(e){status('Could not export the tape. '+e.message);}
+  finally{exportingWav=false;$('wav').disabled=!reel||!!capture||deckBusy;}
 };
 $('undo').onclick=()=>{
   if(!undoProject||capture||deckBusy||kitBusy||loopBusy){if(capture)status('Finish the take before undoing.');return;}
@@ -128,17 +136,48 @@ function projectBlob(){
   if(blob.size>350000000)throw new Error('This project is too large. Export the tape and use shorter samples.');
   return blob;
 }
-function projectFilename(name){
-  const stem=name.trim().replace(/\.json$/i,'').trim();
-  return stem?stem+'.json':'';
+function projectFilename(name,format='json'){
+  const stem=name.trim().replace(format==='wav'?/\.wav$/i:/\.json$/i,'').trim();
+  return stem?stem+'.'+format:'';
 }
-function downloadName(suggested){
-  const dialog=$('projectDialog'),input=$('projectName');
-  dialog.returnValue='';input.value=suggested.replace(/\.json$/i,'');
+function downloadName(suggested,format,label){
+  const dialog=$('projectDialog'),input=$('projectName'),wav=format==='wav';
+  $('saveKind').textContent=wav?'Tape':label;
+  $('projectHeading').textContent=wav?'Save WAV as':'Save '+label.toLowerCase()+' as';
+  $('saveLabel').textContent='File name (.'+format+')';
+  dialog.returnValue='';input.value=suggested.replace(wav?/\.wav$/i:/\.json$/i,'');
   dialog.showModal();input.select();
   return new Promise(resolve=>{
-    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='download'?projectFilename(input.value):''),{once:true});
+    dialog.addEventListener('close',()=>resolve(dialog.returnValue==='download'?projectFilename(input.value,format):''),{once:true});
   });
+}
+async function saveStudioFile(suggestedName,format,makeBlob,label='Project'){
+  const wav=format==='wav';
+  // Invoke the system picker directly from the click, before encoding large recordings.
+  let handle;
+  if(typeof window.showSaveFilePicker==='function'){
+    try{
+      handle=await window.showSaveFilePicker({
+        id:wav?'studio-79-wav':'studio-79-project',suggestedName,excludeAcceptAllOption:true,
+        types:[wav?{description:'WAV audio',accept:{'audio/wav':['.wav']}}:
+          {description:'Studio 79 '+label.toLowerCase(),accept:{'application/json':['.json']}}]
+      });
+    }catch(e){
+      if(e.name==='AbortError')return;
+      if(!['SecurityError','NotAllowedError','NotSupportedError'].includes(e.name))throw e;
+    }
+  }
+  if(!handle){
+    const name=await downloadName(suggestedName,format,label);
+    if(!name)return;
+    download(await makeBlob(),name);
+    status('Download requested for '+name+'.');return name;
+  }
+  const blob=await makeBlob(),stream=await handle.createWritable();
+  try{await stream.write(blob);await stream.close();}
+  catch(e){try{await stream.abort();}catch{}throw e;}
+  status('Saved '+handle.name+'.');
+  return handle.name;
 }
 $('save').onclick=async()=>{
   if(bootingKit||loopsBooting||kitBusy||loopBusy){status('Wait for samples to load.');return;}
@@ -147,30 +186,8 @@ $('save').onclick=async()=>{
   if(button.disabled)return;
   button.disabled=true;
   try{
-    // Invoke the system picker directly from the click, before encoding large recordings.
-    let handle;
-    if(typeof window.showSaveFilePicker==='function'){
-      try{
-        handle=await window.showSaveFilePicker({
-          id:'studio-79-project',suggestedName:file.name,excludeAcceptAllOption:true,
-          types:[{description:'Studio 79 project',accept:{'application/json':['.json']}}]
-        });
-      }catch(e){
-        if(e.name==='AbortError')return;
-        if(!['SecurityError','NotAllowedError','NotSupportedError'].includes(e.name))throw e;
-      }
-    }
-    if(!handle){
-      const name=await downloadName(file.name);
-      if(!name)return;
-      download(projectBlob(),name);file.name=name;
-      status('Download requested for '+name+'.');return;
-    }
-    const blob=projectBlob(),stream=await handle.createWritable();
-    try{await stream.write(blob);await stream.close();}
-    catch(e){try{await stream.abort();}catch{}throw e;}
-    file.name=handle.name;
-    status('Saved '+file.name+'.');
+    const name=await saveStudioFile(file.name,'json',projectBlob);
+    if(name)file.name=name;
   }catch(e){status('Could not save project. '+e.message);}
   finally{button.disabled=false;}
 };

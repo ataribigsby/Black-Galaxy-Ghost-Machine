@@ -94,20 +94,26 @@ function oneFrame(){
     if(latest?.done){stop();status('Song finished. Press play to hear it again.');}
     else if(latest){showStep(latest.step);if(sourceMode==='song')showSongPosition(latest.bar,latest.step);}
   }
-  lab.tick();meterTick();mixerTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
+  lab.tick();meterTick();window.StudioAudioDebug?.tick();mixerTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
 }
 function animate(){oneFrame();requestAnimationFrame(animate);}
-async function start(){
+async function start({valid,onStart}={}){
   if(playing||starting)return;
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
-  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken)return;stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);schedule();timer=setInterval(schedule,25);
+  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken||(valid&&!valid()))return;
+    stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
+    nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);
+    // The first schedule pass advances nextTime. Share beat one before that happens.
+    onStart?.(nextTime);
+    schedule();timer=setInterval(schedule,25);
     $('play').setAttribute('aria-pressed','true');syncConsole();
     if(reel?.match&&loopNode)playLoop();
   }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
 }
 function stop(){
   if(capture && !capture.end)finishCapture(true);
+  if(playing)Crate.stopTogether();
   forgetArps();stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
   window.GhostVeil?.hush();
   ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();

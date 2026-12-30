@@ -69,13 +69,40 @@ const makeStretch=()=>{
   // Keep pitch: overlap short slices, nudging each one until its wave lines up with the one before.
   // Every hit is pinned: it is copied across untouched and lands exactly where the new tempo puts it.
   // Only the sound between hits is stretched, and everything wraps round, so the loop has no seam.
-  function stretchHits(channels,m,sr){
-    const n=channels[0].length;if(m===n)return channels.map(c=>c.slice());
+  // Move only the closest attack near each interior grid line. Interpolate the
+  // remaining attacks between those anchors so offbeats retain their groove.
+  function timing(hits,n,m,sr,steps,strength){
+    const anchors=[{from:0,to:0}],spacing=n/steps,margin=Math.min(spacing*.28,sr*.09);
+    const lead=Math.round(sr*.0015); // attacks() includes a little sound before the transient
+    for(const from of hits){
+      const line=Math.round((from+lead)/spacing);
+      if(line<=0||line>=steps)continue;
+      const error=line*spacing-from-lead;
+      if(Math.abs(error)>margin)continue;
+      if(anchors.at(-1).line===line){
+        if(Math.abs(error)>=Math.abs(anchors.at(-1).error))continue;
+        anchors.pop();
+      }
+      anchors.push({from,to:Math.round((from+strength*error)*m/n),line,error});
+    }
+    if(anchors.length===1)return null;
+    anchors.push({from:n,to:m});
+    let j=1;
+    return from=>{
+      while(anchors[j].from<from)j++;
+      const a=anchors[j-1],b=anchors[j];
+      return Math.round(a.to+(from-a.from)*(b.to-a.to)/(b.from-a.from));
+    };
+  }
+  function stretchHits(channels,m,sr,steps=0,strength=.75){
+    const n=channels[0].length;if(m===n&&!steps)return channels.map(c=>c.slice());
     const half=Math.max(32,Math.min(Math.floor(sr*.023),n>>2,m>>2)),size=2*half,seek=Math.min(Math.floor(sr*.012),n>>2);
     const mono=new Float32Array(n);for(const c of channels)for(let i=0;i<n;i++)mono[i]+=c[i]/channels.length;
+    const hits=attacks(mono,sr),warp=steps&&timing(hits,n,m,sr,steps,strength);
+    if(!warp&&m===n)return channels.map(c=>c.slice());
     const win=new Float32Array(size);for(let i=0;i<size;i++)win[i]=.5-.5*Math.cos(2*Math.PI*(i+.5)/size);
     const pins=[{from:0,to:0}];
-    for(const from of attacks(mono,sr)){const to=Math.round(from*m/n);if(Math.min(to-pins.at(-1).to,from-pins.at(-1).from)>size&&m-to>size&&n-from>size)pins.push({from,to});}
+    for(const from of hits){const to=warp?warp(from):Math.round(from*m/n);if(Math.min(to-pins.at(-1).to,from-pins.at(-1).from)>size&&m-to>size&&n-from>size)pins.push({from,to});}
     pins.push({from:n,to:m});
     const out=channels.map(()=>new Float32Array(m)),weight=new Float32Array(m);
     const lay=(from,to)=>{for(let i=0;i<size;i++){const o=mod(to-half+i,m),j=mod(from-half+i,n);weight[o]+=win[i];for(let ch=0;ch<out.length;ch++)out[ch][o]+=win[i]*channels[ch][j];}};
@@ -105,11 +132,14 @@ const makeStretch=()=>{
     return out;
   }
   // For the loop deck: one cut, turned round if asked, retuned, and made exactly `frames` long.
-  function fit(parts,{frames,mode,tune=0,reverse=false,rate}){
+  function fit(parts,{frames,mode,tune=0,reverse=false,rate,steps=0,strength}){
     if(reverse)for(const c of parts)c.reverse();
     let out;
-    if(mode==='pitch')out=parts.map(c=>resample(c,frames));
-    else{const n=Math.max(64,Math.round(parts[0].length/2**(tune/12)));out=stretchHits(tune?parts.map(c=>resample(c,n)):parts,frames,rate);}
+    if(mode==='pitch'){
+      out=parts.map(c=>resample(c,frames));
+      if(steps)out=stretchHits(out,frames,rate,steps,strength);
+    }
+    else{const n=Math.max(64,Math.round(parts[0].length/2**(tune/12)));out=stretchHits(tune?parts.map(c=>resample(c,n)):parts,frames,rate,steps,strength);}
     // A cut can land mid-wave, and the end jumping to the start would click on every repeat. Bend the last
     // few milliseconds to arrive exactly where the loop begins. The start keeps its attack, untouched.
     const tail=Math.min(Math.round(rate*.006),frames>>2);

@@ -92,7 +92,14 @@ body:not([data-view=home]) .art{transform:scale(1.58);filter:blur(8px);opacity:.
 body[data-view=home] #cableWarn{bottom:auto;top:calc(var(--header) + 10px)}
 body:not([data-view=home]):has(#cableWarn:not([hidden])) #status{bottom:calc(var(--deck) + 72px)}
 dialog{max-height:85svh;border:1px solid #c9bca0;border-radius:6px;background:#ede4cf;color:#2b261e;box-shadow:0 18px 50px #000c;padding:34px;width:min(540px,92%);line-height:1.5;font-size:16px}
-dialog h2{font:750 24px var(--letters);margin-bottom:20px}dialog h2 small{font:550 13px var(--letters);color:#8b431d}
+dialog h2{font:750 24px var(--letters);margin-bottom:20px}
+#audioDebug{font-size:14px;margin:-10px 0 17px}
+#audioDebug summary{cursor:pointer;color:#784321;font-weight:650;width:fit-content;padding:3px 0}
+#audioDebug[open]{border-bottom:1px solid #b8ab91;padding-bottom:14px}
+#audioDebug p{margin:8px 0}
+#debugExport{float:none;width:auto;height:36px;padding:0 14px;font-size:14px;background:#382f26;color:#fff4db;border-radius:5px}
+#debugExport:hover{background:#76421d}
+#debugReading{font-variant-numeric:tabular-nums;font-weight:600}dialog h2 small{font:550 13px var(--letters);color:#8b431d}
 dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right;font-size:28px;height:32px;width:32px}dialog::backdrop{background:#080604b3;backdrop-filter:blur(4px)}
 
 .pots{display:flex;justify-content:space-evenly;align-items:flex-start;gap:8px}

@@ -13,7 +13,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </script>
 <!-- THE LOOK, one file per part. The order matters: later files win. -->
 <link rel="stylesheet" href="parts/fonts.css?v=0e16629a">
-<link rel="stylesheet" href="parts/studio.css?v=b4c0d155">
+<link rel="stylesheet" href="parts/studio.css?v=607c96f6">
 <link rel="stylesheet" href="parts/synth-studio.css?v=a8c4706f">
 <link rel="stylesheet" href="parts/effects-lab.css?v=a51ab248">
 <link rel="stylesheet" href="parts/studio-sizes.css?v=16e9d1ca">
@@ -35,13 +35,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/note-zoom.css?v=d36ce9c1">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
 <link rel="stylesheet" href="parts/tv.css?v=cfdf4aa3">
-<link rel="stylesheet" href="parts/boombox.css?v=55248db0">
+<link rel="stylesheet" href="parts/boombox.css?v=a5e45634">
 <link rel="stylesheet" href="parts/effect-flux-proton.css?v=5d262580">
 <link rel="stylesheet" href="parts/effect-colony.css?v=a959b8d4">
 <link rel="stylesheet" href="parts/effect-daylight.css?v=301822b5">
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
-<link rel="stylesheet" href="parts/loops-panel.css?v=f3a964fd">
+<link rel="stylesheet" href="parts/loops-panel.css?v=e770456a">
 <link rel="stylesheet" href="parts/sample-crate.css?v=37f4893e">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
@@ -241,7 +241,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
                 <button type="button" id="loopReverse" aria-pressed="false" title="Play the loop backward">Reverse</button>
                 <label class="push" title="If the loop sounds twice too fast or too slow, change this">Plays as<select id="loopBeats" aria-label="Loop length"></select></label>
                 <label class="check" title="On: the edges jump from beat to beat. Off: trim freely."><input type="checkbox" id="loopSnap" checked> Snap</label>
-                <button type="button" id="loopReset" title="Go back to the whole file">Reset</button>
+                <button type="button" id="loopReset" title="Restore the whole file and turn off quantization">Reset</button>
+                <div class="group" id="loopQuantize" role="group" aria-label="Quantize loop timing">
+                  <span>Quantize</span>
+                  <button type="button" value="0" title="Original timing">Off</button>
+                  <button type="button" value="1" title="Pull nearby attacks toward each beat">1/4</button>
+                  <button type="button" value="2" title="Pull nearby attacks toward eighth notes">1/8</button>
+                  <button type="button" value="4" title="Pull nearby attacks toward sixteenth notes">1/16</button>
+                  <label title="How far to move each detected hit toward the grid">Strength<select id="loopStrength">
+                    <option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75" selected>75%</option><option value="1">100%</option>
+                  </select></label>
+                </div>
               </div>
             </div>
             <p class="caption"><span id="loopHint" role="status" aria-atomic="true"></span><span id="loopCount"></span></p>
@@ -604,7 +614,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
       <div id="crateScope"><canvas id="crateWave" width="1200" height="120" aria-hidden="true"></canvas><i id="crateHead" hidden></i></div>
       <div id="crateFacts"><strong id="cratePick"></strong><span id="crateInfo"></span></div>
       <div id="crateListen"><button type="button" id="crateHear" data-icon="play" aria-pressed="false">Preview</button>
-        <button type="button" id="crateSong" aria-pressed="false" title="Start your pattern or song, so you hear the sample along with it"><span>Play my song with it</span></button>
+        <button type="button" id="crateSong" aria-pressed="false" title="Start the selected sample and pattern together from the beginning"><span>Play my song with it</span></button>
         <label class="check" title="On: a loop plays at your song’s tempo, the way it will sound once loaded. Off: the file just as it was recorded."><input type="checkbox" id="crateMatch" checked> Match my tempo</label></div>
       <div id="crateSend"><label>Load into <select id="crateWhere"></select></label><button type="button" id="crateLoad" class="main">Load</button></div>
     </div>
@@ -614,10 +624,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </dialog>
 <dialog id="projectDialog" aria-labelledby="projectHeading" aria-describedby="projectInfo">
   <form id="projectForm" method="dialog">
-    <div class="kit-engraving"><span>Studio 79</span><span>Project</span><i></i></div>
+    <div class="kit-engraving"><span>Studio 79</span><span id="saveKind">Project</span><i></i></div>
     <h2 id="projectHeading">Save project as</h2>
-    <p id="projectInfo">The system file picker is unavailable here. Your browser’s download settings determine where the file goes.</p>
-    <label id="projectPlate">File name (.json)
+    <p id="projectInfo">To choose a folder, set your browser to ask where to save each download. Otherwise it uses your default download folder.</p>
+    <label id="projectPlate"><span id="saveLabel">File name (.json)</span>
       <input id="projectName" type="text" required pattern=".*\S.*" maxlength="180" autocomplete="off" spellcheck="false" autofocus>
     </label>
     <div class="kit-commands">
@@ -670,6 +680,12 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
   <h2>Studio 79 <small>Field guide</small></h2>
+  <details id="audioDebug">
+    <summary>Debug</summary>
+    <p>Export while you hear the problem. The report includes recent levels, mixer and effect settings, patterns and sample names. It contains no audio and stays on your device.</p>
+    <button type="button" id="debugExport">Export audio report</button>
+    <p role="status" id="debugReading"></p>
+  </details>
   <p>Press <b>Play</b> to hear <b>First Song</b>, the demo. Open the Sequencer to see how its parts stack up, and select a part’s name followed by <b>Pattern</b> to edit it. <b>Load demo</b> brings the song back later. Choose a machine in the room to get closer. The sound keeps going. Select <b>Studio</b> in the top menu or press Escape to step back. Watch the meters and lights follow the sound. The reels turn while recording or playing a loop.</p>
   <h3>Sequencer</h3>
   <p><b>Octave</b> moves the glass up or down between C1 and C7. The top C is the bottom C of the next view. Every octave plays together.</p>
@@ -725,6 +741,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Press <b>Loops</b> beside Drums, then click a row to load a loop, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Each square is one bar. Tap to switch the loop on or off there.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
+  <p><b>Quantize</b> tightens the selected loop without changing its file. Trim the start to the first downbeat and check <b>Plays as</b> first. Try <b>1/4</b> at 50% for a live band. Use <b>1/8</b> or <b>1/16</b> for finer rhythms. Strength moves nearby attacks partway or all the way to the grid. Off restores the original timing. Snap only affects trimming.</p>
   <h3>Sample Crate</h3>
   <p>Press <b>Browse samples</b> in Loops, Drums or the Tape Deck (just <b>Browse</b> in Loops) and choose a folder on your computer. Click a sound to hear it, or move through the list with the arrow keys. <b>Match my tempo</b> plays loops at your song’s speed, and <b>Play my song with it</b> lets you hear them together. Pick where it goes and press <b>Load</b>. Space starts and stops the preview, and Enter loads.</p>
   <p>Your files stay on your computer. Chrome can remember the folder. Safari and Firefox ask for it again each time the page is loaded.</p>
@@ -807,7 +824,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
 <script src="parts/room-3d.js?v=17505879"></script>
 <script src="parts/ghost-veil.js?v=d114e7c9"></script>
-<script src="parts/tape-stretch.js?v=5b4595bf"></script>
+<script src="parts/tape-stretch.js?v=5f155f78"></script>
 <script src="parts/dials.js?v=8e192b2b"></script>
 <script src="parts/effects-rack.js?v=ae313f42"></script>
 <script src="parts/effects-model.js?v=f4e6ef95"></script>
@@ -826,7 +843,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
-<script src="parts/project.js?v=435de3f5"></script>
+<script src="parts/project.js?v=aa58f6f2"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=c36dfce2"></script>
@@ -834,8 +851,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
 <script src="parts/sequencer-panels.js?v=49e2b33f"></script>
-<script src="parts/loops.js?v=1d65a669"></script>
-<script src="parts/loops-panel.js?v=3d4fb509"></script>
+<script src="parts/loops.js?v=8df392d3"></script>
+<script src="parts/loops-panel.js?v=6bc74e6e"></script>
 <script src="parts/note-grid.js?v=0fff41da"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
 <script src="parts/note-zoom.js?v=f2427311"></script>
@@ -855,7 +872,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=bd63177e"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
-<script src="parts/transport.js?v=298649ac"></script>
+<script src="parts/transport.js?v=56f5a8f5"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=acbddbe2"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
@@ -864,8 +881,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/demo-song.js?v=f12817e4"></script>
 <script src="parts/blank-project.js?v=2ec12620"></script>
 <script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
-<script src="parts/sample-crate.js?v=05fb077d"></script>
+<script src="parts/sample-crate.js?v=9c2dea0c"></script>
+<script src="parts/audio-debug.js?v=e8319df4"></script>
 <script src="parts/start.js?v=ce9061eb"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>
-<script src="parts/tv.js?v=cbdb751c"></script>
+<script src="parts/tv.js?v=9aa1539d"></script>
 </body></html>

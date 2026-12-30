@@ -198,8 +198,11 @@
     }
     pairs.sort((x,y)=>x-y);const q=p=>pairs[Math.floor((pairs.length-1)*p)];
     if(stalled||q(.95)-q(.05)>.5)throw new Error('The video paused to load while taping. Try again now that it has loaded.');
-    // line the tape up with the video's clock, keeping a little extra at each end
-    const rate=sound.sampleRate,f0=chunks[0].end-4096,total=chunks.length*4096,spare=.2,first=Math.max(0,Math.round((q(.5)+a-spare)*rate)-f0),last=Math.min(total,Math.round((q(.5)+b+spare)*rate)-f0);
+    // splice reads absolute AudioContext frames, even after a previous take.
+    if(!chunks.length||!pairs.length)throw new Error('Nothing reached the tape. Try again.');
+    const rate=sound.sampleRate,offset=q(.5),spare=.2;
+    const first=Math.max(chunks[0].end-chunks[0].l.length,Math.round((offset+a-spare)*rate));
+    const last=Math.min(chunks.at(-1).end,Math.round((offset+b+spare)*rate));
     if(last-first<200)throw new Error('Nothing reached the tape. Try again.');
     const {buffer:out,peak}=box.splice(chunks,first,last,rate);
     if(peak<2e-4){hush();throw new Error('The tape came out silent. Try again: share this tab, with tab audio on, and check the video isn’t muted.');}

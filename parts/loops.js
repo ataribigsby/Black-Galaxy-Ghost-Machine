@@ -16,7 +16,7 @@ function mixLoops(set){
 }
 // MATCHING THE TEMPO. Each cut is rebuilt to fill its beats exactly. That work happens in a
 // background worker, so the sequencer never stumbles while a loop is being refitted.
-const editKey=s=>[s.key,s.a.toFixed(5),s.b.toFixed(5),s.beats,s.fit,s.fit==='keep'?s.tune:0,!!s.reverse].join();
+const editKey=s=>[s.key,s.a.toFixed(5),s.b.toFixed(5),s.beats,s.fit,s.fit==='keep'?s.tune:0,!!s.reverse,s.quantize||0,s.strength??.75].join();
 const fitSize=(s,tempo)=>Math.round(s.beats*60/tempo*s.buffer.sampleRate);
 let fitWorker,fitJob=0;const fitJobs=new Map();
 function crew(){
@@ -31,7 +31,7 @@ function crew(){
 }
 async function buildFit(s,tempo,frames=fitSize(s,tempo)){
   const sr=s.buffer.sampleRate,from=Math.round(s.a*sr),to=Math.min(s.buffer.length,Math.round(s.b*sr));
-  const opt={frames,mode:s.fit,tune:s.tune,reverse:!!s.reverse,rate:sr};
+  const opt={frames,mode:s.fit,tune:s.tune,reverse:!!s.reverse,rate:sr,steps:s.quantize?s.beats*s.quantize:0,strength:s.strength??.75};
   const parts=()=>Array.from({length:Math.min(2,s.buffer.numberOfChannels)},(_,ch)=>s.buffer.getChannelData(ch).slice(from,to));
   let out;
   if(crew()){const sent=parts(),id=++fitJob;out=await new Promise(done=>{fitJobs.set(id,done);fitWorker.postMessage({id,parts:sent,opt},sent.map(c=>c.buffer));});}
@@ -176,11 +176,12 @@ async function decodeLoop(name,bytes,key=crypto.randomUUID()){
 }
 const freshLoop=s=>{const {beats,b}=readBeats(s.bytes,s.name,s.buffer);return {...s,a:0,b,beats,fit:'keep',tune:0,reverse:false,level:.8,pan:0};};
 // The settings kept with a project. Anything out of range falls back to a fresh start.
-const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan};
+const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan,quantize:s.quantize||0,strength:s.strength??.75};
 function dressLoop(s,n){
   const d=s.buffer.duration,within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
   if(!n||!within(n.a,0,d)||!within(n.b,0,d+.001)||n.b-n.a<.02||!Number.isInteger(n.beats)||!within(n.beats,1,M.LOOP_BEATS))return freshLoop(s);
   return {...s,a:n.a,b:Math.min(d,n.b),beats:n.beats,fit:n.fit==='pitch'?'pitch':'keep',tune:Number.isInteger(n.tune)&&within(n.tune,-24,24)?n.tune:0,
+    quantize:[1,2,4].includes(n.quantize)?n.quantize:0,strength:[.25,.5,.75,1].includes(n.strength)?n.strength:.75,
     reverse:n.reverse===true,level:within(n.level,0,1)?n.level:.8,pan:within(n.pan,-1,1)?n.pan:0};
 }
 function storeLoops(){

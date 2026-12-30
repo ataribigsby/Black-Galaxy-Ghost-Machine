@@ -14,15 +14,18 @@ function studio(pick){
     getContext(){return {clearRect(){}};}
   });
   const $=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
-  vm.runInNewContext(source,{
+  const env=vm.createContext({
     $,window:{showDirectoryPicker:pick},document:{createElement:element,addEventListener(){}},performance,
     Option:class{},ResizeObserver:class{observe(){}},setInterval(){},stopHearing(){},capture:false,
     loopKit:[null],kit:[null],reel:null,M:{drumNames:['Kick']},displayDrum:()=> 'Kick',activeLoop:0,activeDrum:0,
     async tapeStore(value,key){if(value===undefined)return saved.get(key);saved.set(key,value);}
   });
-  return { $,async browse(section){$(section+'Browse').onclick();await flush();return $('crateName').textContent;} };
+  vm.runInContext(source,env);
+  return { $,env,async browse(section){$(section+'Browse').onclick();await flush();return $('crateName').textContent;} };
 }
 (async()=>{
+  await checkTogether(false);
+  await checkTogether(true);
   let picker;
   const pick=async opts=>{picker=opts;return samples;};
   let {$,browse}=studio(pick);
@@ -60,3 +63,39 @@ function studio(pick){
   assert.equal(await fallback.browse('drum'),'Samples');
   console.log('Crate folder separation, legacy connection, search, routing, reload, delayed scan and fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Run the real transport and crate against a clock that advances during fitting.
+async function checkTogether(match){
+  const {$,env,browse}=studio(),starts=[],hits=[],noop=()=>{};
+  const buffer={duration:2,getChannelData:()=>new Float32Array(8)};
+  const ctx={currentTime:1,createBufferSource:()=>({
+    connect:n=>n,start(t,offset){starts.push({t,offset,node:this});},stop(){this.stopped=true;}
+  }),createGain:()=>({connect:noop,gain:{setValueAtTime:noop,linearRampToValueAtTime:noop,
+    cancelScheduledValues:noop,setTargetAtTime:noop}})};
+  Object.assign(env,{ctx,master:{},playing:false,starting:false,startToken:0,step:7,loopBars:3,
+    sourceMode:'song',switchMode:m=>env.sourceMode=m,song:[],patterns:[],bpm:120,settings:{swing:0},
+    ensureAudio:noop,readAiff:()=>null,decodeSlot:async()=>({buffer}),readBeats:()=>({beats:4,b:2}),
+    beatText:String,buildFit:async()=>{ctx.currentTime+=1;return buffer;},requestAnimationFrame:noop,
+    hushPreview:noop,kitRestore:null,loopRestore:null,syncPattern:noop,syncConsole:noop,COLS:16,
+    currentPattern:()=>({hits:[[1]]}),arpOf:()=>({on:false}),scheduleLoops:noop,notifyStart:noop,
+    triggerHit:(r,v,t)=>hits.push(t),lab:{},loop:true,status:m=>assert.fail(m),
+    forgetArps:noop,stopHits:noop,endLoops:noop,markHeard:noop,previewToken:0,clearInterval:noop,
+    showStep:noop,restSong:noop,voices:[]});
+  env.window.GhostCrunch={sync:noop};
+  Object.assign(env.M,{fitSong:s=>s,span:()=>16,loopRuns:noop,HEIGHT:0,songLength:()=>0,advance:s=>({step:s+1,bar:0})});
+  const transport=fs.readFileSync(require.resolve('../parts/transport.js'),'utf8');
+  vm.runInContext(transport.slice(transport.indexOf('let passSteps'),transport.indexOf('function updateClock'))+
+    transport.slice(transport.indexOf('async function start('),transport.indexOf("$('play').addEventListener")),env);
+  $('play').click=env.stop;
+  await browse('loop');$('crateChoose').onclick();
+  $('crateFolder').files=[{name:'Beat.wav',arrayBuffer:async()=>new ArrayBuffer(1)}];
+  $('crateFolder').onchange();$('crateMatch').checked=match;
+  $('crateHear').onclick();await flush();assert.equal(starts.length,1,$('crateInfo').textContent);
+  ctx.currentTime+=.6;
+  if(!match)$('crateHear').onclick();
+  await $('crateSong').onclick();
+  assert.equal(starts.length,2);assert.ok(starts[0].node.stopped);
+  assert.equal(env.sourceMode,'pattern');assert.equal(hits.length,1);
+  assert.equal(starts[1].t,hits[0]);assert.equal(starts[1].offset,0);assert.equal(starts[1].node.loop,match);
+  await $('crateSong').onclick();assert.ok(starts[1].node.stopped);assert.equal(env.playing,false);
+}

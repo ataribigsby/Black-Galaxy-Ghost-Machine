@@ -159,6 +159,12 @@ function refreshLoops(){
   $('loopDouble').disabled=off||s.beats*2>M.LOOP_BEATS||(s.b-s.a)*2>s.buffer.duration+spare;
   $('loopBack').disabled=off||s.a<beat-spare;$('loopAhead').disabled=off||s.b+beat>s.buffer.duration+spare;
   $('loopReverse').setAttribute('aria-pressed',String(!!s?.reverse));
+  for(const button of $('loopQuantize').querySelectorAll('button')){
+    button.disabled=off;
+    button.setAttribute('aria-pressed',String(+button.value===(s?.quantize||0)));
+  }
+  $('loopStrength').value=s?.strength??.75;
+  $('loopStrength').disabled=off||!s?.quantize;
   $('loopVolume').value=Math.round(mixer.loopLevel*100);$('loopVolumeVal').value=Math.round(mixer.loopLevel*100)+'%';
   const p=currentPattern(),lit=Object.keys(p.loops[activeLoop]).some(b=>+b<p.bars);
   $('loopHint').textContent=!s?'Click a row to load a loop. It matches the song’s tempo by itself.':
@@ -181,7 +187,12 @@ function slideLoop(by,quiet){                               // move the cut alon
 const loopBeat=()=>{const s=loopKit[activeLoop];return (s.b-s.a)/s.beats;};
 $('loopBack').onclick=()=>slideLoop(-loopBeat());$('loopAhead').onclick=()=>slideLoop(loopBeat());
 $('loopReverse').onclick=()=>changeLoop({reverse:!loopKit[activeLoop].reverse});
-$('loopReset').onclick=()=>{const s=loopKit[activeLoop],{beats,b}=freshLoop(s);changeLoop({a:0,b,beats,reverse:false});};
+$('loopReset').onclick=()=>{const s=loopKit[activeLoop],{beats,b}=freshLoop(s);changeLoop({a:0,b,beats,reverse:false,quantize:0,strength:.75});};
+$('loopQuantize').onclick=e=>{
+  const button=e.target.closest('button'),s=loopKit[activeLoop];
+  if(button&&s&&+button.value!==(s.quantize||0))changeLoop({quantize:+button.value});
+};
+$('loopStrength').onchange=()=>changeLoop({strength:+$('loopStrength').value});
 $('loopBeats').onchange=()=>changeLoop({beats:+$('loopBeats').value});
 $('loopKeep').onclick=()=>changeLoop({fit:'keep'});$('loopVari').onclick=()=>changeLoop({fit:'pitch'});
 $('loopLoad').onclick=()=>pickLoops(activeLoop);$('loopHear').onclick=()=>hearLoop(activeLoop);

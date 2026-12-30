@@ -49,6 +49,11 @@
 .loopTools .group button{min-height:32px;height:32px}
 .loopTools button[aria-pressed=true]{color:#0f2435;background:linear-gradient(#c9e4f8,#7fb2da);text-shadow:none}
 .loopTools .push{margin-left:auto}
+#loopQuantize{align-items:center;flex-wrap:wrap;max-width:100%}
+#loopQuantize button{min-width:40px;font-variant-numeric:tabular-nums}
+#loopQuantize button[aria-pressed=true]:not([value="0"]){background:linear-gradient(#ffcc89,#ef9141);color:#291509}
+#loopQuantize label{padding:0 3px 0 7px;color:#ede2cb;font-size:13px}
+#loopStrength{height:30px;min-height:30px;padding-block:0}
 #loopFace .caption{font-size:clamp(13px,1vw,15px);margin-top:7px}
 #loopPlate{display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.05vw,17px)}
 #loopPlate .sampleScope{background:radial-gradient(ellipse at 60% 20%,#1d3a50,#0a151e);color:#b9dcf6}
