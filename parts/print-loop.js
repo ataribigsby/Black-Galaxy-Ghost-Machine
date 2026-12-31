@@ -123,7 +123,7 @@
   for(const id of sources)if(!patch.patterns.some(other=>inputs(other).includes(id)))patch.lab=L.runStraight(patch.lab,id);
   const ready=validatePatch(patch);
   sourceMode=job.previous;remember();loopKit=loopKit.slice();loopKit[row]=slot;activeLoop=row;
-  applyPatch(ready);storeLoops();flipPanel('loops');showRanges();refreshLoops();askFit(row);persist();
+  applyPatch(ready);storeLoops();if(screenMode==='song')switchMode('pattern');flipPanel('loops');showRanges();refreshLoops();askFit(row);persist();
   finish();status('Printed “'+title+'” to '+loopPlace(row)+'. Resurrect opens the saved source.');
  }
  async function printPattern(){
@@ -199,6 +199,80 @@
  library.onchange=describe;
  $('printCancel').onclick=$('printClose').onclick=cancel;
  desk.oncancel=e=>{e.preventDefault();cancel()};
- $('printLoop').onclick=()=>open(false);
+ // The grip travels 56% of the plate height. A short pull releases the
+ // spring. One deliberate pull (or keyboard activation) opens the desk.
+ const lever=$('printLoop'),teeth=12;
+ let drag=null,travel=0,animation=0,ratchet=null,nextTooth=0;
+ function clickTooth(end){
+  if(!ctx||ctx.state!=='running'||!master)return;
+  if(!ratchet){
+   // A pawl hitting steel: a brief impact, a lighter rebound and a damped
+   // metal ring. Monitor after the Lab, outside the recorder's signal path.
+   ratchet=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.038),ctx.sampleRate);
+   const samples=ratchet.getChannelData(0);
+   for(let i=0;i<samples.length;i++){
+    const t=i/ctx.sampleRate,v=t-.006;
+    const hit=(2*Math.random()-1)*(.52*Math.exp(-t*1350)+(v>0 ? .23*Math.exp(-v*1900):0));
+    samples[i]=hit+.23*Math.sin(2*Math.PI*1960*t)*Math.exp(-t*340)
+     +.32*Math.sin(2*Math.PI*725*t)*Math.exp(-t*238)+.16*Math.sin(2*Math.PI*330*t)*Math.exp(-t*170);
+   }
+  }
+  const now=ctx.currentTime;
+  if(nextTooth>now+.055&&!end)return;
+  const src=ctx.createBufferSource(),level=ctx.createGain();
+  src.buffer=ratchet;src.playbackRate.value=end ? .66:.94+Math.random()*.12;
+  level.gain.value=end ? .072:.048;
+  src.connect(level).connect(master);src.onended=()=>{src.disconnect();level.disconnect()};
+  const at=Math.max(now,nextTooth);src.start(at);nextTooth=at+.016;
+ }
+ function position(fraction,sound=false){
+  const t=Math.min(1,Math.max(0,fraction)),i=Math.round(t*32);
+  if(sound)for(let n=Math.floor(travel*teeth)+1;n<=Math.floor(t*teeth);n++)clickTooth(n===teeth);
+  travel=t;lever.style.backgroundPosition=(i%11*10)+'% '+Math.floor(i/11)*50+'%';
+ }
+ function move(to,ms,then){
+  cancelAnimationFrame(animation);
+  const initial=travel,start=performance.now();
+  function tick(now){
+   const t=reduced.matches||!ms?1:Math.min(1,Math.max(0,(now-start)/ms));
+   position(initial+(to-initial)*(1-(1-t)**2),to===1);
+   if(t<1)animation=requestAnimationFrame(tick);
+   else{animation=0;then?.()}
+  }
+  tick(start);
+ }
+ function release(){move(0,220)}
+ function pull(){
+  if(desk.open||view!=='keys')return;
+  move(1,Math.round((1-travel)*310),()=>{
+   if(view==='keys'&&!synthOpen)open(false);
+   if(!desk.open)release();
+  });
+ }
+ lever.onpointerdown=e=>{
+  if(drag||e.button!==0||!e.isPrimary)return;
+  cancelAnimationFrame(animation);
+  drag={id:e.pointerId,y:e.clientY,x:e.clientX,from:travel,span:lever.getBoundingClientRect().height*.56,moved:false};
+  lever.setPointerCapture(e.pointerId);
+  ensureAudio().catch(()=>{}); // The pull still works if sound is unavailable.
+ };
+ lever.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,dy)<4)return;
+  drag.moved=true;position(drag.from+dy/drag.span,true);
+ };
+ lever.onpointerup=e=>{
+  if(drag?.id!==e.pointerId)return;
+  lever.onpointermove(e);
+  const full=!drag.moved||travel>=.93;
+  drag=null;
+  if(full)pull();else release();
+ };
+ function abort(){if(drag){drag=null;release()}}
+ lever.onpointercancel=lever.onlostpointercapture=abort;
+ window.addEventListener('blur',abort);
+ lever.onclick=e=>{if(!e.detail){ensureAudio().catch(()=>{});pull()}};
+ desk.addEventListener('close',release);
  $('reviveLoop').onclick=()=>open(true);
 })();

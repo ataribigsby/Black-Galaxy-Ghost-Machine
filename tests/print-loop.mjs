@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({channel:'chrome'});
 try{
- const page=await browser.newPage({viewport:{width:1280,height:900}});
+ const page=await browser.newPage({hasTouch:true,viewport:{width:1280,height:900}});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  async function ready(){
@@ -26,15 +26,25 @@ try{
  });
  const slot=21; // C6
  const click=id=>page.locator('#'+id).click();
- async function print(){
-  await click('printLoop');
+ const lever=page.locator('#printLoop');
+ async function pull(distance){
+  const r=await lever.boundingBox(),x=r.x+r.width/2,y=r.y+.23*r.height;
+  await page.mouse.move(x,y);await page.mouse.down();
+  await page.mouse.move(x,y+r.height*distance,{steps:14});await page.mouse.up();
+ }
+ await pull(.26);
+ await page.waitForTimeout(400);
+ assert(!await page.locator('#printDesk').isVisible());
+ assert.equal(await lever.evaluate(e=>e.style.backgroundPosition),'0% 0%');
+ async function print(accessible=false){
+  if(accessible)await lever.press('Enter');else await pull(.56);
   await page.locator('#printSlot').selectOption(String(slot));
   await click('printGo');
  }
  await print();await page.waitForFunction(()=>capture?.print&&capture.start>0);
  await click('printCancel');
  assert(await page.evaluate(r=>!playing&&!capture&&!loopKit[r]&&pattern[30][0].length===4,slot));
- await print();
+ await print(true);
  await page.waitForFunction(()=>!$('printDesk').open);
  await page.evaluate(async()=>{await loopQueue});
  assert(await page.evaluate(async r=>{

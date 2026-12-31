@@ -42,7 +42,7 @@ Each paste replaces the drums in the visible bar and leaves synth notes and kit 
 
 ## Print a pattern and bring it back
 
-In **Sequencer → Pattern**, choose **Print to Loop**. Name the take and pick an empty, unassigned slot on any page. Studio plays one pass in real time, up to 60 seconds. It records the synth, arpeggiator and drums through their channel effects. Existing loops stay separate. The recording ends at the pattern boundary. The Loops strip and master effects apply during playback.
+In **Sequencer**, pull the red **Print to Loop** lever on the right all the way down. Release it early to cancel. A tap, click or keyboard activation also opens the print controls for the selected pattern. Name the take and pick an empty, unassigned slot on any page. Studio plays one pass in real time, up to 60 seconds. It records the synth, arpeggiator and drums through their channel effects. Existing loops stay separate. The recording ends at the pattern boundary. The Loops strip and master effects apply during playback.
 
 The same pattern now plays the recording wherever it appears in Song. Studio disconnects effects that belonged only to the printed parts when no other pattern uses those live channels. Shared and master effects continue running. Cancel leaves the live pattern alone. Undo reverses a finished print.
 

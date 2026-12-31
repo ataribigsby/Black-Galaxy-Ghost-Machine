@@ -52,7 +52,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
 <link rel="stylesheet" href="parts/hell-track.css?v=1d9fd00f">
 <link rel="stylesheet" href="parts/play-switch.css?v=7ff92817">
-<link rel="stylesheet" href="parts/print-loop.css?v=2df575d6">
+<link rel="stylesheet" href="parts/print-loop.css?v=20a489a1">
 </head>
 <body data-view="home">
 <main id="app">
@@ -90,6 +90,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </div>
 <div id="work" hidden>
   <div class="cabinet" id="screen" data-mode="pattern">
+    <div id="printRail">
+      <button type="button" id="printLoop" aria-label="Print to Loop" aria-haspopup="dialog" aria-controls="printDesk" aria-description="Pull the red handle down, or activate to print the selected pattern." title="Pull down to print the selected pattern to a loop"></button>
+    </div>
     <div class="studio face" id="studio" hidden>
       <div class="studio-bar">
         <div class="heading-unit"><h1>Sequencer <small>BG–16</small></h1></div>
@@ -133,7 +136,6 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <button type="button" id="savePatternName" data-icon="check" aria-label="Save pattern name" title="Save pattern name (Enter)" hidden></button>
             <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern" title="Copy the whole pattern, including synth and drums">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
             <button type="button" id="clearLoopSlot" data-icon="trash" aria-label="Clear selected loop slot" title="Clear selected loop slot" hidden disabled></button>
-            <button type="button" id="printLoop">Print to Loop</button>
             <label>Loop<select id="barCount" aria-label="Pattern loop length" title="Set the number of bars to play. Each bar is 16 steps."></select></label>
           </div>
           <div id="viewTools" role="group" aria-label="Note editor">
@@ -933,7 +935,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=3ce8aa3f"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=898f5878"></script>
-<script src="parts/transport.js?v=345b61f1"></script>
+<script src="parts/transport.js?v=9c75bc2c"></script>
 <script src="parts/play-switch.js?v=dde415a0"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=129bd6b4"></script>
@@ -967,7 +969,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <footer><button type="button" id="printCancel">Cancel</button><button type="button" id="printGo">Print to Loop</button></footer>
  </div>
 </dialog>
-<script src="parts/print-loop.js?v=989e0e4c"></script>
+<script src="parts/print-loop.js?v=ed0206e2"></script>
 <script src="parts/start.js?v=13e621ca"></script>
 <script src="parts/boombox.js?v=656a3d49"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>

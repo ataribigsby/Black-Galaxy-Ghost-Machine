@@ -161,7 +161,7 @@ $('slower').onclick=()=>{remember();$('tempo').value=bpm-1;commitTempo();};
 
 // Space is always Play and Stop, whatever was clicked last. It only types a space in a text box.
 for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
-  if(e.code!=='Space'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
+  if(e.code!=='Space'||e.target.id==='printLoop'||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||
      e.target.closest?.('textarea,input:not([type=range],[type=checkbox],[type=number],[type=file]),[contenteditable=true]'))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(type==='keydown'&&!e.repeat)$('play').click();
