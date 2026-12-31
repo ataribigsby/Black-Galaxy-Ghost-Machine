@@ -89,7 +89,7 @@ Taping needs Chrome or Edge on a computer. In any other browser, press **Load a 
 
 ### Hell Track
 
-Open **Effects Lab → Hell Track** or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Press **Test bass** and pick **Pump Track** to hear one held note wobble faster each beat. Switch **FX** off to compare.
+Open **Effects Lab → Hell Track** or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Try **Pump Track** on a sustained synth part to hear the wobble speed up each beat. Switch **FX** off to compare.
 
 In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
 

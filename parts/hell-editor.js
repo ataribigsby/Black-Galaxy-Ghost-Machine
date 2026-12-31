@@ -11,7 +11,6 @@ window.HellEditor=(()=>{
   <select data-id="courses" aria-label="Race Day course"></select>
   <div class="htSpace"></div>
   <button data-id="enabled">FX on</button>
-  <button data-id="tone" title="Hear the course on one held bass note, without patching a channel">Test bass</button>
   <button data-id="play">▶ Play Studio</button>
  </div>
  <div class="htGlass"><canvas width="1680" height="510" aria-label="Rider A in red and rider B in black and yellow on their effect lanes"></canvas>
@@ -48,8 +47,7 @@ window.HellEditor=(()=>{
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
  <section data-id="manual" hidden>
-  <p>Try <b>Pump Track</b> with <b>Test bass</b>. One held note moves from one to four sweeps per beat. Listen to each change. Switch FX off to compare.</p>
-  <p>Pick a Feed and press Connect to process your music. Play Studio uses the pattern or song chosen in the Lab. Close the cabinet to edit your notes or patch cables. Test bass is a separate audition and stops on exit.</p>
+  <p>Pick a Feed and press Connect to process your music. Play Studio uses the pattern or song chosen in the Lab. Close the cabinet to edit your notes or patch cables.</p>
   <p>For a drum fill, connect <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, connect <b>Loops</b> directly as the only feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
@@ -59,7 +57,7 @@ window.HellEditor=(()=>{
  const q=sel=>dialog.querySelector(sel),el=id=>q('[data-id="'+id+'"]'),canvas=q('canvas'),lanes=[...dialog.querySelectorAll('.htLane')],cursor=q('.htCursor'),ticks=q('.htTicks');
  const feed=el('feed'),courses=el('courses'),focus=el('focus'),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),clone=L.clone;
  const pressed=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
- let id,selected=-1,build=false,armed=null,tone=null,history=[],drag=null,dirty=true,raf=0,token=0,rendered=-1,wasPlaying=false;
+ let id,selected=-1,build=false,armed=null,history=[],drag=null,dirty=true,raf=0,rendered=-1,wasPlaying=false;
  const params=()=>L.find(lab.state,id).params,course=()=>params().course,current=()=>course().blocks[selected],bars=()=>course().bars||currentPattern().bars;
  const count=()=>16*bars(),mark=()=>{dirty=true};
  const routes=()=>L.sources(lab.state.connections).filter(src=>L.reaches(lab.state.connections,src,id));
@@ -67,7 +65,7 @@ window.HellEditor=(()=>{
  function checkpoint(){lab.onBeforeChange();history.push(clone(course()));if(history.length>40)history.shift();el('undo').disabled=false}
  function commit(rewire=false){
   if(rewire)lab.changed();else{lab.engine?.update(id,params());lab.onChange()}
-  tone?.unit.update(params());mark();
+  mark();
  }
  function edit(fn,custom=false){
   checkpoint();fn(course());if(custom)course().race=-1;
@@ -138,7 +136,7 @@ window.HellEditor=(()=>{
  courses.onchange=()=>{build=false;armed=null;selected=-1;edit(p=>{p.race=+courses.value;p.blocks=clone(H.races[p.race].blocks)})};
  el('enabled').onclick=()=>edit(p=>p.enabled=!p.enabled);
  el('start').onchange=()=>edit(p=>p.restart=!!+el('start').value);
- el('bars').onchange=()=>{edit(p=>p.bars=+el('bars').value);syncTone()};
+ el('bars').onchange=()=>{edit(p=>p.bars=+el('bars').value)};
  for(const [button,box] of [['pit','pitbox'],['tips','manual']]){
   el(button).onclick=()=>{const a=el(box);a.hidden=!a.hidden;pressed(button,!a.hidden);if(!a.hidden)reveal(a)};
  }
@@ -154,7 +152,7 @@ window.HellEditor=(()=>{
  el('undo').onclick=()=>{
   if(!history.length)return;
   const before=course().focus;
-  params().course=history.pop();selected=-1;armed=null;commit(course().focus!==before);syncTone();paint();
+  params().course=history.pop();selected=-1;armed=null;commit(course().focus!==before);paint();
  };
  el('clear').onclick=()=>edit(p=>{p.blocks=[];selected=-1;armed=null},true);
  el('remove').onclick=()=>{if(current())edit(p=>{p.blocks.splice(selected,1);selected=-1},true)};
@@ -172,7 +170,7 @@ window.HellEditor=(()=>{
    if(!active){checkpoint();active=true}
    if(k==='mix'){course().mix=+control.value/100;el('wet').value=control.value+'%'}
    else if(current()){current()[k]=+control.value/(k==='count'?1:100);course().race=-1;courses.value=-1;board();selectDetails()}
-   lab.engine?.update(id,params());tone?.unit.update(params());mark();
+   lab.engine?.update(id,params());mark();
   };
   control.onchange=control.onblur=()=>{if(active){active=false;commit()}};
  }
@@ -251,44 +249,17 @@ window.HellEditor=(()=>{
   else selected=+b.dataset.index;
   paint();
  });
- function syncTone(){
-  if(tone)tone.unit.clock({t:ctx.currentTime,pos:0,first:true,bpm,bars:currentPattern().bars});
- }
- function silence(){
-  token++;
-  if(tone){
-   const {gain,osc,unit}=tone;gain.gain.setTargetAtTime(0,ctx.currentTime,.008);osc.stop(ctx.currentTime+.05);
-   setTimeout(()=>{unit.dispose();unit.output.disconnect();gain.disconnect()},100);tone=null;
-  }
-  pressed('tone',false);el('tone').textContent='Test bass';mark();
- }
- el('tone').onclick=async()=>{
-  if(tone){silence();return}
-  if(capture||deckBusy){help('Finish the tape take before auditioning the test bass.');return}
-  const request=++token;
-  try{
-   await ensureAudio();if(token!==request||!dialog.open)return;
-   if(playing)stop();
-   const unit=lab.engine.dsp('helltrack',params()),osc=ctx.createOscillator(),gain=ctx.createGain();
-   osc.type='sawtooth';osc.frequency.value=65.406;
-   gain.gain.value=0;gain.gain.setTargetAtTime(.13,ctx.currentTime,.022);
-   osc.connect(unit.input);unit.output.connect(gain).connect(lab.engine.sink);
-   tone={unit,osc,gain};syncTone();osc.start();pressed('tone',true);el('tone').textContent='■ Stop bass';
-  }catch(err){silence();help(err.message)}
- };
  el('play').onclick=()=>{
-  silence();
   if(!playing&&!routes().length)el('patch').click();
   $('play').click();
  };
- dialog.addEventListener('close',()=>{silence();cancelAnimationFrame(raf);drag=null;id=null});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+ dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);drag=null;id=null});
  el('exit').onclick=()=>dialog.close();
  function frame(t){
   if(!dialog.open)return;
   if(wasPlaying!==playing){wasPlaying=playing;el('play').textContent=playing?'■ Stop Studio':'▶ Play Studio';mark()}
-  const unit=tone?.unit||lab.engine?.units.get(id);
-  const moving=!!tone||playing&&!!unit;
+  const unit=lab.engine?.units.get(id);
+  const moving=playing&&!!unit;
   const pos=moving?(unit?.display?.data?.pos||0):0;
   const n=bars(),step=Math.floor(pos*n*16);
   el('counter').textContent=(step+1).toString().padStart(2,'0')+' / '+(16*n);
