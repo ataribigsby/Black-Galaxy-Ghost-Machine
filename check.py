@@ -45,6 +45,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Strange Daylight': ["type:'daylight'", "type:'daydrums'", 'class GhostDaylightDSP', 'const DaylightWindow=', 'class DaylightPanel', 'function daylightCard('],
     'Séance Cabinet': ['window.SEANCE_ART=', 'const Cabinet=', 'function playSeance(', 'id="seancePanel"', 'seance:(metal'],
     'Soultron synth': ['function makeOrbit(', 'const orbSounds=', 'function OrbitPanel(', 'function playOrbit(', 'id="orbitPanel"', 'orbit:(metal', "type:'orbit'"],
+    'Fun Machine electric piano': ['function makeFun(', 'const funSounds=', 'function playFun(', 'furnishFun();', 'id="funPanel"', 'fun:(metal'],
     'Undertow bass': ['function playUndertow(', 'id="undertowPanel"', 'undertow:(metal'],
     'Rumplestiltsong strings': ['window.RUMPLE_ART=', 'function playRumple(', 'function spin(', 'id="rumplePanel"', 'rumple:(metal'],
     'Ghost Veil': ['window.GHOST_FORMS=', 'window.GhostVeil=', 'window.GhostVeil?.note(', 'window.GhostVeil?.hit(', 'window.GhostVeil?.attach('],

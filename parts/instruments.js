@@ -4,6 +4,7 @@
 // name: what the menu calls it, and a new one's name before the number. is: what it does, in a word or two.
 const KINDS={
   orbit:{model:'Soultron',name:'Soultron',is:'The main synth',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
+  fun:{model:'The Fun Machine',name:'Fun Machine',is:'Electric piano',sounds:funSounds,keys:[...funKnobs.map(d=>d[0]),'delay','reverb'],base:funDefaults},
   seance:{model:'The Séance Cabinet',name:'Séance Cabinet',is:'Ghost choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
   undertow:{model:'The Undertow',name:'The Undertow',is:'Bass',sounds:underSounds,keys:[...underKnobs.map(d=>d[0]),'delay','reverb'],base:underDefaults},
   rumple:{model:'Rumplestiltsong',name:'Rumplestiltsong',is:'Cello and viola',sounds:rumpleSounds,keys:[...rumpleKnobs.map(d=>d[0]),'delay','reverb'],base:rumpleDefaults},
@@ -12,6 +13,7 @@ const KINDS={
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
 const INSTRUMENTS={orbit:{name:'Soultron',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
+  fun:{name:'Fun Machine',build:buildFun,update:updateFun,play:playFun,follow:followFun,dispose:disposeFun},
   rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
   undertow:{name:'The Undertow',build:buildUndertow,update:updateUndertow,play:playUndertow,follow:followUndertow,dispose:disposeUndertow},
   studio:{name:'Walter Whitekeys',build:buildStudio,update:updateStudio,play:playStudio,follow:updateLayers,dispose:disposeStudio},
@@ -50,13 +52,14 @@ function refreshPatch(){
     if(index>=0)bassPreset.set(inst,index);
     $('uwVoice').textContent=bassStrings[inst.wave].name;
   }
+  showFun();
   $('layerPanel').classList.toggle('active',settings.blend>0||settings.sub>0);
   $('motionPanel').classList.toggle('active',!!(settings.vibrato||settings.sweep||settings.tremolo));
   drawEnvelope();
 }
 
 function syncSoundPanel(){
-  [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs].forEach(([id,,,,,initial,,format])=>{const v=settings[id]??initial;$(id).value=v;$(id+'Value').value=format(v);});
+  [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs].forEach(([id,,,,,initial,,format])=>{const v=settings[id]??initial;$(id).value=v;$(id+'Value').value=format(v);});
   renderVoices();showOrbit();
 }
 function recallSound(i){
@@ -217,7 +220,7 @@ for(const [id,key,choices] of selectors){
   };
 }
 
-for(const [id,label,min,max,increment,value,group,format,hint] of [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs]){
+for(const [id,label,min,max,increment,value,group,format,hint] of [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs]){
   const wrap=document.createElement('label');wrap.className='control';wrap.htmlFor=id;
   const name=document.createElement('span');name.textContent=label;
   const output=document.createElement('output');output.id=`${id}Value`;output.htmlFor=id;output.value=format(value);
@@ -266,6 +269,8 @@ for(const [id,label,,,,,,,hint] of underKnobs){
   wrap.addEventListener('focusin',help);wrap.addEventListener('focusout',clear);
 }
 rumpleKnobs.forEach(([id],i)=>{const k=$(id).closest('.control'),low=i>2;k.classList.toggle('bobbin',!low);k.style.setProperty('--x',low?6.25+(i-3)*12.5:9.375);k.style.setProperty('--y',low?80:[12.5,34.09,55.68][i]);});
+
+furnishFun();
 
 // The instruments being played: each one a pattern uses, and the open pattern's.
 const playedSynths=()=>instruments.filter(i=>i===inst||users(i.id).length);
@@ -325,7 +330,7 @@ function note(row,time,gate,register=M.HIGH,velocity=100,who=inst,ride){
 function toggleSynth(open){
   if(drumPanel||loopPanel||synthOpen===open)return;
   endPaint();finishFader();synthOpen=open;updateMode();
-  const panel=$(open?({orbit:'orbitPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):screenMode==='song'?'songPanel':'patternPanel');
+  const panel=$(open?({orbit:'orbitPanel',fun:'funPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):screenMode==='song'?'songPanel':'patternPanel');
   if(!reduced.matches)panel.animate([
     {transform:'perspective(980px) rotateX(10deg) translateY(-4px)',opacity:.35},
     {transform:'perspective(980px) rotateX(0deg) translateY(0)',opacity:1}

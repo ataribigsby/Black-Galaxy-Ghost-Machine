@@ -28,7 +28,7 @@ function persist(){
   catch{status('Browser storage unavailable. Use Save to keep your work.');}
 }
 function validatePatch(raw){
-  const p=M.normalize(raw,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs,orbit:orbitKnobs});
+  const p=M.normalize(raw,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs,orbit:orbitKnobs,fun:funKnobs});
   for(const pattern of p.patterns)pattern.arp=readArp(pattern.arp);
   p.mixer.eq=readEqs(p.mixer.eq,p.instruments);
   return p;
