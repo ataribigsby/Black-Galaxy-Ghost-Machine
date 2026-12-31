@@ -29,14 +29,14 @@
 
 /* A separate cast housing between the sequencer and its right wood cheek. */
 #printRail{display:none}
-body[data-view=keys] #work:has(#studio:not(.inst-open)){
+body[data-view=keys] #work:has(#patternPanel:not([hidden])){
  --housing:clamp(90px,9.7vw,146px);
  padding-inline:1.2%;
 }
-body[data-view=keys] #work #screen:has(#studio:not(.inst-open)){
+body[data-view=keys] #work #screen:has(#patternPanel:not([hidden])){
  width:min(calc(1480px + var(--housing)),100%);padding-right:calc(var(--rail) + var(--housing));
 }
-body[data-view=keys] #screen:has(#studio:not(.inst-open)) #printRail{
+body[data-view=keys] #screen:has(#patternPanel:not([hidden])) #printRail{
  display:block;position:absolute;inset:0 var(--rail) 0 auto;width:var(--housing);
  padding:12px 3px;border-radius:4px;z-index:3;
  background:var(--brushing),linear-gradient(90deg,#151413,#33322f 8%,#242320 56%,#141310);
@@ -53,12 +53,12 @@ body[data-view=keys] #screen:has(#studio:not(.inst-open)) #printRail{
 #work #printLoop:active{cursor:grabbing;translate:none}
 #work #printLoop:focus-visible{outline:2px solid #fbc779;outline-offset:-2px}
 @media(max-width:930px){
- body[data-view=keys] #work:has(#studio:not(.inst-open)){--housing:clamp(67px,10vw,88px);padding-inline:0}
+ body[data-view=keys] #work:has(#patternPanel:not([hidden])){--housing:clamp(67px,10vw,88px);padding-inline:0}
 }
 @media(max-width:640px){
- body[data-view=keys] #work:has(#studio:not(.inst-open)){--housing:64px}
- body[data-view=keys] #work #screen:has(#studio:not(.inst-open)){padding-right:var(--rail)}
- body[data-view=keys] #screen:has(#studio:not(.inst-open)) #printRail{top:5px;bottom:auto;right:calc(var(--rail) + 4px);padding:0 2px;background:none;box-shadow:none}
- #work #studio:not(.inst-open) .studio-bar{padding-right:66px;min-height:202px;align-content:center}
- #work #studio:not(.inst-open).superView #viewTools{padding-right:66px;min-height:202px}
+ body[data-view=keys] #work:has(#patternPanel:not([hidden])){--housing:64px}
+ body[data-view=keys] #work #screen:has(#patternPanel:not([hidden])){padding-right:var(--rail)}
+ body[data-view=keys] #screen:has(#patternPanel:not([hidden])) #printRail{top:5px;bottom:auto;right:calc(var(--rail) + 4px);padding:0 2px;background:none;box-shadow:none}
+ #work #studio:has(#patternPanel:not([hidden])) .studio-bar{padding-right:66px;min-height:202px;align-content:center}
+ #work #studio:has(#patternPanel:not([hidden])).superView #viewTools{padding-right:66px;min-height:202px}
 }

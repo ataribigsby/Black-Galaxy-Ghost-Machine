@@ -27,6 +27,17 @@ try{
  const slot=21; // C6
  const click=id=>page.locator('#'+id).click();
  const lever=page.locator('#printLoop');
+ for(const width of [390,1280]){
+  await page.setViewportSize({width,height:900});
+  assert(await lever.isVisible());
+  await click('songMode');
+  assert(await lever.isHidden());
+  assert(await page.evaluate(()=>{
+   const style=getComputedStyle($('screen'));
+   return style.paddingLeft===style.paddingRight&&!$('printRail').getClientRects().length;
+  }));
+  await click('patternMode');
+ }
  await lever.click({trial:true});
  async function pull(distance){
   const r=await lever.boundingBox(),x=r.x+r.width/2,y=r.y+.23*r.height;

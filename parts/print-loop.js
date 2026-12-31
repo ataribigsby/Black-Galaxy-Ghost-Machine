@@ -270,7 +270,7 @@
  function pull(){
   if(desk.open||view!=='keys')return;
   move(1,Math.round((1-travel)*310),()=>{
-   if(view==='keys'&&!synthOpen)open(false);
+   if(view==='keys'&&!$('patternPanel').hidden)open(false);
    if(!desk.open)release();
   });
  }
