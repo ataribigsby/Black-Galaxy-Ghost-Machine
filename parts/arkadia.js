@@ -190,6 +190,10 @@ const Arkadia=(()=>{
     if(!e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key)||i<0||j<0||Math.max(i,j)>=arpTiles(arpOf(currentPattern()).climb))return;
     e.preventDefault();e.stopPropagation();joinSteps(i,j);tiles[j].focus({preventScroll:true});
   });
+  // Ready-made floors for the step sequencer. Each replaces all 16 tiles and lets go of any joined steps.
+  const FLOORS=[['Clear','................'],['Every 4th step','x...x...x...x...'],['Every other step','x.x.x.x.x.x.x.x.'],['Every step','xxxxxxxxxxxxxxxx']];
+  const onFloor=(run,tiles)=>run.tiles===tiles&&!run.joins;
+  const floors=FLOORS.map(([words,tiles])=>key($('arkPresets'),words,()=>{if(!onFloor(arpOf(currentPattern()).climb,tiles))build(c=>{c.tiles=tiles;c.joins=0;});},'floor'));
   const fleets=ARP_FLEETS.map(([words],f)=>key($('arkFleets'),words,()=>{if(ARP_WAVES[waveAt()].fleet!==f)pick(f*6);},'fleet'));
   const waves=Array.from({length:6},(_,i)=>key($('arkWaves'),'',()=>pick(ARP_WAVES[waveAt()].fleet*6+i),'wave'));
   $('arkCoin').onclick=()=>{change(a=>{a.on=!a.on;});if(playing)hushHeld();};
@@ -227,7 +231,7 @@ const Arkadia=(()=>{
     ways.forEach((b,i)=>{b.hidden=!climb&&i%4!==2;press(b,climb&&RING[i]===run.route);b.setAttribute('aria-label',climb?ARP_ROUTES[RING[i]][0]:i===2?'Next preset':'Previous preset');});
     $('arkStick').style.setProperty('--frame',climb?RING.indexOf(run.route)+1:0);$('arkRoute').textContent=climb?ARP_ROUTES[run.route][0]:(at+1)+' of '+ARP_WAVES.length;
     speeds.forEach((b,i)=>press(b,i===run.speed));octaves.forEach((b,i)=>press(b,i+1===run.octaves));lengths.forEach((b,i)=>press(b,i===run.length));holds.forEach((b,i)=>press(b,a.hold===!i));
-    joinHint.hidden=!climb;paintTiles(run);
+    joinHint.hidden=$('arkPresets').hidden=!climb;paintTiles(run);floors.forEach((b,i)=>press(b,climb&&onFloor(run,FLOORS[i][1])));
     fleets.forEach((b,i)=>press(b,i===ARP_WAVES[at].fleet));waves.forEach((b,i)=>{const w=ARP_WAVES[ARP_WAVES[at].fleet*6+i];b.textContent=w.name;press(b,w.name===a.wave);});
     if(tipOn&&tipFor)fillTip();
   }
@@ -247,6 +251,7 @@ const Arkadia=(()=>{
     length:()=>['Note length','Short is plucky and leaves space. Long runs each note into the next. If the run sounds muddy, go shorter.'],
     tile:b=>b.matches('.joinLeft,.joinRight')?['Joined steps','One note holds across the connected steps. Tap a step to split the group.']:({x:['Play tile','The ghost lands and you hear a note. Click to make it a gap.'],'.':['Gap','A rest. The ghost waits, and carries on from the same place. Gaps are what turn a stream of notes into a rhythm. Click to make it a spring.'],
       '^':['Spring','Throws this one note up an octave. One or two in a row of 16 are plenty. Click to make it a double.'],'2':['Double','Plays the note twice, quickly, like a drum roll. It works well on the last tile before the row repeats. Click to make it a plain tile.']}[b.dataset.k]).map((t,i)=>i&&b.classList.contains('off')?'Triplets use only the first 12 tiles, so this one is resting.':t),
+    floor:b=>[b.textContent,['Empties the floor, a blank canvas. Tap the tiles to draw your own rhythm.','One hit on steps 1, 5, 9 and 13: on the beat.','One hit on every other step.','One hit on every step, a steady stream.'][floors.indexOf(b)]+' It replaces the tiles you had, and Undo brings them back.'],
     fleet:b=>[b.textContent+': '+ARP_FLEETS[fleets.indexOf(b)][1].toLowerCase(),['Even runs that never stop. The safest place to start.','Rhythms full of gaps, good over a straight drum beat.','Long, roomy notes for ballads, strings and the choir.','Fast and wild. Best with short, bright sounds.'][fleets.indexOf(b)]],
     wave:b=>{const w=ARP_WAVES.find(w=>w.name===b.textContent);return [w.name,ARP_ROUTES[w.route][0]+', speed '+ARP_SPEEDS[w.speed][0]+', over '+w.octaves+(w.octaves>1?' octaves':' octave')+', '+ARP_LENGTHS[w.length][0].toLowerCase()+' notes. Click it while the music plays to hear it.'];},
     fire:()=>['Fire','Loads a surprise preset. Keep firing while the music plays until something grabs you. Undo steps back one.'],

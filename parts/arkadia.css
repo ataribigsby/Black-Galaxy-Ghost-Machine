@@ -96,3 +96,11 @@
  #arkFace .arkTile.joinRight:nth-child(8)::after{right:0}
  #arkFace .arkTile.joinLeft:nth-child(9)::after{left:0}
 }
+/* Step presets for Phantom Climb, in a row under the cabinet. The cabinet gives up a little height to make room. */
+#arkFace[data-game=climb]{max-width:max(640px,calc((100svh - 362px)*2.4242))}
+#arkPresets{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:9px;color:#f8cf93;font-size:14px;font-weight:650}
+#arkPresets[hidden]{display:none}#arkPresets span{margin-right:4px}
+#arkPresets .arkPad{box-sizing:border-box;min-height:40px;margin:0;padding:0 8px;border:0 solid transparent;border-image:url(../media/arkadia-pad.webp) 0 110 fill/0 24px;background:none;box-shadow:none;color:#ffe9c4;font-weight:650;font-size:15px;text-shadow:0 1px 2px #000;min-width:118px}
+#arkPresets .arkPad:hover{filter:brightness(1.18)}
+#arkPresets .arkPad[aria-pressed=true]{border-image-source:url(../media/arkadia-pad-lit.webp);color:#2f0c02;text-shadow:0 1px #ffd59a88}
+@media(max-width:680px){#arkPresets{display:grid;grid-template-columns:1fr 1fr}#arkPresets[hidden]{display:none}#arkPresets span{grid-column:1/-1;text-align:center}}
