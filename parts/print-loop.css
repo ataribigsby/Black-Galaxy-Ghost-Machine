@@ -62,3 +62,7 @@ body[data-view=keys] #screen:has(#patternPanel:not([hidden])) #printRail{
  #work #studio:has(#patternPanel:not([hidden])) .studio-bar{padding-right:66px;min-height:202px;align-content:center}
  #work #studio:has(#patternPanel:not([hidden])).superView #viewTools{padding-right:66px;min-height:202px}
 }
+/* In Song, a printed pattern's name is on masking tape (the Mixer's, see mixer-panel.css) and its blocks are strips of it. */
+#arranger .printed .arr-name strong{box-sizing:border-box;width:100%;margin-left:-5px;padding:3px 14px 5px 18px;background:url(../media/mixer-tape.webp) 0 calc(var(--piece)*100%/3)/100% 400% no-repeat;color:#17140f;font:400 17px/1.15 MixMarker,cursive;text-shadow:none;rotate:-.6deg}
+.printed .arr-block b{background:var(--ink) 0 50%/var(--tile) 80% repeat-x,linear-gradient(90deg,var(--tone) 0 5px,transparent 5px),linear-gradient(#fff4,transparent 40%,#0001),#e2cd9b}
+@media(max-width:680px){#arranger .printed .arr-name strong{font-size:14px;padding-inline:12px 8px}}

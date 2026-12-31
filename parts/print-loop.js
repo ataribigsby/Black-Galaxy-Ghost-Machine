@@ -33,8 +33,8 @@
       ' The audio stays in its slot. Restoring shared sounds and channel effects can change other patterns. Tempo stays at '+bpm+' BPM.';
     if(!replace&&patterns.length>=M.MAX_PATTERNS)throw Error('Free a pattern before restoring this source.');
    }else{
-    $('printHelp').textContent='Print one pass with channel effects. This pattern keeps the recording in place of its live parts. Existing loops stay separate. '+
-     (patterns.length<M.MAX_PATTERNS?'A blank pattern opens for your next take.':'The pattern bank is full. This print will stay open.');
+    $('printHelp').textContent='Print one pass with channel effects. This pattern takes the loop’s name and keeps the recording in place of its live parts, ready to place in Song. '+
+     (patterns.length<M.MAX_PATTERNS?'A new pattern opens with the loop playing under it, for your next part.':'The pattern bank is full. This print will stay open.');
     if(!channels.length)throw Error('Add synth notes or drum hits first.');
     if(!dest.length)throw Error('No empty, unassigned slot is available.');
     if(seconds(p)>60)throw Error('Shorten the pattern to 60 seconds or less for a loop.');
@@ -95,7 +95,7 @@
   const patch=snapshot(),p=patch.patterns.find(x=>x.id===patch.selectedId);
   // Keep a normalized, self-contained source without the arrangement or
   // other loops. This also prevents recursive copies when printing again.
-  p.loops=M.emptyLoops();patch.patterns=[p];patch.song=[];
+  p.loops=M.emptyLoops();delete p.under;patch.patterns=[p];patch.song=[];
   const samples=kit.map((s,r)=>s&&Object.keys(p.hits[r]).length?{name:s.name,audio:encode(s.bytes)}:null);
   return {patch,samples};
  }
@@ -106,11 +106,25 @@
   let n=patch.patterns.length+1;
   while(patch.patterns.some(other=>other.name==='Pattern '+n))n++;
   const id=crypto.randomUUID();
+  // Everything heard under the take plays on, so the next part is written on
+  // top of it. `under` remembers which squares were carried over (see lift).
+  const loops=M.clone(p.loops),under={};
+  loops.forEach((row,r)=>{if(Object.keys(row).length)under[r]={...row}});
   patch.patterns.push({id,name:'Pattern '+n,synth:p.synth,octave:p.octave,bars:p.bars,page:0,
-   grid:M.emptyGrid(),hits:M.emptyHits(),loops:M.emptyLoops()});
+   grid:M.emptyGrid(),hits:M.emptyHits(),loops,under});
   patch.selectedId=id;
   patch.mode=patch.screenMode=patch.sourceMode='pattern';
   return true;
+ }
+ // Loops carried in from the last take were only there to write against. Take
+ // them out of the printed pattern, so its row in Song is this part alone.
+ // Squares the player has changed stay, and so does a pattern already placed
+ // in the song: printing must never change how the arrangement sounds.
+ function lift(p,song){
+  if(!song.some(b=>b.id===p.id))for(const r in p.under||{}){
+   if(p.loops[r]&&JSON.stringify(p.loops[r])===JSON.stringify(p.under[r]))p.loops[r]={};
+  }
+  delete p.under;
  }
  function freeze(buffer,row,origin,title){
   if(!free(row)||currentPattern().id!==origin.patch.selectedId)throw Error('The destination or pattern changed. Try again.');
@@ -135,14 +149,15 @@
   // Disconnect only branches with no other live parts. The Lab disposes of
   // unused DSP units, keeping shared effects and all master cables running.
   for(const id of sources)if(!patch.patterns.some(other=>inputs(other).includes(id)))patch.lab=L.runStraight(patch.lab,id);
-  const fresh=nextStage(patch,p),ready=validatePatch(patch);
+  p.name=title;
+  const fresh=nextStage(patch,p);lift(p,patch.song);const ready=validatePatch(patch);
   sourceMode=job.previous;remember();loopKit=loopKit.slice();loopKit[row]=slot;activeLoop=row;
   chosen=null;Arkadia.show(false);
   if(fresh&&lassoOn)$('lasso').click();
   applyPatch(ready);storeLoops();
   if(screenMode==='song')switchMode('pattern');
   flipPanel(fresh?panel:'loops');showRanges();refreshLoops();askFit(row);persist();
-  finish();status('Printed “'+title+'” to '+loopPlace(row)+(fresh?'. New pattern ready.':'. Pattern bank full.'));
+  finish();status('Printed “'+title+'” to '+loopPlace(row)+(fresh?'. It is in Song under that name, and plays under your new pattern.':'. It is in Song under that name. Pattern bank full.'));
  }
  async function printPattern(){
   const row=+dest.value,title=name.value.trim();

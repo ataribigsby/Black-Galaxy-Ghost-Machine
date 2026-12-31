@@ -7,6 +7,21 @@ function restSong(){
   $('songPosition').textContent=n?barText(n)+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'):'Nothing placed yet';
   $('arrHead').hidden=true;SongVolume.rest();document.querySelectorAll('.arr-row.sounding').forEach(el=>el.classList.remove('sounding'));
 }
+// The loop a pattern was printed to, or -1. Its row wears masking tape, and its blocks show the recording.
+function ownPrint(p){
+  if(M.count(p.grid)||M.count(p.hits))return -1;
+  return loopKit.findIndex((s,r)=>s?.origin?.patch?.selectedId===p.id&&Object.keys(p.loops[r]).some(b=>+b<p.bars));
+}
+// The recording's outline across one pass of the pattern, in the bars where it plays.
+function printInk(p,r){
+  const s=loopKit[r],ink=loopInk(s),n=p.bars*96,dots=Math.min(480,n),up=[],down=[];
+  for(let i=0;i<dots;i++){
+    const at=Math.floor(i*n/dots),end=Math.max(at+1,Math.floor((i+1)*n/dots));let top=0;
+    if(p.loops[r][Math.floor(at/96)])for(let j=at;j<end;j++)top=Math.max(top,ink[j%ink.length]);
+    const x=(i/dots*160).toFixed(1),y=.5+top*27;up.push(x+' '+(29-y).toFixed(1));down.unshift(x+' '+(29+y).toFixed(1));
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 58" width="160" height="58" preserveAspectRatio="none"><path fill="#17140f" opacity=".86" d="M'+up.concat(down).join('L')+'Z"/></svg>';
+}
 function renderSong(){
   if(arrDrag)return;
   song=M.fitSong(song,patterns);
@@ -22,12 +37,13 @@ function renderSong(){
   $('arrRows').replaceChildren(...patterns.filter(p=>!p.draft).map((p,i)=>{
     const row=document.createElement('div'),name=document.createElement('button'),lane=document.createElement('div');
     row.className='arr-row';row.dataset.id=p.id;row.style.setProperty('--tone',tones[i%tones.length]);
-    const ink=starMap(p);ink.setAttribute('preserveAspectRatio','none');ink.setAttribute('width',160);ink.setAttribute('height',58);
-    const art=new XMLSerializer().serializeToString(ink).replaceAll('#86f4df','#0a1f1a').replaceAll('#ffad60','#4c1c06').replaceAll('#9cc9ec','#0c2a4a').replaceAll('#21403d','#0004');
+    const print=ownPrint(p),ink=starMap(p);ink.setAttribute('preserveAspectRatio','none');ink.setAttribute('width',160);ink.setAttribute('height',58);
+    const art=print>=0?printInk(p,print):new XMLSerializer().serializeToString(ink).replaceAll('#86f4df','#0a1f1a').replaceAll('#ffad60','#4c1c06').replaceAll('#9cc9ec','#0c2a4a').replaceAll('#21403d','#0004');
     row.style.setProperty('--ink','url("data:image/svg+xml,'+encodeURIComponent(art)+'")');
     name.type='button';name.className='arr-name';name.title='Select '+p.name+'. Choose Pattern to edit'+(arpOf(p).on?'. Arkadia Retrocade is on':'');
     const title=document.createElement('strong'),size=document.createElement('small');title.textContent=p.name;const plays=instruments.find(i=>i.id===p.synth)||instruments[0],loops=loopKit.some((s,r)=>s&&M.count([p.loops[r]])),drumsOnly=!M.count(p.grid)&&(M.count(p.hits)>0||loops);
-    size.textContent=barText(p.bars)+' · '+(drumsOnly?[M.count(p.hits)&&'Drums',loops&&'Loops'].filter(Boolean).join(' + '):plays.name);name.append(title,size);
+    if(print>=0){row.classList.add('printed');row.style.setProperty('--piece',i%4);}
+    size.textContent=barText(p.bars)+' · '+(print>=0?'Printed loop '+loopPlace(print):drumsOnly?[M.count(p.hits)&&'Drums',loops&&'Loops'].filter(Boolean).join(' + '):plays.name);name.append(title,size);
     name.onclick=()=>{
       if(selectedId===p.id)return;
       closeDrawer(false);selectPattern(p.id);markSongSelection();

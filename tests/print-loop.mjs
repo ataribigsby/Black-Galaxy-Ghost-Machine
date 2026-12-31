@@ -66,6 +66,7 @@ try{
  async function print(accessible=false){
   if(accessible)await lever.press('Enter');else await pull(.56);
   await page.locator('#printSlot').selectOption(String(slot));
+  await page.locator('#printName').fill('Kitchen Take');
   await click('printGo');
  }
  await print();await page.waitForFunction(()=>capture?.print&&capture.start>0);
@@ -79,7 +80,7 @@ try{
   const s=loopKit[r],fresh=currentPattern(),p=patterns.find(x=>x.id===song[0].id),file=JSON.parse(await projectBlob().text());
   const restored=await readLoops(file.loops);
   return fresh.id!==p.id&&fresh.bars===p.bars&&fresh.synth===p.synth&&patterns.length===2&&
-    fresh.page===0&&!lassoOn&&!M.count(fresh.grid)&&!M.count(fresh.hits)&&!M.count(fresh.loops)&&
+    fresh.page===0&&!lassoOn&&!M.count(fresh.grid)&&!M.count(fresh.hits)&&M.loopFull(fresh,r)&&M.count(fresh.loops)===M.count(p.loops)&&p.name==='Kitchen Take'&&ownPrint(p)===r&&ownPrint(fresh)<0&&
     sourceMode==='pattern'&&screenMode==='pattern'&&!loopPanel&&file.selectedId===fresh.id&&
     restored[r].origin.patch.selectedId===p.id&&s.beats===4&&
     Math.abs(s.buffer.duration-240/bpm)<.001&&M.loopFull(p,r)&&
