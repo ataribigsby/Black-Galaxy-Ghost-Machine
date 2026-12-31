@@ -51,7 +51,7 @@ window.HellEditor=(()=>{
   <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press the active button to stop or the other one to switch. Close the cabinet to edit your notes or patch cables.</p>
   <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
-  <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
+  <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
   <p>Use Pit crew for lap length, retriggering, wet mix and extra controls. In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
  </section></div></div>`;
  document.body.append(dialog);
@@ -122,7 +122,7 @@ window.HellEditor=(()=>{
   if(!build)help(H.races[p.race]?.desc||'Custom course. Open Track Builder to shape it.');
   else if(armed)help(items[armed][3]+' Tap a lane to place it.');
   else if(current())help(items[current().kind][3]);
-  else help('Drag a piece to a lane, or tap a piece and then a spot. Pull its edge to change the timing.');
+  else help('Drag a piece onto a lane to add it. Drag it off both lanes to remove it.');
  }
  function place(o){
   const p=course();
@@ -192,6 +192,11 @@ window.HellEditor=(()=>{
     return {lane:+lane.dataset.lane,at:(e.clientX-r.left)/r.width};
   }
  }
+ // The gap between lanes and a small margin around their edges are safe.
+ function offTrack(e){
+  const r=q('.htLanes').getBoundingClientRect(),pad=6;
+  return e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad;
+ }
  function applyPoint(pt,kind){
   if(!pt)return;
   const n=count(),old=course().blocks.find(o=>o.lane===pt.lane&&pt.at>=o.at&&pt.at<o.at+o.width);
@@ -199,7 +204,7 @@ window.HellEditor=(()=>{
   armed=null;build=true;edit(()=>place(H.block(pt.lane,at,width,kind)),true);
  }
  dialog.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!e.isPrimary)return;
+  if(drag||e.button!==0||!e.isPrimary)return;
   const target=e.target.closest('[data-kind],.htTile,.htLane');if(!target)return;
   const ix=+target.dataset.index,o=course().blocks[ix];
   const mode=e.target.matches('.htStretch')?'width':e.target.matches('.htRaise')?'height':o?'move':'new';
@@ -225,6 +230,11 @@ window.HellEditor=(()=>{
    }
    if(d.mode==='move'&&pt){o.at=clamp(Math.round((orig.at+dx/lanes[0].clientWidth)*n)/n,0,1-o.width);o.lane=pt.lane}
    board();mark();
+   if(d.mode==='move'){
+    const remove=!pt&&offTrack(e);
+    q('.htTile.chosen').classList.toggle('removing',remove);
+    help(remove?'Release to remove '+items[o.kind][0]+'. Move back onto a lane to keep it.':'Drop on either lane to move. Drag off both lanes to remove.');
+   }
   }else{
    help(items[d.kind][0]+'  •  '+(pt?'Lane '+(pt.lane?'B':'A')+' / step '+(1+Math.floor(pt.at*n)):'Drop on either lane'));
   }
@@ -233,7 +243,15 @@ window.HellEditor=(()=>{
   if(!drag||drag.pointer!==e.pointerId)return;
   const d=drag,pt=spot(e);drag=null;
   for(const lane of lanes)lane.classList.remove('target');
-  if(e.type==='pointercancel'||d.started&&d.mode==='move'&&!pt){params().course=d.was;paint();return}
+  if(e.type!=='pointerup'){params().course=d.was;paint();return}
+  if(d.started&&d.mode==='move'&&!pt){
+   params().course=d.was;
+   if(!offTrack(e)){paint();return}
+   selected=-1;armed=null;
+   edit(p=>p.blocks.splice(d.ix,1),true);
+   help(items[d.o.kind][0]+' removed. Press Undo to restore it.');
+   return;
+  }
   if(!d.started){
    if(d.kind){armed=armed===d.kind?null:d.kind;selected=-1}
    else if(armed&&pt)return applyPoint(pt,armed);
@@ -246,6 +264,7 @@ window.HellEditor=(()=>{
   edit(p=>{p.blocks.splice(d.ix,1);place(o)},true);
  }
  dialog.addEventListener('pointerup',release);dialog.addEventListener('pointercancel',release);
+ dialog.addEventListener('lostpointercapture',release);
  dialog.addEventListener('click',e=>{
   if(e.detail)return;
   const b=e.target.closest('[data-kind],.htTile');if(!b)return;
@@ -268,7 +287,12 @@ window.HellEditor=(()=>{
   if(!routes().length&&!selectFeed(lab.source()))return;
   $('play').click();
  };
- dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);drag=null;id=null});
+ dialog.addEventListener('close',()=>{
+  cancelAnimationFrame(raf);
+  if(drag)params().course=drag.was;
+  for(const lane of lanes)lane.classList.remove('target');
+  drag=null;id=null;
+ });
  el('exit').onclick=()=>dialog.close();
  function frame(t){
   if(!dialog.open)return;

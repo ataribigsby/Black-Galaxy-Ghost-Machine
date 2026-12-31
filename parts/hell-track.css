@@ -66,6 +66,9 @@ body:has(#hellTrack[open]){overflow:hidden}
 }
 .htTile span{pointer-events:none;overflow:hidden;text-overflow:ellipsis}
 #hellTrack button.htTile.chosen{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+#hellTrack button.htTile.removing{background:#891932;box-shadow:inset 0 0 0 2px #ff786c;text-decoration:line-through}
+.htTile.removing i{display:none}
+#hellTrack .htBoard:has(.removing)+.htInfo{color:#ffb8ac}
 .htStretch,.htRaise{position:absolute;touch-action:none}
 .htStretch{cursor:ew-resize;right:0;top:0;height:100%;width:16px;background:linear-gradient(90deg,transparent 25%,#fff9 25% 42%,transparent 42% 53%,#fff9 53% 70%,transparent 70%) center/80% 45% no-repeat}
 .htRaise{cursor:ns-resize;left:20%;width:60%;height:13px;top:0;background:linear-gradient(white,white) center 4px/24px 3px no-repeat}
