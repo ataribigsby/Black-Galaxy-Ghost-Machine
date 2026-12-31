@@ -1,0 +1,43 @@
+/* THE FUN MACHINE (electric piano). --u is one dot of the 2000 by 1000 picture. */
+@font-face{font-family:FunLetters;src:url(../media/fun-letters.woff2) format('woff2');font-display:swap}
+#studio.inst-open[data-kind=fun] #synthSound{display:none}
+#studio[data-kind=fun] :is(#voicePanel .legend,#voices,#mainControls .control[for=cutoff]){display:none}
+#funPanel{min-width:0;grid-column:1/-1;overflow-x:auto}#funPanel[hidden]{display:none}
+#funFace{position:relative;container-type:inline-size;width:100%;min-width:900px;max-width:max(900px,calc((100svh - 372px)*2));margin-inline:auto;aspect-ratio:2/1;user-select:none;-webkit-user-select:none}
+#funFace>*{--u:calc(100cqw / 2000)}
+#funArt{position:absolute;inset:0;width:100%;height:100%;border-radius:calc(40*var(--u));pointer-events:none;box-shadow:0 10px 22px #000b}
+#funGlass{position:absolute;left:calc(700*var(--u));top:calc(58*var(--u));width:calc(600*var(--u));height:calc(262*var(--u));border-radius:calc(30*var(--u));box-shadow:inset 0 0 20px #000}
+#funFace #funSound{position:absolute;left:calc(772*var(--u));top:calc(346*var(--u));width:calc(456*var(--u));height:calc(50*var(--u));min-height:0;margin:0;padding:0 calc(20*var(--u));border:0;border-radius:calc(14*var(--u));background-color:transparent;box-shadow:none;color:#ffc56b;font:700 calc(28*var(--u))/1 var(--body);text-align:center;text-align-last:center;cursor:pointer}
+#funSound optgroup{color:#ffb347;background:#241009}#funSound option{color:#fff0d6;background:#241009}
+#funFace :is(#funPrev,#funNext){position:absolute;top:calc(338*var(--u));width:calc(46*var(--u));height:calc(66*var(--u));min-width:0;min-height:0;margin:0;padding:0;border:0;translate:none;background:none;box-shadow:none;color:#5a2a14;text-shadow:none;font-size:calc(24*var(--u));cursor:pointer}
+#funPrev{left:calc(710*var(--u))}#funNext{left:calc(1244*var(--u))}
+#funFace :is(button,select,input):focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+/* knobs: the picture holds the knob itself, so only the pointer is drawn */
+#funControls{position:absolute;inset:0;pointer-events:none}
+#funFace .control{--size:calc(108*var(--u));position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));translate:-50% -50%;width:var(--size);height:var(--size);flex:none;display:block;margin:0;padding:0;pointer-events:auto}
+#funFace .control[hidden]{display:none}
+#funFace .control.small{--size:calc(88*var(--u))}
+#funFace .control input{width:100%;height:100%}
+#funFace .dial{position:absolute;inset:0;padding:0}
+#funFace .dial:before,#funFace .dial b:before{display:none}
+#funFace .dial b{background:none;border:0;box-shadow:none}
+#funFace .dial i:after{left:46%;width:8%;top:9%;height:26%;border-radius:9px;background:#fff3d6;box-shadow:0 0 0 1px #1c0a04,0 1px 3px #000}
+#funFace .control:is(:hover,:focus-within) .dial b{filter:none;background:radial-gradient(#ffd98a55,transparent 68%)}
+#funFace .control>span:not(.dial),#funFace output{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;text-align:center;text-shadow:none;letter-spacing:0;text-transform:none;line-height:1.05}
+#funFace .control>span:not(.dial){top:calc(100% + 13*var(--u));font:750 calc(26*var(--u))/1.05 var(--body);color:#34150a}
+#funFace output{top:calc(100% + 41*var(--u));font:650 calc(24*var(--u))/1.05 var(--body);color:#9a3410}
+#funFace .small>span:not(.dial){color:#ffe9c4;top:calc(100% + 8*var(--u))}#funFace .small output{color:#ffb75e;top:calc(100% + 36*var(--u))}
+#funFace .resting .dial{opacity:.35}#funFace .resting output,#funFace .resting>span:not(.dial){opacity:.68}
+#funFace .worn>span:not(.dial){font-size:calc(24.5*var(--u));letter-spacing:-.02em}
+/* tabs: the pressed tab and its lamp are a piece of the lit picture */
+#funFace .funTab{position:absolute;left:calc((var(--x) - 4)*var(--u));top:calc((var(--y) - 6)*var(--u));width:calc((var(--w) + 8)*var(--u));height:calc((var(--h) + 14)*var(--u));min-width:0;min-height:0;margin:0;border:0;border-radius:calc(10*var(--u));translate:none;pointer-events:auto;cursor:pointer;
+  display:grid;place-items:center;padding:calc(44*var(--u)) 0 0;background:none;box-shadow:none;text-shadow:none;text-transform:none;letter-spacing:-.03em;white-space:normal;color:#2a1007;font:750 calc(22*var(--u))/1.1 var(--body)}
+#funFace .funTab[aria-checked=true]{background:url(../media/fun-lit.webp) calc((4 - var(--x))*var(--u)) calc((6 - var(--y))*var(--u))/calc(2000*var(--u)) calc(1000*var(--u)) no-repeat}
+#funFace .funTab:is(:nth-of-type(1),:nth-of-type(2),:nth-of-type(4),:nth-of-type(5)){color:#fff3d9}
+#funFace .funTab:hover{filter:brightness(1.12)}
+/* keys */
+#funKeys{position:absolute;left:0;top:calc(722*var(--u));width:100%;height:calc(238*var(--u));touch-action:none;cursor:pointer}
+#funKeys i{position:absolute;left:calc(var(--x)*var(--u));top:0;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u))}
+#funKeys i.black{z-index:2}
+#funKeys i.down{background:url(../media/fun-lit.webp) calc(0px - var(--x)*var(--u)) calc(-722*var(--u))/calc(2000*var(--u)) calc(1000*var(--u)) no-repeat}
+#funKeys i.down:not(.black){box-shadow:inset 0 calc(-50*var(--u)) calc(40*var(--u)) calc(-24*var(--u)) #ff9a2e88}

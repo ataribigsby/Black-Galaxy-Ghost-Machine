@@ -28,6 +28,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
 <link rel="stylesheet" href="parts/orbit.css?v=571fc422">
+<link rel="stylesheet" href="parts/fun-machine.css?v=c55f25ce">
 <link rel="stylesheet" href="parts/undertow.css?v=6d66d1c8">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=13561ebb">
@@ -378,6 +379,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           <div id="rsFace"><img id="rsArt" alt="" src="media/rumple-face.webp">
             <canvas id="rumpleGlass" width="1128" height="600" role="img" aria-label="Straw strings vibrate from the left, meet at a spinning wheel, and leave as one gold thread"></canvas>
             <div id="rumpleControls"></div>
+          </div>
+        </section>
+        <!-- THE FUN MACHINE: electric piano in a home organ's cabinet. fun-machine.js adds its knobs, tabs and keys -->
+        <section id="funPanel" aria-label="Fun Machine electric piano controls" hidden>
+          <div id="funFace"><img id="funArt" alt="" src="media/fun-face.webp">
+            <canvas id="funGlass" width="600" height="262" role="img" aria-label="Colored bulbs that light with each note"></canvas>
+            <button type="button" id="funPrev" aria-label="Previous sound">◀</button><select id="funSound" aria-label="Fun Machine sound"></select><button type="button" id="funNext" aria-label="Next sound">▶</button>
+            <div id="funControls"></div><div id="funKeys" role="img" aria-label="Piano keys. Click or drag to play"></div>
           </div>
         </section>
         <!-- ARKADIA RETROCADE, the arpeggiator. arkadia.js fills it in -->
@@ -745,6 +754,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The green trace shows the <b>amplitude envelope</b>. Watch the amber line travel as a note plays. Attack raises the level, Decay takes it down to Sustain, and Release lets the sound fade after the note ends. Changes shape the next note you play.</p>
   <p><b>Brightness</b> sets the filter frequency. Low pass softens the highs, high pass thins the bottom, and band pass leaves a band in the middle. Resonance emphasizes the edge. Bass and Treble shape the remaining sound. Swing adjusts the shared timing of synth and drums.</p>
   <p><b>Undertow · Station 6</b> plays bass. Try Pocket 79 with First Song. Raise Low End for weight or Brightness to hear the string. Pick adds an edge and Palm mute shortens each note. Pluck changes how hard the note starts. Sustain works while a key is held, Release after you let go. Amp Drive adds grit, Slide connects close notes and Octave sets the range. Hold Shift for small adjustments.</p>
+  <p><b>Fun Machine</b> is a 1970s electric piano in a home organ’s cabinet. Bell is the chime at the start of a note and Bark is the growl when you play hard. The colored tabs are organ tricks: vibrato, tremolo, a spinning speaker, notes that repeat, and whole chords from one key. The knobs on the right wear it out, from Old tape to Dust, and Years stored ages everything at once. Click the keys to play it. The glass explains whatever you point at.</p>
   <p><b>Modulation</b> uses a low-frequency oscillator (LFO). Choose a wave and set its speed with Rate. Raise Vibrato to move pitch, Sweep to move the filter or Tremolo to pulse the volume. With all three at zero, modulation is off. <b>Synth mix</b> sets the level going into the patch bay independently of the drums.</p>
   <h3>Arkadia Retrocade</h3>
   <p>An arpeggiator plays the notes of a chord one at a time, in a repeating run. Draw a chord in the grid, press <b>Arkadia Retrocade</b> above the instrument, and click the coin slot. Press <b>Tips</b> there and point at any control to learn what it does.</p>
@@ -879,14 +889,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=8d8ea36b"></script>
+<script src="parts/project.js?v=58ee0d91"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
-<script src="parts/sequencer-panels.js?v=49e2b33f"></script>
+<script src="parts/sequencer-panels.js?v=f1602ed6"></script>
 <script src="parts/loops.js?v=da89e734"></script>
 <script src="parts/loops-panel.js?v=299e553b"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
@@ -906,11 +916,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/orbit.js?v=b7bd5dbb"></script>
 <script src="parts/undertow.js?v=d178fe88"></script>
 <script src="parts/rumplestiltsong.js?v=dee20975"></script>
-<script src="parts/instrument-pictures.js?v=881e4c56"></script>
-<script src="parts/instruments.js?v=293b466f"></script>
+<script src="parts/fun-machine-dsp.js?v=f513fa7e"></script>
+<script src="parts/fun-machine.js?v=d82755ba"></script>
+<script src="parts/instrument-pictures.js?v=8b211b59"></script>
+<script src="parts/instruments.js?v=77ecd554"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=ee87d8e3"></script>
-<script src="parts/transport.js?v=dae02cbb"></script>
+<script src="parts/transport.js?v=8652527e"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=e259abd7"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>

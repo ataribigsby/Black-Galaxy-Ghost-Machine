@@ -32,6 +32,16 @@ const PICTURES=(()=>{
         knobs([[90.500,32],[98.500,32],[106.500,32],[94.500,45],[102.500,45]],3.700,'#efe6d0','#3a1d0d');
     },
 
+    // The Fun Machine: a walnut home organ with a rainbow light window, colored tabs and a few keys.
+    fun:(metal,light)=>shell('#5b2f16',metal)+
+      '<rect x="7" y="8" width="106" height="24" rx="3" fill="#e8dbb8"/><path d="M7 17h27M86 23h27" stroke="#5a2a14" stroke-width="6"/><path d="M7 16.500h27M86 22.500h27" stroke="#d9681d" stroke-width="2"/><path d="M7 18.500h27M86 24.500h27" stroke="#e3a72a" stroke-width="2"/>'+
+      '<rect x="36" y="6" width="48" height="27" rx="5" fill="#2a1409"/><rect x="39" y="9" width="42" height="21" rx="3" fill="#160a05"/>'+
+      '<g class="pic-float" fill="none" stroke-width="2.600"><path d="M43 30a17 17 0 0 1 34 0" stroke="#ff4b2b"/><path d="M46 30a14 14 0 0 1 28 0" stroke="#ffa51f"/><path d="M49 30a11 11 0 0 1 22 0" stroke="#c9d63a"/><path d="M52 30a8 8 0 0 1 16 0" stroke="#2fb5a0"/></g><path d="M56 30a4 4 0 0 1 8 0" fill="'+light+'"/>'+
+      knobs([[14,14],[26,14],[94,14],[106,14]],4.600,'#c9a04a','#2a130a')+knobs([[14,27],[26,27],[94,27],[106,27]],4.600,'#c9a04a','#2a130a')+
+      ['#7d8b2f','#7d8b2f','#d9681d','#a8321b','#a8321b','#e3a72a','#e3a72a','#efe5cd','#efe5cd'].map((c,k)=>'<rect x="'+(10+k*11.300)+'" y="35" width="9" height="8" rx="1.500" fill="'+c+'"/>').join('')+
+      '<rect x="8" y="45.500" width="104" height="14" fill="#0f0c0a"/>'+Array.from({length:13},(_,k)=>'<rect x="'+(8.500+k*8)+'" y="46" width="7.300" height="13" rx="1" fill="#f3ead4"/>').join('')+
+      [0,1,3,4,5,7,8,10,11].map(k=>'<rect x="'+(13.700+k*8)+'" y="46" width="5" height="8" fill="#17130f"/>').join(''),
+
     // The Undertow: Station 6, with a striped mission insignia and a depth gauge.
     undertow:(metal,light)=>shell('#e9dfc2',metal)+
       '<path d="M5 18h25" stroke="#d94a2e" stroke-width="5"/><path d="M5 23h25" stroke="#f4aa3f" stroke-width="5"/>'+
