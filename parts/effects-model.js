@@ -189,6 +189,15 @@
     validateConnections(connections,state.modules);
     return {...state,connections};
   }
+  // Build one replacement route before touching the live graph. If any step
+  // fails (e.g. a custom split), the original state and cables stay intact.
+  function selectFeed(state,id,target){
+    let next=state;
+    for(const src of sources(state.connections)){
+      if(src!==target&&reaches(next.connections,src,id))next=switchInsert(next,id,src);
+    }
+    return reaches(next.connections,target,id)?next:switchInsert(next,id,target);
+  }
   // Take a channel's own cables away. Cables it shares stay, for the others.
   function clear(state,source){
     const others=sources(state.connections).filter(s=>s!==source),feeds=(s,n)=>carries(state.connections,s,n);
@@ -260,7 +269,7 @@
   function route(edges,start){const seen=new Set();function walk(n){if(n==='output')return true;if(seen.has(n))return false;seen.add(n);return edges.filter(e=>e.from===n).some(e=>walk(e.to));}return walk(start);}
   // Is sound running through this module and on to the Speakers?
   const live=(edges,id)=>sources(edges).some(s=>reaches(edges,s,id))&&route(edges,id);
-  const api={types,places,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,carries,switchInsert,
+  const api={types,places,MAX_MODULES,MAX_CABLES,defaults,normalize,upgrade,validateConnections,connect,addModule,removeModule,insertModule,reaches,carries,switchInsert,selectFeed,
     channel,isSource,endOf,sources,trace,clear,runStraight,finish,live,nameSynths,listed,find,label,route,clone};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostLabModel=api;
 })(typeof window==='undefined'?globalThis:window);

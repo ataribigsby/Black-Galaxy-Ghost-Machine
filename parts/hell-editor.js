@@ -33,7 +33,7 @@ window.HellEditor=(()=>{
   </div>
  </section>
  <div class="htRow htBottom">
-  <label>Feed <select data-id="feed" aria-label="Source to connect"></select></label><button data-id="patch">Connect</button>
+  <label>Feed <select data-id="feed" aria-label="Hell Track feed"></select></label>
   <span data-id="route"></span><div class="htSpace"></div>
   <button data-id="undo">Undo</button><button data-id="pit">Pit crew ▾</button><button data-id="tips">Tips</button>
  </div>
@@ -48,9 +48,9 @@ window.HellEditor=(()=>{
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
  <section data-id="manual" hidden>
-  <p>Pick a Feed and press Connect to process your music. Play Song runs the arrangement. Play Pattern plays the current pattern. Press the active button to stop or the other one to switch. Close the cabinet to edit your notes or patch cables.</p>
-  <p>For a drum fill, connect <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
-  <p>To process a single loop, connect <b>Loops</b> directly as the only feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
+  <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press the active button to stop or the other one to switch. Close the cabinet to edit your notes or patch cables.</p>
+  <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
+  <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
   <p>Use Pit crew for lap length, retriggering, wet mix and extra controls. In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
  </section></div></div>`;
@@ -75,10 +75,9 @@ window.HellEditor=(()=>{
  H.races.forEach((r,i)=>courses.add(new Option((i+1).toString().padStart(2,'0')+'  '+r.name,i)));
  courses.add(new Option('Custom track',-1));courses.lastChild.disabled=true;
  function routeUI(){
-  const sources=routes(),b=window.HellFocus.available(lab.state.connections,id),target=feed.value;
-  el('patch').textContent=sources.includes(target)?'Unplug':'Connect';
-  pressed('patch',sources.includes(target));
-  el('route').textContent=lab.state.bypass?'Lab bypass is on':sources.length?sources.map(L.label).join(' + '):'No feed connected';
+  const sources=routes(),b=window.HellFocus.available(lab.state.connections,id);
+  feed.value=sources.length===1?sources[0]:'';
+  el('route').textContent=lab.state.bypass?'Lab bypass is on':sources.length>1?sources.map(L.label).join(' + '):sources.length?'':'On play · '+L.label(lab.source());
   el('route').title=el('route').textContent;
   focus.replaceChildren(new Option('Whole channel',''));
   if(b){
@@ -87,7 +86,7 @@ window.HellEditor=(()=>{
   }
   focus.disabled=!b;focus.value=course().focus?.startsWith(b+':')?course().focus:'';
   if(focus.value&&!lab.state.bypass)el('route').title=el('route').textContent=L.label(b)+' · '+focus.selectedOptions[0].text;
-  el('focusHelp').textContent=b?'Only the chosen slot takes the course. The other slots pass through.':'For one slot, connect Drums or Loops directly as the sole input.';
+  el('focusHelp').textContent=b?'Only the chosen slot takes the course. The other slots pass through.':'For one slot, choose Drums or Loops as the feed.';
  }
  function selectDetails(){
   const o=current();el('selection').textContent=o?(o.lane?'B  /  ':'A  /  ')+items[o.kind][0]:'Select a section';
@@ -141,14 +140,20 @@ window.HellEditor=(()=>{
  for(const [button,box] of [['pit','pitbox'],['tips','manual']]){
   el(button).onclick=()=>{const a=el(box);a.hidden=!a.hidden;pressed(button,!a.hidden);if(!a.hidden)reveal(a)};
  }
- feed.onchange=routeUI;
- el('patch').onclick=()=>{
-  const src=feed.value,connected=routes().includes(src);
-  lab.show(src);lab.plugIn(id,src.startsWith('synth:')?'synth':src);routeUI();
-  if(routes().includes(src)===connected)help($('status').textContent);
-  else if(lab.state.bypass)help('Switch off Lab bypass to hear the course.');
-  else help(L.label(src)+(connected?' unplugged.':' connected. Press Play Song or Play Pattern.'));
- };
+ function selectFeed(src){
+  let next;
+  try{next=L.selectFeed(lab.state,id,src)}
+  catch(error){routeUI();help(error.message);return false}
+  if(next!==lab.state){
+   lab.show(src,()=>{
+    lab.onBeforeChange();lab.state=next;lab.pending=null;lab.changed();lab.onPatch();
+   });
+  }
+  routeUI();
+  if(lab.state.bypass)help('Switch off Lab bypass to hear the course.');
+  return true;
+ }
+ feed.onchange=()=>selectFeed(feed.value);
  focus.onchange=()=>{checkpoint();course().focus=focus.value||null;commit(true);paint()};
  el('undo').onclick=()=>{
   if(!history.length)return;
@@ -260,7 +265,7 @@ window.HellEditor=(()=>{
    $('labSource').value=source;
    $('labSource').dispatchEvent(new Event('change'));
   }
-  if(!routes().length)el('patch').click();
+  if(!routes().length&&!selectFeed(lab.source()))return;
   $('play').click();
  };
  dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);drag=null;id=null});
@@ -290,9 +295,9 @@ window.HellEditor=(()=>{
  function open(which){
   if(dialog.open)return;
   id=which;history=[];build=false;selected=-1;armed=null;drag=null;
-  feed.replaceChildren();
+  feed.replaceChildren(new Option('Choose feed',''));
+  feed.firstChild.disabled=feed.firstChild.hidden=true;
   for(const src of [...channelIds(),'master'])feed.add(new Option(L.label(src),src));
-  feed.value=routes()[0]||lab.source();
   wasPlaying=null;
   dialog.showModal();paint();dialog.scrollTop=0;raf=requestAnimationFrame(frame);
  }

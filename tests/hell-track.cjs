@@ -48,3 +48,21 @@ const one=[{from:'loops',to:'helltrack'}];
 assert.equal(F.available(one,'helltrack'),'loops');
 assert.equal(F.available([...one,{from:'drums',to:'helltrack'}],'helltrack'),'');
 console.log('Hell Track presets, obstacles, timing, focus rules, silent gaps and bypass passed');
+
+// Moving the cabinet must preserve the old instrument's other effects.
+win.GhostModules.types={helltrack:{name:'Hell Track'},drive:{name:'Drive'}};
+vm.runInContext(fs.readFileSync(require.resolve('../parts/effects-model.js'),'utf8'),env);
+const labModel=win.GhostLabModel;
+const original={modules:['helltrack','drive'].map(type=>({type,id:type})),connections:[
+  {from:'synth:1',to:'drive'},{from:'drive',to:'master'},{from:'drums',to:'master'},
+  {from:'loops',to:'master'},{from:'master',to:'output'}
+]};
+const routed=labModel.selectFeed(original,'helltrack','synth:1');
+assert.equal(labModel.selectFeed(routed,'helltrack','synth:1'),routed);
+for(const target of ['drums','loops','master']){
+  const {connections}=labModel.selectFeed(routed,'helltrack',target);
+  assert.deepEqual(Array.from(labModel.trace(connections,'synth:1')),['drive']);
+  assert.deepEqual(Array.from(labModel.trace(connections,target)),['helltrack']);
+}
+assert.deepEqual(Array.from(labModel.trace(routed.connections,'synth:1')),['helltrack','drive']);
+console.log('Hell Track single feed and previous routing passed');

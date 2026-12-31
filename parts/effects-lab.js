@@ -213,7 +213,10 @@
     // A key on an effect. The board slides to that channel, so the cable is always seen to move.
     plugIn(id,key){
       const target=this.source(key);let next;
-      try{next=L.switchInsert(this.state,id,target);}catch(e){this.status(e.message);return;}
+      try{
+        const move=L.find(this.state,id)?.type==='helltrack'&&!L.reaches(this.state.connections,target,id);
+        next=move?L.selectFeed(this.state,id,target):L.switchInsert(this.state,id,target);
+      }catch(e){this.status(e.message);return;}
       const before=this.state,name=label(target);
       this.show(target,()=>{this.onBeforeChange();this.state=next;this.pending=null;this.changed();this.onPatch();});
       const on=L.reaches(next.connections,target,id),order=(s,from)=>(L.trace(s.connections,from)||[]).join();
