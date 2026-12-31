@@ -180,7 +180,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <div class="noteFader">
               <label for="noteLength">Length</label>
               <output for="noteLength" id="lengthValue">1 step</output>
-              <input type="range" id="noteLength" min=".25" max="16" step=".25" value="1">
+              <input type="range" id="noteLength" min="1" max="64" step="1" value="4">
             </div>
             <div class="noteFader">
               <label for="noteVelocity">Velocity</label>
@@ -720,7 +720,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Length and velocity carry over to new notes, even in another bar or octave. Drag a note to move it to another step or pitch. It stays selected for the faders. Listening to a note leaves your drawing settings alone. On an empty page, use the two faders to set up the next note before drawing it.</p>
   <p>The keyboard on the left shows each row’s pitch. Press a key to hear it, or slide along the keys. Keys light up as the pattern plays.</p>
   <p>Tap an empty step to add a note or drag across empty steps to paint. Stack notes for a chord. Tap a lit note to remove it. Use the little speaker to listen to it on its own with the sequencer stopped.</p>
-  <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can hold up to 16 steps, ending before another strike of its pitch. Release controls how long the sound lingers afterward.</p>
+  <p><b>Length</b> sets how long the key stays down. Drag the right edge across steps or use the fader for quarter steps. Four steps make a beat. Notes can cross into the next bar. Each can last as long as the pattern, up to eight bars, ending before another strike of its pitch. Pull the end past the side of the glass and the view follows. The fader reaches the end of the loop. The next note you draw takes the same length, but stops where the loop ends. Release controls how long the sound lingers afterward.</p>
   <p><b>Velocity</b> sets how hard the key is struck, from 1 to 127. Hold Option (Alt on Windows) and drag the note up for a stronger strike or down for a softer one, or use the fader. Brighter, taller bars play louder. While playing, edits take effect the next time the note starts.</p>
   <p>Turn on <b>SuperView</b> to expand the grid. Zoom horizontally for wider steps or vertically for taller keys. Slide left to see up to four bars and four octaves together. Fit returns to one bar and one octave. With Lasso on, select notes and open <b>Lasso actions</b> above the grid to transpose by octave or semitone, or delete the selection.</p>
   <p>The slider at the right of the glass makes the notes bigger. When the grid no longer fits, scroll it or drag the thin bars along its edges. Double-click the slider to see the whole grid again.</p>
@@ -873,7 +873,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/hell-track.js?v=00b60b08"></script>
 <script src="parts/effects-engine.js?v=37f0085d"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
-<script src="parts/project-format.js?v=d8492ed8"></script>
+<script src="parts/project-format.js?v=49c865d3"></script>
 <script src="parts/core.js?v=bfb70655"></script>
 <script src="parts/eq.js?v=22069a40"></script>
 <script src="parts/mixer.js?v=af07ec91"></script>
@@ -890,7 +890,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/loops.js?v=da89e734"></script>
 <script src="parts/loops-panel.js?v=299e553b"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
-<script src="parts/note-grid.js?v=fa279eeb"></script>
+<script src="parts/note-grid.js?v=4ee3666e"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
 <script src="parts/note-zoom.js?v=f2427311"></script>
 <script src="parts/patterns.js?v=74da45ae"></script>
@@ -908,11 +908,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/rumplestiltsong.js?v=dee20975"></script>
 <script src="parts/instrument-pictures.js?v=881e4c56"></script>
 <script src="parts/instruments.js?v=293b466f"></script>
-<script src="parts/arpeggiator.js?v=6d8209e4"></script>
+<script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=ee87d8e3"></script>
-<script src="parts/transport.js?v=8a9a1604"></script>
+<script src="parts/transport.js?v=dae02cbb"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
-<script src="parts/big-sequencer.js?v=4fa699ed"></script>
+<script src="parts/big-sequencer.js?v=e259abd7"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
 <script src="parts/tape-deck.js?v=f89a6546"></script>
 <script src="media/first-song.js?v=56237c29"></script>

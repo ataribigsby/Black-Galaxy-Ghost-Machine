@@ -137,6 +137,10 @@ function extendFor(c,key){
   const p=currentPattern();
   p.bars=Math.max(p.bars,Math.ceil((c+key.length)/COLS));
 }
+// The settings for a note about to be drawn. One longer than a bar stops at the end of the loop instead of stretching it.
+const nextNote=c=>({...noteDefaults,length:Math.min(noteDefaults.length,Math.max(COLS,M.span(currentPattern())-c))});
+// The Length fader moves in quarter steps up to 16, then in whole steps, so short notes stay easy to set.
+const faderPlace=n=>n<=COLS?n*4:COLS*3+n,faderLength=at=>at<=COLS*4?at/4:at-COLS*3;
 function lightNotes(){
   const sounding=new Set();
   for(const bar of $('grid').querySelectorAll('.noteBar')){
@@ -187,8 +191,12 @@ function updateStrip(){
   $('noteStrip').setAttribute('aria-label',many?'Selected notes':selected?'Selected note':'Next note');
   $('pitchDisplay').textContent=many?group.length+' notes':selected?pitchName(at.r):'Next';
   hear.title=many?'The faders change all '+group.length+' notes together':selected?'Hear '+pitchName(at.r)+' at step '+(at.c+1):'Set the next note with the faders';
-  length.max=selected&&!many?M.limitAt(pattern[at.r],at.c):COLS;
-  length.value=key.length;velocity.value=key.velocity;
+  // The fader reaches to the end of the loop. Its scale stays put while it is being moved.
+  if(!fader){
+    const reach=Math.max(COLS,M.span(currentPattern())-(selected?at.c:0),Math.ceil(key.length));
+    length.max=faderPlace(selected&&!many?Math.min(reach,M.limitAt(pattern[at.r],at.c)):reach);
+  }
+  length.value=faderPlace(key.length);velocity.value=key.velocity;
   $('lengthValue').value=stepText(key.length);$('velocityValue').value=key.velocity;
   length.setAttribute('aria-valuetext',stepText(key.length));
   const p=currentPattern();
@@ -314,14 +322,15 @@ function beginEdit(action){
 function changeKey(action,field,value){
   if(pickedNotes().length){changePicked(action,field,value);return;}
   const key=keyAtSelection();
-  const max=field==='length'?(key?M.limitAt(pattern[chosen.r],chosen.c):COLS):127;
+  const max=field==='length'?(key?M.limitAt(pattern[chosen.r],chosen.c):M.STEPS):127;
   const next=Math.max(field==='length' ? .25 : 1,Math.min(max,value));
   if(next===(key||noteDefaults)[field])return;
   beginEdit(action);
   noteDefaults[field]=next;
   if(key){
     key[field]=next;
-    if(field==='length')extendFor(chosen.c,key);
+    // Pulling back in the same drag gives back the bars it added.
+    if(field==='length'){const p=currentPattern();action.bars??=p.bars;p.bars=action.bars;extendFor(chosen.c,key);}
     renderRow(chosen.r);
     if(field==='length')showRanges();
   }
@@ -342,7 +351,7 @@ function paintCell(action,cell){
   }else{
     if(start>=0)return;
     beginEdit(action);
-    const key=M.place(pattern,r,c,noteDefaults);
+    const key=M.place(pattern,r,c,nextNote(c));
     extendFor(c,key);chooseNote(r,c);
   }
   countNotes();showRanges();
@@ -470,14 +479,14 @@ gridPane.addEventListener('keydown',e=>{
 function finishFader(){
   if(!fader)return;
   const changed=fader.changed;fader=null;
-  if(changed){saveGesture();audition();}
+  if(changed){updateStrip();saveGesture();audition();}
 }
 for(const [id,field] of [['noteLength','length'],['noteVelocity','velocity']]){
   const input=$(id);
   input.addEventListener('input',()=>{
     if(gesture){updateStrip();return;}
     if(!fader)fader={};
-    changeKey(fader,field,Number(input.value));
+    changeKey(fader,field,field==='length'?faderLength(Number(input.value)):Number(input.value));
   });
   for(const event of ['change','pointercancel','blur'])input.addEventListener(event,finishFader);
   input.addEventListener('keydown',e=>{

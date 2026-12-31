@@ -201,7 +201,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
   }
   function put(r,c){
     if(M.ownerAt(pattern[r],c)>=0)return;
-    beginEdit(g);extendFor(c,M.place(pattern,r,c,noteDefaults));g.last={r,c};refresh();
+    beginEdit(g);extendFor(c,M.place(pattern,r,c,nextNote(c)));g.last={r,c};refresh();
   }
   const board=rows.notes.pane;
   board.addEventListener('contextmenu',e=>e.preventDefault());

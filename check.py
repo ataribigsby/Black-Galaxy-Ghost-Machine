@@ -11,6 +11,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Sequencer': ['id="patternPanel"', 'id="copySynthBar"'],
     'Notes toggle on and off': ["g.kind==='edit'&&!g.moved"],
     'SuperView and Lasso actions': ['id="superView"', 'id="zoomX"', 'id="zoomY"', 'id="lassoActions"', 'lassoActions.onclick'],
+    'Notes longer than a bar': ['const nextNote=', 'function watchLong('],
     'Note size slider': ['id="noteZoom"', 'const noteZoom=', 'function edgeAt('],
     'View slides one step at a time': ['id="stepLeft"', 'function moveView(', 'function walkView('],
     'Moving notes and the Lasso': ['id="lasso"', 'function moveNotes(', 'function changePicked('],

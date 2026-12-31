@@ -16,6 +16,20 @@ async function ensureAudio() {
   if(ctx.state!=='running')throw new Error('Audio is paused by the browser. Press play again to enable sound.');
 }
 
+// Notes longer than a bar are watched while they sound. Shorten one, remove it, or open another pattern,
+// and it stops, instead of ringing on for up to eight bars.
+let longNotes=[];
+function watchLong(voice,step,length){if(voice)longNotes.push({voice,step,length});}
+function trimLong(){
+  longNotes=longNotes.filter(n=>{
+    const v=n.voice,t=ctx.currentTime,off=v.time+v.gate;
+    if(v.stopping||t>=off)return false;
+    const steps=n.length(),end=steps?v.time+M.gate(steps,n.step,bpm,settings.swing):0;
+    if(end<off-.05&&t>=end){releaseVoice(v);return false;}
+    return true;
+  });
+}
+
 let passSteps=COLS,rideStep=0;
 function schedule(){
   if(!playing||scheduleDone)return;
@@ -23,6 +37,7 @@ function schedule(){
   // Give song playback more margin for a busy animation frame. Keep the shorter
   // scheduling window for live edits and tape synchronization.
   const horizon=sourceMode==='song'&&!capture ? .18 : .1;
+  if(longNotes.length)trimLong();
   while(nextTime<ctx.currentTime+horizon){
     if(capture?.stopAll&&capture.end&&frame(nextTime)>=capture.end)return;
     const inSong=sourceMode==='song',source=currentPattern();
@@ -36,7 +51,11 @@ function schedule(){
     if(inSong){
       rideSong(songBar,step,nextTime,duration);
       const now=M.songStep(song,patterns,songBar,step);
-      for(const key of now.notes.values())if(!key.run)note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst,key.ride);
+      for(const [slot,key] of now.notes){
+        if(key.run)continue;
+        const voice=note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst,key.ride),bar=songBar,at=step;
+        if(key.length>COLS)watchLong(voice,at,()=>sourceMode==='song'&&M.songStep(song,patterns,bar,at).notes.get(slot)?.length||0);
+      }
       for(const b of song){
         const p=songBar>=b.at&&songBar<b.at+b.bars&&patterns.find(p=>p.id===b.id);if(!p||!arpOf(p).on)continue;
         const played=(songBar-b.at)*COLS+step;playArp(p,played,played%M.span(p),nextTime,sixteenth,settings.swing,song.some(x=>x.vol&&x.id===p.id)?p.id:undefined);
@@ -49,7 +68,9 @@ function schedule(){
     if(runs)playArp(source,loopBars*COLS+step,step,nextTime,sixteenth,settings.swing);
     for(let r=0;!inSong&&!runs&&r<M.HEIGHT;r++){
       const key=source.grid[r][step];
-      if(key)note(r,nextTime,M.gate(Math.min(key.length,passSteps-step),step,bpm,settings.swing),M.HIGH,key.velocity);
+      if(!key)continue;
+      const voice=note(r,nextTime,M.gate(Math.min(key.length,passSteps-step),step,bpm,settings.swing),M.HIGH,key.velocity),id=selectedId,at=step;
+      if(key.length>COLS)watchLong(voice,at,()=>sourceMode==='pattern'&&selectedId===id&&!arpOf(currentPattern()).on&&Math.max(0,Math.min(pattern[r][at]?.length||0,M.span(currentPattern())-at)));
     }
     for(let r=source.hits.length-1;!inSong&&r>=0;r--){
       const velocity=source.hits[r][step];if(velocity)triggerHit(r,velocity,nextTime);
@@ -123,6 +144,7 @@ function stop(){
   ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
   restSong();
   if(ctx)for(const voice of voices)releaseVoice(voice);
+  longNotes=[];
   $('play').setAttribute('aria-pressed','false');
 }
 

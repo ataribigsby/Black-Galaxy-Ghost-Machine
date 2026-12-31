@@ -124,10 +124,7 @@ function printArp(p){
     if(e.midi===undefined)continue;
     let midi=e.midi;while(midi>top)midi-=12;       // the grid stops at C7
     const duration=e.width>1?e.long:Math.max(.25,Math.round(e.long*length*4)/4);
-    // Grid notes are limited to 16 steps. A long eighth-note tie may need two.
-    for(let offset=0;offset<duration&&step+offset<span;offset+=COLS){
-      grid[top-midi][step+offset]={length:Math.min(COLS,span-step-offset,duration-offset),velocity:e.velocity};
-    }
+    grid[top-midi][step]={length:Math.min(span-step,duration),velocity:e.velocity};
   }
   p.grid.forEach((row,r)=>{for(const c in row)if(+c>=span)grid[r][c]={...row[c]};});   // notes past the loop are kept
   return grid;

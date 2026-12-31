@@ -44,17 +44,18 @@
   const emptyGrid=()=>Array.from({length:HEIGHT},()=>({}));
   const clone=value=>JSON.parse(JSON.stringify(value));
   const makeNote=()=>({length:1,velocity:100});
+  // A note can last as long as the longest pattern. It ends where its pitch is struck again.
   function ownerAt(row,c){
-    for(let i=c;i>=Math.max(0,c-COLS+1);i--)if(row[i])return i+row[i].length>c?i:-1;
+    for(let i=c;i>=0;i--)if(row[i])return i+row[i].length>c?i:-1;
     return -1;
   }
   function limitAt(row,c){
     let end=c+1;
-    while(end<Math.min(STEPS,c+COLS)&&!row[end])end++;
+    while(end<STEPS&&!row[end])end++;
     return end-c;
   }
   const validNote=key=>!!key&&typeof key==='object'&&!Array.isArray(key)&&
-    Number.isFinite(key.length)&&Number.isInteger(key.length*4)&&key.length>=.25&&key.length<=COLS&&
+    Number.isFinite(key.length)&&Number.isInteger(key.length*4)&&key.length>=.25&&key.length<=STEPS&&
     Number.isInteger(key.velocity)&&key.velocity>=1&&key.velocity<=127;
   function validGrid(grid,version=6){
     if(version<6){
