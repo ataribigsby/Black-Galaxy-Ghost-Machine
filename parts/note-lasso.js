@@ -16,7 +16,7 @@ function setPicks(notes){
   if(chosen&&!isPicked(chosen.r,chosen.c))chosen=null;
 }
 function redrawNotes(){
-  for(let r=rowStart();r<rowStart()+gridRows;r++)renderRow(r);
+  for(let r=0;r<gridRows;r++)renderRow(r);
   countNotes();updateStrip();showRanges();
 }
 function pickOnly(r,c){setPicks([{r,c}]);chosen={grid:pattern,r,c};redrawNotes();}
@@ -36,7 +36,7 @@ $('lasso').onclick=()=>{
 // Where the pointer is, in steps and rows of the whole pattern.
 function gridPlace(x,y){
   const box=gridPane.getBoundingClientRect();
-  return {x:(x-box.left)/box.width*gridCols+gridFirst(),y:(y-box.top)/box.height*gridRows+rowStart()};
+  return {x:(x-box.left)/box.width*gridCols+gridFirst(),y:(y-box.top)/box.height*gridRows};
 }
 
 // Pressing on the grid with the lasso on. Answers whether a drag of notes should follow.
@@ -50,11 +50,11 @@ function lassoPress(g,adding){
 }
 function stretchBox(g,to){
   if(!g.box){g.box=document.createElement('div');g.box.id='lassoBox';gridPane.append(g.box);}
-  const top=rowStart(),clampY=y=>Math.max(top,Math.min(top+gridRows,y)),clampX=x=>Math.max(0,Math.min(M.STEPS,x));
+  const clampY=y=>Math.max(0,Math.min(gridRows,y)),clampX=x=>Math.max(0,Math.min(M.STEPS,x));
   const x0=clampX(Math.min(g.from.x,to.x)),x1=clampX(Math.max(g.from.x,to.x)),y0=clampY(Math.min(g.from.y,to.y)),y1=clampY(Math.max(g.from.y,to.y));
   // Only the part of the box that is in view is drawn. What it caught in an earlier bar stays caught.
   const first=gridFirst(),a=Math.max(0,x0-first),b=Math.min(gridCols,x1-first);
-  Object.assign(g.box.style,{left:a/gridCols*100+'%',width:Math.max(0,b-a)/gridCols*100+'%',top:(y0-top)/gridRows*100+'%',height:(y1-y0)/gridRows*100+'%'});
+  Object.assign(g.box.style,{left:a/gridCols*100+'%',width:Math.max(0,b-a)/gridCols*100+'%',top:y0/gridRows*100+'%',height:(y1-y0)/gridRows*100+'%'});
   const caught=[...g.keep];
   for(let r=Math.floor(y0);r<Math.min(M.HEIGHT,Math.ceil(y1));r++)
     for(const s of Object.keys(pattern[r])){const c=+s;if(c<x1&&c+pattern[r][c].length>x0)caught.push({r,c});}
@@ -85,7 +85,7 @@ function moveNotes(g,dr,dc){
     g.notes=group.length?group:[{r:g.r,c:g.start}];g.grouped=group.length>0;
   }
   // The note in hand stays on the glass. The whole group stays inside the pattern.
-  dr=Math.max(rowStart()-g.r,Math.min(rowStart()+gridRows-1-g.r,dr));
+  dr=Math.max(-g.r,Math.min(gridRows-1-g.r,dr));
   dr=Math.max(-Math.min(...g.notes.map(n=>n.r)),Math.min(M.HEIGHT-1-Math.max(...g.notes.map(n=>n.r)),dr));
   dc=Math.max(-Math.min(...g.notes.map(n=>n.c)),Math.min(M.STEPS-1-Math.max(...g.notes.map(n=>n.c)),dc));
   if(dr===g.dr&&dc===g.dc)return;
@@ -149,8 +149,7 @@ function transposePicked(by){
   putRows(shiftNotes(M.clone(pattern),group,-by,0));
   const moved=group.map(({r,c})=>({r:r-by,c})),lost=before-M.count(pattern);
   setPicks(moved);chosen={grid:pattern,r:lead.r-by,c:lead.c};
-  const outside=moved.some(({r})=>r<rowStart()||r>=rowStart()+gridRows),turn=bottomOctave()+Math.sign(by);
-  if(((gridRows===ROWS&&Math.abs(by)===12)||outside)&&turn>=M.LOW&&turn<=M.HIGH){octave=currentPattern().octave=turn;labelNotes();}
+  if(moved.some(({r})=>!noteZoom.visible(r)))noteZoom.shiftRows(-by);
   redrawNotes();persist();audition();
   status((group.length===1?'1 note':group.length+' notes')+' moved '+(by>0?'up ':'down ')+(Math.abs(by)===12?'an octave':'a semitone')+'.'+
     (lost?' '+(lost===1?'A note already there was replaced.':lost+' notes already there were replaced.')+' Undo brings '+(lost===1?'it':'them')+' back.':''));

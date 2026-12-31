@@ -5,8 +5,8 @@
 #gridView #grid{width:calc(100% * var(--wide));height:calc(100% * var(--tall))}
 #keysView #noteLabels{height:calc(100% * var(--tall))}
 #stepsView #stepLabels{width:calc(100% * var(--wide))}
-.zoomed :is(#keysView,#stepsView){overflow:hidden}
-.zoomed #gridView{overflow:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+#keysView,#stepsView,#gridView{overflow:hidden;overflow-anchor:none}
+#gridView{overscroll-behavior:contain}
 .zoomed #gridView::-webkit-scrollbar{display:none}
 .zoomed #grid .noteBar:after{width:min(14px,38%)}
 .zoomed #grid .noteBar.selected{outline-offset:-1px}

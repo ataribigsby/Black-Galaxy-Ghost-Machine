@@ -77,7 +77,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
     down.style.top=n.el.offsetTop+'px';down.style.height=n.h+'px';
     // When the window changes height, the same notes stay in the middle.
     if(centered&&seenTall&&seenTall!==n.h)down.scrollTop+=(seenTall-n.h)/2;seenTall=n.h;
-    if(!centered){centered=true;let sum=0,k=0;M.eachNote(pattern,(_,r)=>{sum+=r;k++;});down.scrollTop=((k?sum/k:rowStart()+ROWS/2)+.5)*rh-n.h/2;}
+    if(!centered){centered=true;let sum=0,k=0;M.eachNote(pattern,(_,r)=>{sum+=r;k++;});down.scrollTop=((k?sum/k:(noteZoom.firstRow()+noteZoom.lastRow()+1)/2)+.5)*rh-n.h/2;}
     return true;
   }
   function zoom(next,at=W()/2){const s=(sx()+at)/sw;keep.sw=next;store();measure();across.scrollLeft=s*sw-at;SecondScreens.changed();}

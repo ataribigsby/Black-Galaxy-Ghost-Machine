@@ -3,9 +3,9 @@
 let chosen=null;
 
 // The editable window can span several bars and octaves. COLS and ROWS remain the model's single-bar units.
-let gridRows=ROWS,gridCols=COLS;
-const bottomOctave=()=>Math.min(octave,M.HIGH-(gridRows-ROWS)/12);
-const rowStart=()=>M.topRow(bottomOctave())-(gridRows-ROWS);
+// Keep every pitch mounted. Only the time window needs to be rebuilt when it moves.
+const gridRows=M.HEIGHT;
+let gridCols=COLS;
 const gridFirst=()=>Math.min(columnStart(),M.STEPS-gridCols);
 // Keep the active bar for copy/paste even when the window backs up at the pattern end.
 const viewShift=p=>p.page<M.PAGES-1&&Number.isInteger(p.shift)&&p.shift>0&&p.shift<COLS?p.shift:0;
@@ -19,7 +19,7 @@ const spanText=(first,count=COLS)=>stepNumber(first+1)+'–'+stepNumber(first+co
 const rangeText=page=>spanText(page*COLS);
 const keyAtSelection=()=>chosen?.grid===pattern?pattern[chosen.r][chosen.c]:null;
 const isChosen=(r,c)=>chosen?.grid===pattern&&chosen.r===r&&chosen.c===c;
-const visibleCell=(r,c)=>cells[(r-rowStart())*gridCols+Math.max(0,c-gridFirst())];
+const visibleCell=(r,c)=>cells[r*gridCols+Math.max(0,c-gridFirst())];
 const barButtons=[];
 for(let i=0;i<M.PAGES;i++){
   const opt=document.createElement('option');opt.value=i+1;opt.textContent=barText(i+1);
@@ -31,10 +31,7 @@ for(let i=0;i<M.PAGES;i++){
 }
 function showRanges(){
   const p=currentPattern(),page=p.page,first=gridFirst(),range=spanText(first,gridCols);
-  const low=bottomOctave(),high=low+(gridRows-ROWS)/12;
-  $('octave').value=low===high?low:low+'–'+high;
-  $('octaveDown').disabled=low===M.LOW;
-  $('octaveUp').disabled=high===M.HIGH;
+  noteZoom.syncPitch();
   $('pageLeft').disabled=$('stepLeft').disabled=first===0;
   $('pageRight').disabled=$('stepRight').disabled=first===M.STEPS-gridCols;
   $('stepRange').value=range;
@@ -78,7 +75,7 @@ function moveView(nextOctave,first,save=true){
   octave=p.octave=nextOctave;lookAt(first);
   // Keep the selection only when a boundary C or a held note is still in view.
   if(chosen&&!inWindow(chosen.r,chosen.c))chosen=null;
-  labelNotes();render(false);if(save)persist();
+  render(false);if(save)persist();
 }
 // Copy and Paste work on a whole bar, so show that bar squarely first.
 function squareUp(){moveWindow(octave,currentPattern().page);}
@@ -105,10 +102,10 @@ try{follow=localStorage.getItem('grid-follow')==='on';}catch{}
 setFollow(follow);
 function inWindow(r,c){
   const key=pattern[r]?.[c],first=gridFirst();
-  return key&&r>=rowStart()&&r<rowStart()+gridRows&&c<first+gridCols&&c+key.length>first;
+  return key&&noteZoom.visible(r)&&c<first+gridCols&&c+key.length>first;
 }
-$('octaveDown').onclick=()=>moveView(bottomOctave()-1,columnStart());
-$('octaveUp').onclick=()=>moveView(bottomOctave()+1,columnStart());
+$('octaveDown').onclick=()=>noteZoom.shiftRows(12);
+$('octaveUp').onclick=()=>noteZoom.shiftRows(-12);
 $('pageLeft').onclick=()=>moveWindow(octave,Math.ceil(gridFirst()/COLS)-1);
 $('pageRight').onclick=()=>moveWindow(octave,Math.floor(gridFirst()/COLS)+1);
 // The inner arrows go one step at a time, and keep going while held.
@@ -155,7 +152,7 @@ function lightNotes(){
 function renderRow(r){
   window.SecondScreens?.changed();
   const row=pattern[r],now=patternStep(),name=pitchName(r),first=gridFirst(),last=first+gridCols;
-  if(r<rowStart()||r>=rowStart()+gridRows)return;
+  if(r<0||r>=gridRows)return;
   for(let c=first;c<last;c++){
     const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start)||isPicked(r,start);
     cell.dataset.row=r;cell.dataset.col=c;
@@ -223,18 +220,19 @@ function chooseNote(r,c){
   renderRow(r);updateStrip();
 }
 function render(pick=true){
+  noteZoom.syncPitch();
   if(!keyAtSelection()||!inWindow(chosen.r,chosen.c)){
     chosen=null;
     if(pick){
       for(let c=gridFirst();c<gridFirst()+gridCols&&!chosen;c++){
-        for(let r=rowStart()+gridRows-1;r>=rowStart();r--){
+        for(let r=noteZoom.lastRow();r>=noteZoom.firstRow();r--){
           const start=M.ownerAt(pattern[r],c);
           if(start>=0){chosen={grid:pattern,r,c:start};break;}
         }
       }
     }
   }
-  for(let r=rowStart();r<rowStart()+gridRows;r++)renderRow(r);
+  for(let r=0;r<gridRows;r++)renderRow(r);
   countNotes();updateStrip();showRanges();refreshSampler();
 }
 function countNotes(){
@@ -243,9 +241,9 @@ function countNotes(){
 }
 function labelNotes(){
   $('noteLabels').replaceChildren();
-  for(let r=rowStart();r<rowStart()+gridRows;r++){
+  for(let r=0;r<gridRows;r++){
     // A white key reaches halfway under each black neighbour. The grid's edges trim the outer Cs.
-    const i=r-rowStart(),name=pitchName(r),black=name.includes('♯'),key=document.createElement('i');
+    const i=r,name=pitchName(r),black=name.includes('♯'),key=document.createElement('i');
     const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<gridRows-1&&pitchName(r+1).includes('♯')?.5:0;
     key.className=black?'black':'white';key.dataset.row=r;key.title=name;
     key.style.top=(i-above)/gridRows*100+'%';key.style.height=(1+above+below)/gridRows*100+'%';
@@ -287,7 +285,7 @@ function buildNoteGrid(){
   const fragment=document.createDocumentFragment();
   for(let r=0;r<gridRows;r++) for(let c=0;c<gridCols;c++) {
     const b=document.createElement('button');b.type='button';b.className=`cell${Math.floor(c/4)%2?' alt':''}${noteNames[(gridRows-1-r)%12].includes('♯')?' sharp':''}`;
-    b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===gridRows-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
+    b.dataset.row=r;b.dataset.col=c;b.tabIndex=r===M.topRow(octave)+ROWS-1&&c===0?0:-1;b.setAttribute('aria-pressed','false');
     fragment.append(b);cells.push(b);
   }
   for(let c=0;c<gridCols;c++){const label=document.createElement('span');label.textContent=c+1;$('stepLabels').append(label);stepLabels.push(label);}
@@ -396,7 +394,18 @@ gridPane.addEventListener('pointermove',e=>{
   gridPane.dataset.reach=!cell||e.shiftKey?'':edgeAt(cell,e.clientX)>=0?'length':cell.classList.contains('occupied')?(e.altKey?'velocity':'move'):'';
 });
 gridPane.addEventListener('pointerleave',()=>gridPane.removeAttribute('data-reach'));
+// Wait for a tap or a deliberate one-finger drag before committing a touch to a note.
+const gridTouches=new Map();
+let pendingTouch=null;
 gridPane.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'){beginNote(e);return;}
+  e.preventDefault();
+  gridPane.setPointerCapture(e.pointerId);
+  gridTouches.set(e.pointerId,e);
+  pendingTouch=gridTouches.size===1&&e.isPrimary?e:null;
+  if(gridTouches.size===2){endPaint();noteZoom.resetPan();}
+});
+function beginNote(e){
   const cell=e.target.closest('.cell');
   // Control and press counts as a right click on a Mac, and one browser even calls it button 2. With the lasso on it adds notes.
   const adding=lassoOn&&(e.shiftKey||e.ctrlKey||e.metaKey);
@@ -407,15 +416,28 @@ gridPane.addEventListener('pointerdown',e=>{
   const kind=lassoOn?(start<0?'box':'edit'):e.shiftKey?'erase':start<0?'paint':'edit';
   // Places are kept in steps and rows of the pattern, not of the window, so the view can slide during a drag.
   const g=gesture={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,from:gridPlace(e.clientX,e.clientY),kind,cell,r,start};
-  gridPane.setPointerCapture(g.id);
+  if(e.pointerType!=='touch')gridPane.setPointerCapture(g.id);
   if(lassoOn&&!lassoPress(g,adding))return;
   if(kind!=='edit'){paintCell(g,cell);return;}
   chooseNote(r,start);
   const key=pattern[r][start];
   g.length=key.length;g.velocity=key.velocity;
   g.axis=edge>=0?'length':e.altKey?'velocity':'move';
-});
+}
 gridPane.addEventListener('pointermove',e=>{
+  const old=gridTouches.get(e.pointerId);
+  if(old){
+    gridTouches.set(e.pointerId,e);
+    if(gridTouches.size===2){
+      // Each finger contributes half the movement of the midpoint.
+      noteZoom.pan((old.clientX-e.clientX)/2,(old.clientY-e.clientY)/2);
+      return;
+    }
+    if(pendingTouch){
+      if(Math.hypot(e.clientX-pendingTouch.clientX,e.clientY-pendingTouch.clientY)<8)return;
+      beginNote(pendingTouch);pendingTouch=null;
+    }
+  }
   const g=gesture;
   if(!g||g.id!==e.pointerId)return;
   g.px=e.clientX;g.py=e.clientY;
@@ -439,7 +461,13 @@ function dragNote(g){
   }else if(g.axis==='velocity')changeKey(g,'velocity',g.velocity-Math.round((g.py-g.y)*.85));
   else moveNotes(g,Math.round(to.y-g.from.y),Math.round(across));
 }
-for(const event of ['pointerup','pointercancel','lostpointercapture'])gridPane.addEventListener(event,endPaint);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])gridPane.addEventListener(event,e=>{
+  if(gridTouches.delete(e.pointerId)){
+    if(pendingTouch&&e.type==='pointerup')beginNote(pendingTouch);
+    pendingTouch=null;
+  }
+  endPaint(e);
+});
 window.addEventListener('blur',endPaint);
 gridPane.addEventListener('click',e=>{
   if(e.detail!==0)return;
@@ -474,7 +502,6 @@ gridPane.addEventListener('keydown',e=>{
   }else{
     const nextR=Math.max(0,Math.min(M.HEIGHT-1,r+dr)),nextC=Math.max(0,Math.min(M.STEPS-1,c+dc));
     if(nextC<gridFirst()||nextC>=gridFirst()+gridCols)moveWindow(octave,Math.floor(nextC/COLS));
-    if(nextR<rowStart()||nextR>=rowStart()+gridRows)moveView(bottomOctave()-dr,columnStart());
     focusCell(visibleCell(nextR,nextC));noteZoom.show(visibleCell(nextR,nextC));
   }
 });
@@ -524,7 +551,7 @@ function pasteSynth(fit=false){
   pattern=p.grid=plan.rows;p.bars=plan.bars;chosen=null;
   render(false);persist();
   const n=synthClip.notes.length;
-  const visible=synthClip.notes.some(({r})=>r>=rowStart()&&r<rowStart()+gridRows);
+  const visible=synthClip.notes.some(({r})=>noteZoom.visible(r));
   $('gestureHint').textContent=n?n+(n===1?' note':' notes')+' pasted in bar '+bar+'. '+(visible?'Choose another bar to repeat.':'Use the octave arrows to see the notes.'):
     'Note starts cleared in bar '+bar+'. Undo restores them.';
 }
