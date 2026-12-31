@@ -93,7 +93,7 @@ Open **Effects Lab → Hell Track** or use the [direct link](https://ataribigsby
 
 In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
 
-Choose a **Feed**, press **Connect**, then **Play Studio**. For a single drum or loop, use Drums or Loops as the only direct feed and choose **Pit crew → Focus**. The Tape Deck can record **After one effect → Hell Track**. **Send to Loops** puts the take in a free slot.
+Choose a **Feed**, press **Connect**, then **Play Song** or **Play Pattern**. Press the same button to stop or the other one to switch. For a single drum or loop, use Drums or Loops as the only direct feed and choose **Pit crew → Focus**. The Tape Deck can record **After one effect → Hell Track**. **Send to Loops** puts the take in a free slot.
 
 ### Flux Capacitor · FC–88
 

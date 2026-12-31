@@ -11,7 +11,8 @@ window.HellEditor=(()=>{
   <select data-id="courses" aria-label="Race Day course"></select>
   <div class="htSpace"></div>
   <button data-id="enabled">FX on</button>
-  <button data-id="play">▶ Play Studio</button>
+  <button data-id="song">▶ Play Song</button>
+  <button data-id="pattern">▶ Play Pattern</button>
  </div>
  <div class="htGlass"><canvas width="1680" height="510" aria-label="Rider A in red and rider B in black and yellow on their effect lanes"></canvas>
  <div class="htHUD"><b data-id="lap"></b><b data-id="counter"></b></div>
@@ -47,7 +48,7 @@ window.HellEditor=(()=>{
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
  <section data-id="manual" hidden>
-  <p>Pick a Feed and press Connect to process your music. Play Studio uses the pattern or song chosen in the Lab. Close the cabinet to edit your notes or patch cables.</p>
+  <p>Pick a Feed and press Connect to process your music. Play Song runs the arrangement. Play Pattern plays the current pattern. Press the active button to stop or the other one to switch. Close the cabinet to edit your notes or patch cables.</p>
   <p>For a drum fill, connect <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, connect <b>Loops</b> directly as the only feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
@@ -57,7 +58,7 @@ window.HellEditor=(()=>{
  const q=sel=>dialog.querySelector(sel),el=id=>q('[data-id="'+id+'"]'),canvas=q('canvas'),lanes=[...dialog.querySelectorAll('.htLane')],cursor=q('.htCursor'),ticks=q('.htTicks');
  const feed=el('feed'),courses=el('courses'),focus=el('focus'),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),clone=L.clone;
  const pressed=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
- let id,selected=-1,build=false,armed=null,history=[],drag=null,dirty=true,raf=0,rendered=-1,wasPlaying=false;
+ let id,selected=-1,build=false,armed=null,history=[],drag=null,dirty=true,raf=0,rendered=-1,wasPlaying=null;
  const params=()=>L.find(lab.state,id).params,course=()=>params().course,current=()=>course().blocks[selected],bars=()=>course().bars||currentPattern().bars;
  const count=()=>16*bars(),mark=()=>{dirty=true};
  const routes=()=>L.sources(lab.state.connections).filter(src=>L.reaches(lab.state.connections,src,id));
@@ -146,7 +147,7 @@ window.HellEditor=(()=>{
   lab.show(src);lab.plugIn(id,src.startsWith('synth:')?'synth':src);routeUI();
   if(routes().includes(src)===connected)help($('status').textContent);
   else if(lab.state.bypass)help('Switch off Lab bypass to hear the course.');
-  else help(L.label(src)+(connected?' unplugged.':' connected. Press Play Studio to hear your music.'));
+  else help(L.label(src)+(connected?' unplugged.':' connected. Press Play Song or Play Pattern.'));
  };
  focus.onchange=()=>{checkpoint();course().focus=focus.value||null;commit(true);paint()};
  el('undo').onclick=()=>{
@@ -249,15 +250,32 @@ window.HellEditor=(()=>{
   else selected=+b.dataset.index;
   paint();
  });
- el('play').onclick=()=>{
-  if(!playing&&!routes().length)el('patch').click();
+ const transports={song:'Song',pattern:'Pattern'};
+ for(const source of Object.keys(transports))el(source).onclick=()=>{
+  if(starting)return;
+  if(playing&&sourceMode===source){$('play').click();return}
+  if(source==='song'&&!song.length){help('Add a pattern to the song first, or press Play Pattern.');return}
+  if(sourceMode!==source){
+   if(capture){help('Finish recording before switching playback.');return}
+   $('labSource').value=source;
+   $('labSource').dispatchEvent(new Event('change'));
+  }
+  if(!routes().length)el('patch').click();
   $('play').click();
  };
  dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);drag=null;id=null});
  el('exit').onclick=()=>dialog.close();
  function frame(t){
   if(!dialog.open)return;
-  if(wasPlaying!==playing){wasPlaying=playing;el('play').textContent=playing?'■ Stop Studio':'▶ Play Studio';mark()}
+  const active=playing?sourceMode:'';
+  if(wasPlaying!==active){
+   wasPlaying=active;
+   for(const [key,name] of Object.entries(transports)){
+    pressed(key,key===active);
+    el(key).textContent=(key===active?'■ Stop ':'▶ Play ')+name;
+   }
+   mark();
+  }
   const unit=lab.engine?.units.get(id);
   const moving=playing&&!!unit;
   const pos=moving?(unit?.display?.data?.pos||0):0;
@@ -275,7 +293,7 @@ window.HellEditor=(()=>{
   feed.replaceChildren();
   for(const src of [...channelIds(),'master'])feed.add(new Option(L.label(src),src));
   feed.value=routes()[0]||lab.source();
-  wasPlaying=!playing;
+  wasPlaying=null;
   dialog.showModal();paint();dialog.scrollTop=0;raf=requestAnimationFrame(frame);
  }
  $('hellOpen').onclick=()=>{
