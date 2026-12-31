@@ -4,7 +4,7 @@
 (()=>{
  const L=window.GhostLabModel,desk=$('printDesk'),dest=$('printSlot'),library=$('printSource'),
   submit=$('printGo'),msg=$('printMessage'),progress=$('printProgress'),name=$('printName');
- let revive=false,busy=false,job=null,raf=0;
+ let revive=false,busy=false,job=null,raf=0,lastPrint=-1;
  const hasNotes=p=>M.count(p.grid)>0,hasDrums=p=>M.count(p.hits)>0;
  const inputs=p=>[...(hasNotes(p)?['synth:'+p.synth]:[]),...(hasDrums(p)?['drums']:[])];
  const free=r=>!loopKit[r]&&!patterns.some(p=>Object.keys(p.loops[r]).length);
@@ -54,7 +54,8 @@
    if(s?.origin?.patch)library.add(new Option(loopPlace(r)+' · '+loopLabel(r),r));
    if(free(r))dest.add(new Option(loopPlace(r),r));
   });
-  if(loopKit[activeLoop]?.origin)library.value=activeLoop;
+  const shown=loopKit[activeLoop]?.origin?activeLoop:lastPrint;
+  if(loopKit[shown]?.origin)library.value=shown;
   const preferred=Array.from(dest.options).find(opt=>loopPage(+opt.value)===loopPage());
   if(preferred)dest.value=preferred.value;
   name.value=currentPattern().name;
@@ -156,6 +157,9 @@
   if(fresh&&lassoOn)$('lasso').click();
   applyPatch(ready);storeLoops();
   if(screenMode==='song')switchMode('pattern');
+  // Move on to the next empty slot, ready for whatever comes next.
+  lastPrint=row;
+  for(let i=1;i<M.LOOPS;i++){const r=(row+i)%M.LOOPS;if(free(r)){activeLoop=r;break;}}
   flipPanel(fresh?panel:'loops');showRanges();refreshLoops();askFit(row);persist();
   finish();status('Printed “'+title+'” to '+loopPlace(row)+(fresh?'. It is in Song under that name, and plays under your new pattern.':'. It is in Song under that name. Pattern bank full.'));
  }

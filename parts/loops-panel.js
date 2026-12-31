@@ -19,7 +19,7 @@ const rowAt=i=>loopPage()*M.LOOP_ROWS+i,barRow=b=>+b.parentElement.dataset.loop;
 for(let i=0;i<M.LOOP_ROWS;i++){
   const line=document.createElement('div'),name=document.createElement('button'),hear=document.createElement('button'),lane=document.createElement('div');
   name.type=hear.type='button';name.className='loopName';name.append(document.createElement('span'));hear.className='loopHear';
-  name.onclick=()=>{const r=rowAt(i);selectLoop(r);if(!loopKit[r])pickLoops(r);};hear.onclick=()=>{const r=rowAt(i);selectLoop(r);hearLoop(r);};
+  name.onclick=()=>selectLoop(rowAt(i));hear.onclick=()=>{const r=rowAt(i);selectLoop(r);hearLoop(r);};
   line.append(name,hear);$('loopNames').append(line);loopRows.push(line);
   lane.className='loopLane';
   for(let bar=0;bar<M.PAGES;bar++){const b=document.createElement('button');b.type='button';b.className='cell';b.dataset.bar=bar;b.tabIndex=!i&&!bar?0:-1;lane.append(b);}
@@ -302,20 +302,18 @@ function cutLoop(from,edge,t,quiet){
   const begin=(b,erase)=>{
     const r=barRow(b),bar=+b.dataset.bar,p=currentPattern();
     loopGrid.querySelector('[tabindex="0"]').tabIndex=-1;b.tabIndex=0;b.focus({preventScroll:true});
-    if(!loopKit[r]&&!p.loops[r][bar]){pickLoops(r);return;}
+    if(!loopKit[r]&&!p.loops[r][bar]){selectLoop(r);return;}   // an empty slot is only selected: Browse or a drop fills it
     paint={on:!erase&&(!p.loops[r][bar]||bar>=p.bars),changed:false};put(b);
   };
   const finish=()=>{if(paint?.changed){persist();if(screenMode==='song')renderSong();}paint=null;};
-  // An empty row opens the file picker, which browsers allow only from a finished click.
-  let opening=null;
   loopGrid.onpointerdown=e=>{
     const b=e.target.closest('.cell');if(!b||e.button!==0||!e.isPrimary)return;
-    if(!loopKit[barRow(b)]&&!currentPattern().loops[barRow(b)][+b.dataset.bar]){opening=b;return;}
+    if(!loopKit[barRow(b)]&&!currentPattern().loops[barRow(b)][+b.dataset.bar])return;   // the click selects it, so a finger can still scroll
     e.preventDefault();loopGrid.setPointerCapture(e.pointerId);begin(b,e.shiftKey);
   };
   loopGrid.onpointermove=e=>{if(!paint)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.loopLane .cell');if(b&&loopKit[barRow(b)])put(b);};
   for(const type of ['pointerup','pointercancel','lostpointercapture'])loopGrid.addEventListener(type,finish);
-  loopGrid.onclick=e=>{const b=e.target.closest('.cell');if(!b)return;if(e.detail===0||opening===b){begin(b);finish();}opening=null;};
+  loopGrid.onclick=e=>{const b=e.target.closest('.cell');if(!b)return;if(e.detail===0||!loopKit[barRow(b)]&&!currentPattern().loops[barRow(b)][+b.dataset.bar]){begin(b);finish();}};
   loopGrid.onkeydown=e=>{
     const b=e.target.closest('.cell'),move={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!b||!move)return;
     e.preventDefault();const next=loopLanes[Math.max(0,Math.min(M.LOOP_ROWS-1,barRow(b)%M.LOOP_ROWS+move[0]))].children[Math.max(0,Math.min(M.PAGES-1,+b.dataset.bar+move[1]))];

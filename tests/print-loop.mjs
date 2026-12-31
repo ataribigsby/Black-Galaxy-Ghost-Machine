@@ -86,6 +86,14 @@ try{
     Math.abs(s.buffer.duration-240/bpm)<.001&&M.loopFull(p,r)&&
     !M.count(p.grid)&&!M.count(p.hits)&&!lab.engine.units.has('helltrack');
  },slot));
+ assert.equal(await page.evaluate(()=>activeLoop),slot+1);
+ // Clicking an empty slot, by name or square, selects it and opens no file window.
+ let choosers=0;page.on('filechooser',()=>choosers++);
+ await click('loopPanelKey');
+ await page.locator('.loopName').nth(6).click();assert.equal(await page.evaluate(()=>activeLoop%8),6);
+ await page.locator('.loopLane').nth(7).locator('.cell').first().click();assert.equal(await page.evaluate(()=>activeLoop%8),7);
+ await page.waitForTimeout(300);assert.equal(choosers,0);
+ await click('synthPanelKey');
  await page.evaluate(()=>$('undo').click());
  assert(await page.evaluate(r=>patterns.length===1&&!loopKit[r]&&sourceMode==='song'&&pattern[30][0].length===4,slot));
  await page.evaluate(()=>$('undo').click());
