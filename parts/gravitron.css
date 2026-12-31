@@ -1,11 +1,54 @@
-.files #gravityKey{color:#ffb18b;gap:5px}
-#gravityKey.running{color:#89ffe3;text-shadow:0 0 8px #50ecdf}
+body:not([data-view=home]) #gravityKey{display:none}
+[data-view=home] .files #gravityKey{color:#ffbf8a;gap:6px}
+[data-view=home] .files #gravityKey span{display:inline}
+[data-view=home] .files #gravityKey.running{color:#89ffe3;text-shadow:0 0 8px #50ecdf}
 #gravityKey.running svg{filter:drop-shadow(0 0 5px #62f4e4)}
-#gravityPanel{padding:0;width:min(1140px,100vw);max-width:100vw;max-height:98svh;background:#110d19;color:#fff1dc;border:1px solid #645575;border-radius:12px;overscroll-behavior:contain}
-#gravityPanel::backdrop{background:#090610bc}
-#gravityBack{position:sticky;top:0;z-index:5;width:100%;height:42px;background:#21182d;color:#f8e9ff}
-@media(max-width:1350px){body:not([data-view=home]) .files{gap:9px}body:not([data-view=home]) .files span{display:none}}
-@media(max-width:620px){[data-view=home] .files{gap:2.8vw}[data-view=home] .files span{display:none}[data-view=home] .files #gravityKey span{display:inline}}
-@media(max-width:490px){body:not([data-view=home]) .top{flex-wrap:wrap;height:auto}body:not([data-view=home]) .files{gap:4px}}
-#gravityBack{float:none;font-size:clamp(12px,2vw,16px);white-space:normal}
+@media(max-width:680px){
+ [data-view=home] .files{gap:2.8vw}
+ [data-view=home] .files span{display:none}
+ [data-view=home] .files #help{padding-left:6px}
+}
+body:has(#gravityPanel[open]){overflow:hidden}
+#gravityPanel{
+ padding:0;width:min(1500px,98vw,calc((98dvh - 48px)*1.6));max-width:100vw;max-height:98dvh;
+ background:#140e0a;color:#ffedcf;border:1px solid #96704b;border-radius:12px;
+ overscroll-behavior:contain;box-shadow:0 22px 80px #000d;
+}
+#gravityPanel::backdrop{background:#0a0603dc;backdrop-filter:blur(5px)}
+#gravityPanel.instrument{width:min(1140px,100vw);background:#110d19;border-color:#645575}
+.drawerBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;position:sticky;top:0;z-index:5;height:46px;padding:0 12px;background:linear-gradient(#31261d,#17110d);border-bottom:1px solid #ffe6bb38}
+.instrument .drawerBar{background:#21182d}
+.drawerBar strong{font:700 14px var(--letters);letter-spacing:.045em}
+#gravityPanel button{float:none}
+#gravityBack,#drawerExit{width:auto;height:42px;padding:0 8px;font:600 15px var(--body);color:#ffdeba}
+#gravityBack{justify-self:start}
+#drawerExit{justify-self:end;font-size:26px;min-width:42px}
+#drawerScene{position:relative;overflow:hidden}
+#drawerScene img{width:100%;height:auto;display:block;user-select:none}
+#drawerPedal{position:absolute;inset:24.7% auto auto 29.5%;width:40%;height:51%;clip-path:polygon(10% 0,100% 6%,97% 100%,0 92%);border:0;outline:none}
+#drawerPedal:focus-visible,#drawerPedal:hover{background:#ffde9c0d;filter:none}
+#drawerPedal:is(:focus-visible,:hover):after{content:"";position:absolute;inset:3% 4% 5% 6%;transform:rotate(4deg);border-radius:6%;box-shadow:0 0 0 2px #ffdea2,0 0 14px #ffb34c,inset 0 0 24px #ff963b59}
 #gravityRack{width:100%;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);padding-top:5px}
+@media(max-width:620px) and (orientation:portrait){
+ #gravityPanel:not(.instrument){width:100vw}
+ #drawerScene img{width:146%;max-width:none;margin-left:-23%}
+ #drawerPedal{left:20.07%;width:58.4%}
+ .drawerBar{padding:0 4px}
+ .drawerBar strong{font-size:12px}
+ #gravityBack{font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gravityPanel[open]:not(.instrument){animation:drawerApproach .54s cubic-bezier(.17,.73,.24,1)}
+ #gravityPanel[open]::backdrop{animation:drawerShade .48s ease-out}
+ body:has(#gravityPanel[open]) #scene .panorama{animation:drawerLean .54s ease-out both}
+ #gravityPanel.instrument #gravityRack{animation:drawerLift .28s ease-out}
+ @keyframes drawerApproach{from{opacity:0;transform:translateY(18vh) perspective(900px) rotateX(30deg) scale(.38)}to{opacity:1;transform:none}}
+ @keyframes drawerShade{from{opacity:0}to{opacity:1}}
+ @keyframes drawerLean{to{transform:scale(1.7);transform-origin:50% 86%}}
+ @keyframes drawerLift{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+}
+#drawerScene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#drawerScene #drawerPedal{transform-origin:0 0}
+@media(max-width:620px) and (orientation:portrait){
+ #drawerScene canvas{width:146%;left:-23%}
+}

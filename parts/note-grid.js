@@ -153,7 +153,7 @@ function renderRow(r){
   for(let c=first;c<last;c++){
     const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start)||isPicked(r,start);
     cell.dataset.row=r;cell.dataset.col=c;
-    let label=name+', step '+(c+1);
+    let label=name+', step '+(c+1)+keyGuide.description(r);
     if(key){
       if(start!==c)label+=', held from step '+(start+1);
       label+=', '+stepText(key.length)+', velocity '+key.velocity;
@@ -239,7 +239,17 @@ function labelNotes(){
     const above=!black&&i>0&&pitchName(r-1).includes('♯')?.5:0,below=!black&&i<gridRows-1&&pitchName(r+1).includes('♯')?.5:0;
     key.className=black?'black':'white';key.dataset.row=r;key.title=name;
     key.style.top=(i-above)/gridRows*100+'%';key.style.height=(1+above+below)/gridRows*100+'%';
-    if(name.startsWith('C')&&!black)key.innerHTML='<b>'+name+'</b>';
+    const degree=keyGuide.degree(r);
+    if(degree){
+      key.classList.add('inKey');
+      if(degree.root)key.classList.add('tonic');
+      key.title=degree.name+name.slice(-1)+keyGuide.description(r);
+    }
+    if(degree||(!black&&name.startsWith('C'))){
+      const tag=document.createElement('b');
+      tag.textContent=degree?(degree.name+(degree.root||name.startsWith('C')&&!black?name.slice(-1):'')):name;
+      key.append(tag);
+    }
     $('noteLabels').append(key);
   }
 }

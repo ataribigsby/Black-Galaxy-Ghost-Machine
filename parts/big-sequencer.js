@@ -129,9 +129,11 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
       const s=glass(rows.notes.side),kw=rows.notes.side.clientWidth;
       for(let r=top;r<low;r++){
         const name=pitchName(r),black=name.includes('♯'),lit=sounding.has(r)||held===r;
-        s.fillStyle=lit?'#7de9d4':black?'#1b1916':'#e4dcc8';s.fillRect(0,y(r),black?kw*.62:kw,rh);
+        const degree=keyGuide.degree(r);
+        s.fillStyle=lit?'#7de9d4':degree?(degree.root?'#ff9442':black?'#ffc261':'#ffdf8c'):black?'#1b1916':'#e4dcc8';s.fillRect(0,y(r),black?kw*.62:kw,rh);
         if(black){s.fillStyle=lit?'#7de9d4':'#e4dcc8';s.fillRect(kw*.62,y(r),kw*.38,rh);}
         s.fillStyle='#0b0d0b70';s.fillRect(black?kw*.62:0,Math.round(black?y(r)+rh/2:y(r+1)),kw,/E|B/.test(name)||black?1:0);
+        if(black&&degree&&rh>=13){letters(s,12,700);s.fillStyle='#33291d';s.fillText(degree.name,6,y(r)+rh/2);}
         if(!black&&(name.startsWith('C')||rh>=15)){letters(s,Math.min(15,Math.max(12,rh-2)),name.startsWith('C')?800:500);s.fillStyle='#33291d';s.textAlign='right';s.fillText(name,kw-7,y(r)+rh/2);s.textAlign='left';}
       }
     }

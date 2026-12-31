@@ -30,7 +30,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/undertow.css?v=6d66d1c8">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
 <link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
-<link rel="stylesheet" href="parts/keyboard.css?v=3b9fe1d0">
+<link rel="stylesheet" href="parts/keyboard.css?v=2241d35f">
 <link rel="stylesheet" href="parts/note-lasso.css?v=53055c1d">
 <link rel="stylesheet" href="parts/note-zoom.css?v=d36ce9c1">
 <link rel="stylesheet" href="parts/room-3d.css?v=32b6b0dd">
@@ -46,7 +46,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
-<link rel="stylesheet" href="parts/gravitron.css?v=03af2c77">
+<link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
 </head>
 <body data-view="home">
 <main id="app">
@@ -59,7 +59,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   </button>
   <nav aria-label="Studio stations" id="nav"><button data-target="home" data-icon="back">Studio</button><button data-target="tape">Tape Deck</button><button data-target="keys">Sequencer</button><button data-target="lab">Effects Lab</button><button data-target="mixer" id="mixerKey">Mixer</button></nav>
   <div class="files">
-    <button id="gravityKey" aria-label="Gravitron drone synthesizer" aria-haspopup="dialog" title="Gravitron drone synthesizer"><svg viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><g transform="rotate(-14 14 12)"><path d="M4 11L9 5Q14 1 19 5L24 11M4 14Q14 25 24 14"/><ellipse cx="14" cy="12" rx="12" ry="3"/></g></svg><span>Gravitron</span></button>
+    <button id="gravityKey" aria-haspopup="dialog" aria-controls="gravityPanel" title="Open the junk drawer"><svg viewBox="0 0 26 23" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M2 11l4-8h14l4 8v9H2zM2 11h22M10 14v2h6v-2"/></svg><span>Junk Drawer</span></button>
     <button id="undo" data-icon="undo" disabled title="Undo" aria-label="Undo"><span>Undo</span></button>
     <button id="load" data-icon="open" title="Open project" aria-label="Open project"><span>Open</span></button>
     <button id="save" data-icon="save" title="Save project" aria-label="Save project"><span>Save</span></button>
@@ -131,6 +131,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           </div>
           <div id="viewTools" role="group" aria-label="Note editor">
             <button type="button" id="superView" aria-pressed="false" aria-controls="synthFace" title="Expand the note editor"><i></i>SuperView</button>
+            <button type="button" id="keyButton" aria-haspopup="dialog" aria-controls="keyPicker" aria-expanded="false" title="Highlight notes in the song key">Key<span id="keyValue" hidden></span> ▾</button>
             <div id="axisZoom" hidden>
               <label>Horizontal <input id="zoomX" type="range" min="0" max="15" step="1" value="3"><output for="zoomX">100%</output></label>
               <label>Vertical <input id="zoomY" type="range" min="0" max="15" step="1" value="3"><output for="zoomY">100%</output></label>
@@ -680,9 +681,22 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   </form>
 </dialog>
 <!-- THE FIELD GUIDE (question mark key) -->
-<dialog id="gravityPanel" aria-label="Gravitron drone synthesizer">
-  <button id="gravityBack">← Back to Studio · Drone keeps playing until Stop</button>
-  <div id="gravityRack"></div>
+<dialog id="keyPicker" aria-labelledby="keyHeading">
+  <div class="keyHeader"><h2 id="keyHeading">Song key</h2><button id="keyClose" aria-label="Close song key menu">×</button></div>
+  <div id="keyChoices"></div>
+  <div class="keyFooter"><button id="keyOff">Off</button><span id="keyNotes">Highlight matching keys across all patterns.</span></div>
+</dialog>
+<dialog id="gravityPanel" aria-label="Junk Drawer">
+  <div class="drawerBar">
+    <button id="gravityBack" type="button">← Studio</button>
+    <strong id="drawerTitle">Junk Drawer</strong>
+    <button id="drawerExit" type="button" title="Return to Studio" aria-label="Return to Studio">×</button>
+  </div>
+  <div id="drawerScene">
+    <img src="media/junk-drawer.webp" width="1920" height="1200" draggable="false" alt="A walnut drawer with a demo cassette, guitar picks, a county fair ticket and a purple Gravitron pedal.">
+    <button type="button" id="drawerPedal" aria-label="Open Gravitron drone synthesizer" title="Play the Gravitron"></button>
+  </div>
+  <div id="gravityRack" hidden></div>
 </dialog>
 <dialog id="manual">
   <form method="dialog"><button aria-label="Close guide" autofocus>×</button></form>
@@ -850,7 +864,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=d8058e1c"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
-<script src="parts/project.js?v=3eb7bf43"></script>
+<script src="parts/project.js?v=ce8538a0"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=c36dfce2"></script>
@@ -860,7 +874,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/sequencer-panels.js?v=49e2b33f"></script>
 <script src="parts/loops.js?v=8df392d3"></script>
 <script src="parts/loops-panel.js?v=6bc74e6e"></script>
-<script src="parts/note-grid.js?v=0fff41da"></script>
+<script src="parts/key-guide.js?v=dc580e4f"></script>
+<script src="parts/note-grid.js?v=fa279eeb"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
 <script src="parts/note-zoom.js?v=f2427311"></script>
 <script src="parts/patterns.js?v=c01d020a"></script>
@@ -881,7 +896,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/arkadia.js?v=a335a97e"></script>
 <script src="parts/transport.js?v=56f5a8f5"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
-<script src="parts/big-sequencer.js?v=acbddbe2"></script>
+<script src="parts/big-sequencer.js?v=1f6e4155"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
 <script src="parts/tape-deck.js?v=2c78acb0"></script>
 <script src="media/first-song.js?v=56237c29"></script>
@@ -891,7 +906,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/sample-crate.js?v=9c2dea0c"></script>
 <script src="parts/audio-debug.js?v=e8319df4"></script>
 <script src="parts/gravitron.js?v=b580a0c0"></script>
-<script src="parts/gravitron-studio.js?v=2ed25e65"></script>
+<script src="drawer/mesh.js"></script>
+<script src="parts/drawer-view.js?v=d1b67c9a"></script>
+<script src="parts/gravitron-studio.js?v=76253d05"></script>
 <script src="parts/start.js?v=ce9061eb"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>
