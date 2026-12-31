@@ -42,7 +42,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-daylight.css?v=301822b5">
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
-<link rel="stylesheet" href="parts/loops-panel.css?v=e770456a">
+<link rel="stylesheet" href="parts/loops-panel.css?v=16db963d">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
@@ -220,6 +220,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <p class="caption"><span id="hitHint" role="status" aria-atomic="true">Choose a drum name to load a sound.</span><span id="hitCount"></span></p>
           </div>
           <div id="loopFace" hidden>
+            <div id="loopPageRow"><span>Page</span><div id="loopPages" role="group" aria-label="Pages of loops"></div></div>
             <div class="matrix glass" id="loopMatrix">
               <div id="loopNames" role="group" aria-label="Choose and hear loops"></div>
               <div id="loopGrid" role="group" aria-label="Loops by bar"></div>
@@ -296,9 +297,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
           <input type="file" accept="audio/*,.wav,.aif,.aiff,.mp3,.m4a,.flac,.ogg,.aac,.webm" id="drumFile" hidden>
         </section>
         <section class="sound" id="loopPlate" aria-label="Loop controls" hidden>
-          <div class="legend">Loop <span class="kitModel">LP–8</span><output id="loopStatus" aria-label="Loops loaded">0 / 8</output></div>
+          <div class="legend">Loop <span class="kitModel">LP–8</span><output id="loopStatus" aria-label="Loops loaded">0 / 64</output></div>
           <div class="sampleScope glass">
-            <div><strong id="loopTitle">Loop 1</strong><span id="loopSize">EMPTY</span></div>
+            <div><strong id="loopTitle">Loop A1</strong><span id="loopSize">EMPTY</span></div>
             <output id="loopMatch">– –</output>
             <p id="loopMatchNote"></p>
           </div>
@@ -763,6 +764,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Loops</h3>
   <p>Select a loaded loop by name, then click the trash can beside <b>New</b> to unload its sample from the project. The bars stay in place for a replacement. <b>Undo</b> brings the sample back.</p>
   <p>Press <b>Loops</b> beside Drums, then click a row to load a loop, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Each square is one bar. Tap to switch the loop on or off there.</p>
+  <p>The keys <b>A</b> to <b>H</b> are pages, like the banks on a sampler. Each holds eight loops, so a song can use up to 64. Turning the page only changes what you see: loops on every page keep playing. The lamps on each key show what is there. Blue is loaded, bright blue plays in this pattern, and amber is sounding now. Drop files on a key to load them there. Files that don’t fit on a page go onto the next one, switched off until you light their bars.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
   <p><b>Quantize</b> tightens the selected loop without changing its file. Trim the start to the first downbeat and check <b>Plays as</b> first. Try <b>1/4</b> at 50% for a live band. Use <b>1/8</b> or <b>1/16</b> for finer rhythms. Strength moves nearby attacks partway or all the way to the grid. Off restores the original timing. Snap only affects trimming.</p>
@@ -787,7 +789,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Tape Deck</h3><p>Pick a side at the top. The lit number is always the step to do next.</p>
   <p><b>Record the studio</b> puts what you made on tape. Choose what to record and press Record. The sequencer starts by itself, and Stop recording lets the pattern finish so the loop ends in time. Then press Play tape. <b>Clean</b> lets you play along on top of it. <b>Synth effects</b> and <b>Drum effects</b> send it through whatever those are plugged into in the Effects Lab. With several synths, it takes the first one’s path, and the deck says which that is.</p>
   <p><b>Stretch a loop</b> makes any loop fit your song. Load one and the deck works out its tempo and length from the file, from its name, or by listening. <b>Match the song</b> then turns the tape speed for you and follows when you change the tempo. If the tempo it found is wrong, press Half or Double, or type the right one. Turn the speed knob yourself to let go of the match. <b>Keep pitch</b> changes only the speed. <b>Pitch follows</b> works like real tape. A loop is never squeezed to fit a pattern. When the two lengths differ, the deck says so and offers to make the pattern longer or trim the loop.</p>
-  <p>Drag the amber handles to trim. When a loop is longer than your pattern, a splice switch appears under the tape. <b>Cut</b> slices it to fit, the way engineers cut tape with a razor blade, and <b>Full</b> tapes it back together. Nothing is thrown away, so flip between them as often as you like. Each side remembers where you left its handles. <b>Send to Loops</b> puts the tape in the first empty row of Loops, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
+  <p>Drag the amber handles to trim. When a loop is longer than your pattern, a splice switch appears under the tape. <b>Cut</b> slices it to fit, the way engineers cut tape with a razor blade, and <b>Full</b> tapes it back together. Nothing is thrown away, so flip between them as often as you like. Each side remembers where you left its handles. <b>Send to Loops</b> puts the tape in the first empty row of the Loops page you last looked at, playing in every bar of the open pattern. The deck holds one tape at a time. Loading or recording replaces it, and Undo brings it back until your next edit.</p>
   <h3>At the controls</h3><p>Drag knobs up or down. Use arrow keys for small changes. The space bar always plays and stops. The square Stop key stops everything.</p>
   <p>The browser remembers the current project when storage is available. <b>Save</b> lets you name the project and choose a folder in supported browsers. Otherwise, your browser handles the download. The file includes your samples, loops and tape. Use <b>Open</b> to bring it back.</p>
 </dialog>
@@ -867,11 +869,11 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/hell-track.js?v=00b60b08"></script>
 <script src="parts/effects-engine.js?v=37f0085d"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
-<script src="parts/project-format.js?v=ce1326d4"></script>
+<script src="parts/project-format.js?v=d8492ed8"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
 <script src="parts/mixer.js?v=ef0e46e9"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
-<script src="parts/project.js?v=ce8538a0"></script>
+<script src="parts/project.js?v=d7aa68f9"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
@@ -879,13 +881,13 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
 <script src="parts/sequencer-panels.js?v=49e2b33f"></script>
-<script src="parts/loops.js?v=6b5101c2"></script>
-<script src="parts/loops-panel.js?v=6bc74e6e"></script>
+<script src="parts/loops.js?v=0e8272a1"></script>
+<script src="parts/loops-panel.js?v=299e553b"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=fa279eeb"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
 <script src="parts/note-zoom.js?v=f2427311"></script>
-<script src="parts/patterns.js?v=c01d020a"></script>
+<script src="parts/patterns.js?v=74da45ae"></script>
 <script src="parts/navigation.js?v=533154ed"></script>
 <script src="parts/song.js?v=9c635e32"></script>
 <script src="parts/song-volume.js?v=399d4ac2"></script>
@@ -902,24 +904,24 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=293b466f"></script>
 <script src="parts/arpeggiator.js?v=6d8209e4"></script>
 <script src="parts/arkadia.js?v=ee87d8e3"></script>
-<script src="parts/transport.js?v=1a7bbefc"></script>
+<script src="parts/transport.js?v=a62a770e"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
-<script src="parts/big-sequencer.js?v=1f6e4155"></script>
+<script src="parts/big-sequencer.js?v=4fa699ed"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
-<script src="parts/tape-deck.js?v=9e86246d"></script>
+<script src="parts/tape-deck.js?v=f89a6546"></script>
 <script src="media/first-song.js?v=56237c29"></script>
-<script src="parts/demo-song.js?v=f12817e4"></script>
-<script src="parts/blank-project.js?v=2ec12620"></script>
-<script src="parts/tv-boombox-doors.js?v=633f7fce"></script>
-<script src="parts/sample-crate.js?v=c3da336e"></script>
+<script src="parts/demo-song.js?v=32ce4297"></script>
+<script src="parts/blank-project.js?v=5db7dd23"></script>
+<script src="parts/tv-boombox-doors.js?v=cfdcb678"></script>
+<script src="parts/sample-crate.js?v=8039312d"></script>
 <script src="parts/audio-debug.js?v=e8319df4"></script>
 <script src="parts/gravitron.js?v=b580a0c0"></script>
 <script src="drawer/mesh.js"></script>
 <script src="parts/drawer-view.js?v=d1b67c9a"></script>
 <script src="parts/gravitron-studio.js?v=76253d05"></script>
 <script src="parts/hell-race.js?v=62b71b82"></script>
-<script src="parts/hell-editor.js?v=31e2b488"></script>
-<script src="parts/start.js?v=9ca0af0f"></script>
-<script src="parts/boombox.js?v=9fd586c5"></script>
+<script src="parts/hell-editor.js?v=13eada83"></script>
+<script src="parts/start.js?v=13e621ca"></script>
+<script src="parts/boombox.js?v=656a3d49"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>
 </body></html>

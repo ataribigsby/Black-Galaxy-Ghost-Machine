@@ -22,7 +22,9 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
   const store=()=>{try{localStorage.setItem('big-sequencer',JSON.stringify(keep));}catch{}};
   let sw=20,rh=keep.rh,lasso=false,g=null,picked={grid:null,at:new Set()},drawnStep=-2,centered=false,held=null,seenTall=0;
   const p=()=>currentPattern(),W=()=>rows.notes.w,sx=()=>across.scrollLeft,sy=()=>down.scrollTop;
-  const loopsShown=()=>loopKit.map((s,r)=>s||Object.keys(p().loops[r]).length?r:-1).filter(r=>r>=0);
+  // Every loop that is loaded or lit, from all pages. When there are more than fit, the wheel moves through them.
+  let loopTop=0;const allLoops=()=>loopKit.map((s,r)=>s||Object.keys(p().loops[r]).length?r:-1).filter(r=>r>=0),loopRoom=()=>Math.max(8,Math.floor(win.innerHeight*.24/26));
+  const loopsShown=()=>{const all=allLoops(),room=loopRoom();loopTop=Math.max(0,Math.min(all.length-room,loopTop));return all.slice(loopTop,loopTop+room);};
   const laneTall=()=>({vel:keep.lanes.vel?84:0,drums:keep.lanes.drums?M.drumNames.length*drumTall():0,loops:keep.lanes.loops?loopsShown().length*26:0});
   const drumTall=()=>Math.max(14,Math.min(24,Math.floor(win.innerHeight*.3/M.drumNames.length)));
 
@@ -167,7 +169,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
     if(!rows.loops.el.hidden){
       const {h}=rows.loops,g=glass(rows.loops.pane),s=glass(rows.loops.side);
       loopsShown().forEach((r,i)=>{
-        letters(s,13);s.fillStyle='#c5dcf2';let name=loopLabel(r);while(name.length>3&&s.measureText(name).width>rows.loops.side.clientWidth-16)name=name.slice(0,-2);s.fillText(name===loopLabel(r)?name:name+'…',10,(i+.5)*26);
+        letters(s,13);s.fillStyle='#7f9cb5';s.fillText(loopPlace(r),8,(i+.5)*26);s.fillStyle='#c5dcf2';const full=loopKit[r]?loopLabel(r):'Empty';let name=full;while(name.length>3&&s.measureText(name).width>rows.loops.side.clientWidth-44)name=name.slice(0,-2);s.fillText(name===full?name:name+'…',32,(i+.5)*26);
         for(let b=0;b<M.PAGES;b++){
           const on=p().loops[r][b],l=x(b*COLS)+2,wide=COLS*sw-4;
           g.globalAlpha=b<p().bars?1:.4;g.fillStyle=on?'#8dc0ea':'#ffffff0d';g.beginPath();g.roundRect(l,i*26+2,wide,22,3);g.fill();
@@ -175,6 +177,8 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
           g.globalAlpha=1;
         }
       });
+      const all=allLoops().length,room=loopsShown().length;
+      if(all>room){const wide=rows.loops.side.clientWidth;s.fillStyle='#0008';s.fillRect(wide-5,0,5,h);s.fillStyle='#8dc0ea';s.fillRect(wide-5,h*loopTop/all,5,h*room/all);}
     }
   }
   const lassoBox=()=>g?.kind==='box'&&g.box;
@@ -327,6 +331,11 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
   q('.bs-fit').onclick=()=>{zoom(W()/M.span(p()),0);across.scrollLeft=0;};
   q('.bs-all').onclick=()=>{keep.rh=0;zoom(W()/M.STEPS,0);};
   for(const el of [across,down])el.addEventListener('scroll',()=>SecondScreens.changed());
+  let rolled=0;
+  rows.loops.el.addEventListener('wheel',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)||allLoops().length<=loopRoom())return;
+    e.preventDefault();e.stopPropagation();rolled+=e.deltaY*(e.deltaMode===1?18:1);const by=Math.trunc(rolled/26);if(by){rolled-=by*26;loopTop+=by;SecondScreens.changed();}
+  },{passive:false});
   // Two fingers slide the glass. A pinch, or the wheel with Control or Command held, zooms where the pointer is.
   q('.bs-glass').addEventListener('wheel',e=>{
     e.preventDefault();const unit=e.deltaMode===1?18:1;

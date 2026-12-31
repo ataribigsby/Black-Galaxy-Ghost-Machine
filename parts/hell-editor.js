@@ -96,8 +96,9 @@ window.HellEditor=(()=>{
   el('route').title=el('route').textContent;
   focus.replaceChildren(new Option('Whole channel',''));
   if(b){
-   const names=b==='drums'?M.drumNames.map((n,i)=>kit[i]?.name||n):loopKit.map((s,i)=>s?.name||'Empty');
-   names.forEach((name,i)=>focus.add(new Option((i+1)+'  '+name,b+':'+i)));
+   if(b==='drums')M.drumNames.forEach((n,i)=>focus.add(new Option((i+1)+'  '+(kit[i]?.name||n),b+':'+i)));
+   // Loops fill several pages, so list the loaded ones, and the chosen one even if it has been unloaded.
+   else loopKit.forEach((s,i)=>{if(s||course().focus===b+':'+i)focus.add(new Option(loopPlace(i)+'  '+(s?.name||'Empty'),b+':'+i));});
   }
   focus.disabled=!b;focus.value=course().focus?.startsWith(b+':')?course().focus:'';
   if(focus.value&&!lab.state.bypass)el('route').title=el('route').textContent=L.label(b)+' · '+focus.selectedOptions[0].text;

@@ -33,6 +33,7 @@ async function loadDemo(firstVisit=false){
     // Keep the boot arrays alive for edits made during the initial decode.
     if(firstVisit){kit.splice(0,kit.length,...drums);loopKit.splice(0,loopKit.length,...tracks);}
     else{kit=drums;loopKit=tracks;}
+    activeLoop=0;
     kitRef=null;loopsBooting=false;storeKit();storeLoops();
     if(!firstVisit)applyPatch(DEMO_SONG,true);
     else if(ctx)mixDrums();

@@ -359,7 +359,7 @@ window.HauntedBoombox=host=>{
   const toLoops=()=>job(async()=>{
     if(!loopable())return;silence();say('Sending it to Loops…');
     const d=await window.HauntedLoops.take(tempoName(),wav(await print()));
-    opener('loops');say(`In Loops, row ${d.row}: ${d.long}, matched to ${d.bpm} BPM. It plays in every bar of “${d.pattern}”.`);
+    opener('loops');say(`In Loops, at ${d.row}: ${d.long}, matched to ${d.bpm} BPM. It plays in every bar of “${d.pattern}”.`);
   });
   function choosing(v){
     at('.pick').hidden=!v;at('.tools').hidden=v;

@@ -6,8 +6,9 @@
   const LOW=1,HIGH=6,HEIGHT=(HIGH-LOW)*12+ROWS,PAGES=8,STEPS=PAGES*COLS;
   const drumNames=['Kick','Snare','Closed hat','Half hat','Open hat','Crash','Ride','Bell','High tom','Mid tom','Low tom','Aux 1','Aux 2'];
   const emptyHits=()=>drumNames.map(()=>({}));
-  // LOOPS. Each pattern has eight rows, {bar: 1} for every bar its loop plays in.
-  const LOOPS=8,LOOP_BEATS=64;
+  // LOOPS. Eight pages of eight, counted straight through: page A is 0 to 7, page B is 8 to 15, and so on.
+  // Each pattern has a row for every one of them, {bar: 1} for every bar its loop plays in.
+  const LOOP_ROWS=8,LOOP_PAGES=8,LOOPS=LOOP_ROWS*LOOP_PAGES,LOOP_BEATS=64;
   const emptyLoops=()=>Array.from({length:LOOPS},()=>({}));
   const validLoops=rows=>Array.isArray(rows)&&rows.length===LOOPS&&rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
     Object.keys(row).every(k=>/^[0-7]$/.test(k)&&row[k]===1));
@@ -18,8 +19,12 @@
     return p.loops.map((row,r)=>{if(!row[bar])return -1;if(loopFull(p,r))return played+bar;let n=0;while(n<bar&&row[bar-n-1])n++;return n;});
   }
   function songLoops(song,patterns,bar){
-    const known=new Map(patterns.map(p=>[p.id,p])),lit=(r,at)=>song.some(b=>{const p=known.get(b.id);return p&&at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
-    return Array.from({length:LOOPS},(_,r)=>{if(!lit(r,bar))return -1;let n=0;while(n<bar&&lit(r,bar-n-1))n++;return n;});
+    const known=new Map(patterns.map(p=>[p.id,p]));
+    const lit=(blocks,r,at)=>blocks.some(b=>{const p=known.get(b.id);return at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
+    return Array.from({length:LOOPS},(_,r)=>{
+      const blocks=song.filter(b=>{const row=known.get(b.id)?.loops[r];for(const bar in row)return true;return false;});   // most loops rest in most patterns
+      if(!lit(blocks,r,bar))return -1;let n=0;while(n<bar&&lit(blocks,r,bar-n-1))n++;return n;
+    });
   }
   const mixerDefaults=()=>({desk:{},loopMute:false,loopLevel:.8,synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
     slots:drumNames.map(()=>({level:.8,tune:0,pan:0}))});
@@ -177,6 +182,8 @@
       if(p.version<7)pattern.hits=emptyHits();
       if(!validHits(pattern.hits))fail();
       if(pattern.loops===undefined)pattern.loops=emptyLoops();   // projects saved before there were loops
+      // Projects saved before there were pages hold one page of eight. It becomes page A.
+      if(Array.isArray(pattern.loops)&&pattern.loops.length===LOOP_ROWS)pattern.loops=[...pattern.loops,...emptyLoops().slice(LOOP_ROWS)];
       if(!validLoops(pattern.loops))fail();
       ids.add(pattern.id);pattern.name=pattern.name.trim();
     }
@@ -321,6 +328,6 @@
     if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
     return {step:0,bar:0,done:!loop};
   }
-  const api={LOOPS,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance,VOL_MAX,VOL_GAP,VOL_POINTS,readVol,volAt,volLine};
+  const api={LOOPS,LOOP_ROWS,LOOP_PAGES,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance,VOL_MAX,VOL_GAP,VOL_POINTS,readVol,volAt,volLine};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
 })(typeof window==='undefined'?globalThis:window);

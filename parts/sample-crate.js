@@ -313,7 +313,8 @@ const Crate=(()=>{
   function places(want){
     const group=(label,options)=>{const g=document.createElement('optgroup');g.label=label;g.append(...options);return g;};
     $('crateWhere').replaceChildren(
-      group('Loops',loopKit.map((s,r)=>new Option('Loop '+(r+1)+(s?', in place of '+loopLabel(r):', empty'),'loop:'+r))),
+      ...Array.from({length:Math.ceil(loopKit.length/M.LOOP_ROWS)},(_,g)=>group('Loops, page '+pageLetter(g),loopKit.slice(g*M.LOOP_ROWS,(g+1)*M.LOOP_ROWS).map((s,i)=>{
+        const r=g*M.LOOP_ROWS+i;return new Option('Loop '+loopPlace(r)+(s?', in place of '+loopLabel(r):', empty'),'loop:'+r);}))),
       group('Drums',M.drumNames.map((_,r)=>new Option(displayDrum(r)+(kit[r]?', in place of '+tidy(kit[r].name):', empty'),'drum:'+r))),
       group('Tape Deck',[new Option(reel?'Tape Deck, in place of its tape':'Tape Deck, to stretch it','tape:0')]));
     $('crateWhere').value=want;
@@ -326,8 +327,8 @@ const Crate=(()=>{
       if(kind==='loop'){
         if(loopBusy)throw new Error('Loops is still loading. Try again in a moment.');
         const was=loopKit[n];await takeLoops([s.file],n);if(loopKit[n]===was)throw new Error($('status').textContent);
-        const free=loopKit.findIndex(x=>!x);if(free>=0)next='loop:'+free;
-        say('Loaded into Loop '+(n+1)+' and matched to '+bpm+' BPM.'+(free>=0?' Next one goes into Loop '+(free+1)+'.':' All 8 loops are full now.'));
+        const free=freeLoop(n);if(free>=0)next='loop:'+free;
+        say('Loaded into Loop '+loopPlace(n)+' and matched to '+bpm+' BPM.'+(free>=0?' Next one goes into Loop '+loopPlace(free)+'.':' All '+M.LOOPS+' loops are full now.'));
       }else if(kind==='drum'){
         let bytes=s.bytes;
         if(s.plain){                                        // Chrome cannot open AIFF by itself, so the kit gets a WAV copy

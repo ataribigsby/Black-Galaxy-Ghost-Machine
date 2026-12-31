@@ -103,7 +103,7 @@ async function start({valid,onStart}={}){
   if(playing||starting)return;
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
-  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken||(valid&&!valid()))return;
+  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await fitForPlay();if(token!==startToken||(valid&&!valid()))return;
     stopHearing();rideStep=0;loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
     syncRigs();
     nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);
@@ -111,7 +111,7 @@ async function start({valid,onStart}={}){
     onStart?.(nextTime);
     schedule();timer=setInterval(schedule,25);
     $('play').setAttribute('aria-pressed','true');syncConsole();
-    if(reel?.match&&loopNode)playLoop();
+    fitRest(token);if(reel?.match&&loopNode)playLoop();
   }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
 }
 function stop(){

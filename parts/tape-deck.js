@@ -458,7 +458,7 @@ for(const [id,key] of [['trimIn','a'],['trimOut','b']]){
     range.onchange();
   };
 }
-// SEND TO LOOPS. The cut goes into the first empty row, whole file and all, so it can still be
+// SEND TO LOOPS. The cut goes into the first empty row of the page on show, or the next page with room, whole file and all, so it can still be
 // trimmed there. A hand-set speed, or a cut that ends between beats, is printed first, with silence
 // up to the next beat, so nothing is ever sped up to fit.
 const sendKey=()=>reel&&[reel.key,reel.a,reel.b,reel.beat,reel.match,reel.hold,reel.speed].join();
@@ -468,7 +468,7 @@ async function tapeToLoops(){
   const there=sentTo();
   if(there>=0){if(sourceMode==='song')switchMode('pattern');activeLoop=there;go('keys');flipPanel('loops');refreshLoops();return;}
   if(loopBusy){status('Finishing the current load.');return;}
-  const row=loopKit.findIndex(s=>!s);if(row<0){status('All 8 loops are full. Unload one in Loops first.');return;}
+  const row=freeLoop(loopPage()*M.LOOP_ROWS);if(row<0){status(loopsFull);return;}
   const r=reel,key=sendKey(),speed=tapeSpeed(r);deckBusy=loopBusy=true;updateReelUI();
   let {buffer,a,b}=r,beats=tapeBeats(r),note;
   try{
@@ -482,7 +482,7 @@ async function tapeToLoops(){
     if(beats>M.LOOP_BEATS)throw new Error('Loops hold up to '+barText(M.LOOP_BEATS/4)+'. Trim this one first.');
     const slot={name:bareName(r.name)+'.wav',bytes:waveFile(buffer),buffer,key:crypto.randomUUID(),a,b,beats,fit:r.hold?'keep':'pitch',tune:0,reverse:false,level:.8,pan:0};
     stopLoop();const kit=loopKit.slice();kit[row]=slot;loopBusy=false;seatLoops(kit,[row]);sentLoop={key,slot:slot.key};
-    note='In Loops, row '+(row+1)+'. It plays in every bar of “'+currentPattern().name+'”.';
+    note='In Loops, at '+loopPlace(row)+'. It plays in every bar of “'+currentPattern().name+'”.';
   }catch(e){note=e.message;}
   finally{deckBusy=loopBusy=false;refreshLoops();updateReelUI();status(note);}
 }

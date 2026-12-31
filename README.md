@@ -42,16 +42,17 @@ Each paste replaces the drums in the visible bar and leaves synth notes and kit 
 
 ## Start from a loop
 
-In the sequencer, press **Loops** beside Drums. Click a row to load a loop, or drop up to eight sound files on the panel. Each one is matched to the song's tempo as it loads and starts with the next **Play**. Change the tempo and every loop follows.
+In the sequencer, press **Loops** beside Drums. Click a row to load a loop, or drop sound files on the panel. Each one is matched to the song's tempo as it loads and starts with the next **Play**. Change the tempo and every loop follows.
 
 - **Starred loops.** In Browse, click ☆ beside a loop. Turn on **Starred** to filter the current folder and search. Stars stay in this browser.
+- **Pages.** The keys **A** to **H** above the squares are pages of eight loops, like the banks on a sampler, so a project holds up to 64. The panel shows one page at a time, but every page keeps playing. Each key has eight lamps: blue for a loaded loop, brighter when it plays in the open pattern, and amber while it sounds. Drop files on a key to load them there. When a page is full, the rest go onto the next one, switched off until you light their bars.
 - **Squares.** Each one is a bar. Tap or drag to switch the loop on or off. A loop that is longer than the pattern keeps rolling while the pattern repeats.
 - **Editor.** Under **Keep**, **1st half** and **2nd half** cut the loop in half. **Double** takes in twice as much of the file. Drag the amber edges to trim, or drag the middle to slide. **Snap** moves everything in whole beats. **Reset** goes back to the start. The file itself is never changed.
 - **Plays as.** The studio works out a loop's length from tempo data in the file, then from a tempo in its name (such as `Funk_92bpm.wav`), and otherwise from the closest fit. If a loop sounds twice too fast or too slow, change this.
 - **Keep pitch** holds the notes where they are. **Pitch follows speed** works like a record.
 - **Loop effects** opens the loops' own patch bay in the Effects Lab.
 
-Loops are shared by all patterns, and each pattern has its own squares. **Save** in the main toolbar keeps the loops inside the project file. WAV, MP3, M4A, FLAC and plain AIFF files up to 60 seconds work. Apple Loops in `.caf` format may not open in Chrome.
+Loops on every page are shared by all patterns, and each pattern has its own squares. So one page can hold the verse and the next the chorus. **Save** in the main toolbar keeps the loops inside the project file. WAV, MP3, M4A, FLAC and plain AIFF files up to 60 seconds work. Apple Loops in `.caf` format may not open in Chrome.
 
 ## Choose an instrument
 

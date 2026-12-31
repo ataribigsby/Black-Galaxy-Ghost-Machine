@@ -1,10 +1,16 @@
 'use strict';
-// THE LOOP DECK (LP-8). Eight loops, shared by every pattern. A pattern lights the bars each one
+// THE LOOP DECK (LP-8). Eight pages of eight loops, like the banks on a sampler, shared by every pattern. All pages
+// can sound at once, whichever one is on show. Loops are numbered straight through, so page B starts at 8. A pattern lights the bars each one
 // plays in pattern.loops. A loop in loopKit is never changed in place: an edit makes a new copy,
 // so Undo can keep the old one. a and b are where the cut starts and ends in the file, in seconds,
 // and beats is how many beats that cut fills. The file itself is never altered.
 let loopPanel=false,activeLoop=0,loopKit=Array(M.LOOPS).fill(null),loopBusy=false,loopsBooting=true,loopSaved=null,loopQueue=Promise.resolve(),loopRestore=Promise.resolve();
 let loopBus,loopBars=0,loopTarget=0,loopHeard=-1,loopHeardAt=0;
+// Where a loop sits, as printed on the panel: A1 to H8.
+const pageLetter=g=>String.fromCharCode(65+g),loopPage=(r=activeLoop)=>Math.floor(r/M.LOOP_ROWS),loopPlace=r=>pageLetter(loopPage(r))+(r%M.LOOP_ROWS+1);
+// The first empty place from here on, going round to the start if need be, or -1 when all are taken.
+function freeLoop(from=0,slots=loopKit){for(let i=0;i<slots.length;i++){const r=(from+i)%slots.length;if(!slots[r])return r;}return -1;}
+const loopsFull='All '+M.LOOPS+' loops are full. Unload one in Loops first.';
 const loopChannels=[],loopVoices=Array(M.LOOPS).fill(null),fits=new Map(),fitting=new Map();
 function initLoops(){
   loopBus=ctx.createGain();loopBus.connect(strip('loops').gate);
@@ -19,23 +25,26 @@ function mixLoops(set){
 // background worker, so the sequencer never stumbles while a loop is being refitted.
 const editKey=s=>[s.key,s.a.toFixed(5),s.b.toFixed(5),s.beats,s.fit,s.fit==='keep'?s.tune:0,!!s.reverse,s.quantize||0,s.strength??.75].join();
 const fitSize=(s,tempo)=>Math.round(s.beats*60/tempo*s.buffer.sampleRate);
-let fitWorker,fitJob=0;const fitJobs=new Map();
+// A few workers share the jobs, so a song that uses many loops is ready soon after the tempo changes.
+let fitCrew,fitJob=0;const fitJobs=new Map();
 function crew(){
-  if(fitWorker!==undefined)return fitWorker;
+  if(fitCrew!==undefined)return fitCrew;
   try{
     const url=URL.createObjectURL(new Blob(['const GhostStretch=('+makeStretch+')();onmessage=e=>{const {id,parts,opt}=e.data;try{const out=GhostStretch.fit(parts,opt);postMessage({id,out},out.map(c=>c.buffer));}catch{postMessage({id});}};'],{type:'text/javascript'}));
-    fitWorker=new Worker(url);
-    fitWorker.onmessage=e=>{const done=fitJobs.get(e.data.id);fitJobs.delete(e.data.id);done?.(e.data.out);};
-    fitWorker.onerror=()=>{fitWorker=null;for(const done of fitJobs.values())done();fitJobs.clear();};
-  }catch{fitWorker=null;}
-  return fitWorker;
+    fitCrew=Array.from({length:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1))},()=>new Worker(url));
+    for(const worker of fitCrew){
+      worker.onmessage=e=>{const done=fitJobs.get(e.data.id);fitJobs.delete(e.data.id);done?.(e.data.out);};
+      worker.onerror=()=>{fitCrew=null;for(const done of fitJobs.values())done();fitJobs.clear();};
+    }
+  }catch{fitCrew=null;}
+  return fitCrew;
 }
 async function buildFit(s,tempo,frames=fitSize(s,tempo)){
   const sr=s.buffer.sampleRate,from=Math.round(s.a*sr),to=Math.min(s.buffer.length,Math.round(s.b*sr));
   const opt={frames,mode:s.fit,tune:s.tune,reverse:!!s.reverse,rate:sr,steps:s.quantize?s.beats*s.quantize:0,strength:s.strength??.75};
   const parts=()=>Array.from({length:Math.min(2,s.buffer.numberOfChannels)},(_,ch)=>s.buffer.getChannelData(ch).slice(from,to));
   let out;
-  if(crew()){const sent=parts(),id=++fitJob;out=await new Promise(done=>{fitJobs.set(id,done);fitWorker.postMessage({id,parts:sent,opt},sent.map(c=>c.buffer));});}
+  if(crew()){const sent=parts(),id=++fitJob;out=await new Promise(done=>{fitJobs.set(id,done);fitCrew[id%fitCrew.length].postMessage({id,parts:sent,opt},sent.map(c=>c.buffer));});}
   if(!out)out=GhostStretch.fit(parts(),opt);
   const buffer=new AudioBuffer({numberOfChannels:out.length,length:opt.frames,sampleRate:sr});
   out.forEach((c,ch)=>buffer.copyToChannel(c,ch));
@@ -50,13 +59,31 @@ function askFit(r){
       const edit=editKey(s),key=edit+'@'+fitSize(s,tempo);
       if(!fits.has(key)){
         const buffer=await buildFit(s,tempo);
-        fits.set(key,{buffer,edit});while(fits.size>32)fits.delete(fits.keys().next().value);
+        fits.set(key,{buffer,edit});trimFits();
       }
       if(loopKit[r]&&editKey(loopKit[r])+'@'+fitSize(loopKit[r],bpm)===key)return;
     }
   })().catch(e=>status('Could not fit that loop. '+e.message)).finally(()=>{fitting.delete(r);if(loopHeard===r)keepHearing();});
   fitting.set(r,work);return work;
 }
+// Keep the newest fit of every loop in the project, and a few older ones for Undo and for going back to a tempo.
+function trimFits(){
+  const mine=new Set(loopKit.filter(Boolean).map(editKey)),spare=[];
+  for(const [key,f] of [...fits].reverse())if(!mine.delete(f.edit))spare.push(key);
+  for(const key of spare.slice(24))fits.delete(key);
+}
+// The loops that will sound when Play is pressed. Play waits for these only; the rest are fitted afterwards, one by one.
+function loopsInPlay(){
+  const on=sourceMode==='song'?patterns.filter(p=>song.some(b=>b.id===p.id)):[currentPattern()];
+  return loopKit.flatMap((s,r)=>s&&on.some(p=>Object.keys(p.loops[r]).some(bar=>+bar<p.bars))?[r]:[]);
+}
+const isFit=r=>fits.has(editKey(loopKit[r])+'@'+fitSize(loopKit[r],bpm));
+async function fitForPlay(){
+  const rows=loopsInPlay(),waiting=rows.filter(r=>!isFit(r)).length;
+  if(waiting>4)status('Matching '+waiting+' loops to '+bpm+' BPM. Play starts when they’re ready.');
+  await Promise.all(rows.map(askFit));
+}
+async function fitRest(token){for(let r=0;r<M.LOOPS;r++)if(loopKit[r]){await askFit(r);if(!playing||token!==startToken)return;}}
 function readyFit(r){
   const s=loopKit[r],edit=editKey(s),exact=fits.get(edit+'@'+fitSize(s,bpm));
   if(exact)return exact.buffer;
@@ -186,14 +213,24 @@ function dressLoop(s,n){
     quantize:[1,2,4].includes(n.quantize)?n.quantize:0,strength:[.25,.5,.75,1].includes(n.strength)?n.strength:.75,
     reverse:n.reverse===true,level:within(n.level,0,1)?n.level:.8,pan:within(n.pan,-1,1)?n.pan:0};
 }
+// Each page is kept under its own name in the browser, so loading one loop never rewrites all the others.
+const loopStored=Array(M.LOOP_PAGES).fill(null),pageSlot=g=>g?'loops:'+pageLetter(g):'loops';
+const pageKeys=slots=>slots.map(s=>s?.key||'').join();
 function storeLoops(){
-  const entries=loopKit.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key});
-  loopQueue=loopQueue.then(()=>tapeStore(entries,'loops')).catch(()=>status('Could not autosave loops. Use Save to keep them.'));
+  for(let g=0;g<M.LOOP_PAGES;g++){
+    const slots=loopKit.slice(g*M.LOOP_ROWS,(g+1)*M.LOOP_ROWS),keys=pageKeys(slots);if(loopStored[g]===keys)continue;
+    loopStored[g]=keys;const entries=slots.some(Boolean)?slots.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key}):null;
+    loopQueue=loopQueue.then(()=>tapeStore(entries,pageSlot(g))).catch(()=>{loopStored[g]=null;status('Could not autosave loops. Use Save to keep them.');});
+  }
 }
 async function restoreLoops(notes){
   try{
     if(!Array.isArray(notes)||!notes.some(Boolean))return;
-    loopBusy=true;const stored=await tapeStore(undefined,'loops').catch(()=>null);let missing=false;
+    loopBusy=true;let missing=false;const stored=(await Promise.all(loopStored.map(async(_,g)=>{
+      const from=g*M.LOOP_ROWS,none=Array(M.LOOP_ROWS).fill(null);if(!notes.slice(from,from+M.LOOP_ROWS).some(Boolean))return none;
+      const page=await tapeStore(undefined,pageSlot(g)).catch(()=>null);if(!Array.isArray(page))return none;
+      loopStored[g]=pageKeys(page);return none.map((_,i)=>page[i]);
+    }))).flat();
     const loaded=await Promise.all(loopKit.map(async(_,r)=>{
       const n=notes[r],s=stored?.[r];if(!n)return null;
       try{if(s?.key===n.key)return dressLoop(await decodeLoop(s.name,s.bytes,s.key),n);}catch{}
@@ -205,6 +242,7 @@ async function restoreLoops(notes){
 }
 async function readLoops(entries){                          // from a saved project; older ones have none
   if(entries==null)return Array(M.LOOPS).fill(null);
-  if(!Array.isArray(entries)||entries.length!==M.LOOPS)throw new Error('Invalid loops.');
-  return Promise.all(entries.map(async n=>n?dressLoop(await decodeLoop(n.name,decodeTape(n.audio)),n):null));
+  // Projects saved before there were pages hold eight, which become page A.
+  if(!Array.isArray(entries)||![M.LOOP_ROWS,M.LOOPS].includes(entries.length))throw new Error('Invalid loops.');
+  return Promise.all([...entries,...Array(M.LOOPS-entries.length).fill(null)].map(async n=>n?dressLoop(await decodeLoop(n.name,decodeTape(n.audio)),n):null));
 }

@@ -24,7 +24,7 @@ function snapshot(){syncPattern();song=M.fitSong(song,patterns);return M.clone({
 function persist(){
   syncPattern();syncConsole();
   if(bootingKit)return;
-  try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,loopPanel,loopSlots:loopsBooting?loopSaved:loopKit.map(loopNotes),kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&reelNotes(reel),deck:{side:deckSide,out:tapeOut}}));}
+  try{localStorage.setItem(STORAGE,JSON.stringify({...snapshot(),drumPanel,loopPanel,activeLoop,loopSlots:loopsBooting?loopSaved:loopKit.map(loopNotes),kitRef,kitInitialized:true,kitKeys:kit.map(s=>s?.key||null),reelKey:reel?.key||null,trim:reel&&reelNotes(reel),deck:{side:deckSide,out:tapeOut}}));}
   catch{status('Browser storage unavailable. Use Save to keep your work.');}
 }
 function validatePatch(raw){
@@ -133,7 +133,7 @@ function projectBlob(){
   if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),audio:encode(s.bytes)});
   if(reel)patch.tape={...reelNotes(reel),wav:encode(waveFile(reel.buffer))};
   const blob=new Blob([JSON.stringify(patch)],{type:'application/json'});
-  if(blob.size>350000000)throw new Error('This project is too large. Export the tape and use shorter samples.');
+  if(blob.size>350000000)throw new Error('This project is too large. Export the tape, unload loops you aren’t using, or use shorter samples.');
   return blob;
 }
 function projectFilename(name,format='json'){
@@ -205,7 +205,7 @@ $('fileInput').onchange=async()=>{
     const nextKit=raw.kitInitialized===true?imported:imported.map((s,i)=>s||factory[i]);
     const nextRef=await identifyKit(raw.kitName,nextKit);
     if(deckBusy||capture)throw new Error('Finish recording first.');
-    remember();stopLoop();kitRef=nextRef;kit=nextKit;storeKit();loopKit=nextLoops;storeLoops();applyPatch(p);projectFile={name:projectFilename(file.name)||'studio-79-project.json'};if(track)deckSide=track.from==='take'?'record':'stretch';setReel(track);go(p.mode==='lab'?'lab':'keys');status('Project opened.');
+    remember();stopLoop();kitRef=nextRef;kit=nextKit;storeKit();loopKit=nextLoops;activeLoop=0;storeLoops();applyPatch(p);projectFile={name:projectFilename(file.name)||'studio-79-project.json'};if(track)deckSide=track.from==='take'?'record':'stretch';setReel(track);go(p.mode==='lab'?'lab':'keys');status('Project opened.');
   }catch(e){status('Could not open project. '+e.message);}
   finally{kitBusy=false;refreshSampler();$('fileInput').value='';}
 };

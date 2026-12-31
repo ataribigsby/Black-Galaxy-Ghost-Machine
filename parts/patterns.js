@@ -90,8 +90,9 @@ function starMap(p){
     hit.setAttribute('fill','#ffad60');hit.setAttribute('opacity',.4+.6*v/127);svg.append(hit);
   });
   // Loops are thin blue lines along the top.
-  p.loops.forEach((row,r)=>{if(loopKit[r])for(let b=0;b<p.bars;b++)if(row[b]){
-    const line=document.createElementNS(ns,'rect');line.setAttribute('x',b*COLS*dx);line.setAttribute('y',1+r*2.4);line.setAttribute('width',COLS*dx);line.setAttribute('height',1.5);line.setAttribute('fill','#9cc9ec');svg.append(line);
+  const blue=p.loops.filter((row,r)=>loopKit[r]&&Object.keys(row).some(b=>+b<p.bars)),gap=Math.min(2.4,19/blue.length);
+  blue.forEach((row,i)=>{for(let b=0;b<p.bars;b++)if(row[b]){
+    const line=document.createElementNS(ns,'rect');line.setAttribute('x',b*COLS*dx);line.setAttribute('y',1+i*gap);line.setAttribute('width',COLS*dx);line.setAttribute('height',Math.min(1.5,gap*.7));line.setAttribute('fill','#9cc9ec');svg.append(line);
   }});
   if(!Number.isFinite(top))return svg;
   const dy=Math.min(4,50/(bottom-top+1)),margin=(58-(bottom-top+1)*dy)/2;
@@ -164,7 +165,7 @@ $('clear').addEventListener('click',()=>{
   remember();
   if(mode==='song'){stop();song=[];songCue=0;renderSong();status('Song arrangement cleared. Undo brings it back.');}
   else if(loopPanel){
-    currentPattern().loops=M.emptyLoops();refreshLoops();status('Loops turned off in this pattern. The sounds are still loaded.');
+    currentPattern().loops=M.emptyLoops();refreshLoops();status('Loops on every page turned off in this pattern. The sounds are still loaded.');
   }
   else if(drumPanel){
     stopHits();currentPattern().hits=M.emptyHits();selectedHit=null;render(false);status('Drum hits cleared. Samples and synth notes kept.');

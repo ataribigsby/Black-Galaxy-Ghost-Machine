@@ -8,10 +8,10 @@ window.HauntedDrums={names:()=>M.drumNames.map((_,i)=>displayDrum(i)),async load
 }};
 window.HauntedLoops={async take(name,bytes){
   if(loopBusy)throw new Error('Loops is busy loading. Try again in a moment.');
-  const row=loopKit.findIndex(s=>!s);if(row<0)throw new Error('All 8 loops are full. Unload one in Loops first.');
+  const row=freeLoop(loopPage()*M.LOOP_ROWS);if(row<0)throw new Error(loopsFull);
   await takeLoops([new File([bytes],name)],row);const s=loopKit[row];
   if(!s)throw new Error('Loops could not use that part. Try a slightly longer one.');
-  return {row:row+1,long:beatText(s.beats),bpm,pattern:currentPattern().name};
+  return {row:loopPlace(row),long:beatText(s.beats),bpm,pattern:currentPattern().name};
 }};
 // The Tape Deck's own loader finds the tempo, turns to "Stretch a loop" and matches the song. Undo brings the old tape back.
 window.HauntedTape={async take(name,bytes){

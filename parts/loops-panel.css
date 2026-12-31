@@ -1,7 +1,22 @@
-/* LOOP DECK (LP-8): eight loops, one square per bar, and the loop editor. */
+/* LOOP DECK (LP-8): the page keys, eight loops at a time, one square per bar, and the loop editor. */
 #panelSwitch #loopPanelKey[aria-pressed=true]{background:linear-gradient(#c9e4f8,#7fb2da);color:#0f2435;text-shadow:0 1px #fff8;box-shadow:inset 0 1px #fff,0 0 9px #7fc0f03b}
 #studio[data-instrument=loops] #navigator{display:none}
-#loopMatrix{--rows:clamp(176px,calc(100svh - var(--deck) - var(--header) - 494px),330px);grid-template-columns:clamp(150px,14vw,230px) minmax(0,1fr);gap:4px 8px;padding:11px 14px 6px 8px;background:repeating-linear-gradient(0deg,#fff0 0 2px,#0001 2px 3px),radial-gradient(ellipse at 40% 60%,#1c3547,#0a141d)}
+#loopPageRow{display:flex;align-items:center;gap:10px;margin:0 1px 10px}
+#loopPageRow>span{font-size:15px;font-weight:650}
+#loopPages{flex:1;min-width:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;padding:2px;border-radius:6px;background:#13120f;box-shadow:0 1px 1px #fff3,0 -1px 1px #060402}
+#loopPages button{min-width:0;min-height:34px;height:34px;padding:0 4px;gap:clamp(5px,.7vw,11px);justify-content:center}
+#loopPages b{font-size:16px;line-height:1}
+#loopPages span{display:grid;grid-template-columns:repeat(4,6px);gap:3px}
+#loopPages i{width:6px;height:6px;border-radius:50%;background:#12171c;box-shadow:0 1px #fff2,inset 0 1px 1px #000}
+#loopPages .held{background:#557b9c}
+#loopPages .lit{background:#a6d8ff;box-shadow:0 0 4px #6cb8f5}
+#loopPages .sounding{background:#ffb648;box-shadow:0 0 5px 1px #ff9625}
+#loopPages [aria-pressed=true]{background:linear-gradient(#c9e4f8,#7fb2da);color:#0f2435;text-shadow:0 1px #fff8;box-shadow:inset 0 1px #fff,0 0 8px #7fc0f044}
+#loopPages [aria-pressed=true] i{background:#5b86a8;box-shadow:inset 0 1px 1px #0f243588}
+#loopPages [aria-pressed=true] .held{background:#2c5677}
+#loopPages [aria-pressed=true] .lit{background:#0c2a44;box-shadow:0 0 0 1px #eaf6ff}
+#loopPages [aria-pressed=true] .sounding{background:#ff8a1e;box-shadow:0 0 0 1px #6b3000}
+#loopMatrix{--rows:clamp(176px,calc(100svh - var(--deck) - var(--header) - 540px),330px);grid-template-columns:clamp(150px,14vw,230px) minmax(0,1fr);gap:4px 8px;padding:11px 14px 6px 8px;background:repeating-linear-gradient(0deg,#fff0 0 2px,#0001 2px 3px),radial-gradient(ellipse at 40% 60%,#1c3547,#0a141d)}
 #loopNames,#loopGrid{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));min-width:0}
 #loopNames>div{display:flex;gap:2px;min-height:0;min-width:0}
 #loopNames button{min-width:0;min-height:0;border:0;border-radius:2px;margin-bottom:1px;outline-offset:-1px;background:linear-gradient(170deg,#36485a,#1e2934 82%);color:#d8e6f2;box-shadow:inset 0 1px #fff2,0 1px 1px #06090c;font:600 clamp(12px,.95vw,16px)/1.1 var(--body)}
@@ -71,9 +86,9 @@
 #loopPlate #loopFx{min-height:36px;padding:2px 14px;font-size:14px}
 #loopMixRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
 #loopPlate #loopMixRow>*{grid-column:auto;grid-row:auto;margin:0;min-width:0}
-#studio.dropping #loopMatrix,#studio.dropping #loopScope{outline:3px solid #9cd2ff;outline-offset:2px}
+#studio.dropping #loopMatrix,#studio.dropping #loopScope,#studio.dropping #loopPages{outline:3px solid #9cd2ff;outline-offset:2px}
 #panelSwitch .rockerPair button{min-width:66px}
-@media(min-width:931px) and (max-height:824px){#loopMatrix{--rows:clamp(150px,calc(85svh - 470px),240px);padding-block:8px 4px}#loopScope{height:72px}#loopEditor{gap:6px;margin-top:8px}#loopPlate{gap:9px}}
-@media(max-width:1160px){#panelSwitch .rockerPair button{min-width:52px}.loopTools button{padding-inline:8px;font-size:13px}}
+@media(min-width:931px) and (max-height:824px){#loopMatrix{--rows:clamp(150px,calc(85svh - 516px),240px);padding-block:8px 4px}#loopScope{height:72px}#loopEditor{gap:6px;margin-top:8px}#loopPlate{gap:9px}}
+@media(max-width:1160px){#panelSwitch .rockerPair button{min-width:52px}.loopTools button{padding-inline:8px;font-size:13px}#loopPlate .sampleTools{gap:4px}#loopPlate .sampleTools button{padding-inline:4px;gap:4px;font-size:13px}#loopPlate .sampleTools #loopEject{flex-basis:32px;min-width:0}}
 @media(max-width:930px){#loopPlate{width:100%;margin:16px auto 0}#loopMatrix{--rows:272px}#loopScope{height:104px}}
-@media(max-width:680px){#loopMatrix{grid-template-columns:104px minmax(0,1fr);padding-left:3px}#loopNames .loopName{padding:0 4px;gap:4px;font-size:12px}#loopNames .loopHear{flex-basis:24px}.loopTools button,.loopTools select,.loopTools .group button{min-height:42px;height:42px;font-size:14px}.loopTools .push{margin-left:0}#loopCount{display:none}}
+@media(max-width:680px){#loopPageRow{gap:7px}#loopPages button{height:44px;padding:0;flex-direction:column;gap:5px}#loopPages span{grid-template-columns:repeat(4,5px);gap:2px}#loopPages i{width:5px;height:5px}#loopMatrix{grid-template-columns:104px minmax(0,1fr);padding-left:3px}#loopNames .loopName{padding:0 4px;gap:4px;font-size:12px}#loopNames .loopHear{flex-basis:24px}.loopTools button,.loopTools select,.loopTools .group button{min-height:42px;height:42px;font-size:14px}.loopTools .push{margin-left:0}#loopCount{display:none}}

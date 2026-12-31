@@ -18,6 +18,7 @@ function startBlank(){
   endPaint();remember();stopLoop();chosen=null;endName();closeDrawer(false);
   if(kit.some((s,i)=>!isStock(s,i))){kit=factory.slice();storeKit();}
   if(loopKit.some(Boolean)){loopKit=Array(M.LOOPS).fill(null);storeLoops();}
+  activeLoop=0;
   kitRef=null;songCue=0;applyPatch(p);projectFile={name:'studio-79-project.json'};refreshSampler();if(reel)setReel(null);
   status('Blank project ready. Undo brings your work back.');
 }

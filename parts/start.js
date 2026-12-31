@@ -10,7 +10,7 @@ const restoreWarning=()=>status('Tape unavailable here. Open a saved project to 
 try{
   const saved=JSON.parse(localStorage.getItem(STORAGE));
   if(saved){
-    drumPanel=saved.drumPanel===true;loopPanel=!drumPanel&&saved.loopPanel===true;loopSaved=saved.loopSlots||null;applyPatch(saved,true);startupKit=saved;
+    drumPanel=saved.drumPanel===true;loopPanel=!drumPanel&&saved.loopPanel===true;loopSaved=saved.loopSlots||null;if(saved.activeLoop>=0&&saved.activeLoop<M.LOOPS)activeLoop=Math.floor(saved.activeLoop);applyPatch(saved,true);startupKit=saved;
     if(['record','stretch'].includes(saved.deck?.side))deckSide=saved.deck.side;
     if(['direct','rack','drums'].includes(saved.deck?.out))tapeOut=saved.deck.out;
     if(saved.reelKey){
