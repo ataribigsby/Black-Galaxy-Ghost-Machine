@@ -238,7 +238,7 @@ async function restoreLoops(notes){
     }));
     // The first Undo may already hold this array, so fill it rather than replace it.
     loopKit.splice(0,M.LOOPS,...loaded);if(missing)status('Some loops are missing here. Open your saved project to restore them.');
-  }finally{loopBusy=loopsBooting=false;if(ctx)mixDrums();refreshLoops();if(sourceMode==='song')renderSong();}
+  }finally{loopBusy=loopsBooting=false;if(ctx)mixDrums();refreshLoops();if(screenMode==='song')renderSong();}
 }
 async function readLoops(entries){                          // from a saved project; older ones have none
   if(entries==null)return Array(M.LOOPS).fill(null);

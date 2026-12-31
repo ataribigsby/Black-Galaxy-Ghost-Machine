@@ -1,5 +1,5 @@
 'use strict';
-// PATTERNS: the bank, new, copy, rename, delete, and Pattern or Song mode.
+// PATTERNS: the bank, new, copy, rename, delete, and whether the Sequencer shows Pattern or Song.
 let patternEdit=null;
 function renderBank(){
   if(patternEdit && patternEdit.target!==currentPattern())endName();
@@ -13,10 +13,10 @@ function renderBank(){
   $('duplicatePattern').disabled=draft||$('newPattern').disabled;
 }
 function updateMode(){
-  const songView=sourceMode==='song';
+  const songView=screenMode==='song';
   $('screen').dataset.mode=mode;
   for(const name of ['pattern','song']){
-    const on=name===sourceMode,button=$(name+'Mode');
+    const on=name===screenMode,button=$(name+'Mode');
     button.setAttribute('aria-selected',String(on));button.tabIndex=on?0:-1;$(name+'Panel').hidden=synthOpen||!on;
   }
   refreshSwitch();
@@ -26,14 +26,14 @@ function updateMode(){
   $('clear').hidden=synthOpen;
   $('blank').hidden=$('demo').hidden=!songView&&(drumPanel||loopPanel)||synthOpen;$('clear').textContent=songView?'Clear song':loopPanel?'Clear loops':drumPanel?'Clear hits':'Clear notes';
   $('screen').classList.toggle('song-wide',songView&&!songSound);$('songSound').setAttribute('aria-pressed',String(songSound));
-  $('songLoop').checked=loop;$('labSource').value=sourceMode;
+  $('songLoop').checked=loop;showPlays();
   if(view==='lab')requestAnimationFrame(()=>lab.draw());
 }
 
 function switchMode(next){
   if(synthOpen)toggleSynth(false);
-  if(sourceMode===next)return;
-  endPaint();syncPattern();stop();sourceMode=mode=next;
+  if(screenMode===next)return;
+  endPaint();syncPattern();screenMode=mode=next;
   updateMode();if(mode==='song')renderSong();persist();
 }
 function editName(first=false){
@@ -115,7 +115,6 @@ function starMap(p){
 $('patternMode').addEventListener('click',()=>switchMode('pattern'));
 $('songMode').addEventListener('click',()=>switchMode('song'));
 
-$('labSource').addEventListener('change',()=>{stop();sourceMode=$('labSource').value;persist();status('Playback source changed. Press Play to start.');});
 for(const name of ['pattern','song'])$(`${name}Mode`).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'pattern':e.key==='End'?'song':name==='song'?'pattern':'song';switchMode(next);$(`${next}Mode`).focus();}});
 $('patternSelect').addEventListener('change',()=>selectPattern($('patternSelect').value));
 
@@ -163,7 +162,7 @@ $('songLoop').addEventListener('change',()=>{remember();loop=$('songLoop').check
 
 $('clear').addEventListener('click',()=>{
   remember();
-  if(mode==='song'){stop();song=[];songCue=0;renderSong();status('Song arrangement cleared. Undo brings it back.');}
+  if(mode==='song'){if(sourceMode==='song')stop();song=[];songCue=0;renderSong();status('Song arrangement cleared. Undo brings it back.');}
   else if(loopPanel){
     currentPattern().loops=M.emptyLoops();refreshLoops();status('Loops on every page turned off in this pattern. The sounds are still loaded.');
   }

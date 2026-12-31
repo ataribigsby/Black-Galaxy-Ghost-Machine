@@ -263,7 +263,6 @@ const Crate=(()=>{
         showVoice();
       }
       if(!together){playAt(ctx.currentTime+.03);return;}
-      if(sourceMode==='song')switchMode('pattern');
       await start({valid:()=>run===token&&box.open,onStart:playAt});
       if(run===token&&!playing)say($('status').textContent);
     }catch(e){if(run===token){say(e.message);opened=null;showChosen(e.message);}}

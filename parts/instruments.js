@@ -89,7 +89,7 @@ function showInstrument(){
   if(document.activeElement!==$('instName'))$('instName').value=inst.name;
   lab.follow(inst.id);
 }
-function refreshInstrument(){plugIn();mixDrums();updateAudio();if(sourceMode==='song')renderSong();persist();}
+function refreshInstrument(){plugIn();mixDrums();updateAudio();if(screenMode==='song')renderSong();persist();}
 function assignInstrument(p,id){
   if(p.synth===id)return;
   remember();p.synth=id;refreshInstrument();status(p.name+' now plays '+instruments.find(i=>i.id===id).name+'.');
@@ -325,7 +325,7 @@ function note(row,time,gate,register=M.HIGH,velocity=100,who=inst,ride){
 function toggleSynth(open){
   if(drumPanel||loopPanel||synthOpen===open)return;
   endPaint();finishFader();synthOpen=open;updateMode();
-  const panel=$(open?({orbit:'orbitPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):sourceMode==='song'?'songPanel':'patternPanel');
+  const panel=$(open?({orbit:'orbitPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):screenMode==='song'?'songPanel':'patternPanel');
   if(!reduced.matches)panel.animate([
     {transform:'perspective(980px) rotateX(10deg) translateY(-4px)',opacity:.35},
     {transform:'perspective(980px) rotateX(0deg) translateY(0)',opacity:1}

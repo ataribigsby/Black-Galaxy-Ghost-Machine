@@ -3,7 +3,7 @@
 // timing are in arpeggiator.js; the cabinet's Blender source is in arkadia/.
 const Arkadia=(()=>{
   const face=$('arkFace'),panel=$('arkadiaPanel');let isOpen=false,hits=0,counted=0,litTile=-2;
-  const seated=()=>isOpen&&view==='keys'&&sourceMode==='pattern'&&!drumPanel&&!loopPanel&&!synthOpen;
+  const seated=()=>isOpen&&view==='keys'&&screenMode==='pattern'&&!drumPanel&&!loopPanel&&!synthOpen;
   // Change the open pattern's setting. Every change can be undone.
   function change(edit){remember();const p=currentPattern();p.arp=readArp(M.clone(arpOf(p)));edit(p.arp);persist();}
   const build=edit=>change(a=>edit(a.climb));
@@ -47,12 +47,12 @@ const Arkadia=(()=>{
     g.drawImage(night,0,0);
     for(const [x,y,v] of stars){const drift=!climb&&!reduced.matches?(y+wall*(6+v*22))%150:y;g.fillStyle=v>.8?'#fff6e4':v>.45?'#8d7fc0':'#4c3f7a';g.fillRect(x|0,drift|0,v>.93?2:1,1);}
     // While stopped, show the first chord of the bar on the grid, or else the first chord there is.
-    const at=playing&&displayedStep>=0?displayedStep:arpChord(p,p.page*COLS+COLS-1,true).from,chord=arpChord(p,at>=0?at:M.STEPS,playing?a.hold:true);
+    const heard=patternStep(),at=heard>=0?heard:arpChord(p,p.page*COLS+COLS-1,true).from,chord=arpChord(p,at>=0?at:M.STEPS,playing?a.hold:true);
     const {prev,next}=around(now),live=playing&&a.on&&prev&&now-prev.t<Math.max(2.5,prev.long),held=[...chord.keys.keys()],ladder=live?prev.ladder:arpLadder(held,run.octaves),n=ladder.length,low=new Set(held);
     if(climb)drawClimb();else drawShoot();
     g.fillStyle='#0b0820';g.fillRect(0,0,320,12);
     const beat=Math.floor(wall*2)%2;
-    text('Bar '+(Math.max(0,Math.floor((playing&&displayedStep>=0?displayedStep:Math.max(0,at))/COLS))+1),5,3,'#ffc65a');text(climb?ARP_ROUTES[run.route][0].replace(',',''):run.name,160,3,'#fff6e4',.5);text(String(hits*10).padStart(6,'0'),315,3,'#4fd6c4',1);
+    text('Bar '+(Math.max(0,Math.floor(Math.max(0,at)/COLS))+1),5,3,'#ffc65a');text(climb?ARP_ROUTES[run.route][0].replace(',',''):run.name,160,3,'#fff6e4',.5);text(String(hits*10).padStart(6,'0'),315,3,'#4fd6c4',1);
     const sign=(words,color)=>{const w=words.length*12+12;g.fillStyle='#0b0820e6';g.fillRect(160-w/2,146,w,24);text(words,160,151,color,.5,2);};
     if(!M.count(p.grid))sign('No notes yet','#ff9a7a');
     else if(beat||reduced.matches){if(!a.on)sign('Insert coin','#ffc65a');else if(!playing)sign('Press play','#4fd6c4');}
@@ -219,7 +219,7 @@ const Arkadia=(()=>{
   function refresh(){
     if(isOpen&&!seated())isOpen=false;
     const p=currentPattern();if(!p)return;const a=arpOf(p),run=arpRun(a),climb=a.game==='climb',at=waveAt();
-    $('arkOpen').hidden=synthOpen||sourceMode==='song';$('arkOpen').classList.toggle('on',a.on);$('arkOpen').lastElementChild.textContent=a.on?(climb?'On':run.name):'Off';
+    $('arkOpen').hidden=synthOpen||screenMode==='song';$('arkOpen').classList.toggle('on',a.on);$('arkOpen').lastElementChild.textContent=a.on?(climb?'On':run.name):'Off';
     panel.hidden=$('arkTools').hidden=!isOpen;$('studio').classList.toggle('arcade-open',isOpen);
     if(!isOpen){hideTip();return;}
     $('arkFor').textContent=p.name+' · '+inst.name;$('arkChords').hidden=M.count(p.grid)>0;$('arkPrint').hidden=!M.count(p.grid);$('arkPrint').classList.toggle('resting',!arpPrints(p));

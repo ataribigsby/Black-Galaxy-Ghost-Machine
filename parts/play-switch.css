@@ -1,0 +1,22 @@
+/* THE SONG / PATTERN SWITCH: a two-way rocker in the gap beside Play. The side pushed in is lit. */
+.play-side{display:flex;align-items:stretch;gap:clamp(8px,.8vw,14px);min-width:0}
+.play-side .keybed{flex:1}
+.play-rocker{display:grid;grid-template-rows:1fr 1fr;flex:0 0 clamp(78px,6.6vw,112px);padding:4px;background:linear-gradient(#050504,#100e0c 70%,#2f2b26);border-radius:7px;box-shadow:inset 0 2px 5px #000,0 1px 1px #ffffff6b,0 -1px #100f0c}
+.play-rocker button{min-width:0;min-height:0;padding:0 4px;border:1px solid #0009;color:#d9cfba;font-size:clamp(13px,1vw,17px);font-weight:700;letter-spacing:.02em;text-shadow:0 1px 1px #000;transition:background .09s,box-shadow .09s}
+.play-rocker button:first-child{border-radius:4px 4px 0 0;border-bottom:0;background:linear-gradient(#6a665d,#4a4740 60%,#3b3933);box-shadow:inset 0 2px 1px #fff6,inset 1px 0 #fff2,inset -1px 0 #0005}
+.play-rocker button:last-child{border-radius:0 0 4px 4px;border-top:0;background:linear-gradient(#3b3933,#4a4740 40%,#605c53);box-shadow:inset 0 -3px 1px #0009,inset 0 -4px 1px #fff3,inset 1px 0 #fff2,inset -1px 0 #0005}
+.play-rocker button[aria-pressed=true]{color:#ffc684;text-shadow:0 0 9px #ff8a37,0 1px 1px #000}
+.play-rocker button:first-child[aria-pressed=true]{background:linear-gradient(#0f0d0b,#221d17 70%,#2f2922);box-shadow:inset 0 5px 7px #000}
+.play-rocker button:last-child[aria-pressed=true]{background:linear-gradient(#2f2922,#221d17 30%,#0f0d0b);box-shadow:inset 0 -4px 7px #000}
+.play-rocker button:focus-visible{outline:2px solid #ffd195;outline-offset:-3px}
+.transport{grid-template-columns:1.5fr .72fr 1.13fr 1.1fr .39fr}
+@media(max-width:1180px){.transport{grid-template-columns:1.55fr .66fr 1.05fr 1fr 75px}}
+@media(max-width:930px){.transport{grid-template-columns:1.45fr .64fr 1.22fr .72fr 69px}}
+@media(max-width:815px){.transport{grid-template-columns:1.6fr .59fr .95fr 62px}}
+@media(max-width:680px){
+  .transport{grid-template-columns:2fr .8fr 50px}
+  .play-side{gap:6px}.play-rocker{flex-basis:66px;padding:3px}
+  .keybed{padding-inline:3px}.keybed #play{gap:.2em;letter-spacing:0}body:not([data-view=home]) .keybed #play{font-size:11.5px}
+  [data-view=home] .transport{grid-template-columns:1fr 1fr .7fr}
+  [data-view=home] .play-side{grid-area:2 / 1 / 3 / 3}
+}

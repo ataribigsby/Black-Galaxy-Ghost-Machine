@@ -50,6 +50,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
 <link rel="stylesheet" href="parts/hell-track.css?v=b11d3b93">
+<link rel="stylesheet" href="parts/play-switch.css?v=7ff92817">
 </head>
 <body data-view="home">
 <main id="app">
@@ -540,10 +541,16 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <!-- TRANSPORT: play, stop, tempo, volume -->
 <section class="deck cabinet" aria-label="Playback">
   <div class="transport">
+    <div class="play-side">
     <div class="keybed">
       <button id="rewind" title="Return to start" aria-label="Return to start" data-icon="rewind"></button>
       <button id="stop" title="Stop all" aria-label="Stop all" data-icon="stop"></button>
       <button id="play" aria-label="Play sequencer" data-icon="play"><span>Play</span></button>
+    </div>
+    <div class="play-rocker" role="group" aria-label="What Play plays">
+      <button type="button" id="hearSong" aria-pressed="false" title="Play the whole song, from the marker on the song’s ruler">Song</button>
+      <button type="button" id="hearPattern" aria-pressed="true" title="Play only the open pattern">Pattern</button>
+    </div>
     </div>
     <div class="tempo">
       <div class="readout"><input id="tempo" type="number" min="30" max="300" value="112" inputmode="numeric" aria-label="Tempo in beats per minute"><span>BPM</span></div>
@@ -623,7 +630,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
       <div id="crateScope"><canvas id="crateWave" width="1200" height="120" aria-hidden="true"></canvas><i id="crateHead" hidden></i></div>
       <div id="crateFacts"><strong id="cratePick"></strong><span id="crateInfo"></span></div>
       <div id="crateListen"><button type="button" id="crateHear" data-icon="play" aria-pressed="false">Preview</button>
-        <button type="button" id="crateSong" aria-pressed="false" title="Start the selected sample and pattern together from the beginning"><span>Play my song with it</span></button>
+        <button type="button" id="crateSong" aria-pressed="false" title="Start the selected sample together with whatever the Song / Pattern switch beside Play is set to"><span>Play my song with it</span></button>
         <label class="check" title="On: a loop plays at your song’s tempo, the way it will sound once loaded. Off: the file just as it was recorded."><input type="checkbox" id="crateMatch" checked> Match my tempo</label></div>
       <div id="crateSend"><label>Load into <select id="crateWhere"></select></label><button type="button" id="crateLoad" class="main">Load</button></div>
     </div>
@@ -734,6 +741,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>With a second monitor plugged in, press <b>Second screen</b> at the top and choose a view. It opens in its own window, and both windows work on the same project at the same time. In Chrome or Edge, say yes when the browser asks to manage windows and it goes to the other monitor by itself. Otherwise, drag it there. <b>Fill screen</b> makes it cover the whole monitor. Keep the studio’s own window open: the sound comes from there.</p>
   <p><b>Big Sequencer</b> shows every bar and octave of the pattern, with velocity, drums and loops lined up below. Notes work as they do in the small grid. Pinch to zoom, slide with two fingers, and drag the orange flag to set the loop length. When you zoom in close, note lengths go by quarter steps. Arrow keys move the notes you have picked, and Shift with up or down moves them an octave.</p>
   <p><b>Big Mixer</b> shows every instrument, drum and loop at once, marked in decibels. Hold Shift while dragging for ten times finer control, or click a level and type one, such as −6 dB or 70%. <b>Peak</b> is the loudest a channel has been. If Master’s peak turns red, turn something down.</p>
+  <h3>Hear the song or just the pattern</h3>
+  <p>The switch beside <b>Play</b> decides what you hear. Push it to <b>Song</b> to play the whole song from the orange marker on the song’s ruler, even while you write in a pattern. Push it to <b>Pattern</b> to hear only the open pattern. You can flip it while the music plays. The Pattern and Song tabs only change what you see.</p>
   <h3>Song</h3>
   <p>Every pattern has its own row, with bars running from left to right. Click a bar to place the pattern there, or drag to paint several. Blocks in the same column play together, so you can stack a beat, a bass line and a melody.</p>
   <p>Click a block to remove it. Drag it to move it. Drag its right edge to cut it short or let it repeat. Hold Shift and drag to erase several. Click a bar number to play from there. You can change the song while it plays.</p>
@@ -873,29 +882,29 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/hell-track.js?v=00b60b08"></script>
 <script src="parts/effects-engine.js?v=37f0085d"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
-<script src="parts/project-format.js?v=49c865d3"></script>
-<script src="parts/core.js?v=bfb70655"></script>
+<script src="parts/project-format.js?v=3794221e"></script>
+<script src="parts/core.js?v=6df62052"></script>
 <script src="parts/eq.js?v=22069a40"></script>
 <script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=8d8ea36b"></script>
+<script src="parts/project.js?v=14d689cf"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
-<script src="parts/drum-panel.js?v=3bd9b23d"></script>
-<script src="parts/sequencer-panels.js?v=49e2b33f"></script>
-<script src="parts/loops.js?v=da89e734"></script>
-<script src="parts/loops-panel.js?v=299e553b"></script>
+<script src="parts/drum-panel.js?v=abc8faf3"></script>
+<script src="parts/sequencer-panels.js?v=09a3f8f0"></script>
+<script src="parts/loops.js?v=85eb686c"></script>
+<script src="parts/loops-panel.js?v=58caebee"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
-<script src="parts/note-grid.js?v=4ee3666e"></script>
+<script src="parts/note-grid.js?v=3c5c219d"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
 <script src="parts/note-zoom.js?v=f2427311"></script>
-<script src="parts/patterns.js?v=74da45ae"></script>
-<script src="parts/navigation.js?v=533154ed"></script>
-<script src="parts/song.js?v=9c635e32"></script>
+<script src="parts/patterns.js?v=7b3a6573"></script>
+<script src="parts/navigation.js?v=f63256cd"></script>
+<script src="parts/song.js?v=e8dd2190"></script>
 <script src="parts/song-volume.js?v=399d4ac2"></script>
 <script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
@@ -907,19 +916,20 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/undertow.js?v=d178fe88"></script>
 <script src="parts/rumplestiltsong.js?v=dee20975"></script>
 <script src="parts/instrument-pictures.js?v=881e4c56"></script>
-<script src="parts/instruments.js?v=293b466f"></script>
+<script src="parts/instruments.js?v=329d7478"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
-<script src="parts/arkadia.js?v=ee87d8e3"></script>
-<script src="parts/transport.js?v=dae02cbb"></script>
+<script src="parts/arkadia.js?v=898f5878"></script>
+<script src="parts/transport.js?v=275588c0"></script>
+<script src="parts/play-switch.js?v=dde415a0"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
-<script src="parts/big-sequencer.js?v=e259abd7"></script>
+<script src="parts/big-sequencer.js?v=129bd6b4"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
-<script src="parts/tape-deck.js?v=f89a6546"></script>
+<script src="parts/tape-deck.js?v=a0d33012"></script>
 <script src="media/first-song.js?v=56237c29"></script>
-<script src="parts/demo-song.js?v=32ce4297"></script>
+<script src="parts/demo-song.js?v=f82265a2"></script>
 <script src="parts/blank-project.js?v=5db7dd23"></script>
-<script src="parts/tv-boombox-doors.js?v=cfdcb678"></script>
-<script src="parts/sample-crate.js?v=8039312d"></script>
+<script src="parts/tv-boombox-doors.js?v=a1723076"></script>
+<script src="parts/sample-crate.js?v=b02d9aa2"></script>
 <script src="parts/audio-debug.js?v=e8319df4"></script>
 <script src="parts/gravitron.js?v=b580a0c0"></script>
 <script src="drawer/mesh.js"></script>

@@ -3,7 +3,7 @@
 function refreshSwitch(){
   const active=loopPanel?'loops':drumPanel?'drums':'synth',muted=mixer[active.replace(/s$/,'')+'Mute'];
   // Loading or undoing a project can switch panels while the studio bar is tucked away.
-  if((active!=='synth'||sourceMode!=='pattern'||synthOpen)&&$('studio').classList.contains('superView'))$('superView').click();
+  if((active!=='synth'||screenMode!=='pattern'||synthOpen)&&$('studio').classList.contains('superView'))$('superView').click();
   $('duplicatePattern').hidden=$('deletePattern').hidden=loopPanel;
   $('clearLoopSlot').hidden=!loopPanel;
   $('muteActive').setAttribute('aria-pressed',String(muted));
@@ -21,7 +21,7 @@ function refreshSwitch(){
   $('more').setAttribute('aria-expanded',String(synthOpen));$('moreHint').textContent=synthOpen?'Close':'Open';
   $('studio').classList.toggle('inst-open',synthOpen);$('instTitle').hidden=!synthOpen;
   seatCabinet();
-  $('leaveLabel').textContent=sourceMode==='song'?'Song':'Grid';
+  $('leaveLabel').textContent=screenMode==='song'?'Song':'Grid';
 }
 $('muteActive').onclick=()=>{
   const key=loopPanel?'loopMute':drumPanel?'drumMute':'synthMute';

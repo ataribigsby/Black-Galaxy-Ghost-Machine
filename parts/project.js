@@ -20,7 +20,7 @@ function syncPattern(){
     delete p.draft;renderBank();
   }
 }
-function snapshot(){syncPattern();song=M.fitSong(song,patterns);return M.clone({version:7,songKey:keyGuide.value,gravitron:gravitron.snapshot(),mixer,noteDefaults,patterns,selectedId,song,mode,sourceMode,loop,instruments,settings,wave:inst.wave,bpm,lab:lab.getState()});}
+function snapshot(){syncPattern();song=M.fitSong(song,patterns);return M.clone({version:7,songKey:keyGuide.value,gravitron:gravitron.snapshot(),mixer,noteDefaults,patterns,selectedId,song,mode,sourceMode,screenMode,loop,instruments,settings,wave:inst.wave,bpm,lab:lab.getState()});}
 function persist(){
   syncPattern();syncConsole();
   if(bootingKit)return;
@@ -35,7 +35,7 @@ function validatePatch(raw){
 }
 function applyPatch(raw,restoring=false){
   const p=validatePatch(raw);gravitron.stop();gravitron.restore(p.gravitron);keyGuide.restore(p.songKey);stop();arrDrag=null;
-  mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
+  mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;screenMode=p.screenMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
   pattern=currentPattern().grid;octave=currentPattern().octave;bpm=p.bpm;plugIn();
   $('tempo').value=bpm;mixDrums();
   labelNotes();render();renderBank();renderSong();updateMode();updateAudio();if(!restoring)persist();else syncConsole();

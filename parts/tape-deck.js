@@ -466,7 +466,7 @@ const sentTo=()=>sentLoop&&sentLoop.key===sendKey()?loopKit.findIndex(s=>s?.key=
 async function tapeToLoops(){
   if(!reel||capture||deckBusy)return;
   const there=sentTo();
-  if(there>=0){if(sourceMode==='song')switchMode('pattern');activeLoop=there;go('keys');flipPanel('loops');refreshLoops();return;}
+  if(there>=0){if(screenMode==='song')switchMode('pattern');activeLoop=there;go('keys');flipPanel('loops');refreshLoops();return;}
   if(loopBusy){status('Finishing the current load.');return;}
   const row=freeLoop(loopPage()*M.LOOP_ROWS);if(row<0){status(loopsFull);return;}
   const r=reel,key=sendKey(),speed=tapeSpeed(r);deckBusy=loopBusy=true;updateReelUI();

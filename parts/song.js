@@ -76,7 +76,7 @@ function placeBlock(g,id,at){
 }
 function finishSong(g){
   if(!g.changed)return;
-  if(!song.length&&playing)stop();
+  if(!song.length&&playing&&sourceMode==='song')stop();
   renderSong();persist();if(!playing)syncConsole();
 }
 $('arrRows').addEventListener('pointerdown',e=>{
@@ -132,7 +132,7 @@ $('arrRows').addEventListener('keydown',e=>{
   else return;
   e.preventDefault();paintLane(row);
   if(g.changed){
-    if(!song.length&&playing)stop();
+    if(!song.length&&playing&&sourceMode==='song')stop();
     persist();if(!playing){restSong();syncConsole();}
     if(M.songLength(song)+2>arrBars){renderSong();const again=[...$('arrRows').children].find(r=>r.dataset.id===id).lastElementChild;again.dataset.cursor=bar;paintLane(again.parentElement);again.focus();}
   }
@@ -142,11 +142,12 @@ $('arrRuler').onclick=e=>{
   if(capture){status('Finish recording before moving to another bar.');return;}
   const bar=+mark.dataset.bar;if(bar>=M.songLength(song)){status('That bar is past the end of your song.');return;}
   songCue=bar;markCue();
-  if(playing){stop();start();}else syncConsole();
+  if(sourceMode!=='song')status('Marker set at bar '+(bar+1)+'. Push the switch beside Play to Song to hear it from there.');
+  else if(playing){stop();start();}else syncConsole();
 };
 $('arrNew').onclick=()=>{switchMode('pattern');makePattern(false);};
 $('songSound').onclick=()=>{songSound=!songSound;if(!songSound)synthOpen=false;updateMode();renderSong();};
-new ResizeObserver(()=>{if(sourceMode==='song'&&view==='keys'&&!arrDrag&&Math.abs(($('arranger').clientWidth||0)-(+$('arranger').dataset.w||0))>2){$('arranger').dataset.w=$('arranger').clientWidth;renderSong();}}).observe($('arranger'));
+new ResizeObserver(()=>{if(screenMode==='song'&&view==='keys'&&!arrDrag&&Math.abs(($('arranger').clientWidth||0)-(+$('arranger').dataset.w||0))>2){$('arranger').dataset.w=$('arranger').clientWidth;renderSong();}}).observe($('arranger'));
 
 function moveHead(bar,s){
   SongVolume.head(bar,s);$('arrHead').hidden=false;$('arrHead').style.translate=(bar+s/COLS)*barWide+'px 0';

@@ -42,7 +42,7 @@ const rigs=new Map();let rackIn,rackFor=null;
 //   follow(voice) applies the knobs to a note already sounding
 //   play(rig, midi, time, gate, velocity) sounds a note  dispose(rig) unplugs it
 let patterns=[{id:'first',name:'Night Transmission',grid:pattern,hits:M.emptyHits(),loops:M.emptyLoops(),octave,page:0,bars:1,synth:'synth-1'}],selectedId='first',song=[{id:'first',at:0,bars:1,of:1}],mode='pattern',loop=true;
-let sourceMode='pattern',audioReady;
+let sourceMode='pattern',screenMode='pattern',audioReady;   // what Play plays, and what the Sequencer shows
 let songBar=0, displayedBar=-1, scheduleDone=false, startToken=0;
 let undoProject = null, playing = false, starting = false, timer, step = 0, nextTime = 0, queue = [], displayedStep = -1;
 let ctx, master, roomSound;

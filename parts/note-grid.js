@@ -91,12 +91,14 @@ function setFollow(on){
   followBar();
 }
 function followBar(){
-  if(!follow||!playing||displayedStep<0||sourceMode!=='pattern'||view!=='keys'||synthOpen||loopPanel)return;
+  if(!follow||!playing)return;
+  const at=patternStep();
+  if(at<0||screenMode!=='pattern'||view!=='keys'||synthOpen||loopPanel)return;
   // Never move the grid under a drag or an open question. It catches up on the next step.
   if(gesture||fader||beatDrag||drumFader||!noteMenu.hidden||document.querySelector('dialog[open]'))return;
-  const p=currentPattern(),bar=Math.floor(displayedStep/COLS);
-  if(displayedStep<gridFirst()||displayedStep>=gridFirst()+gridCols||(gridCols===COLS&&columnStart()!==bar*COLS)){lookAt(bar*COLS);render(false);}
-  noteZoom.follow(displayedStep-gridFirst());
+  const p=currentPattern(),bar=Math.floor(at/COLS);
+  if(at<gridFirst()||at>=gridFirst()+gridCols||(gridCols===COLS&&columnStart()!==bar*COLS)){lookAt(bar*COLS);render(false);}
+  noteZoom.follow(at-gridFirst());
 }
 $('follow').onclick=()=>setFollow(!follow);
 try{follow=localStorage.getItem('grid-follow')==='on';}catch{}
@@ -142,17 +144,17 @@ const nextNote=c=>({...noteDefaults,length:Math.min(noteDefaults.length,Math.max
 // The Length fader moves in quarter steps up to 16, then in whole steps, so short notes stay easy to set.
 const faderPlace=n=>n<=COLS?n*4:COLS*3+n,faderLength=at=>at<=COLS*4?at/4:at-COLS*3;
 function lightNotes(){
-  const sounding=new Set();
+  const sounding=new Set(),now=patternStep();
   for(const bar of $('grid').querySelectorAll('.noteBar')){
     const start=Number(bar.dataset.start),row=Number(bar.parentElement.dataset.row);
-    const on=displayedStep>=start&&displayedStep<start+pattern[row][start].length;
+    const on=now>=start&&now<start+pattern[row][start].length;
     bar.classList.toggle('lit',on);if(on)sounding.add(row);
   }
   for(const key of $('noteLabels').children)key.classList.toggle('lit',sounding.has(+key.dataset.row));
 }
 function renderRow(r){
   window.SecondScreens?.changed();
-  const row=pattern[r],name=pitchName(r),first=gridFirst(),last=first+gridCols;
+  const row=pattern[r],now=patternStep(),name=pitchName(r),first=gridFirst(),last=first+gridCols;
   if(r<rowStart()||r>=rowStart()+gridRows)return;
   for(let c=first;c<last;c++){
     const cell=visibleCell(r,c),start=M.ownerAt(row,c),key=row[start],selected=isChosen(r,start)||isPicked(r,start);
@@ -173,7 +175,7 @@ function renderRow(r){
     }
     bar.dataset.start=start;
     bar.classList.toggle('selected',selected);
-    bar.classList.toggle('lit',displayedStep>=start&&displayedStep<start+key.length);
+    bar.classList.toggle('lit',now>=start&&now<start+key.length);
     bar.classList.toggle('incoming',start<first);
     bar.classList.toggle('outgoing',start+key.length>last);
     bar.classList.toggle('muted',c>=M.span(currentPattern()));

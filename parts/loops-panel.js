@@ -56,7 +56,7 @@ function seatLoops(kit,rows){
   const here=rows.filter(i=>loopPage(i)===loopPage(rows[0]));
   for(const i of here)if(!Object.keys(p.loops[i]).length)for(let bar=0;bar<M.PAGES;bar++)p.loops[i][bar]=1;
   if(blank)p.bars=Math.min(M.PAGES,Math.max(1,...here.map(i=>Math.ceil(kit[i].beats/4))));
-  storeLoops();if(ctx)mixDrums();showRanges();persist();if(sourceMode==='song')renderSong();for(const i of rows)askFit(i);
+  storeLoops();if(ctx)mixDrums();showRanges();persist();if(screenMode==='song')renderSong();for(const i of rows)askFit(i);
   if(playing&&rows.some(i=>loopVoices[i]))for(const i of rows)endLoop(i,ctx.currentTime);
 }
 // Load files into row r, then into the empty rows after it, page after page.
@@ -124,7 +124,7 @@ function renderLoops(){
 }
 function showLoopColumn(){
   if(!loopPanel)return;
-  const bar=displayedStep<0||sourceMode==='song'?-1:Math.floor(displayedStep/COLS);
+  const bar=Math.floor(patternStep()/COLS);
   for(const lane of loopLanes)for(let i=0;i<M.PAGES;i++)lane.children[i].classList.toggle('playhead',i===bar);
   [...$('loopBars').children].forEach((n,i)=>n.classList.toggle('current',i===bar));
 }
@@ -291,7 +291,7 @@ function cutLoop(from,edge,t,quiet){
     if(!loopKit[r]&&!p.loops[r][bar]){pickLoops(r);return;}
     paint={on:!erase&&(!p.loops[r][bar]||bar>=p.bars),changed:false};put(b);
   };
-  const finish=()=>{if(paint?.changed){persist();if(sourceMode==='song')renderSong();}paint=null;};
+  const finish=()=>{if(paint?.changed){persist();if(screenMode==='song')renderSong();}paint=null;};
   // An empty row opens the file picker, which browsers allow only from a finished click.
   let opening=null;
   loopGrid.onpointerdown=e=>{

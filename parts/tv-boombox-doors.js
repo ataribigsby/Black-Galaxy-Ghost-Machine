@@ -24,8 +24,8 @@ window.HauntedStudio={ready:()=>ensureAudio(),say:status,
   get ctx(){return ctx;},get out(){return master;},get mix(){return lab.engine.analyser;},get bpm(){return bpm;},get playing(){return playing;},
   get song(){const bars=M.songLength(song);return bars?{bars,seconds:bars*COLS*60/bpm/4}:null;},
   async rollSong(){                                          // plays the song once from the top, then back() puts things as they were
-    stop();const was=[sourceMode,songCue,loop];if(sourceMode!=='song')switchMode('song');songCue=0;loop=false;
-    const back=()=>{stop();[,songCue,loop]=was;if(was[0]!=='song')switchMode(was[0]);else{updateMode();renderSong();}persist();};
+    stop();const was=[sourceMode,songCue,loop];sourceMode='song';songCue=0;loop=false;showPlays();
+    const back=()=>{stop();[sourceMode,songCue,loop]=was;updateMode();if(screenMode==='song')renderSong();persist();};
     await start();if(!playing||!queue.length){back();throw new Error('The song could not start.');}
     return {time:queue[0].time,seconds:M.songLength(song)*COLS*60/bpm/4,back};
   }};

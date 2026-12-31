@@ -42,7 +42,7 @@ async function loadDemo(firstVisit=false){
   }catch(error){status('Could not load First Song. '+error.message);}
   finally{
     kitBusy=deckBusy=loopBusy=loopsBooting=false;
-    refreshSampler();refreshLoops();updateReelUI();if(sourceMode==='song')renderSong();
+    refreshSampler();refreshLoops();updateReelUI();if(screenMode==='song')renderSong();
   }
 }
 // Even unchanged notes can have a new tape or kit. Always ask before replacing them.

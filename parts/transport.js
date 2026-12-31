@@ -91,13 +91,13 @@ function updateClock(){
   $('clock').textContent=stepNumber(Math.max(1,displayedStep+1))+' / '+(sourceMode==='song'?COLS:M.span(currentPattern()));
 }
 function paintPlayhead(){
-  const local=displayedStep-gridFirst();
+  const now=patternStep(),local=now<0?-1:now-gridFirst();
   for(const cell of $('grid').querySelectorAll('.playhead'))cell.classList.remove('playhead');
   stepLabels.forEach((label,i)=>label.classList.toggle('current',i===local));
   if(local>=0&&local<gridCols){
     for(let i=0;i<gridRows;i++)cells[i*gridCols+local].classList.add('playhead');
   }
-  barButtons.forEach((b,i)=>b.classList.toggle('running',i===Math.floor(displayedStep/COLS)));
+  barButtons.forEach((b,i)=>b.classList.toggle('running',i===Math.floor(now/COLS)));
   lightNotes();showHitColumn();showLoopColumn();
 }
 function showStep(s){
@@ -105,9 +105,9 @@ function showStep(s){
   displayedStep=s;
   lamps.forEach((lamp,i)=>lamp.classList.toggle('on',i===s%COLS));
   updateClock();
-  if(sourceMode==='pattern'){
+  if(screenMode==='pattern'||s<0){
     followBar();paintPlayhead();
-    if(s>=0&&drumPanel)currentPattern().hits.forEach((row,i)=>{if(row[s])flashHit(i);});
+    const now=patternStep();if(now>=0&&drumPanel)currentPattern().hits.forEach((row,i)=>{if(row[now])flashHit(i);});
   }
 }
 // One picture's worth of movement. A second screen calls this while the studio's own window is covered.
@@ -115,7 +115,7 @@ function oneFrame(){
   if(playing&&ctx){
     let latest=null;while(queue.length&&queue[0].time<=ctx.currentTime)latest=queue.shift();
     if(latest?.done){stop();status('Song finished. Press play to hear it again.');}
-    else if(latest){showStep(latest.step);if(sourceMode==='song')showSongPosition(latest.bar,latest.step);}
+    else if(latest){if(sourceMode==='song')showSongPosition(latest.bar,latest.step);showStep(latest.step);}
   }
   lab.tick();meterTick();window.StudioAudioDebug?.tick();mixerTick();EqPanel.tick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
 }

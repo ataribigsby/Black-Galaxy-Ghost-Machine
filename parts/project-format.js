@@ -226,7 +226,8 @@
     for(const row of p.patterns){
       if(row.draft!==true||p.patterns.length>1||p.song.length||count(row.grid)||count(row.hits)||count(row.loops))delete row.draft;
     }
-    if(p.mode!=='lab')p.sourceMode=p.mode;
+    // Projects saved before the Song / Pattern switch played whatever was on show.
+    if(!['pattern','song'].includes(p.screenMode)){if(p.mode!=='lab')p.sourceMode=p.mode;p.screenMode=p.sourceMode;}
     if(p.version<6)p.noteDefaults=makeNote();
     if(!validNote(p.noteDefaults))fail();
     if(p.version<7){

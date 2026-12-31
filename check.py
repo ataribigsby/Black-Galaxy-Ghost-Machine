@@ -23,6 +23,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Pages of loops': ['id="loopPages"', 'function turnPage(', 'function freeLoop(', 'LOOP_PAGES=8'],
     'Song arranger': ['id="arrRows"', 'function songStep('],
     'Song volume lines': ['function rideSong(', 'const SongVolume=', 'rideSong(songBar,step', 'SongVolume.dress('],
+    'Song / Pattern switch': ['id="hearSong"', 'function choosePlays(', 'function patternStep('],
     'Space bar plays': ["Space is always Play and Stop"],
     'Synth controls': ['id="moreSound"', 'Walnut Bass'],
     'Tape Deck': ['id="tape"', 'id="waveform"'],

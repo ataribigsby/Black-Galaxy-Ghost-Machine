@@ -143,7 +143,7 @@ function renderHits(){
 }
 function showHitColumn(){
   if(!drumPanel)return;
-  const local=displayedStep-columnStart();
+  const now=patternStep(),local=now<0?-1:now-columnStart();
   drumSteps.forEach((label,i)=>label.classList.toggle('current',local===i));
   for(const b of padGrid.querySelectorAll('.playhead'))b.classList.remove('playhead');
   if(local>=0&&local<COLS)for(let r=0;r<ROWS;r++)pads[r*COLS+local].classList.add('playhead');

@@ -49,6 +49,7 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 | Spectral EQ, a tone curve for any one sound: its sound, then its panel | `eq.js`, `eq-panel.*` |
 | Arkadia Retrocade, the arpeggiator: rules, presets and timing, then the cabinet and its tips | `arpeggiator.js`, `arkadia.*` |
 | Play, Stop, tempo and the clock | `transport.js` |
+| The Song / Pattern switch beside Play | `play-switch.*` |
 | Tape Deck, and the stretching it shares with Loops | `tape-deck.*`, `tape-stretch.js` |
 | The demo song, for first visits and Load demo | `demo-song.js` |
 | Blank project | `blank-project.js` |
@@ -83,6 +84,8 @@ If you are given a zip or a full page made elsewhere, it will lack newer parts. 
 - The Mixer page only shows and changes levels that live elsewhere: an instrument's `synthLevel`, `mixer.drumLevel`, `mixer.loopLevel`, `mixer.slots`, each loop's own level and pan, and the main `volume`. Its own additions, pan, mute and solo for each channel, are in `mixer.desk`. To ask whether a channel can be heard, use `silent('drums')`, `silent('loops')` or `silent('synth:'+id)`, never the mute switches directly, because Solo counts too.
 
 - The second-screen windows are empty pages that the studio draws into. All code, sound and data stay in the studio's own window, so in those files use `win.document`, never `document` or `$`, to find things on the second screen. Any change to notes, hits, loops or levels must reach `SecondScreens.changed()`, or the second screen shows it late; `persist()`, `renderRow`, `renderHits` and `refreshMixer` already call it. While the studio's window is covered, the second screen keeps the music going through `schedule()` and `oneFrame()`. The Big Sequencer has its own lasso, separate from `note-lasso.js`, but moves notes with the same `shiftNotes`.
+
+- What plays and what shows are separate. `sourceMode` is what Play plays, set only by the switch beside Play (`choosePlays`). `screenMode` is what the Sequencer shows, set by the Pattern and Song tabs (`switchMode`). Ask `sourceMode` about sound and `screenMode` about the screen. To light a step in the open pattern, use `patternStep()`: it also knows where the pattern is while the song plays.
 
 ## Adding a new part
 - Give it its own `.js` and `.css` in `parts/`, starting with a comment that says what it is, and add them to the list in `index.html`. Pictures go in `media/`. Let old saved projects open without it.

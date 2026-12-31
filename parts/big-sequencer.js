@@ -33,7 +33,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
   const group=()=>picked.grid!==pattern?[]:[...picked.at].map(s=>s.split(',').map(Number)).filter(([r,c])=>pattern[r][c]).map(([r,c])=>({r,c}));
   function pick(notes){picked={grid:pattern,at:new Set(notes.map(n=>n.r+','+n.c))};SecondScreens.changed();}
   const refresh=()=>{redrawNotes();SecondScreens.changed();};
-  function done(){redrawNotes();persist();if(sourceMode==='song')renderSong();}
+  function done(){redrawNotes();persist();if(screenMode==='song')renderSong();}
   async function hear(r,c){
     const key=pattern[r]?.[c];if(!key||playing||starting)return;
     hushPreview();const token=previewToken;
@@ -182,13 +182,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
     }
   }
   const lassoBox=()=>g?.kind==='box'&&g.box;
-  // Which step of this pattern is sounding? In a song, the one its own block has reached.
-  function sounding(){
-    if(!playing||displayedStep<0)return -1;
-    if(sourceMode==='pattern')return displayedStep;
-    const b=song.find(b=>b.id===selectedId&&displayedBar>=b.at&&displayedBar<b.at+b.bars);
-    return b?((displayedBar-b.at)%p().bars)*COLS+displayedStep:-1;
-  }
+  const sounding=()=>patternStep();
 
   // THE NOTES: click to add or remove, drag to move, drag the end for length.
   const place=(e,row='notes')=>{const box=rows[row].pane.getBoundingClientRect();return {x:(e.clientX-box.left+sx())/sw,y:(e.clientY-box.top+(row==='notes'?sy():0))/(row==='notes'?rh:1),py:e.clientY-box.top};};
@@ -276,7 +270,7 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
     pane.addEventListener('contextmenu',e=>e.preventDefault());
     pane.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary||a||g)return;e.preventDefault();endPaint();endBeat();pane.setPointerCapture(e.pointerId);a={id:e.pointerId,owner:p(),x:e.clientX,y:e.clientY};start(a,e);});
     pane.addEventListener('pointermove',e=>{if(a?.id===e.pointerId&&a.owner===p())move(a,e);});
-    for(const type of ['pointerup','pointercancel','lostpointercapture'])pane.addEventListener(type,e=>{const was=a;if(!was)return;a=null;if(was.owner!==p())return;end?.(was,e);if(was.changed){persist();if(sourceMode==='song')renderSong();}});
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])pane.addEventListener(type,e=>{const was=a;if(!was)return;a=null;if(was.owner!==p())return;end?.(was,e);if(was.changed){persist();if(screenMode==='song')renderSong();}});
   }
   const beat=(a,r,c,on)=>{
     if(!!p().hits[r][c]===on)return;
