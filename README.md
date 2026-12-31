@@ -87,6 +87,14 @@ Click the television or the boombox on top of the sequencer and both come forwar
 
 Taping needs Chrome or Edge on a computer. In any other browser, press **Load a sound** to put an audio file on the boombox. Tape and share only material you have permission to use. The source is in [haunted-pair](haunted-pair/README.md).
 
+### Hell Track
+
+Open **Effects Lab → Hell Track** or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Press **Test bass** and pick **Pump Track** to hear one held note wobble faster each beat. Switch **FX** off to compare.
+
+In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
+
+Choose a **Feed**, press **Connect**, then **Play Studio**. For a single drum or loop, use Drums or Loops as the only direct feed and choose **Pit crew → Focus**. The Tape Deck can record **After one effect → Hell Track**. **Send to Loops** puts the take in a free slot.
+
 ### Flux Capacitor · FC–88
 
 Try it on a sparse drum pattern. Switch **88 MPH** off, set **Time** to 250 ms and leave **Spacing** at 50%. Each hit now has echoes at 125, 250 and 375 ms. Watch the three tubes light up in turn. **Width** pans the early and late echoes apart. **Charge** feeds them back for more repeats.

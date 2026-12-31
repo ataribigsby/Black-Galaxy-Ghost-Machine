@@ -26,7 +26,7 @@
   // An effect made of two modules, one for each side, counts and comes and goes as one.
   const places=modules=>modules.filter(m=>!types[m.type].partOf).length;
   const partners=type=>Object.keys(types).filter(t=>types[t].partOf===type);
-  function defaults(synths=['synth-1']){return {rackVersion:6,bypass:false,connections:straight(synths),modules:Object.keys(types).filter(type=>!types[type].legacy).map(type=>({id:type,type,params:starting(type)}))};}
+  function defaults(synths=['synth-1']){return {rackVersion:7,bypass:false,connections:straight(synths),modules:Object.keys(types).filter(type=>!types[type].legacy).map(type=>({id:type,type,params:starting(type)}))};}
   // Every channel or Master that has a cable.
   const sources=edges=>[...new Set(edges.map(e=>e.from).filter(isSource))];
   // Does this sound pass through that module? A channel's own path stops at Master.
@@ -253,8 +253,9 @@
       for(let i=modules.length-1;i>=0;i--)if(modules[i].type==='crusher'&&!wired(modules[i].id))modules.splice(i,1);
       if(places(modules)<MAX_MODULES&&!modules.some(m=>m.type==='crunch'))modules.push({id:'crunch',type:'crunch',params:starting('crunch')});
     }
+    if(!(raw.rackVersion>=7)&&types.helltrack&&places(modules)<MAX_MODULES&&!modules.some(m=>m.type==='helltrack'))modules.push({id:'helltrack',type:'helltrack',params:starting('helltrack')});
     for(const m of modules.slice())for(const t of partners(m.type))if(!modules.some(x=>x.type===t))modules.push({id:t,type:t,params:starting(t)});
-    return {rackVersion:6,bypass:raw.bypass,connections:cables.map(({from,to})=>({from,to})),modules};
+    return {rackVersion:7,bypass:raw.bypass,connections:cables.map(({from,to})=>({from,to})),modules};
   }
   function route(edges,start){const seen=new Set();function walk(n){if(n==='output')return true;if(seen.has(n))return false;seen.add(n);return edges.filter(e=>e.from===n).some(e=>walk(e.to));}return walk(start);}
   // Is sound running through this module and on to the Speakers?

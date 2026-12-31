@@ -52,5 +52,5 @@ function mixDrums(now=false){
   syncRigs();for(const [id,s] of strips){set(s.gate.gain,stripGain(id));set(s.pan.pan,deskOf(id).pan);}
   for(const rig of rigs.values())set(rig.level.gain,rig.inst.settings.synthLevel??1);set(drumBus.gain,mixer.drumLevel);
   channels.forEach(({gain,pan},i)=>{set(gain.gain,mixer.slots[i].level);set(pan.pan,mixer.slots[i].pan);});
-  mixLoops(set);
+  mixLoops(set);window.HellFocus.sync();
 }

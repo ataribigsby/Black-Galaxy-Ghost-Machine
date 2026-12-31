@@ -74,8 +74,9 @@ async function makeTap(){
           return true;
         }
       }registerProcessor("studio-reel",Recorder);`;
-    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
-    tapReady=ctx.audioWorklet.addModule(url).then(()=>true,()=>false).finally(()=>URL.revokeObjectURL(url));
+    const file=location.protocol==='file:';
+    const url=file?'data:text/javascript;charset=utf-8,'+encodeURIComponent(code):URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    tapReady=ctx.audioWorklet.addModule(url).then(()=>true,()=>false).finally(()=>{if(!file)URL.revokeObjectURL(url)});
   }
   if(await tapReady)return new AudioWorkletNode(ctx,'studio-reel',{channelCount:2,channelCountMode:'explicit',outputChannelCount:[1]});
   return ctx.createScriptProcessor(2048,2,1);

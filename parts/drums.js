@@ -12,6 +12,7 @@ function stopHits(r){
 }
 function triggerHit(r,velocity,time){
   const sample=kit[r];if(!sample)return;
+  window.HellTrack.clock({t:time,note:true},'drums',r);
   const hat=r>=2&&r<=4;
   for(const v of drumVoices){
     if(v.time>time)continue;

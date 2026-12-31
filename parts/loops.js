@@ -85,6 +85,7 @@ function runLoop(r,beat,time){
   let abrupt=phase>.001;for(let ch=0;ch<buffer.numberOfChannels;ch++)if(Math.abs(buffer.getChannelData(ch)[0])>.003)abrupt=true;
   if(abrupt){gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(1,time+.004);}
   node.connect(gain).connect(loopChannels[r].gain);node.onended=()=>{node.disconnect();gain.disconnect();};
+  window.HellTrack.clock({t:time,note:true},'loops',r);
   node.start(time,phase*rate);
   loopVoices[r]={node,gain,buffer,rate,origin:time-phase,length};
 }

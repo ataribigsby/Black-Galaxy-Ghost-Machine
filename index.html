@@ -47,6 +47,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
+<link rel="stylesheet" href="parts/hell-track.css?v=d01955ab">
 </head>
 <body data-view="home">
 <main id="app">
@@ -424,6 +425,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <section class="lab face" id="labPanel" aria-label="Effects Lab" hidden>
       <header class="lab-head"><div class="heading-unit"><h1>Effects Lab</h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
       <div class="lab-tools">
+        <button id="hellOpen" type="button">Hell Track</button>
         <button id="labBayToggle" type="button" aria-controls="patchBoard labCableTools" aria-expanded="true">Patch bay</button>
         <div id="labCableTools"><button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button></div>
         <label class="lab-source"><span>Source</span><select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
@@ -848,7 +850,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/tape-stretch.js?v=5f155f78"></script>
 <script src="parts/dials.js?v=e73fba97"></script>
 <script src="parts/effects-rack.js?v=ae313f42"></script>
-<script src="parts/effects-model.js?v=f4e6ef95"></script>
+<script src="parts/effects-model.js?v=52a70905"></script>
 <script src="parts/effects-dsp.js?v=dda78d1f"></script>
 <script src="parts/effect-scratch.js?v=0389f197"></script>
 <script src="parts/effect-flux-proton.js?v=45f90764"></script>
@@ -858,21 +860,24 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="media/crunch-ghost.js?v=db10801a"></script>
 <script src="parts/effect-crunch-dsp.js?v=c46901c6"></script>
 <script src="parts/effect-crunch.js?v=89e8655c"></script>
-<script src="parts/effects-engine.js?v=ce2edbba"></script>
-<script src="parts/effects-lab.js?v=55bfffa5"></script>
+<script src="parts/hell-dsp.js?v=11a38d7f"></script>
+<script src="parts/hell-focus.js?v=1af5423a"></script>
+<script src="parts/hell-track.js?v=db3875ac"></script>
+<script src="parts/effects-engine.js?v=37f0085d"></script>
+<script src="parts/effects-lab.js?v=8e753cd2"></script>
 <script src="parts/project-format.js?v=2a51c356"></script>
 <script src="parts/core.js?v=7ee66aa0"></script>
-<script src="parts/mixer.js?v=d8058e1c"></script>
+<script src="parts/mixer.js?v=ef0e46e9"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
 <script src="parts/project.js?v=ce8538a0"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
-<script src="parts/drums.js?v=c36dfce2"></script>
+<script src="parts/drums.js?v=6700ed7f"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
 <script src="parts/sequencer-panels.js?v=49e2b33f"></script>
-<script src="parts/loops.js?v=8df392d3"></script>
+<script src="parts/loops.js?v=2c7604df"></script>
 <script src="parts/loops-panel.js?v=6bc74e6e"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=fa279eeb"></script>
@@ -891,14 +896,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/undertow.js?v=d1531b46"></script>
 <script src="parts/rumplestiltsong.js?v=62adde59"></script>
 <script src="parts/instrument-pictures.js?v=881e4c56"></script>
-<script src="parts/instruments.js?v=bd63177e"></script>
+<script src="parts/instruments.js?v=36dabe10"></script>
 <script src="parts/arpeggiator.js?v=e4fc6323"></script>
 <script src="parts/arkadia.js?v=a335a97e"></script>
-<script src="parts/transport.js?v=56f5a8f5"></script>
+<script src="parts/transport.js?v=c2b44829"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=1f6e4155"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
-<script src="parts/tape-deck.js?v=2c78acb0"></script>
+<script src="parts/tape-deck.js?v=9e86246d"></script>
 <script src="media/first-song.js?v=56237c29"></script>
 <script src="parts/demo-song.js?v=f12817e4"></script>
 <script src="parts/blank-project.js?v=2ec12620"></script>
@@ -909,7 +914,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="drawer/mesh.js"></script>
 <script src="parts/drawer-view.js?v=d1b67c9a"></script>
 <script src="parts/gravitron-studio.js?v=76253d05"></script>
-<script src="parts/start.js?v=ce9061eb"></script>
+<script src="parts/hell-race.js?v=62b71b82"></script>
+<script src="parts/hell-editor.js?v=387be544"></script>
+<script src="parts/start.js?v=a01b8286"></script>
 <script src="parts/boombox.js?v=9fd586c5"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>
 </body></html>

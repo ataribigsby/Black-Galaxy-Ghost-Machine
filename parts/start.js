@@ -51,3 +51,16 @@ addEventListener('load',()=>{
     const picture=new Image();picture.src=src;waiting.push(picture);
   }
 });
+
+// A shared course link opens the cabinet after the current project is restored.
+function visitHellTrack(){
+  if(location.hash==='#hell-track'){
+    go('lab');
+    $('hellOpen').click();
+  }else if($('hellTrack').open)$('hellTrack').close();
+}
+addEventListener('hashchange',visitHellTrack);
+$('hellTrack').addEventListener('close',()=>{
+  if(location.hash==='#hell-track')history.replaceState(history.state,'',location.pathname+location.search);
+});
+visitHellTrack();

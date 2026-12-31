@@ -304,6 +304,7 @@ function updateAudio(immediate=false){
 // Plays a note on an instrument: the open pattern's, unless told which.
 function note(row,time,gate,register=M.HIGH,velocity=100,who=inst){
   const rig=rigs.get(who.id),midi=M.pitch(row,register);
+  window.HellTrack.clock({t:time,note:true},'synth:'+who.id);
   const voice=INSTRUMENTS[who.type].play(rig,midi,time,gate,velocity);
   if(!silent('synth:'+who.id))window.GhostVeil?.note(midi,time,gate,velocity);
   return voice;

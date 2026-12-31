@@ -16,7 +16,7 @@ async function ensureAudio() {
   if(ctx.state!=='running')throw new Error('Audio is paused by the browser. Press play again to enable sound.');
 }
 
-let passSteps=COLS;
+let passSteps=COLS,rideStep=0;
 function schedule(){
   if(!playing||scheduleDone)return;
   if(nextTime<ctx.currentTime-.1){nextTime=ctx.currentTime+.02;queue=[];}
@@ -32,6 +32,7 @@ function schedule(){
     if(step===0||!capture?.sync)passSteps=inSong?COLS:M.span(source);
     if(step>=passSteps)step=0;
     const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
+    window.HellTrack?.clock({t:nextTime,first:rideStep===0,pos:rideStep/4,bpm,rate:.25/duration,bars:source.bars});rideStep++;
     if(inSong){
       const now=M.songStep(song,patterns,songBar,step);
       for(const key of now.notes.values())if(!key.run)note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst);
@@ -102,7 +103,7 @@ async function start({valid,onStart}={}){
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
   try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken||(valid&&!valid()))return;
-    stopHearing();loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
+    stopHearing();rideStep=0;loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
     nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);
     // The first schedule pass advances nextTime. Share beat one before that happens.
     onStart?.(nextTime);
@@ -112,6 +113,7 @@ async function start({valid,onStart}={}){
   }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
 }
 function stop(){
+  window.HellTrack?.clock({stop:true});
   if(capture && !capture.end)finishCapture(true);
   if(playing)Crate.stopTogether();
   forgetArps();stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
