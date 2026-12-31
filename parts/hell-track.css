@@ -149,3 +149,21 @@ body:has(#hellTrack[open]){overflow:hidden}
  .htEnvDials{font-size:12px;gap:7px 14px}
  #hellTrack .htEnvTitle select{max-width:60%}
 }
+.htObstacle{position:relative;min-width:0}
+#hellTrack .htShelf [data-kind]{width:100%;height:54px}
+#hellTrack .htShelf .htRad{position:absolute;bottom:3px;right:3px;display:grid;place-items:center;min-width:40px;height:22px;padding:0 3px;cursor:pointer;touch-action:manipulation;color:#ffcd72;font:900 italic 11px var(--letters);border:1px solid #b56444;background:#201528;box-shadow:inset 0 1px #ffffff20}
+#hellTrack .htShelf .htRad[aria-expanded=true]{background:#ffc35c;color:#210d2c;text-shadow:none}
+#hellTrack .htGuide{position:fixed;z-index:20;width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:13px 15px;border:1px solid #b68051;border-radius:7px;background:linear-gradient(#30243d,#14101e);box-shadow:0 7px 28px #000b,inset 0 1px #ffffff29;color:#fff2dc;font:530 14px/1.4 var(--body);pointer-events:none}
+#hellTrack .htGuide.pinned{width:min(355px,calc(100vw - 16px));pointer-events:auto}
+.htGuide strong,.htGuide b{display:block}
+.htGuide strong{font:750 14px var(--letters);color:#ffcc72;margin:0 22px 6px 0}
+.htGuide b{color:#81eff0;margin-bottom:5px}
+.htGuide dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;border-top:1px solid #ffffff38;padding-top:10px;margin:10px 0}
+.htGuide dt{font-weight:750;color:#ffcc72}
+.htGuide dd{margin:0}
+.htGuide small{color:#cfc6dd}
+#hellTrack .htGuide button{position:absolute;right:5px;top:5px;width:30px;height:30px;padding:0;font-size:20px}
+@media(max-width:650px){
+ #hellTrack .htShelf [data-kind]{height:70px;align-items:flex-start;padding-top:8px}
+ #hellTrack .htShelf .htRad{height:26px;min-width:46px}
+}

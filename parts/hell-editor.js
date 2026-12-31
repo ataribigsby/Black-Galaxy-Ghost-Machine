@@ -65,7 +65,7 @@ window.HellEditor=(()=>{
   <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press <b>Space</b> to play or stop the current song or pattern while editing. Close the cabinet to edit your notes or patch cables.</p>
   <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
-  <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
+  <p>Hover over an obstacle to see what it changes. Tap <b>RAD</b> for its controls. In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
   <p>In Pit crew, Attack fades the effect in. Decay brings it down to the Sustain level. Release fades back to the original sound before the obstacle ends. Times are percentages of the obstacle, so they follow the tempo. If the times exceed 100%, the other stages shorten to fit.</p>
   <p>In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
  </section></div></div>`;
@@ -147,7 +147,7 @@ window.HellEditor=(()=>{
   el('height').value=Math.round(100*(o?.height||0));el('count').value=o?.count||1;el('quantity').value=o?.count||'–';el('bite').value=Math.round(100*(o?.bite||0));
   el('bite').disabled=!o||['gap','triple','berm'].includes(o.kind);
   el('count').disabled=!o||['gap','gravel','echo'].includes(o.kind);
-  for(const btn of el('shelf').children)btn.setAttribute('aria-pressed',String(armed===btn.dataset.kind));
+  for(const btn of el('shelf').querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(armed===btn.dataset.kind));
  }
  function board(){
   ticks.replaceChildren();const divs=Math.min(16,bars()*4);
@@ -234,10 +234,77 @@ window.HellEditor=(()=>{
   control.onchange=control.onblur=()=>{if(active){active=false;commit()}};
  }
  const icons=['∿','≋','▥','Ⅲ','⏢','∪','↗','↘','⁙','↝','»','Ⅱ'];
+ // The short description follows hover. RAD pins the detailed guide for touch or keyboard use.
+ const guides={
+  rollers:['Low-pass cutoff · level','The cutoff sweeps from 72 Hz to about 4.8 kHz as the sound swells.','Blends in the wub.','Filter sweeps per section.','Adds drive and resonance.'],
+  whoops:['Low-pass cutoff · distortion','The cutoff sweeps from 105 Hz to about 7 kHz with stronger saturation than Rollers.','Blends in the growl.','Growls per section.','Adds grit and sharpens the peak.'],
+  wash:['Volume gate','Opens and closes the volume gate in time with the beat.','Deeper dips between pulses.','Pulses per section.','Shortens each pulse.'],
+  triple:['Sample capture · playback','Records the start of this section and repeats that slice. The original pitch stays the same.','Blends in the repeated slice.','More repeats make the slice shorter.'],
+  table:['Low-pass cutoff · level','The filter opens from 72 Hz to about 4.8 kHz, stays bright across the flat top, then closes.','Blends in the sweep.','Sweeps per section.','Adds drive and resonance.'],
+  pipe:['Filter frequency · resonance','A narrow band sweeps between 260 Hz and 1.94 kHz to bring out vowel sounds.','Blends in the vowel.','Vowel sweeps per section.','Narrows the band and adds drive.'],
+  launch:['Pitch bend ↑','Bends the pitch upward, starting at the original pitch each time.','Sets how far the pitch climbs.','Climbs per section.','Sets the full-height range from 6 to 18 semitones.'],
+  drop:['Pitch bend ↓','Bends the pitch downward, starting at the original pitch each time.','Sets how far the pitch falls.','Dives per section.','Sets the full-height range from 6 to 18 semitones.'],
+  gravel:['Distortion · bit depth','Saturates the sound and rounds it to fewer digital levels for a grainy edge.','Blends in the crunch.',null,'Adds drive and reduces the number of levels.'],
+  berm:['Stereo balance','Shifts the balance between the left and right channels. Best heard on headphones.','Widens the movement.','Left and right cycles per section.'],
+  echo:['Stereo delay · feedback','Echoes bounce between channels at dotted sixteenth-note intervals.','Raises the echo level.',null,'Feeds more of each echo into the next.'],
+  gap:['Volume cut','Dips the volume for the length of this section. At full depth the sound cuts out.','Sets how much sound is removed.']
+ };
+ const guide=document.createElement('aside');
+ guide.className='htGuide';guide.id='htGuide';guide.hidden=true;
+ dialog.append(guide);
+ let pinned=null,anchor=null;
+ function hideGuide(){
+  pinned?.setAttribute('aria-expanded','false');
+  pinned=null;anchor=null;guide.hidden=true;
+ }
+ function positionGuide(){
+  if(!anchor)return;
+  const r=anchor.getBoundingClientRect(),w=guide.offsetWidth,h=guide.offsetHeight;
+  const y=r.top>=h+12?r.top-h-7:r.bottom+7;
+  guide.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';
+  guide.style.top=clamp(y,8,innerHeight-h-8)+'px';
+ }
+ function showGuide(kind,wrap,rad){
+  if(drag||(!rad&&pinned))return;
+  hideGuide();anchor=wrap;pinned=rad;
+  const [name,,sound,tip]=items[kind],[parameter,detail,height,repeats,bite]=guides[kind];
+  const lines=[['Height',height],['Width','Sets the section length.'],['Repeats',repeats],['Bite',bite]].filter(([,v])=>v);
+  guide.setAttribute('role',rad?'region':'tooltip');
+  guide.setAttribute('aria-label',name+' parameters');
+  guide.innerHTML='<strong>'+name+' · '+sound+'</strong><b>'+parameter+'</b><div>'+(rad?detail:tip)+'</div>';
+  if(rad){
+   rad.setAttribute('aria-expanded','true');
+   guide.innerHTML+='<dl>'+lines.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><small>Drag the right edge for width. Pit crew shapes the effect envelope.</small>';
+   const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close parameter guide');
+   close.onclick=()=>{hideGuide();rad.focus({preventScroll:true})};guide.append(close);
+  }
+  guide.classList.toggle('pinned',!!rad);guide.hidden=false;positionGuide();
+ }
  Object.entries(items).forEach(([kind,[name,,sound,tip]],i)=>{
-  const btn=document.createElement('button');btn.dataset.kind=kind;btn.type='button';btn.title=tip;
-  btn.innerHTML='<b>'+icons[i]+'</b><span>'+name+'<small>'+sound+'</small></span>';el('shelf').append(btn);
+  const wrap=document.createElement('div'),btn=document.createElement('button'),rad=document.createElement('button');
+  wrap.className='htObstacle';
+  btn.dataset.kind=kind;btn.type='button';btn.setAttribute('aria-description',guides[kind][0]+'. '+tip);
+  btn.innerHTML='<b>'+icons[i]+'</b><span>'+name+'<small>'+sound+'</small></span>';
+  rad.type='button';rad.className='htRad';rad.textContent='RAD';
+  rad.setAttribute('aria-label',name+' parameters');rad.setAttribute('aria-controls',guide.id);rad.setAttribute('aria-expanded','false');
+  wrap.append(btn,rad);el('shelf').append(wrap);
+  wrap.onpointerenter=e=>{if(e.pointerType==='mouse'&&!e.buttons)showGuide(kind,wrap,null)};
+  wrap.onpointerleave=()=>{if(!pinned&&anchor===wrap)hideGuide()};
+  btn.onfocus=()=>{if(btn.matches(':focus-visible'))showGuide(kind,wrap,null)};
+  btn.onblur=()=>{if(!pinned&&anchor===wrap)hideGuide()};
+  rad.onclick=()=>{if(pinned===rad)hideGuide();else showGuide(kind,wrap,rad)};
  });
+ dialog.addEventListener('pointerdown',e=>{
+  if(!guide.contains(e.target)&&e.target!==pinned)hideGuide();
+ },true);
+ dialog.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!guide.hidden){
+   e.preventDefault();e.stopPropagation();const back=pinned;hideGuide();back?.focus({preventScroll:true});
+  }
+ },true);
+ dialog.addEventListener('scroll',hideGuide);
+ dialog.addEventListener('close',hideGuide);
+ window.addEventListener('resize',positionGuide);
  function spot(e){
   for(const lane of lanes){
    const r=lane.getBoundingClientRect();
