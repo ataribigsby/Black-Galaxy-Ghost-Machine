@@ -291,20 +291,20 @@ function notifyEnd(t){
     capture.stopping=true;capture.end=capture.edge;
   }
 }
-async function recordTake(){
+async function recordTake(print=null){
   if(capture){finishCapture();return;}
   if(deckBusy)return;
-  const sync=$('sync').value==='bar';
+  const sync=!!print||$('sync').value==='bar';
   if(sync&&sourceMode==='song'&&!song.length){status('Place a pattern in the song, or choose Right away.');return;}
   // The previous take is kept for Undo until the next edit.
   deckBusy=true;updateReelUI();
   try{
     await ensureAudio();
     const tap=await makeTap(),id=$('takeFrom').value;
-    const source=id==='mix'?lab.engine.analyser:id==='source'?dryMix:id==='synth'?synthBus:id==='drums'||id==='loops'?channelSound(id):lab.engine.units.get(id)?.output;
+    const source=print?lab.engine.master:id==='mix'?lab.engine.analyser:id==='source'?dryMix:id==='synth'?synthBus:id==='drums'||id==='loops'?channelSound(id):lab.engine.units.get(id)?.output;
     if(!source)throw new Error('Choose an available recording source.');
     stopLoop();
-    const take=capture={tap,source,id,sync,name:takeName(),pass:0,start:sync?0:Math.max(1,frame(ctx.currentTime)),end:0,edge:0,blocks:[]};
+    const take=capture={tap,source,id,sync,print,stopping:!!print,stopAll:!!print,name:takeName(),pass:0,start:sync?0:Math.max(1,frame(ctx.currentTime)),end:0,edge:0,blocks:[]};
     const push=(at,l,r)=>{
       if(take!==capture||!take.start||at+l.length<=take.start)return;
       take.blocks.push([at,l,r]);
@@ -324,7 +324,7 @@ async function recordTake(){
       }else{await start();if(!playing)cancelTake();}
     }
     drawTape();
-  }catch(e){if(capture)cancelTake();status(e.message);}
+  }catch(e){if(capture)cancelTake();else print?.fail(e.message);status(e.message);}
   finally{deckBusy=false;updateReelUI();}
 }
 function clearTap(take){
@@ -335,7 +335,9 @@ function clearTap(take){
 }
 function cancelTake(){
   if(!capture)return;
+  const job=capture.print;
   clearTap(capture);updateReelUI();drawTape();status('Take cancelled.');
+  job?.fail('Print cancelled.');
 }
 function finishCapture(immediate=false){
   const c=capture;if(!c||c.end)return;
@@ -356,9 +358,11 @@ function commitTake(c){
       buffer.copyToChannel(l.subarray(start,end),0,Math.max(0,at-c.start));
       buffer.copyToChannel(r.subarray(start,end),1,Math.max(0,at-c.start));
     }
+    if(c.print){stop();updateReelUI();c.print.done(buffer);return;}
     remember();setReel({buffer,a:0,b:buffer.duration,beat:60/bpm,match:c.sync,hold:true,speed:1,name:c.name,from:'take'});status('Take ready. Press Play tape to hear it.');
   }else{updateReelUI();drawTape();status('Take too short. Previous reel kept.');}
   if(c.stopAll)stop();
+  c.print?.fail('The print ended early.');
 }
 
 const tapePath=()=>tapeOut==='rack'?rackIn:tapeOut==='drums'?drumInput:master;
@@ -519,7 +523,7 @@ $('tempoHalf').onclick=()=>setOwnTempo(30/reel.beat);$('tempoDouble').onclick=()
 addEventListener('resize',()=>{if(view==='tape'&&!capture)drawTape();});
 $('sync').onchange=updateReelUI;
 $('snap').onchange=()=>{if(reel&&$('snap').checked){remember();trim('b');persist();if(loopNode)playLoop();}};
-$('record').onclick=recordTake;
+$('record').onclick=()=>recordTake();
 $('endTape').onclick=()=>capture?finishCapture():stopLoop();
 $('audition').onclick=()=>loopNode?stopLoop():playLoop();
 $('erase').onclick=()=>{if(reel){remember();stopLoop();setReel(null);status('Tape erased. Undo brings it back.');}};

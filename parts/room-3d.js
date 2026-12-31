@@ -5,8 +5,33 @@ window.SolidStudio=(()=>{'use strict';
   const saved=n=>{try{return localStorage.getItem('lid-'+n)}catch{return null}},clamp=v=>Math.max(0,Math.min(1,v));
   let studio=null,room=null,view=null,R=null,canvas=null,loading=false,dead=false,hits=[];
   let pace=0,spun=0,last=0,low=0,level=0,shownNotes='',nextLook=0,lamps=0,waved='',needles=[],quality=1,slow=0,frames=0,skip=0;
+  // A temporary fallback never changes the user's Look around preference.
+  let resting=false,probe=null;
+  function headroom(){
+    if(!studio.playing||!on||!room||upright.matches){
+      probe=null;
+      if(resting){resting=false;arrange();}
+      return;
+    }
+    if(resting||document.hidden)return;
+    const now=performance.now(),audio=studio.ctx?.currentTime;
+    if(!Number.isFinite(audio))return;
+    if(!probe||now-probe.last>1500){probe={start:now,last:now,audio,frames:0,stalls:0,bad:0};return;}
+    const gap=now-probe.last;
+    probe.last=now;probe.frames++;
+    if(gap>85)probe.stalls++;
+    const ms=now-probe.start;
+    if(ms<600&&gap<170)return;
+    // Two slow windows, or one stall close to the scheduler's lookahead.
+    const lag=ms-(audio-probe.audio)*1000;
+    const bad=probe.stalls>=2||ms/probe.frames>45||lag>65;
+    if(gap>=170||lag>145||bad&&probe.bad){
+      resting=true;probe=null;arrange();return;
+    }
+    probe={start:now,last:now,audio,frames:0,stalls:0,bad};
+  }
   let on=saved('room')!=='off';
-  const save=(n,v)=>{try{localStorage.setItem('lid-'+n,v)}catch{}},showing=()=>!!room&&on&&!upright.matches;
+  const save=(n,v)=>{try{localStorage.setItem('lid-'+n,v)}catch{}},showing=()=>!!room&&on&&!resting&&!upright.matches;
 
   async function open(){
     if(loading||dead||!on||upright.matches)return;loading=true;panel.tell();
@@ -45,7 +70,7 @@ window.SolidStudio=(()=>{'use strict';
     veil=new Float32Array([...v([c,0,PIVOT]),...v([0,c,PIVOT]),...v([0,0,PIVOT-far]),...m,1]);
   }
   function arrange(){
-    scene.classList.toggle('solid-on',!!room&&on);placed='';last=0;
+    scene.classList.toggle('solid-on',!!room&&on&&!resting);placed='';last=0;
     if(!showing()){veil=null;scene.querySelectorAll('#stations .badge').forEach(b=>b.style.translate='');if($('hauntHits'))$('hauntHits').style.transform='';}
     panel.tell();
   }
@@ -61,7 +86,7 @@ window.SolidStudio=(()=>{'use strict';
     scene.append(plate);$('help').after(key);
     const el=q=>plate.querySelector(q);
     function tell(){
-      const mode=view?.mode,text=!on?'The studio is the flat painting.':upright.matches?'Turn your phone sideways to step into the 3D room.':dead?'The 3D room could not open here, so you are seeing the painting.':!room?'Opening the 3D room…':
+      const mode=view?.mode,text=resting?'3D paused for smooth playback. It returns when playback stops.':!on?'The studio is the flat painting.':upright.matches?'Turn your phone sideways to step into the 3D room.':dead?'The 3D room could not open here, so you are seeing the painting.':!room?'Opening the 3D room…':
         mode==='lid'?`Open or close your laptop’s lid a little. It is at ${view.lid}° now.`:mode==='tilt'?'Tilt your phone to look around.':$('tiltKey')?'Press Tilt to look around, near the top.':calm.matches?'Your computer is set to reduce motion, so the room stays still.':'Move the mouse to look around.';
       if(el('#roomSay').textContent!==text)el('#roomSay').textContent=text;
       el('#roomOn').textContent=on?'On':'Off';el('#roomOn').setAttribute('aria-checked',on);el('#roomFlip').hidden=!showing();el('#roomCentre').hidden=!(showing()&&(mode==='lid'||mode==='tilt'));
@@ -123,7 +148,9 @@ window.SolidStudio=(()=>{'use strict';
     get on(){return showing();},
     get lean(){return veil;},                                  // for the holograms' camera
     slip(mask){if(!veil)return null;const p=mask===1?[858,250,5.9]:[770,583,3.25],s=seen(spot(...p));return[p[0]-s[0],p[1]-s[1]];}, // how far the window, or the screen, has moved
-    tick(){if(!showing()||document.hidden)return;const b=document.body;if(b.dataset.view!=='home'&&!b.classList.contains('backstep')){last=0;return;}
+    tick(){const b=document.body;
+      if(!studio.playing||b.dataset.view==='home')headroom();else probe=null;
+      if(!showing()||document.hidden)return;if(b.dataset.view!=='home'&&!b.classList.contains('backstep')){last=0;return;}
       try{paint();}catch(e){close(e);}},
   };
 })();

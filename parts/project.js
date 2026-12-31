@@ -131,7 +131,7 @@ function projectBlob(){
   patch.kitInitialized=true;
   if(kitRef?.name)patch.kitName=kitRef.name;
   patch.samples=kit.map(s=>s&&{name:s.name,audio:encode(s.bytes)});
-  if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),audio:encode(s.bytes)});
+  if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),origin:s.origin,audio:encode(s.bytes)});
   if(reel)patch.tape={...reelNotes(reel),wav:encode(waveFile(reel.buffer))};
   const blob=new Blob([JSON.stringify(patch)],{type:'application/json'});
   if(blob.size>350000000)throw new Error('This project is too large. Export the tape, unload loops you aren’t using, or use shorter samples.');

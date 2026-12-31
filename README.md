@@ -40,6 +40,18 @@ Kick sits at the bottom, with Snare directly above it. In **Drums**, the lights 
 
 Each paste replaces the drums in the visible bar and leaves synth notes and kit settings alone. Pasting a beat beyond the loop extends it. Pasting an empty bar clears those 16 steps. **Undo** restores the last edit. The **Copy** button beside **New** still duplicates the whole pattern.
 
+## Print a pattern and bring it back
+
+In **Sequencer → Pattern**, choose **Print to Loop**. Name the take and pick an empty, unassigned slot on any page. Studio plays one pass in real time, up to 60 seconds. It records the synth, arpeggiator and drums through their channel effects. Existing loops stay separate. The recording ends at the pattern boundary. The Loops strip and master effects apply during playback.
+
+The same pattern now plays the recording wherever it appears in Song. Studio disconnects effects that belonged only to the printed parts when no other pattern uses those live channels. Shared and master effects continue running. Cancel leaves the live pattern alone. Undo reverses a finished print.
+
+**Loops → Resurrect** lists the project's printed slots. Select a take and confirm to restore its notes, hits, instrument, drum sounds and channel effects. A pattern still playing that print with no new live parts returns to live editing. Otherwise Studio creates a separate editable pattern. The project keeps its current tempo, swing and master settings. Shared instruments, drum rows and effect settings can affect other patterns. The old recording stays available, so printing a revision gives it a new slot.
+
+The source belongs to the slot. Save the project before clearing or replacing it. The saved project includes both the recording and its source. An exported WAV only contains audio.
+
+During Studio playback, slow frames or a lagging audio clock temporarily switch the 3D room to the still background. The ghosts stay active. The room comes back when playback stops and the Look around preference stays unchanged.
+
 ## Start from a loop
 
 In the sequencer, press **Loops** beside Drums. Click a row to load a loop, or drop sound files on the panel. Each one is matched to the song's tempo as it loads and starts with the next **Play**. Change the tempo and every loop follows.

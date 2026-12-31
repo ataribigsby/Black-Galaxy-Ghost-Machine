@@ -41,6 +41,8 @@ function crew(){
 }
 async function buildFit(s,tempo,frames=fitSize(s,tempo)){
   const sr=s.buffer.sampleRate,from=Math.round(s.a*sr),to=Math.min(s.buffer.length,Math.round(s.b*sr));
+  // Unedited prints already have the right length at their original tempo.
+  if(s.origin&&from===0&&to===s.buffer.length&&Math.abs(frames-to)<=1&&!s.tune&&!s.reverse&&!s.quantize)return s.buffer;
   const opt={frames,mode:s.fit,tune:s.tune,reverse:!!s.reverse,rate:sr,steps:s.quantize?s.beats*s.quantize:0,strength:s.strength??.75};
   const parts=()=>Array.from({length:Math.min(2,s.buffer.numberOfChannels)},(_,ch)=>s.buffer.getChannelData(ch).slice(from,to));
   let out;
@@ -208,6 +210,7 @@ const freshLoop=s=>{const {beats,b}=readBeats(s.bytes,s.name,s.buffer);return {.
 const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan,quantize:s.quantize||0,strength:s.strength??.75,eq:s.eq};
 function dressLoop(s,n){
   const d=s.buffer.duration,within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
+  if(n?.origin?.patch)s={...s,origin:n.origin};
   if(!n||!within(n.a,0,d)||!within(n.b,0,d+.001)||n.b-n.a<.02||!Number.isInteger(n.beats)||!within(n.beats,1,M.LOOP_BEATS))return freshLoop(s);
   return {...s,a:n.a,b:Math.min(d,n.b),beats:n.beats,fit:n.fit==='pitch'?'pitch':'keep',tune:Number.isInteger(n.tune)&&within(n.tune,-24,24)?n.tune:0,
     quantize:[1,2,4].includes(n.quantize)?n.quantize:0,strength:[.25,.5,.75,1].includes(n.strength)?n.strength:.75,
@@ -219,7 +222,7 @@ const pageKeys=slots=>slots.map(s=>s?.key||'').join();
 function storeLoops(){
   for(let g=0;g<M.LOOP_PAGES;g++){
     const slots=loopKit.slice(g*M.LOOP_ROWS,(g+1)*M.LOOP_ROWS),keys=pageKeys(slots);if(loopStored[g]===keys)continue;
-    loopStored[g]=keys;const entries=slots.some(Boolean)?slots.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key}):null;
+    loopStored[g]=keys;const entries=slots.some(Boolean)?slots.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key,origin:s.origin}):null;
     loopQueue=loopQueue.then(()=>tapeStore(entries,pageSlot(g))).catch(()=>{loopStored[g]=null;status('Could not autosave loops. Use Save to keep them.');});
   }
 }
@@ -233,7 +236,7 @@ async function restoreLoops(notes){
     }))).flat();
     const loaded=await Promise.all(loopKit.map(async(_,r)=>{
       const n=notes[r],s=stored?.[r];if(!n)return null;
-      try{if(s?.key===n.key)return dressLoop(await decodeLoop(s.name,s.bytes,s.key),n);}catch{}
+      try{if(s?.key===n.key)return dressLoop(await decodeLoop(s.name,s.bytes,s.key),{...n,origin:s.origin});}catch{}
       missing=true;return null;
     }));
     // The first Undo may already hold this array, so fill it rather than replace it.

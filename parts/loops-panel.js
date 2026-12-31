@@ -62,6 +62,7 @@ function seatLoops(kit,rows){
 // Load files into row r, then into the empty rows after it, page after page.
 async function takeLoops(files,r){
   files=[...files];if(!files.length||loopBusy)return;
+  if(loopKit[r]?.origin&&!confirm('Replace the print in '+loopPlace(r)+' and remove its saved source? Save the project first to keep a copy.'))return;
   loopBusy=true;refreshLoops();const kit=loopKit.slice(),done=[],failed=[];let row=r;
   try{
     for(const file of files){
@@ -230,6 +231,7 @@ $('loopKeep').onclick=()=>changeLoop({fit:'keep'});$('loopVari').onclick=()=>cha
 $('loopLoad').onclick=()=>pickLoops(activeLoop);$('loopHear').onclick=()=>hearLoop(activeLoop);
 $('clearLoopSlot').onclick=$('loopEject').onclick=()=>{
   if(!loopKit[activeLoop]||loopBusy)return;
+  if(loopKit[activeLoop].origin&&!confirm('Clear the print in '+loopPlace(activeLoop)+' and remove its saved source? Save the project first to keep a copy.'))return;
   remember();if(loopHeard===activeLoop)stopHearing();if(ctx)endLoop(activeLoop,ctx.currentTime);
   loopKit=loopKit.slice();loopKit[activeLoop]=null;storeLoops();persist();refreshLoops();status('Loop '+loopPlace(activeLoop)+' cleared. Bars kept. Undo restores the sample.');
 };

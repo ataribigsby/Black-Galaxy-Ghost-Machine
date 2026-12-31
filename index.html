@@ -52,6 +52,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
 <link rel="stylesheet" href="parts/hell-track.css?v=1d9fd00f">
 <link rel="stylesheet" href="parts/play-switch.css?v=7ff92817">
+<link rel="stylesheet" href="parts/print-loop.css?v=2df575d6">
 </head>
 <body data-view="home">
 <main id="app">
@@ -132,6 +133,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <button type="button" id="savePatternName" data-icon="check" aria-label="Save pattern name" title="Save pattern name (Enter)" hidden></button>
             <button id="newPattern" data-icon="plus">New</button><button id="duplicatePattern" title="Copy the whole pattern, including synth and drums">Copy</button><button id="deletePattern" data-icon="trash" aria-label="Delete pattern" title="Delete pattern"></button>
             <button type="button" id="clearLoopSlot" data-icon="trash" aria-label="Clear selected loop slot" title="Clear selected loop slot" hidden disabled></button>
+            <button type="button" id="printLoop">Print to Loop</button>
             <label>Loop<select id="barCount" aria-label="Pattern loop length" title="Set the number of bars to play. Each bar is 16 steps."></select></label>
           </div>
           <div id="viewTools" role="group" aria-label="Note editor">
@@ -223,7 +225,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <p class="caption"><span id="hitHint" role="status" aria-atomic="true">Choose a drum name to load a sound.</span><span id="hitCount"></span></p>
           </div>
           <div id="loopFace" hidden>
-            <div id="loopPageRow"><span>Page</span><div id="loopPages" role="group" aria-label="Pages of loops"></div></div>
+            <div id="loopPageRow"><span>Page</span><div id="loopPages" role="group" aria-label="Pages of loops"></div><button id="reviveLoop" type="button">Resurrect</button></div>
             <div class="matrix glass" id="loopMatrix">
               <div id="loopNames" role="group" aria-label="Choose and hear loops"></div>
               <div id="loopGrid" role="group" aria-label="Loops by bar"></div>
@@ -872,7 +874,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
 <!-- THE PARTS. The order matters: while it loads, a part can use only what is above it. -->
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
-<script src="parts/room-3d.js?v=17505879"></script>
+<script src="parts/room-3d.js?v=e2e98f73"></script>
 <script src="parts/ghost-veil.js?v=d114e7c9"></script>
 <script src="parts/tape-stretch.js?v=5f155f78"></script>
 <script src="parts/dials.js?v=e73fba97"></script>
@@ -898,7 +900,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=f1559f61"></script>
+<script src="parts/project.js?v=3dab3f63"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
@@ -906,8 +908,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=abc8faf3"></script>
 <script src="parts/sequencer-panels.js?v=770b8db3"></script>
-<script src="parts/loops.js?v=85eb686c"></script>
-<script src="parts/loops-panel.js?v=58caebee"></script>
+<script src="parts/loops.js?v=5560b89c"></script>
+<script src="parts/loops-panel.js?v=3f71fe43"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=3c5c219d"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
@@ -931,12 +933,12 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=3ce8aa3f"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=898f5878"></script>
-<script src="parts/transport.js?v=6c8e3ffe"></script>
+<script src="parts/transport.js?v=345b61f1"></script>
 <script src="parts/play-switch.js?v=dde415a0"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=129bd6b4"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>
-<script src="parts/tape-deck.js?v=a0d33012"></script>
+<script src="parts/tape-deck.js?v=538acdc5"></script>
 <script src="media/first-song.js?v=56237c29"></script>
 <script src="parts/demo-song.js?v=f82265a2"></script>
 <script src="parts/blank-project.js?v=5db7dd23"></script>
@@ -949,6 +951,23 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/gravitron-studio.js?v=76253d05"></script>
 <script src="parts/hell-race.js?v=62b71b82"></script>
 <script src="parts/hell-editor.js?v=7f05d5c6"></script>
+<dialog id="printDesk" aria-labelledby="printTitle">
+ <div class="printFace">
+  <header><span>Studio 79 &nbsp; / &nbsp; Loop library</span><button type="button" id="printClose" aria-label="Close">×</button></header>
+  <h2 id="printTitle">Print to Loop</h2>
+  <div id="printOptions">
+   <div id="printInputs"><label>Loop name<input id="printName" maxlength="40" autocomplete="off"></label>
+    <label>Empty slot<select id="printSlot"></select></label></div>
+   <label id="printShelf">Printed loops<select id="printSource"></select></label>
+   <div id="printInfo"></div>
+   <p id="printHelp"></p>
+  </div>
+  <progress id="printProgress" hidden max="1" aria-label="Recording progress"></progress>
+  <p id="printMessage" role="status"></p>
+  <footer><button type="button" id="printCancel">Cancel</button><button type="button" id="printGo">Print to Loop</button></footer>
+ </div>
+</dialog>
+<script src="parts/print-loop.js?v=989e0e4c"></script>
 <script src="parts/start.js?v=13e621ca"></script>
 <script src="parts/boombox.js?v=656a3d49"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>

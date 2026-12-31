@@ -63,7 +63,7 @@ function schedule(){
       for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime,now.rides.get(r));
       if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar),step,nextTime);
     }
-    if(!inSong)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
+    if(!inSong&&!capture?.print)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
     const runs=!inSong&&arpOf(source).on;            // Arkadia Retrocade plays these notes instead
     if(runs)playArp(source,loopBars*COLS+step,step,nextTime,sixteenth,settings.swing);
     for(let r=0;!inSong&&!runs&&r<M.HEIGHT;r++){
@@ -124,7 +124,7 @@ async function start({valid,onStart}={}){
   if(playing||starting)return;
   if(sourceMode==='song'&&!song.length){status('Place a pattern in the song before pressing Play.');return;}
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
-  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await fitForPlay();if(token!==startToken||(valid&&!valid()))return;
+  try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);if(!capture?.print)await fitForPlay();if(token!==startToken||(valid&&!valid()))return;
     stopHearing();rideStep=0;loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
     syncRigs();
     nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);
@@ -132,7 +132,7 @@ async function start({valid,onStart}={}){
     onStart?.(nextTime);
     schedule();timer=setInterval(schedule,25);
     $('play').setAttribute('aria-pressed','true');syncConsole();
-    fitRest(token);if(reel?.match&&loopNode)playLoop();
+    if(!capture?.print)fitRest(token);if(reel?.match&&loopNode)playLoop();
   }catch(e){status(e.message);}finally{starting=false;$('play').disabled=false;}
 }
 function stop(){

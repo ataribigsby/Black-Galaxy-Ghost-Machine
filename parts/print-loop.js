@@ -1,0 +1,204 @@
+'use strict';
+// A print travels with its slot. Only the living layers are captured, before
+// master effects. Existing loop rows remain independent in the arrangement.
+(()=>{
+ const L=window.GhostLabModel,desk=$('printDesk'),dest=$('printSlot'),library=$('printSource'),
+  submit=$('printGo'),msg=$('printMessage'),progress=$('printProgress'),name=$('printName');
+ let revive=false,busy=false,job=null,raf=0;
+ const hasNotes=p=>M.count(p.grid)>0,hasDrums=p=>M.count(p.hits)>0;
+ const inputs=p=>[...(hasNotes(p)?['synth:'+p.synth]:[]),...(hasDrums(p)?['drums']:[])];
+ const free=r=>!loopKit[r]&&!patterns.some(p=>Object.keys(p.loops[r]).length);
+ const seconds=p=>p.bars*240/bpm;
+ const printed=(p,row)=>p&&p.bars&&M.loopFull(p,row)&&!hasNotes(p)&&!hasDrums(p);
+ const sourceSlot=()=>loopKit[+library.value];
+ const inUse=()=>capture||deckBusy||kitBusy||loopBusy||starting;
+ function message(text){msg.textContent=text}
+ function describe(){
+  submit.disabled=false;message('');$('printInfo').textContent='';
+  if(revive&&!library.length){
+   $('printHelp').textContent='Print a pattern with synth notes or drums to add its source to this library.';
+   submit.disabled=true;return;
+  }
+  try{
+   const patch=revive?validatePatch(M.clone(sourceSlot().origin.patch)):snapshot();
+   const p=patch.patterns.find(x=>x.id===patch.selectedId),instrument=patch.instruments.find(i=>i.id===p.synth);
+   const channels=inputs(p),effects=patch.lab.modules.filter(m=>channels.some(id=>L.reaches(patch.lab.connections,id,m.id)));
+   const summary=[hasNotes(p)&&instrument.name,hasDrums(p)&&'Drums'].filter(Boolean).join(' + ');
+   $('printInfo').textContent=p.name+' · '+p.bars+(p.bars===1?' bar':' bars')+' · '+patch.bpm+' BPM\n'+
+    (summary||'No live parts')+(patch.lab.bypass?' · FX bypassed':effects.length?' → '+effects.map(m=>L.label(m.id)).join(' + '):'');
+   if(revive){
+    const target=patterns.find(x=>x.id===p.id);
+    const replace=printed(target,+library.value)&&target.bars===p.bars;
+    $('printHelp').textContent=(replace?'Restore the live parts in “'+target.name+'” and switch off this loop there.':'Make a new editable pattern. The arrangement stays as it is.')+
+      ' The audio stays in its slot. Restoring shared sounds and channel effects can change other patterns. Tempo stays at '+bpm+' BPM.';
+    if(!replace&&patterns.length>=M.MAX_PATTERNS)throw Error('Free a pattern before restoring this source.');
+   }else{
+    $('printHelp').textContent='Record one pass with channel effects. The loop replaces the live parts in this pattern, including in Song. Existing loops stay separate. Master effects run on playback. Use Resurrect in Loops to edit the source again.';
+    if(!channels.length)throw Error('Add synth notes or drum hits first.');
+    if(!dest.length)throw Error('No empty, unassigned slot is available.');
+    if(seconds(p)>60)throw Error('Shorten the pattern to 60 seconds or less for a loop.');
+    for(const ch of channels){
+     if(silent(ch))throw Error(silent(ch));
+     if(!patch.lab.bypass&&!L.reaches(patch.lab.connections,ch,'master'))throw Error('Connect '+L.label(ch)+' to Master before printing.');
+    }
+    if(silent('loops')||!mixer.loopLevel)message('Your Loops channel is muted or turned down. Raise it to hear the print.');
+    else if(!patch.lab.bypass&&L.trace(patch.lab.connections,'loops')?.length)message('Effects on the Loops channel will also color this print on playback.');
+   }
+  }catch(e){submit.disabled=true;message(e.message)}
+ }
+ function open(restore){
+  if(inUse()){status('Finish recording or loading sounds first.');return}
+  revive=restore;library.replaceChildren();dest.replaceChildren();
+  loopKit.forEach((s,r)=>{
+   if(s?.origin?.patch)library.add(new Option(loopPlace(r)+' · '+loopLabel(r),r));
+   if(free(r))dest.add(new Option(loopPlace(r),r));
+  });
+  if(loopKit[activeLoop]?.origin)library.value=activeLoop;
+  const preferred=Array.from(dest.options).find(opt=>loopPage(+opt.value)===loopPage());
+  if(preferred)dest.value=preferred.value;
+  name.value=currentPattern().name;
+  $('printInputs').hidden=restore;$('printShelf').hidden=!restore;
+  $('printTitle').textContent=submit.textContent=restore?'Resurrect':'Print to Loop';
+  describe();desk.showModal();if(!restore)name.select();
+ }
+ function lock(on){
+  busy=on;submit.hidden=on;$('printOptions').hidden=on;
+  $('printCancel').disabled=$('printClose').disabled=on;
+  progress.hidden=!on||revive;progress.value=0;
+  cancelAnimationFrame(raf);
+ }
+ function finish(error){
+  if(job){sourceMode=job.previous;job=null;syncConsole();showPlays()}
+  lock(false);
+  if(error)message(error);else desk.close();
+ }
+ function cancel(){
+  if(busy){
+   if(!job||capture?.print!==job)return;
+   cancelTake();stop();
+  }
+  desk.close();
+ }
+ function monitor(){
+  if(!job)return;
+  if(capture?.print===job&&capture.start){
+   progress.value=Math.max(0,(ctx.currentTime-capture.start/ctx.sampleRate)/job.duration);
+   $('printCancel').disabled=$('printClose').disabled=false;
+   if(progress.value>=1&&ctx.currentTime-capture.start/ctx.sampleRate>job.duration+2){
+    cancelTake();stop();message('Recording stopped responding. No changes made.');return;
+   }
+  }
+  raf=requestAnimationFrame(monitor);
+ }
+ function archive(){
+  const patch=snapshot(),p=patch.patterns.find(x=>x.id===patch.selectedId);
+  // Keep a normalized, self-contained source without the arrangement or
+  // other loops. This also prevents recursive copies when printing again.
+  p.loops=M.emptyLoops();patch.patterns=[p];patch.song=[];
+  const samples=kit.map((s,r)=>s&&Object.keys(p.hits[r]).length?{name:s.name,audio:encode(s.bytes)}:null);
+  return {patch,samples};
+ }
+ function freeze(buffer,row,origin,title){
+  if(!free(row)||currentPattern().id!==origin.patch.selectedId)throw Error('The destination or pattern changed. Try again.');
+  if(Math.abs(buffer.duration-job.duration)>.006)throw Error('The pass ended out of time. Your live pattern is unchanged.');
+  let peak=0;
+  for(let c=0;c<2;c++){const data=buffer.getChannelData(c);for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]))}
+  if(!Number.isFinite(peak)||peak<.000001)throw Error('No usable audio reached Master. Check the channel routing and levels.');
+  // Offset the loop bus level as far as the WAV headroom allows. Fade
+  // the last two milliseconds so a held note cannot click on the seam.
+  const scale=Math.min(mixer.loopLevel?1/mixer.loopLevel:1,.99/peak);
+  const fade=Math.ceil(buffer.sampleRate*.002);
+  for(let c=0;c<2;c++){const data=buffer.getChannelData(c);for(let i=0;i<data.length;i++)data[i]*=scale;
+   for(let i=0;i<fade;i++)data[data.length-1-i]*=i/fade;
+  }
+  const patch=snapshot(),p=patch.patterns.find(x=>x.id===patch.selectedId);
+  patch.sourceMode=job.previous;
+  const slot={name:title+'.wav',key:crypto.randomUUID(),buffer,bytes:waveFile(buffer),a:0,b:buffer.duration,
+   beats:p.bars*4,fit:'keep',tune:0,reverse:false,pan:0,level:1,origin};
+  const sources=inputs(p);
+  p.grid=M.emptyGrid();p.hits=M.emptyHits();if(p.arp)p.arp.on=false;
+  for(let i=0;i<p.bars;i++)p.loops[row][i]=1;
+  // Disconnect only branches with no other live parts. The Lab disposes of
+  // unused DSP units, keeping shared effects and all master cables running.
+  for(const id of sources)if(!patch.patterns.some(other=>inputs(other).includes(id)))patch.lab=L.runStraight(patch.lab,id);
+  const ready=validatePatch(patch);
+  sourceMode=job.previous;remember();loopKit=loopKit.slice();loopKit[row]=slot;activeLoop=row;
+  applyPatch(ready);storeLoops();flipPanel('loops');showRanges();refreshLoops();askFit(row);persist();
+  finish();status('Printed “'+title+'” to '+loopPlace(row)+'. Resurrect opens the saved source.');
+ }
+ async function printPattern(){
+  const row=+dest.value,title=name.value.trim();
+  if(!title){message('Name the loop first.');name.focus();return}
+  if(!dest.length||!free(row))throw Error('Choose a free slot.');
+  lock(true);message('Preparing the pattern…');
+  stopLoop();stop();gravitron.stop();
+  await Promise.all([ensureAudio(),kitRestore,loopRestore]);
+  const origin=archive();
+  job={previous:sourceMode,duration:seconds(currentPattern()),fail:finish,done(buffer){
+   try{freeze(buffer,row,origin,title)}catch(e){finish(e.message)}
+  }};
+  lab.engine.apply(lab.state,{reset:true,immediate:true});
+  sourceMode='pattern';showPlays();message('Printing “'+title+'” to '+loopPlace(row)+'…');monitor();
+  await recordTake(job);
+ }
+ // Restore just the saved channels. Retain unrelated modules, the Loops
+ // strip, and the current master chain even if the arrangement has evolved.
+ function restoreChannels(next,saved,p){
+  const ids=inputs(p),edges=saved.lab.connections,used=n=>ids.some(s=>L.carries(edges,s,n));
+  let rack=next.lab;
+  for(const id of ids){
+   rack=L.clear(rack,id);
+   next.mixer.desk[id]=saved.mixer.desk[id];
+   next.mixer.eq[id]=saved.mixer.eq[id];
+  }
+  for(const m of saved.lab.modules.filter(m=>used(m.id))){
+   // Never silently add a second output to a shared effect.
+   if(rack.connections.some(e=>e.from===m.id&&!edges.some(old=>old.from===e.from&&old.to===e.to)))
+    throw Error('The routing for '+L.label(m.id)+' is now shared with a different output. Move it to a separate path and try again.');
+   const i=rack.modules.findIndex(x=>x.id===m.id);
+   if(i<0)rack.modules.push(m);else rack.modules[i]=m;
+  }
+  for(const e of edges.filter(e=>used(e.from))){
+   if(!rack.connections.some(c=>c.from===e.from&&c.to===e.to))rack.connections.push(e);
+  }
+  next.lab=rack;
+ }
+ async function resurrect(){
+  lock(true);message('Restoring the source…');
+  const row=+library.value,origin=sourceSlot().origin,saved=validatePatch(M.clone(origin.patch));
+  const p=saved.patterns.find(x=>x.id===saved.selectedId),next=snapshot(),old=next.patterns.find(x=>x.id===p.id);
+  const replace=printed(old,row)&&old.bars===p.bars;
+  if(replace){p.loops=old.loops;p.loops[row]={};p.name=old.name;next.patterns[next.patterns.indexOf(old)]=p}
+  else{p.id=crypto.randomUUID();p.loops=M.emptyLoops();next.patterns.push(p)}
+  next.selectedId=p.id;next.mode=next.screenMode=next.sourceMode='pattern';
+  if(hasNotes(p)){
+   const i=next.instruments.findIndex(x=>x.id===p.synth),instrument=saved.instruments.find(x=>x.id===p.synth);
+   if(i<0)next.instruments.push(instrument);else next.instruments[i]=instrument;
+  }
+  restoreChannels(next,saved,p);
+  let restored;
+  if(hasDrums(p)){
+   restored=await readKit(origin.samples);
+   next.mixer.drumLevel=saved.mixer.drumLevel;
+   p.hits.forEach((hits,r)=>{
+    if(!Object.keys(hits).length)return;
+    next.mixer.slots[r]=saved.mixer.slots[r];
+    next.mixer.eq['drum:'+r]=saved.mixer.eq['drum:'+r];
+   });
+  }
+  const ready=validatePatch(next);
+  stopLoop();stop();remember();
+  if(restored){kit=kit.map((s,i)=>Object.keys(p.hits[i]).length?restored[i]:s);kitRef=null;storeKit()}
+  applyPatch(ready);flipPanel(hasNotes(p)?'synth':'drums');refreshSampler();showRanges();persist();
+  finish();status('“'+p.name+'” is live again. Print to a new slot to keep both takes.');
+ }
+ submit.onclick=async()=>{
+  if(busy||inUse())return;
+  try{if(revive)await resurrect();else await printPattern()}catch(e){finish(e.message)}
+ };
+ library.onchange=describe;
+ $('printCancel').onclick=$('printClose').onclick=cancel;
+ desk.oncancel=e=>{e.preventDefault();cancel()};
+ $('printLoop').onclick=()=>open(false);
+ $('reviveLoop').onclick=()=>open(true);
+})();
