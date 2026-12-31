@@ -33,7 +33,8 @@
       ' The audio stays in its slot. Restoring shared sounds and channel effects can change other patterns. Tempo stays at '+bpm+' BPM.';
     if(!replace&&patterns.length>=M.MAX_PATTERNS)throw Error('Free a pattern before restoring this source.');
    }else{
-    $('printHelp').textContent='Record one pass with channel effects. The loop replaces the live parts in this pattern, including in Song. Existing loops stay separate. Master effects run on playback. Use Resurrect in Loops to edit the source again.';
+    $('printHelp').textContent='Print one pass with channel effects. This pattern keeps the recording in place of its live parts. Existing loops stay separate. '+
+     (patterns.length<M.MAX_PATTERNS?'A blank pattern opens for your next take.':'The pattern bank is full. This print will stay open.');
     if(!channels.length)throw Error('Add synth notes or drum hits first.');
     if(!dest.length)throw Error('No empty, unassigned slot is available.');
     if(seconds(p)>60)throw Error('Shorten the pattern to 60 seconds or less for a loop.');
@@ -68,7 +69,7 @@
   cancelAnimationFrame(raf);
  }
  function finish(error){
-  if(job){sourceMode=job.previous;job=null;syncConsole();showPlays()}
+  if(job){if(error)sourceMode=job.previous;job=null;syncConsole();showPlays()}
   lock(false);
   if(error)message(error);else desk.close();
  }
@@ -98,6 +99,19 @@
   const samples=kit.map((s,r)=>s&&Object.keys(p.hits[r]).length?{name:s.name,audio:encode(s.bytes)}:null);
   return {patch,samples};
  }
+ // Keep the old pattern ID for Song and Resurrect. Put the empty writing
+ // space in the same undo transaction as the print, never in the arrangement.
+ function nextStage(patch,p){
+  if(patch.patterns.length>=M.MAX_PATTERNS)return false;
+  let n=patch.patterns.length+1;
+  while(patch.patterns.some(other=>other.name==='Pattern '+n))n++;
+  const id=crypto.randomUUID();
+  patch.patterns.push({id,name:'Pattern '+n,synth:p.synth,octave:p.octave,bars:p.bars,page:0,
+   grid:M.emptyGrid(),hits:M.emptyHits(),loops:M.emptyLoops()});
+  patch.selectedId=id;
+  patch.mode=patch.screenMode=patch.sourceMode='pattern';
+  return true;
+ }
  function freeze(buffer,row,origin,title){
   if(!free(row)||currentPattern().id!==origin.patch.selectedId)throw Error('The destination or pattern changed. Try again.');
   if(Math.abs(buffer.duration-job.duration)>.006)throw Error('The pass ended out of time. Your live pattern is unchanged.');
@@ -115,16 +129,20 @@
   patch.sourceMode=job.previous;
   const slot={name:title+'.wav',key:crypto.randomUUID(),buffer,bytes:waveFile(buffer),a:0,b:buffer.duration,
    beats:p.bars*4,fit:'keep',tune:0,reverse:false,pan:0,level:1,origin};
-  const sources=inputs(p);
+  const sources=inputs(p),panel=drumPanel||!hasNotes(p)?'drums':'synth';
   p.grid=M.emptyGrid();p.hits=M.emptyHits();if(p.arp)p.arp.on=false;
   for(let i=0;i<p.bars;i++)p.loops[row][i]=1;
   // Disconnect only branches with no other live parts. The Lab disposes of
   // unused DSP units, keeping shared effects and all master cables running.
   for(const id of sources)if(!patch.patterns.some(other=>inputs(other).includes(id)))patch.lab=L.runStraight(patch.lab,id);
-  const ready=validatePatch(patch);
+  const fresh=nextStage(patch,p),ready=validatePatch(patch);
   sourceMode=job.previous;remember();loopKit=loopKit.slice();loopKit[row]=slot;activeLoop=row;
-  applyPatch(ready);storeLoops();if(screenMode==='song')switchMode('pattern');flipPanel('loops');showRanges();refreshLoops();askFit(row);persist();
-  finish();status('Printed “'+title+'” to '+loopPlace(row)+'. Resurrect opens the saved source.');
+  chosen=null;Arkadia.show(false);
+  if(fresh&&lassoOn)$('lasso').click();
+  applyPatch(ready);storeLoops();
+  if(screenMode==='song')switchMode('pattern');
+  flipPanel(fresh?panel:'loops');showRanges();refreshLoops();askFit(row);persist();
+  finish();status('Printed “'+title+'” to '+loopPlace(row)+(fresh?'. New pattern ready.':'. Pattern bank full.'));
  }
  async function printPattern(){
   const row=+dest.value,title=name.value.trim();
@@ -204,26 +222,33 @@
  const lever=$('printLoop'),teeth=12;
  let drag=null,travel=0,animation=0,ratchet=null,nextTooth=0;
  function clickTooth(end){
-  if(!ctx||ctx.state!=='running'||!master)return;
+  if(!ctx||ctx.state==='closed'||!master)return;
   if(!ratchet){
-   // A pawl hitting steel: a brief impact, a lighter rebound and a damped
-   // metal ring. Monitor after the Lab, outside the recorder's signal path.
-   ratchet=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.038),ctx.sampleRate);
+   // A steel pawl hits twice. Keep some body around 650 Hz so that
+   // the click survives small speakers. The master still controls volume.
+   ratchet=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.066),ctx.sampleRate);
    const samples=ratchet.getChannelData(0);
+   let peak=0;
    for(let i=0;i<samples.length;i++){
-    const t=i/ctx.sampleRate,v=t-.006;
-    const hit=(2*Math.random()-1)*(.52*Math.exp(-t*1350)+(v>0 ? .23*Math.exp(-v*1900):0));
-    samples[i]=hit+.23*Math.sin(2*Math.PI*1960*t)*Math.exp(-t*340)
-     +.32*Math.sin(2*Math.PI*725*t)*Math.exp(-t*238)+.16*Math.sin(2*Math.PI*330*t)*Math.exp(-t*170);
+    const t=i/ctx.sampleRate,v=t-.009;
+    const noise=(Math.random()*2-1)*(Math.exp(-t*570)+(v>0 ? .57*Math.exp(-v*630):0));
+    const ring=.63*Math.sin(2*Math.PI*653*t)*Math.exp(-t*100)
+     +.44*Math.sin(2*Math.PI*1617*t)*Math.exp(-t*157)
+     +.3*Math.sin(2*Math.PI*3230*t)*Math.exp(-t*235);
+    samples[i]=noise+ring;
+    peak=Math.max(peak,Math.abs(samples[i]));
    }
+   for(let i=0;i<samples.length;i++)samples[i]/=peak;
   }
+  // Schedule even while the context is waking on the first gesture.
+  // Space out rapid crossings so a fast pull still sounds like teeth.
   const now=ctx.currentTime;
-  if(nextTooth>now+.055&&!end)return;
+  if(nextTooth>now+.145&&!end)return;
   const src=ctx.createBufferSource(),level=ctx.createGain();
-  src.buffer=ratchet;src.playbackRate.value=end ? .66:.94+Math.random()*.12;
-  level.gain.value=end ? .072:.048;
+  src.buffer=ratchet;src.playbackRate.value=end ? .63:.95+Math.random()*.10;
+  level.gain.value=end ? .46:.32;
   src.connect(level).connect(master);src.onended=()=>{src.disconnect();level.disconnect()};
-  const at=Math.max(now,nextTooth);src.start(at);nextTooth=at+.016;
+  const at=Math.max(now,nextTooth);src.start(at);nextTooth=at+.026;
  }
  function position(fraction,sound=false){
   const t=Math.min(1,Math.max(0,fraction)),i=Math.round(t*32);
@@ -264,6 +289,7 @@
  };
  lever.onpointerup=e=>{
   if(drag?.id!==e.pointerId)return;
+  if(ctx?.state!=='running')ensureAudio().catch(()=>{});
   lever.onpointermove(e);
   const full=!drag.moved||travel>=.93;
   drag=null;
