@@ -11,6 +11,8 @@ const PICTURES=(()=>{
   // A knob: a dark skirt, a colored cap and a pointer.
   const knobs=(list,r,cap,mark)=>list.map(([x,y],k)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#17110d"/><circle cx="'+x+'" cy="'+y+'" r="'+r*.72+'" fill="'+cap+'"/><path d="M'+x+' '+y+'v-'+r*.7+'" stroke="'+mark+'" stroke-width="1.3" transform="rotate('+(-70+k*53%150)+' '+x+' '+y+')"/>').join('');
   return {
+    memory:(metal,light)=>shell('#23433f',metal)+
+      '<rect x="10" y="10" width="100" height="27" rx="4" fill="#091917" stroke="#ac966c"/><path class="pic-wave" d="M13 24h7l3-6 4 13 5-18 6 17 4-12 5 9 7-4 7 2 4-8 7 15 6-18 5 16 4-10 4 5h15" stroke="#99f5cc" fill="none"/><path d="M36 11v25M60 11v25M84 11v25" stroke="#ff9a50" stroke-width="2"/>'+knobs(row(6,15,18,49),7,'#dfcd9e','#201810'),
     // Soultron: a homemade spaceship dashboard. Washing machine window, television, throttle.
     orbit:(metal,light)=>shell('#b3251a',metal)+
       '<circle cx="23" cy="21" r="13" fill="#d8d6ca"/><circle cx="23" cy="21" r="9" fill="#141a3c"/><circle class="pic-float" cx="26" cy="18" r="3" fill="#f3ead0"/>'+

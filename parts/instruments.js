@@ -3,6 +3,7 @@
 // What a new instrument of each kind is made of.
 // name: what the menu calls it, and a new one's name before the number. is: what it does, in a word or two.
 const KINDS={
+  memory:MemoryMachine.kind,
   orbit:{model:'Soultron',name:'Soultron',is:'The main synth',sounds:orbitSounds,keys:orbitKeys,base:orbitDefaults},
   fun:{model:'The Fun Machine',name:'Fun Machine',is:'Electric piano',sounds:funSounds,keys:[...funKnobs.map(d=>d[0]),'delay','reverb'],base:funDefaults},
   seance:{model:'The Séance Cabinet',name:'Séance Cabinet',is:'Ghost choir',sounds:seanceSounds,keys:[...seanceKnobs.map(d=>d[0]),'delay','reverb'],base:seanceDefaults},
@@ -12,7 +13,7 @@ const KINDS={
 };
 const wears=(i,[,w,v])=>i.wave===w&&KINDS[i.type].keys.every(k=>i.settings[k]===(v[k]??KINDS[i.type].base[k]));
 
-const INSTRUMENTS={orbit:{name:'Soultron',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
+const INSTRUMENTS={memory:MemoryMachine.engine,orbit:{name:'Soultron',build:buildOrbit,update:updateOrbit,play:playOrbit,follow:followOrbit,dispose:disposeOrbit},
   fun:{name:'Fun Machine',build:buildFun,update:updateFun,play:playFun,follow:followFun,dispose:disposeFun},
   rumple:{name:'Rumplestiltsong',build:buildRumple,update:updateRumple,play:playRumple,follow:followRumple,dispose:disposeRumple},
   undertow:{name:'The Undertow',build:buildUndertow,update:updateUndertow,play:playUndertow,follow:followUndertow,dispose:disposeUndertow},
@@ -52,14 +53,14 @@ function refreshPatch(){
     if(index>=0)bassPreset.set(inst,index);
     $('uwVoice').textContent=bassStrings[inst.wave].name;
   }
-  showFun();
+  showFun();MemoryMachine.refresh();
   $('layerPanel').classList.toggle('active',settings.blend>0||settings.sub>0);
   $('motionPanel').classList.toggle('active',!!(settings.vibrato||settings.sweep||settings.tremolo));
   drawEnvelope();
 }
 
 function syncSoundPanel(){
-  [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs].forEach(([id,,,,,initial,,format])=>{const v=settings[id]??initial;$(id).value=v;$(id+'Value').value=format(v);});
+  [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs,...MemoryMachine.knobs].forEach(([id,,,,,initial,,format])=>{const v=settings[id]??initial;$(id).value=v;$(id+'Value').value=format(v);});
   renderVoices();showOrbit();
 }
 function recallSound(i){
@@ -101,7 +102,7 @@ function assignInstrument(p,id){
 function freshFinish(type){let f=0;while(instruments.some(i=>i.type===type&&i.finish%FINISHES.length===f))f++;return f;}
 // Whether an instrument's own name already says which kind it is, as "Soultron 2" does and "Lead" does not.
 const coolNamed=i=>i.name.startsWith(KINDS[i.type].name);
-function newInstrument(p,copy,type){
+function newInstrument(p,copy,type,assign=true){
   if(instruments.length>=M.MAX_INSTRUMENTS){status('The drawer holds '+M.MAX_INSTRUMENTS+' instruments. Remove one no pattern uses.');return;}
   remember();
   const from=instruments.find(i=>i.id===p.synth),taken=new Set(instruments.map(i=>i.name));if(copy)type=from.type;
@@ -115,7 +116,8 @@ function newInstrument(p,copy,type){
     made.wave=sound[1];made.settings={...kind.base,volume:from.settings.volume,swing:from.settings.swing};
     for(const k of kind.keys)made.settings[k]=sound[2][k]??kind.base[k];
   }
-  instruments.push(made);lab.addSynth(made.id);p.synth=made.id;refreshInstrument();
+  instruments.push(made);lab.addSynth(made.id);if(assign)p.synth=made.id;refreshInstrument();
+  if(!assign)return made;
   status(p.name+' now plays '+made.name+(sound?', starting on '+sound[0]+'.':', a copy of '+from.name+'.'));
 }
 function removeInstrument(id){
@@ -158,7 +160,7 @@ function fillDrawer(){
   }));
   // Then one card for each kind there is, and one to copy what plays now. A new kind in KINDS appears by itself.
   const adds=(b,label,copy,type)=>{b.className='inst-add';b.dataset.add=copy?'copy':type;b.setAttribute('aria-label',label);b.disabled=full;b.onclick=()=>{newInstrument(p,copy,type);closeDrawer(true);};return b;};
-  $('drawerKinds').replaceChildren(...Object.entries(KINDS).map(([type,kind])=>
+  $('drawerKinds').replaceChildren(...Object.entries(KINDS).filter(([,kind])=>!kind.drawerOnly).map(([type,kind])=>
     adds(face(document.createElement('button'),{type,finish:freshFinish(type)},kind.name,kind.is),'Add '+kind.name+', '+kind.is,false,type)),
     adds(face(document.createElement('button'),current,'Make a copy','Of '+current.name),'Copy '+current.name,true));
   $('drawerNote').textContent=full?'The drawer is full. Remove an instrument no pattern uses to make room.':'Patterns that share an instrument share its knobs.';
@@ -220,7 +222,7 @@ for(const [id,key,choices] of selectors){
   };
 }
 
-for(const [id,label,min,max,increment,value,group,format,hint] of [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs]){
+for(const [id,label,min,max,increment,value,group,format,hint] of [...definitions,...seanceKnobs,...underKnobs,...rumpleKnobs,...funKnobs,...MemoryMachine.knobs]){
   const wrap=document.createElement('label');wrap.className='control';wrap.htmlFor=id;
   const name=document.createElement('span');name.textContent=label;
   const output=document.createElement('output');output.id=`${id}Value`;output.htmlFor=id;output.value=format(value);
@@ -330,7 +332,7 @@ function note(row,time,gate,register=M.HIGH,velocity=100,who=inst,ride){
 function toggleSynth(open){
   if(drumPanel||loopPanel||synthOpen===open)return;
   endPaint();finishFader();synthOpen=open;updateMode();
-  const panel=$(open?({orbit:'orbitPanel',fun:'funPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):screenMode==='song'?'songPanel':'patternPanel');
+  const panel=$(open?({memory:'memoryPanel',orbit:'orbitPanel',fun:'funPanel',seance:'seancePanel',undertow:'undertowPanel',rumple:'rumplePanel'}[inst.type]||'moreSound'):screenMode==='song'?'songPanel':'patternPanel');
   if(!reduced.matches)panel.animate([
     {transform:'perspective(980px) rotateX(10deg) translateY(-4px)',opacity:.35},
     {transform:'perspective(980px) rotateX(0deg) translateY(0)',opacity:1}

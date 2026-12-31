@@ -3,6 +3,7 @@
 // Project the original render onto the solids. A reference depth pass identifies
 // previously hidden surfaces, which use the object's own material instead.
 function makeDrawerView(panel,drawer,pedal){
+ const tape=drawer.querySelector('#drawerTape');
  const img=drawer.querySelector('img'),calm=matchMedia('(prefers-reduced-motion:reduce)');
  const canvas=document.createElement('canvas'),f=53/36,pivot=26.4;
  let draw,loading=false,failed=false,raf=0,last=0,x=0,y=0,tx=0,ty=0;
@@ -100,14 +101,18 @@ function makeDrawerView(panel,drawer,pedal){
   draw(x,y,k);
   // Project the pedal's top plane into the button's local coordinate system.
   const w=img.offsetWidth,h=img.offsetHeight;
-  function point(u,v){
+  function point(u,v,left,top){
    const a=(u-.5)/f,b=(.5-v)/(1.6*f),d=22.78/(.895-.447*b);
    const Y=b*d*Math.cos(y)-(d-pivot)*Math.sin(y),Z=b*d*Math.sin(y)+(d-pivot)*Math.cos(y);
    const X=a*d*Math.cos(x)-Z*Math.sin(x),depth=pivot+a*d*Math.sin(x)+Z*Math.cos(x);
-   return [w*(.5+f*k*X/depth-.295),h*(.5-1.6*f*k*Y/depth-.247)];
+   return [w*(.5+f*k*X/depth-left),h*(.5-1.6*f*k*Y/depth-top)];
   }
-  const [a,b]=point(.295,.247),[c,d]=point(.695,.247),[e,g]=point(.295,.757);
-  pedal.style.transform='matrix('+[(c-a)/(.4*w),(d-b)/(.4*w),(e-a)/(.51*h),(g-b)/(.51*h),a,b].join(',')+')';
+  function place(button,u,v,width,height){
+   const [a,b]=point(u,v,u,v),[c,d]=point(u+width,v,u,v),[e,g]=point(u,v+height,u,v);
+   button.style.transform='matrix('+[(c-a)/(width*w),(d-b)/(width*w),(e-a)/(height*h),(g-b)/(height*h),a,b].join(',')+')';
+  }
+  place(pedal,.295,.247,.4,.51);
+  place(tape,.10,.25,.22,.26);
  }
  function frame(now){
   raf=0;if(!visible()||!draw)return;
@@ -115,13 +120,13 @@ function makeDrawerView(panel,drawer,pedal){
   x+=(tx-x)*ease;y+=(ty-y)*ease;
   if(Math.abs(tx-x)+Math.abs(ty-y)>.00018)raf=requestAnimationFrame(frame);
   else{x=tx;y=ty}
-  if(!x&&!y){canvas.hidden=true;pedal.style.transform='';return}
+  if(!x&&!y){canvas.hidden=true;pedal.style.transform=tape.style.transform='';return}
   paint();canvas.hidden=false;
  }
  function schedule(){if(!raf&&visible()&&draw)raf=requestAnimationFrame(frame)}
  function reset(){
   cancelAnimationFrame(raf);raf=last=x=y=tx=ty=0;
-  canvas.hidden=true;pedal.style.transform='';
+  canvas.hidden=true;pedal.style.transform=tape.style.transform='';
  }
  async function prepare(){
   if(draw||loading||failed)return;

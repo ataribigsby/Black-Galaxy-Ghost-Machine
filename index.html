@@ -28,6 +28,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
 <link rel="stylesheet" href="parts/orbit.css?v=571fc422">
+<link rel="stylesheet" href="parts/memory-machine.css?v=3cc2d8a5">
 <link rel="stylesheet" href="parts/fun-machine.css?v=c55f25ce">
 <link rel="stylesheet" href="parts/undertow.css?v=6d66d1c8">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
@@ -386,6 +387,22 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <div id="rumpleControls"></div>
           </div>
         </section>
+        <section id="memoryPanel" hidden aria-label="Memory Machine granular sampler">
+          <div class="mmDeck">
+            <header><b>Memory Machine</b><span>MM–79　/　GRANULAR SAMPLER</span></header>
+            <div class="mmSource">
+              <select id="mmSource" aria-label="Recording"></select>
+              <button type="button" id="mmLoad" title="Store a recording in a free loop slot">Load audio</button>
+              <input id="mmFile" type="file" hidden accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.m4a">
+              <button type="button" id="mmHear">▶ Hear C4</button>
+            </div>
+            <div class="mmGlass"><canvas id="mmWave" width="1200" height="220" aria-label="Recording waveform. Drag to move the heads."></canvas>
+              <div id="mmHeads"><i></i><i></i><i></i></div>
+            </div>
+            <div class="mmScale"><span>0</span><span id="mmReadout"></span><span id="mmTime"></span></div>
+            <div id="memoryControls"></div>
+          </div>
+        </section>
         <!-- THE FUN MACHINE: electric piano in a home organ's cabinet. fun-machine.js adds its knobs, tabs and keys -->
         <section id="funPanel" aria-label="Fun Machine electric piano controls" hidden>
           <div id="funFace"><img id="funArt" alt="" src="media/fun-face.webp">
@@ -715,12 +732,24 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <dialog id="gravityPanel" aria-label="Junk Drawer">
   <div class="drawerBar">
     <button id="gravityBack" type="button">← Studio</button>
-    <strong id="drawerTitle">Junk Drawer</strong>
+    <strong id="junkTitle">Junk Drawer</strong>
     <button id="drawerExit" type="button" title="Return to Studio" aria-label="Return to Studio">×</button>
   </div>
   <div id="drawerScene">
     <img src="media/junk-drawer.webp" width="1920" height="1200" draggable="false" alt="A walnut drawer with a demo cassette, guitar picks, a county fair ticket and a purple Gravitron pedal.">
+    <button type="button" id="drawerTape" title="Inspect the demo cassette" aria-label="Inspect the demo cassette"></button>
     <button type="button" id="drawerPedal" aria-label="Open Gravitron drone synthesizer" title="Play the Gravitron"></button>
+  </div>
+  <div id="memoryRack" hidden>
+    <div class="mmDeck">
+      <header><b>Memory Machine</b><span>MM–79　/　GRANULAR SAMPLER</span></header>
+      <div class="mmTape" aria-hidden="true"><b>A　 MIDWAY　 /　 DEMOS</b><div><i></i><span></span><i></i></div></div>
+      <div class="mmPowerRow">
+        <button id="mmPower" type="button" role="switch" aria-checked="false">Power</button>
+        <button id="mmUse" type="button" hidden>Play on this pattern</button>
+      </div>
+      <p id="mmInfo" role="status"></p>
+    </div>
   </div>
   <div id="gravityRack" hidden></div>
 </dialog>
@@ -904,14 +933,14 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=b9451611"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=3dab3f63"></script>
+<script src="parts/project.js?v=b52e3c0a"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
 <script src="media/dust-79.js?v=0a24f836"></script>
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=abc8faf3"></script>
-<script src="parts/sequencer-panels.js?v=770b8db3"></script>
+<script src="parts/sequencer-panels.js?v=8059ff7a"></script>
 <script src="parts/loops.js?v=30fa9d24"></script>
 <script src="parts/loops-panel.js?v=bbcbff6b"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
@@ -933,8 +962,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/rumplestiltsong.js?v=dee20975"></script>
 <script src="parts/fun-machine-dsp.js?v=f513fa7e"></script>
 <script src="parts/fun-machine.js?v=d82755ba"></script>
-<script src="parts/instrument-pictures.js?v=8b211b59"></script>
-<script src="parts/instruments.js?v=3ce8aa3f"></script>
+<script src="parts/memory-machine.js?v=5c69c46a"></script>
+<script src="parts/instrument-pictures.js?v=50e9799d"></script>
+<script src="parts/instruments.js?v=f9f10125"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=9b4ebe01"></script>
 <script src="parts/transport.js?v=1c104a51"></script>
@@ -951,8 +981,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/audio-debug.js?v=e8319df4"></script>
 <script src="parts/gravitron.js?v=b580a0c0"></script>
 <script src="drawer/mesh.js"></script>
-<script src="parts/drawer-view.js?v=d1b67c9a"></script>
-<script src="parts/gravitron-studio.js?v=76253d05"></script>
+<script src="parts/drawer-view.js?v=5bc933e8"></script>
+<script src="parts/gravitron-studio.js?v=bea7f0f6"></script>
 <script src="parts/hell-race.js?v=62b71b82"></script>
 <script src="parts/hell-editor.js?v=8d1f9fcb"></script>
 <dialog id="printDesk" aria-labelledby="printTitle">

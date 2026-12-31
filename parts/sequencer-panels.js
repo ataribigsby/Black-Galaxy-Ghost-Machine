@@ -17,7 +17,10 @@ function refreshSwitch(){
   $('synthFace').hidden=$('synthSound').hidden=$('octaveRocker').hidden=active!=='synth';
   $('kitFiles').hidden=$('drumFace').hidden=$('sampler').hidden=$('kitDisplay').hidden=!drumPanel;
   const choir=inst.type==='seance',bass=inst.type==='undertow',strings=inst.type==='rumple',orbit=inst.type==='orbit',fun=inst.type==='fun';
-  $('synthTools').hidden=!synthOpen;$('moreSound').hidden=!synthOpen||choir||bass||strings||orbit||fun;$('funPanel').hidden=!synthOpen||!fun;if(synthOpen&&fun)requestAnimationFrame(lightFun);$('orbitPanel').hidden=!synthOpen||!orbit;$('rumplePanel').hidden=!synthOpen||!strings;if(synthOpen&&strings)requestAnimationFrame(spin);$('undertowPanel').hidden=!synthOpen||!bass;if(synthOpen&&bass)requestAnimationFrame(swim);$('seancePanel').hidden=!synthOpen||!choir;$('seanceMainControls').hidden=!choir;
+  const memory=inst.type==='memory';
+  $('memoryPanel').hidden=!synthOpen||!memory;
+  if(memory&&synthOpen)MemoryMachine.refresh();
+  $('synthTools').hidden=!synthOpen;$('moreSound').hidden=!synthOpen||choir||bass||strings||orbit||fun||memory;$('funPanel').hidden=!synthOpen||!fun;if(synthOpen&&fun)requestAnimationFrame(lightFun);$('orbitPanel').hidden=!synthOpen||!orbit;$('rumplePanel').hidden=!synthOpen||!strings;if(synthOpen&&strings)requestAnimationFrame(spin);$('undertowPanel').hidden=!synthOpen||!bass;if(synthOpen&&bass)requestAnimationFrame(swim);$('seancePanel').hidden=!synthOpen||!choir;$('seanceMainControls').hidden=!choir;
   $('more').setAttribute('aria-expanded',String(synthOpen));$('moreHint').textContent=synthOpen?'Close':'Open';
   $('studio').classList.toggle('inst-open',synthOpen);$('instTitle').hidden=!synthOpen;
   seatCabinet();
