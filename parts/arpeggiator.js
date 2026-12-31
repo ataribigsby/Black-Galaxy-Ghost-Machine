@@ -23,16 +23,24 @@ const arpSkip=n=>n<3?arpRange(n):arpRange(n-2).flatMap(i=>[i,i+2]).concat(n-2);
 const arpLadder=(notes,octaves)=>[...new Set(arpRange(octaves).flatMap(o=>notes.map(m=>m+12*o)))].filter(m=>m<=ARP_TOP).sort((a,b)=>a-b);
 // Triplets fit 12 tiles to a bar, so the last four rest.
 const arpTiles=s=>[1,3].includes(s.speed)?12:16;
+// One bit per boundary, so splitting a hold restores the tiles underneath it.
+const arpJoined=(s,i)=>i>=0&&i+1<arpTiles(s)&&!!(s.joins&(1<<i));
+function arpWidth(s,i){
+  let end=i;while(arpJoined(s,end))end++;
+  return end-i+1;
+}
 // One tick of the run. memory.at counts the notes played since the chord began.
 function arpTick(s,ladder,tick,memory,random=Math.random){
-  const tile=tick%arpTiles(s),kind=s.tiles[tile];
+  const tile=tick%arpTiles(s);
+  if(arpJoined(s,tile-1))return {tile,kind:'hold'};
+  const width=arpWidth(s,tile),kind=width>1&&s.tiles[tile]!=='^'?'x':s.tiles[tile];
   if(kind==='.'||!ladder.length)return {tile,kind:'.'};
   let i;
   if(s.route==='random'){
     do i=Math.floor(random()*ladder.length);while(ladder.length>1&&i===memory.last);
   }else{const path=ARP_ROUTES[s.route][1](ladder.length);i=path[memory.at%path.length];}
   memory.at++;memory.last=i;
-  return {tile,kind,i,midi:Math.min(ARP_TOP,ladder[i])+(kind==='^'&&ladder[i]+12<=ARP_TOP?12:0),strikes:kind==='2'?2:1};
+  return {tile,kind,i,width,midi:Math.min(ARP_TOP,ladder[i])+(kind==='^'&&ladder[i]+12<=ARP_TOP?12:0),strikes:kind==='2'?2:1};
 }
 // Each wave: name, route, speed, octaves, length, then 16 tiles (x play, . gap, ^ spring, 2 double).
 const ARP_FLEETS=[
@@ -59,7 +67,7 @@ function readArp(raw){
   const c=raw.climb&&typeof raw.climb==='object'?raw.climb:{},home=ARP_HOME.climb,whole=(v,a,b,other)=>Number.isInteger(v)&&v>=a&&v<=b?v:other;
   return {on:raw.on===true,hold:raw.hold!==false,game:raw.game==='shoot'?'shoot':'climb',wave:ARP_WAVES.some(w=>w.name===raw.wave)?raw.wave:ARP_HOME.wave,
     climb:{route:Object.hasOwn(ARP_ROUTES,c.route)?c.route:home.route,speed:whole(c.speed,0,ARP_SPEEDS.length-1,home.speed),octaves:whole(c.octaves,1,4,home.octaves),
-      length:whole(c.length,0,ARP_LENGTHS.length-1,home.length),tiles:/^[x.^2]{16}$/.test(c.tiles)?c.tiles:home.tiles}};
+      length:whole(c.length,0,ARP_LENGTHS.length-1,home.length),joins:whole(c.joins,0,0x7fff,0),tiles:/^[x.^2]{16}$/.test(c.tiles)?c.tiles:home.tiles}};
 }
 // The chord at one step of a pattern: {from: the step it began on, keys: Map of note to velocity}. With hold on,
 // short notes keep ringing for the run until the next ones start.
@@ -83,7 +91,13 @@ function arpStep(p,count,step,swing,memory){
     if(memory.began!==began){memory.began=began;memory.at=0;memory.last=-1;}
     const ladder=arpLadder([...chord.keys.keys()],run.octaves),e=arpTick(run,ladder,pulse/size,memory);
     // The next tile is a whole number of steps away, or part of one. Swing makes odd and even steps differ.
-    const long=size===12?2:size/6*stretch;
+    let long=size===12?2:size/6*stretch;
+    // Keep a clock event on each lamp, but schedule one continuous voice.
+    // Subdivisions within a swung sixteenth share its stretch.
+    for(let j=1;j<e.width;j++){
+      const odd=(step+Math.floor((x+j*size)/6))%2;
+      long+=size===12?2:size/6*(triplet?1:odd?1-swing:1+swing);
+    }
     if(e.midi!==undefined){let k=ladder[e.i];while(!chord.keys.has(k))k-=12;e.velocity=chord.keys.get(k);}
     out.push({...e,ladder,at:x/6*stretch,long});
   }
@@ -98,7 +112,7 @@ function playArp(p,count,step,time,sixteenth,swing){
   for(const e of arpStep(p,count,step,swing,arpMemories.get(p.id))){
     const t=time+e.at*sixteenth,long=e.long*sixteenth;
     if(e.midi!==undefined)for(let k=0;k<e.strikes;k++)
-      note(M.pitch(0,M.HIGH)-e.midi,t+k*long/2,long/e.strikes*length*.95,M.HIGH,Math.max(1,Math.round(e.velocity*(k?.8:1))),who);
+      note(M.pitch(0,M.HIGH)-e.midi,t+k*long/2,e.width>1?long:long/e.strikes*length*.95,M.HIGH,Math.max(1,Math.round(e.velocity*(k?.8:1))),who);
     if(p.id===selectedId){arpShown.push({...e,t,long});if(arpShown.length>60)arpShown.shift();}
   }
 }
@@ -109,7 +123,11 @@ function printArp(p){
   for(let step=0;step<span;step++)for(const e of arpStep(p,step,step,0,memory)){
     if(e.midi===undefined)continue;
     let midi=e.midi;while(midi>top)midi-=12;       // the grid stops at C7
-    grid[top-midi][step]={length:Math.min(span-step,Math.max(.25,Math.round(e.long*length*4)/4)),velocity:e.velocity};
+    const duration=e.width>1?e.long:Math.max(.25,Math.round(e.long*length*4)/4);
+    // Grid notes are limited to 16 steps. A long eighth-note tie may need two.
+    for(let offset=0;offset<duration&&step+offset<span;offset+=COLS){
+      grid[top-midi][step+offset]={length:Math.min(COLS,span-step-offset,duration-offset),velocity:e.velocity};
+    }
   }
   p.grid.forEach((row,r)=>{for(const c in row)if(+c>=span)grid[r][c]={...row[c]};});   // notes past the loop are kept
   return grid;

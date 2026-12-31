@@ -48,7 +48,7 @@ const Arkadia=(()=>{
     for(const [x,y,v] of stars){const drift=!climb&&!reduced.matches?(y+wall*(6+v*22))%150:y;g.fillStyle=v>.8?'#fff6e4':v>.45?'#8d7fc0':'#4c3f7a';g.fillRect(x|0,drift|0,v>.93?2:1,1);}
     // While stopped, show the first chord of the bar on the grid, or else the first chord there is.
     const at=playing&&displayedStep>=0?displayedStep:arpChord(p,p.page*COLS+COLS-1,true).from,chord=arpChord(p,at>=0?at:M.STEPS,playing?a.hold:true);
-    const {prev,next}=around(now),live=playing&&a.on&&prev&&now-prev.t<2.5,held=[...chord.keys.keys()],ladder=live?prev.ladder:arpLadder(held,run.octaves),n=ladder.length,low=new Set(held);
+    const {prev,next}=around(now),live=playing&&a.on&&prev&&now-prev.t<Math.max(2.5,prev.long),held=[...chord.keys.keys()],ladder=live?prev.ladder:arpLadder(held,run.octaves),n=ladder.length,low=new Set(held);
     if(climb)drawClimb();else drawShoot();
     g.fillStyle='#0b0820';g.fillRect(0,0,320,12);
     const beat=Math.floor(wall*2)%2;
@@ -127,7 +127,69 @@ const Arkadia=(()=>{
   const octaves=[1,2,3,4].map(n=>key($('arkOctaves'),n,()=>build(c=>{c.octaves=n;}),'octaves'));
   const lengths=ARP_LENGTHS.map(([words],i)=>key($('arkLength'),words,()=>build(c=>{c.length=i;}),'length'));
   const holds=[true,false].map(on=>key($('arkHold'),on?'On':'Off',()=>{if(arpOf(currentPattern()).hold!==on)change(a=>{a.hold=on;});},'hold'));
-  const tiles=Array.from({length:16},(_,i)=>key($('arkFloor'),'',()=>build(c=>{const t=[...c.tiles];t[i]=CYCLE[(CYCLE.indexOf(t[i])+1)%4];c.tiles=t.join('');}),'tile','arkTile'));
+  const floor=$('arkFloor'),joinHint=$('arkJoinHint');
+  const hint='Drag across steps to join them. Tap a joined step to split.';
+  let joining=null,ignoreClick=false;
+  function tapTile(i,event){
+    if(ignoreClick&&event.detail){ignoreClick=false;return;}
+    build(c=>{
+      const boundary=arpJoined(c,i-1)?i-1:arpJoined(c,i)?i:-1;
+      if(boundary>=0){c.joins&=~(1<<boundary);return;}
+      const t=[...c.tiles];t[i]=CYCLE[(CYCLE.indexOf(t[i])+1)%4];c.tiles=t.join('');
+    });
+  }
+  const tiles=Array.from({length:16},(_,i)=>key(floor,'',e=>tapTile(i,e),'tile','arkTile'));
+  function paintTiles(run){
+    tiles.forEach((b,i)=>{
+      const left=arpJoined(run,i-1),right=arpJoined(run,i);
+      b.dataset.k=run.tiles[i];b.classList.toggle('off',i>=arpTiles(run));
+      b.classList.toggle('joinLeft',left);b.classList.toggle('joinRight',right);
+      const word=left?'held note':right?(run.tiles[i]==='^'?'spring, ':'')+arpWidth(run,i)+' steps':KIND[run.tiles[i]];
+      b.setAttribute('aria-label','Step '+(i+1)+', '+word+(left||right?', tap to split':''));
+      b.setAttribute('aria-describedby','arkJoinHint');
+    });
+  }
+  function joinMask(a,b){
+    const first=Math.min(a,b),last=Math.max(a,b);
+    return ((1<<(last-first))-1)<<first;
+  }
+  function joinSteps(a,b){
+    build(c=>{c.joins|=joinMask(a,b);});
+  }
+  floor.addEventListener('pointerdown',e=>{
+    const i=tiles.indexOf(e.target.closest('.arkTile'));
+    if(i<0||!e.isPrimary||e.button!==0)return;
+    ignoreClick=false;
+    const p=currentPattern(),run=arpOf(p).climb;
+    if(i>=arpTiles(run))return;
+    joining={from:i,to:i,pointer:e.pointerId,pattern:p,run};
+    tiles[i].setPointerCapture(e.pointerId);
+  });
+  floor.addEventListener('pointermove',e=>{
+    const d=joining;if(!d||d.pointer!==e.pointerId)return;
+    const i=tiles.indexOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('.arkTile'));
+    if(i<0||i===d.to||i>=arpTiles(d.run))return;
+    ignoreClick=true;d.to=i;hideTip();
+    const preview={...d.run,joins:d.run.joins|joinMask(d.from,i)};
+    paintTiles(preview);
+    let first=i;while(arpJoined(preview,first-1))first--;
+    joinHint.textContent=i===d.from?hint:'Hold for '+arpWidth(preview,first)+' steps · release to join';
+  });
+  function endJoin(e){
+    const d=joining;if(!d||e.pointerId!==d.pointer)return;
+    joining=null;joinHint.textContent=hint;
+    const r=floor.getBoundingClientRect();
+    if(e.type==='pointerup'&&d.to!==d.from&&d.pattern===currentPattern()&&seated()&&
+       e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      joinSteps(d.from,d.to);
+    }else paintTiles(arpOf(currentPattern()).climb);
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])floor.addEventListener(type,endJoin);
+  floor.addEventListener('keydown',e=>{
+    const i=tiles.indexOf(e.target),j=i+(e.key==='ArrowRight'?1:-1);
+    if(!e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key)||i<0||j<0||Math.max(i,j)>=arpTiles(arpOf(currentPattern()).climb))return;
+    e.preventDefault();e.stopPropagation();joinSteps(i,j);tiles[j].focus({preventScroll:true});
+  });
   const fleets=ARP_FLEETS.map(([words],f)=>key($('arkFleets'),words,()=>{if(ARP_WAVES[waveAt()].fleet!==f)pick(f*6);},'fleet'));
   const waves=Array.from({length:6},(_,i)=>key($('arkWaves'),'',()=>pick(ARP_WAVES[waveAt()].fleet*6+i),'wave'));
   $('arkCoin').onclick=()=>{change(a=>{a.on=!a.on;});if(playing)hushHeld();};
@@ -165,7 +227,7 @@ const Arkadia=(()=>{
     ways.forEach((b,i)=>{b.hidden=!climb&&i%4!==2;press(b,climb&&RING[i]===run.route);b.setAttribute('aria-label',climb?ARP_ROUTES[RING[i]][0]:i===2?'Next preset':'Previous preset');});
     $('arkStick').style.setProperty('--frame',climb?RING.indexOf(run.route)+1:0);$('arkRoute').textContent=climb?ARP_ROUTES[run.route][0]:(at+1)+' of '+ARP_WAVES.length;
     speeds.forEach((b,i)=>press(b,i===run.speed));octaves.forEach((b,i)=>press(b,i+1===run.octaves));lengths.forEach((b,i)=>press(b,i===run.length));holds.forEach((b,i)=>press(b,a.hold===!i));
-    tiles.forEach((b,i)=>{b.dataset.k=run.tiles[i];b.classList.toggle('off',i>=arpTiles(run));b.setAttribute('aria-label','Tile '+(i+1)+', '+KIND[run.tiles[i]]);});
+    joinHint.hidden=!climb;paintTiles(run);
     fleets.forEach((b,i)=>press(b,i===ARP_WAVES[at].fleet));waves.forEach((b,i)=>{const w=ARP_WAVES[ARP_WAVES[at].fleet*6+i];b.textContent=w.name;press(b,w.name===a.wave);});
     if(tipOn&&tipFor)fillTip();
   }
@@ -183,7 +245,7 @@ const Arkadia=(()=>{
     hold:()=>['Hold chord','On: a chord keeps running until your next notes begin, so short notes work too. Off: the run stops as soon as the notes you drew end, so you can leave silences.'],
     speed:()=>['Speed','1/8 is relaxed, 1/16 is the classic, 1/32 is a blur. T means triplets: three notes in the space of two, for a rolling feel. Slow sounds need a slow speed, or a shorter Attack or Swell.'],
     length:()=>['Note length','Short is plucky and leaves space. Long runs each note into the next. If the run sounds muddy, go shorter.'],
-    tile:b=>({x:['Play tile','The ghost lands and you hear a note. Click to make it a gap.'],'.':['Gap','A rest. The ghost waits, and carries on from the same place. Gaps are what turn a stream of notes into a rhythm. Click to make it a spring.'],
+    tile:b=>b.matches('.joinLeft,.joinRight')?['Joined steps','One note holds across the connected steps. Tap a step to split the group.']:({x:['Play tile','The ghost lands and you hear a note. Click to make it a gap.'],'.':['Gap','A rest. The ghost waits, and carries on from the same place. Gaps are what turn a stream of notes into a rhythm. Click to make it a spring.'],
       '^':['Spring','Throws this one note up an octave. One or two in a row of 16 are plenty. Click to make it a double.'],'2':['Double','Plays the note twice, quickly, like a drum roll. It works well on the last tile before the row repeats. Click to make it a plain tile.']}[b.dataset.k]).map((t,i)=>i&&b.classList.contains('off')?'Triplets use only the first 12 tiles, so this one is resting.':t),
     fleet:b=>[b.textContent+': '+ARP_FLEETS[fleets.indexOf(b)][1].toLowerCase(),['Even runs that never stop. The safest place to start.','Rhythms full of gaps, good over a straight drum beat.','Long, roomy notes for ballads, strings and the choir.','Fast and wild. Best with short, bright sounds.'][fleets.indexOf(b)]],
     wave:b=>{const w=ARP_WAVES.find(w=>w.name===b.textContent);return [w.name,ARP_ROUTES[w.route][0]+', speed '+ARP_SPEEDS[w.speed][0]+', over '+w.octaves+(w.octaves>1?' octaves':' octave')+', '+ARP_LENGTHS[w.length][0].toLowerCase()+' notes. Click it while the music plays to hear it.'];},

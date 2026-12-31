@@ -29,7 +29,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/orbit.css?v=571fc422">
 <link rel="stylesheet" href="parts/undertow.css?v=6d66d1c8">
 <link rel="stylesheet" href="parts/rumplestiltsong.css?v=8864a6ed">
-<link rel="stylesheet" href="parts/arkadia.css?v=9581af86">
+<link rel="stylesheet" href="parts/arkadia.css?v=13561ebb">
 <link rel="stylesheet" href="parts/keyboard.css?v=2241d35f">
 <link rel="stylesheet" href="parts/note-lasso.css?v=53055c1d">
 <link rel="stylesheet" href="parts/note-zoom.css?v=d36ce9c1">
@@ -396,6 +396,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <div id="arkFloor" role="group" aria-label="Floor tiles"></div>
             <div id="arkWaves" role="group" aria-label="Presets in this fleet"></div>
           </div>
+          <div id="arkJoinHint">Drag across steps to join them. Tap a joined step to split.</div>
           <div id="arkTip" role="tooltip" hidden><strong></strong><p></p></div>
         </section>
         <section class="sound" id="synthSound" aria-label="Sound">
@@ -744,7 +745,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p><b>Modulation</b> uses a low-frequency oscillator (LFO). Choose a wave and set its speed with Rate. Raise Vibrato to move pitch, Sweep to move the filter or Tremolo to pulse the volume. With all three at zero, modulation is off. <b>Synth mix</b> sets the level going into the patch bay independently of the drums.</p>
   <h3>Arkadia Retrocade</h3>
   <p>An arpeggiator plays the notes of a chord one at a time, in a repeating run. Draw a chord in the grid, press <b>Arkadia Retrocade</b> above the instrument, and click the coin slot. Press <b>Tips</b> there and point at any control to learn what it does.</p>
-  <p>In <b>Phantom Climb</b>, each note of your chord is a platform and every landing is a note you hear. The joystick picks the ghost’s route, and the floor tiles set the rhythm. In <b>Starfall</b> you pick a preset from four fleets, or press <b>Fire</b> for a surprise. Every pattern has its own setting and works with any instrument. <b>Print to grid</b> turns the run into ordinary notes you can edit.</p>
+  <p>In <b>Phantom Climb</b>, each note of your chord is a platform and every landing is a note you hear. The joystick picks the ghost’s route, and the floor tiles set the rhythm. Drag across adjacent tiles to hold one note, or focus a tile and press Shift with the left or right arrow. Tap a joined tile to split the group. Unjoined tiles keep their usual note lengths. In <b>Starfall</b> you pick a preset from four fleets, or press <b>Fire</b> for a surprise. Every pattern has its own setting and works with any instrument. <b>Print to grid</b> turns the run into ordinary notes you can edit.</p>
   <h3>Drum sequencer</h3>
   <p>Switch between <b>Synth</b> and <b>Drums</b> while the pattern runs. Play starts both on the same step. The Mute key controls the instrument you’re looking at. Each remembers its own setting. A red light on the other panel key means it’s muted.</p>
   <p><b>Dust ’79</b> comes loaded with 13 lo-fi one-shots, including a clap and rim click on the two auxiliary rows. Click a triangle to listen. Click the drum name to choose your own file. <b>Original</b> restores just the selected sample. Eject leaves the row silent. Your hits stay in place. Level, Tune and Pan affect the selected sound. Drum mix controls the whole kit.</p>
@@ -897,8 +898,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/rumplestiltsong.js?v=62adde59"></script>
 <script src="parts/instrument-pictures.js?v=881e4c56"></script>
 <script src="parts/instruments.js?v=36dabe10"></script>
-<script src="parts/arpeggiator.js?v=e4fc6323"></script>
-<script src="parts/arkadia.js?v=a335a97e"></script>
+<script src="parts/arpeggiator.js?v=85e54843"></script>
+<script src="parts/arkadia.js?v=ee87d8e3"></script>
 <script src="parts/transport.js?v=c2b44829"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=1f6e4155"></script>
