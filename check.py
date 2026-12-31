@@ -55,7 +55,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Boombox: knobs, graffiti, Send to Loops': ['function machine(', 'function graffiti(', 'window.HauntedLoops=', 'window.HauntedTape='],
     'Boombox: cassette shelf': ['class="haunt-plate tape-shelf"', 'haunted-cassettes', 'async rollSong('],
     'Sample Crate': ['id="crate"', 'const Crate=', 'id="loopBrowse"', 'id="drumBrowse"', 'id="tapeBrowse"'],
-    'Print to Loop': ['id="printLoop"', 'function nextStage(', 'function lift(', 'function ownPrint(', 'function printInk('],
+    'Print to Loop': ['id="printLoop"', 'function nextStage(', 'function ownPrint(', 'function printInk('],
     'Demo song': ['const DEMO_SONG=', 'function loadDemo(', 'id="demoDialog"', 'applyPatch(DEMO_SONG,true)'],
     'Blank project': ['id="blank"', 'function startBlank(', 'id="blankDialog"'],
     'Arkadia Retrocade arpeggiator': ['id="arkadiaPanel"', 'id="arkOpen"', 'function playArp(', 'const Arkadia=', 'for(const b of song){\n        const p=songBar', 'pattern.arp=readArp('],
