@@ -158,7 +158,7 @@ function spin(){
     if($('rumplePanel').hidden){spinning=false;return;}
     requestAnimationFrame(draw);
     const dt=Math.min(.05,(now-(last||now))/1000);last=now;
-    const s=settings,rig=rigs.get(inst.id),t=ctx?.currentTime||0;let hz=1e9;
+    const s=settings,rig=shownRig(inst.id),t=ctx?.currentTime||0;let hz=1e9;
     for(const v of voices)if(v.rig===rig&&v.time<=t&&v.end>t)hz=Math.min(hz,v.hz);
     if(hz>1e8)hz=gold.hz||130;gold.hz=hz;
     const loud=Math.min(1,gold.loud*5);travel+=dt*(calm.matches?0:14+loud*150);turn+=dt*(calm.matches?0:.12+loud*2.6);

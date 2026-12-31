@@ -8,7 +8,8 @@ let loopBus,loopBars=0,loopTarget=0,loopHeard=-1,loopHeardAt=0;
 const loopChannels=[],loopVoices=Array(M.LOOPS).fill(null),fits=new Map(),fitting=new Map();
 function initLoops(){
   loopBus=ctx.createGain();loopBus.connect(strip('loops').gate);
-  for(let r=0;r<M.LOOPS;r++){const gain=ctx.createGain(),pan=ctx.createStereoPanner();gain.connect(pan).connect(loopBus);loopChannels.push({gain,pan});}
+  for(let r=0;r<M.LOOPS;r++){const gain=ctx.createGain(),pan=ctx.createStereoPanner();gain.connect(pan).connect(loopBus);loopChannels.push({gain,pan});
+    const ride=ctx.createGain();ride.connect(gain);loopRides.push({node:ride,param:ride.gain,last:null});}   // follows the song's volume lines
 }
 function mixLoops(set){
   set(loopBus.gain,mixer.loopLevel);
@@ -84,7 +85,7 @@ function runLoop(r,beat,time){
   // Easing in stops a click when the first moment heard is already mid-wave.
   let abrupt=phase>.001;for(let ch=0;ch<buffer.numberOfChannels;ch++)if(Math.abs(buffer.getChannelData(ch)[0])>.003)abrupt=true;
   if(abrupt){gain.gain.setValueAtTime(0,time);gain.gain.linearRampToValueAtTime(1,time+.004);}
-  node.connect(gain).connect(loopChannels[r].gain);node.onended=()=>{node.disconnect();gain.disconnect();};
+  node.connect(gain).connect(loopRides[r].node);node.onended=()=>{node.disconnect();gain.disconnect();};
   window.HellTrack.clock({t:time,note:true},'loops',r);
   node.start(time,phase*rate);
   loopVoices[r]={node,gain,buffer,rate,origin:time-phase,length};

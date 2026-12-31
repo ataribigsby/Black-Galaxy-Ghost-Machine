@@ -88,7 +88,7 @@ function showOrbit(){
       home:k=>{const i=orbitSounds.findIndex(x=>x[0]===orbOrigins.get(inst));return (i<0?orbDefaults[k]:orbitSounds[i][2][orbKey(k)])??orbDefaults[k];},
       tips:()=>$('orbTips').getAttribute('aria-pressed')==='true',
       live:()=>playing||[...voices].some(v=>v.rig.inst===inst&&!v.stopping&&v.end+2>ctx.currentTime),
-      sound:()=>{const rig=rigs.get(inst.id);let level=0;if(rig){rig.scope.getFloatTimeDomainData(orbWave);let q=0;for(const v of orbWave)q+=v*v;level=Math.sqrt(q/orbWave.length);}else orbWave.fill(0);return {wave:orbWave,level,hits:rig?rig.hits:[]};}});
+      sound:()=>{const rig=shownRig(inst.id);let level=0;if(rig){rig.scope.getFloatTimeDomainData(orbWave);let q=0;for(const v of orbWave)q+=v*v;level=Math.sqrt(q/orbWave.length);}else orbWave.fill(0);return {wave:orbWave,level,hits:rig?rig.hits:[]};}});
     const pick=$('orbSound');
     for(const [i,[name,group]] of orbSounds.entries()){let g=[...pick.children].find(o=>o.label===group);if(!g){g=document.createElement('optgroup');g.label=group;pick.append(g);}g.append(new Option(name,i));}
     const custom=new Option('Custom','custom');custom.disabled=true;pick.append(custom);

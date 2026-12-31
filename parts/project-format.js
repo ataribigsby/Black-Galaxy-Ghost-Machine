@@ -254,11 +254,28 @@
     const whole=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max,out=[];
     for(const b of raw){
       if(!b||!known.has(b.id)||!whole(b.at,0,MAX_SONG-1)||!whole(b.bars,1,MAX_SONG)||b.at+b.bars>MAX_SONG||!whole(b.of,1,PAGES))return null;
-      out.push({id:b.id,at:b.at,bars:b.bars,of:b.of});
+      const vol=readVol(b.vol);out.push({id:b.id,at:b.at,bars:b.bars,of:b.of,...(vol&&{vol})});
     }
     for(const id of known.keys()){const row=songRow(out,id);for(let i=1;i<row.length;i++)if(row[i].at<row[i-1].at+row[i-1].bars)return null;}
     return out;
   }
+  // A block's volume line: [[step, level], ...] from the block's first step, or none for normal volume all through.
+  // A line that says nothing is left out, and a damaged one is dropped rather than refusing the whole project.
+  const VOL_MAX=1.5,VOL_GAP=.25,VOL_POINTS=256;
+  function readVol(raw){
+    if(!Array.isArray(raw)||!raw.length||raw.length>VOL_POINTS)return undefined;
+    const ok=raw.every((p,i)=>Array.isArray(p)&&Number.isFinite(p[0])&&p[0]>=0&&p[0]<=MAX_SONG*COLS&&Number.isFinite(p[1])&&p[1]>=0&&p[1]<=VOL_MAX&&(!i||p[0]>raw[i-1][0]));
+    if(!ok||raw.length<3&&raw.every(p=>p[1]===1))return undefined;
+    return raw.map(p=>[p[0],p[1]]);
+  }
+  function volAt(vol,x){
+    if(!vol)return 1;if(x<=vol[0][0])return vol[0][1];
+    for(let i=1;i<vol.length;i++)if(x<=vol[i][0]){const [a,v]=vol[i-1],[b,w]=vol[i];return v+(w-v)*(x-a)/(b-a);}
+    return vol.at(-1)[1];
+  }
+  // The line as it shows for a block this many steps long: always with a point at each end. Points past the end
+  // stay in the block until the line is next edited, so shortening a block and lengthening it again loses nothing.
+  const volLine=(vol,length)=>[[0,volAt(vol,0)],...(vol||[]).filter(p=>p[0]>0&&p[0]<length).map(p=>[...p]),[length,volAt(vol,length)]];
   // Bars free from here to the next block on the same row. 0 means the bar is taken.
   function roomAt(song,id,at,skip){
     let room=MAX_SONG-at;if(at<0)return 0;
@@ -274,9 +291,9 @@
       const row=songRow(song,p.id);
       for(let i=0;i<row.length;i++){
         const b=row[i];
-        if(b.of===p.bars||b.bars!==b.of){out.push({...b,of:p.bars});continue;}
+        if(b.of===p.bars||b.bars!==b.of||b.vol){out.push({...b,of:p.bars});continue;}
         let end=b.at+b.bars;
-        while(row[i+1]&&row[i+1].at===end&&row[i+1].bars===b.of&&row[i+1].of===b.of){i++;end+=b.of;}
+        while(row[i+1]&&row[i+1].at===end&&row[i+1].bars===b.of&&row[i+1].of===b.of&&!row[i+1].vol){i++;end+=b.of;}
         const wall=row[i+1]?.at??MAX_SONG;
         for(let at=b.at;at<end;at+=p.bars)out.push({id:p.id,at,bars:Math.min(p.bars,wall-at),of:p.bars});
       }
@@ -284,18 +301,19 @@
     return out;
   }
   // Everything that starts on one step of the song. Two patterns striking the same note on the
-  // same instrument, or the same drum, make one strike, the stronger of the two.
+  // same instrument, or the same drum, make one strike, the stronger of the two. A pattern with a volume line
+  // anywhere in the song has its own copy of the instrument, so its notes stay apart and carry its id in ride.
   function songStep(song,patterns,bar,step){
-    const notes=new Map(),hits=new Map(),pos=bar*COLS+step;
+    const notes=new Map(),hits=new Map(),rides=new Map(),loud=new Map(),pos=bar*COLS+step,ridden=new Set(song.filter(b=>b.vol).map(b=>b.id));
     for(const b of song){
       if(bar<b.at||bar>=b.at+b.bars)continue;
       const p=patterns.find(p=>p.id===b.id);if(!p)continue;
-      const span=p.bars*COLS,local=(pos-b.at*COLS)%span,left=Math.min(span-local,(b.at+b.bars)*COLS-pos);
-      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const run=p.arp?.on===true,slot=p.synth+'\n'+r+(run?'\nrun':''),old=notes.get(slot);
-        notes.set(slot,{r,run,synth:p.synth,length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
-      p.hits.forEach((row,r)=>{if(row[local])hits.set(r,Math.max(hits.get(r)||0,row[local]));});
+      const span=p.bars*COLS,local=(pos-b.at*COLS)%span,left=Math.min(span-local,(b.at+b.bars)*COLS-pos),ride=ridden.has(p.id)?p.id:undefined;
+      p.grid.forEach((row,r)=>{const key=row[local];if(!key)return;const run=p.arp?.on===true,slot=p.synth+'\n'+r+(run?'\nrun':'')+(ride===undefined?'':'\n'+ride),old=notes.get(slot);
+        notes.set(slot,{r,run,...(ride!==undefined&&{ride}),synth:p.synth,length:Math.max(old?.length||0,Math.min(key.length,left)),velocity:Math.max(old?.velocity||0,key.velocity)});});
+      p.hits.forEach((row,r)=>{const heard=(row[local]||0)*volAt(b.vol,pos-b.at*COLS);if(!row[local]||hits.has(r)&&heard<=loud.get(r))return;hits.set(r,row[local]);loud.set(r,heard);if(ride===undefined)rides.delete(r);else rides.set(r,ride);});
     }
-    return {notes,hits};
+    return {notes,hits,rides};
   }
   function advance(step,bar,mode,songLength,loop,steps=COLS){
     if(step<steps-1)return {step:step+1,bar,done:false};
@@ -303,6 +321,6 @@
     if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
     return {step:0,bar:0,done:!loop};
   }
-  const api={LOOPS,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance};
+  const api={LOOPS,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance,VOL_MAX,VOL_GAP,VOL_POINTS,readVol,volAt,volLine};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
 })(typeof window==='undefined'?globalThis:window);

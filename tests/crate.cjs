@@ -100,7 +100,7 @@ async function checkTogether(match){
     hushPreview:noop,kitRestore:null,loopRestore:null,syncPattern:noop,syncConsole:noop,COLS:16,
     currentPattern:()=>({hits:[[1]]}),arpOf:()=>({on:false}),scheduleLoops:noop,notifyStart:noop,
     triggerHit:(r,v,t)=>hits.push(t),lab:{},loop:true,status:m=>assert.fail(m),
-    forgetArps:noop,stopHits:noop,endLoops:noop,markHeard:noop,previewToken:0,clearInterval:noop,
+    forgetArps:noop,stopHits:noop,endRides:noop,syncRigs:noop,endLoops:noop,markHeard:noop,previewToken:0,clearInterval:noop,
     showStep:noop,restSong:noop,voices:[]});
   env.window.GhostCrunch={sync:noop};
   Object.assign(env.M,{fitSong:s=>s,span:()=>16,loopRuns:noop,HEIGHT:0,songLength:()=>0,advance:s=>({step:s+1,bar:0})});

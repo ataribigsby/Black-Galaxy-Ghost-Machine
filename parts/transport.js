@@ -34,13 +34,14 @@ function schedule(){
     const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
     window.HellTrack?.clock({t:nextTime,first:rideStep===0,pos:rideStep/4,bpm,rate:.25/duration,bars:source.bars});rideStep++;
     if(inSong){
+      rideSong(songBar,step,nextTime,duration);
       const now=M.songStep(song,patterns,songBar,step);
-      for(const key of now.notes.values())if(!key.run)note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst);
+      for(const key of now.notes.values())if(!key.run)note(key.r,nextTime,M.gate(key.length,step,bpm,settings.swing),M.HIGH,key.velocity,instruments.find(i=>i.id===key.synth)||inst,key.ride);
       for(const b of song){
         const p=songBar>=b.at&&songBar<b.at+b.bars&&patterns.find(p=>p.id===b.id);if(!p||!arpOf(p).on)continue;
-        const played=(songBar-b.at)*COLS+step;playArp(p,played,played%M.span(p),nextTime,sixteenth,settings.swing);
+        const played=(songBar-b.at)*COLS+step;playArp(p,played,played%M.span(p),nextTime,sixteenth,settings.swing,song.some(x=>x.vol&&x.id===p.id)?p.id:undefined);
       }
-      for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime);
+      for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime,now.rides.get(r));
       if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar),step,nextTime);
     }
     if(!inSong)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
@@ -104,6 +105,7 @@ async function start({valid,onStart}={}){
   hushPreview();starting=true;const token=++startToken;$('play').disabled=true;
   try {await Promise.all([ensureAudio(),kitRestore,loopRestore]);await Promise.all(loopKit.map((s,r)=>s&&askFit(r)));if(token!==startToken||(valid&&!valid()))return;
     stopHearing();rideStep=0;loopBars=0;syncPattern();song=M.fitSong(song,patterns);playing=true;step=0;songBar=sourceMode==='song'&&songCue<M.songLength(song)?songCue:0;scheduleDone=false;queue=[];
+    syncRigs();
     nextTime=ctx.currentTime+(sourceMode==='song'&&!capture ? .1 : .05);
     // The first schedule pass advances nextTime. Share beat one before that happens.
     onStart?.(nextTime);
@@ -116,7 +118,7 @@ function stop(){
   window.HellTrack?.clock({stop:true});
   if(capture && !capture.end)finishCapture(true);
   if(playing)Crate.stopTogether();
-  forgetArps();stopHits();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
+  forgetArps();stopHits();endRides();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
   window.GhostVeil?.hush();
   ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
   restSong();

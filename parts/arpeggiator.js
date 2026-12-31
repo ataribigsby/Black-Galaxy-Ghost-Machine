@@ -106,13 +106,13 @@ function arpStep(p,count,step,swing,memory){
 const arpMemories=new Map();let arpShown=[];         // arpShown is what the cabinet's screen draws
 function forgetArps(){arpMemories.clear();arpShown=[];}
 // Called by the clock for every pattern with its coin in.
-function playArp(p,count,step,time,sixteenth,swing){
+function playArp(p,count,step,time,sixteenth,swing,ride){
   if(!arpMemories.has(p.id))arpMemories.set(p.id,{});
   const who=instruments.find(i=>i.id===p.synth)||inst,length=ARP_LENGTHS[arpRun(arpOf(p)).length][1];
   for(const e of arpStep(p,count,step,swing,arpMemories.get(p.id))){
     const t=time+e.at*sixteenth,long=e.long*sixteenth;
     if(e.midi!==undefined)for(let k=0;k<e.strikes;k++)
-      note(M.pitch(0,M.HIGH)-e.midi,t+k*long/2,e.width>1?long:long/e.strikes*length*.95,M.HIGH,Math.max(1,Math.round(e.velocity*(k?.8:1))),who);
+      note(M.pitch(0,M.HIGH)-e.midi,t+k*long/2,e.width>1?long:long/e.strikes*length*.95,M.HIGH,Math.max(1,Math.round(e.velocity*(k?.8:1))),who,ride);
     if(p.id===selectedId){arpShown.push({...e,t,long});if(arpShown.length>60)arpShown.shift();}
   }
 }

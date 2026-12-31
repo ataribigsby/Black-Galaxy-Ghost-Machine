@@ -134,7 +134,7 @@ function swim(){
   g.fillStyle='#03140f';g.fillRect(0,0,868,436);
   const draw=now=>{
     if($('undertowPanel').hidden){swimming=false;return;}
-    const rig=rigs.get(inst.id);
+    const rig=shownRig(inst.id);
     if(rig?.scope)rig.scope.getFloatTimeDomainData(wavebuf);else wavebuf.fill(0);
     // Follow the bass scope only. A slow mechanical return keeps the needle readable.
     let peak=0;

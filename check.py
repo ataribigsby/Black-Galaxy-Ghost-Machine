@@ -20,6 +20,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Drum machine': ['id="sampler"', 'id="copyBar"'],
     'Loops': ['id="loopPanelKey"', 'id="loopEditor"', 'function scheduleLoops(', 'function stretchHits(', 'M.songLoops('],
     'Song arranger': ['id="arrRows"', 'function songStep('],
+    'Song volume lines': ['function rideSong(', 'const SongVolume=', 'rideSong(songBar,step', 'SongVolume.dress('],
     'Space bar plays': ["Space is always Play and Stop"],
     'Synth controls': ['id="moreSound"', 'Walnut Bass'],
     'Tape Deck': ['id="tape"', 'id="waveform"'],

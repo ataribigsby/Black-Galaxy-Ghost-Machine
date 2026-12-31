@@ -273,11 +273,20 @@ const playedSynths=()=>instruments.filter(i=>i===inst||users(i.id).length);
 function syncRigs(){
   if(!ctx||!synthBus)return;
   const live=playedSynths();
-  for(const [id,rig] of rigs)if(!live.some(i=>i.id===id)){rigs.delete(id);INSTRUMENTS[rig.inst.type].dispose(rig);}
-  for(const i of live){
-    let rig=rigs.get(i.id);
+  // Then a second copy for each pattern with a volume line in the song, played through that pattern's own fader.
+  // One no longer needed waits for Stop, so its last notes can ring out.
+  const wanted=new Map(live.map(i=>[i.id,{i}]));
+  for(const id of riddenIds()){
+    const p=patterns.find(p=>p.id===id),i=p&&live.find(i=>i.id===p.synth);songFader(id);
+    if(i&&(M.count(p.grid)||p.arp?.on))wanted.set(twinKey(i.id,id),{i,ride:id});
+  }
+  for(const [id,rig] of rigs)if(!wanted.has(id)&&!(playing&&rig.fade&&live.includes(rig.inst))){rigs.delete(id);INSTRUMENTS[rig.inst.type].dispose(rig);if(rig.fade)setTimeout(()=>{songFaders.get(rig.ride)?.source.disconnect(rig.fade.gain);rig.fade.disconnect();},300);}
+  for(const [id,{i,ride}] of wanted){
+    let rig=rigs.get(id);
     if(rig)rig.inst=i;
-    else{rig=INSTRUMENTS[i.type].build(i,strip('synth:'+i.id).gate);rig.inst=i;rigs.set(i.id,rig);INSTRUMENTS[i.type].update(rig,true);}
+    else{
+      const out=strip('synth:'+i.id).gate,fade=ride&&riddenGain(ride);fade?.connect(out);
+      rig=INSTRUMENTS[i.type].build(i,fade||out);rig.inst=i;if(fade)Object.assign(rig,{fade,ride});rigs.set(id,rig);INSTRUMENTS[i.type].update(rig,true);}
   }
   // The tape's "Synth path" joins the first instrument in use, as it always has.
   const first=rigs.get(live[0].id);
@@ -302,11 +311,14 @@ function updateAudio(immediate=false){
   if(immediate)volume.setValueAtTime(settings.volume*.7,t);else volume.setTargetAtTime(settings.volume*.7,t,.025);
 }
 // Plays a note on an instrument: the open pattern's, unless told which.
-function note(row,time,gate,register=M.HIGH,velocity=100,who=inst){
-  const rig=rigs.get(who.id),midi=M.pitch(row,register);
+// ride names the pattern whose volume line it follows in the song, if it has one.
+function note(row,time,gate,register=M.HIGH,velocity=100,who=inst,ride){
+  if(ride!==undefined&&!rigs.has(twinKey(who.id,ride)))syncRigs();
+  const rig=ride!==undefined&&rigs.get(twinKey(who.id,ride))||rigs.get(who.id),midi=M.pitch(row,register);
   window.HellTrack.clock({t:time,note:true},'synth:'+who.id);
   const voice=INSTRUMENTS[who.type].play(rig,midi,time,gate,velocity);
-  if(!silent('synth:'+who.id))window.GhostVeil?.note(midi,time,gate,velocity);
+  velocity*=Math.min(1,rideLevel(ride));
+  if(!silent('synth:'+who.id)&&velocity>=1)window.GhostVeil?.note(midi,time,gate,velocity);
   return voice;
 }
 

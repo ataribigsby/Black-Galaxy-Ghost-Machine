@@ -10,7 +10,8 @@ function endHit(v,t){
 function stopHits(r){
   if(ctx)for(const v of drumVoices)if(r===undefined||v.row===r)endHit(v,ctx.currentTime);
 }
-function triggerHit(r,velocity,time){
+// ride names the pattern whose volume line this hit follows in the song, if it has one.
+function triggerHit(r,velocity,time,ride){
   const sample=kit[r];if(!sample)return;
   window.HellTrack.clock({t:time,note:true},'drums',r);
   const hat=r>=2&&r<=4;
@@ -20,11 +21,13 @@ function triggerHit(r,velocity,time){
   }
   const node=ctx.createBufferSource(),gain=ctx.createGain();
   node.buffer=sample.buffer;node.playbackRate.value=Math.pow(2,mixer.slots[r].tune/12);
-  gain.gain.value=velocity/127;node.connect(gain).connect(channels[r].gain);
+  gain.gain.value=velocity/127;node.connect(gain);
+  const fade=ride===undefined?null:riddenGain(ride);if(fade)gain.connect(fade).connect(channels[r].gain);else gain.connect(channels[r].gain);
   const voice={node,gain,row:r,time,endsAt:Infinity};drumVoices.add(voice);
-  node.onended=()=>{node.disconnect();gain.disconnect();drumVoices.delete(voice);};
+  node.onended=()=>{node.disconnect();gain.disconnect();if(fade){songFaders.get(ride)?.source.disconnect(fade.gain);fade.disconnect();}drumVoices.delete(voice);};
   node.start(time);
-  if(!silent('drums')){window.GhostVeil?.hit(r,velocity,time);window.SolidStudio?.hit(r,velocity,time);}
+  velocity*=Math.min(1,rideLevel(ride));
+  if(!silent('drums')&&velocity>=1){window.GhostVeil?.hit(r,velocity,time);window.SolidStudio?.hit(r,velocity,time);}
 }
 async function previewHit(r,velocity=mixer.velocity){
   if(!kit[r]){status('Choose '+M.drumNames[r]+' on the left to load a sound.');return;}
