@@ -44,9 +44,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/eq-panel.css?v=0f749929">
-<link rel="stylesheet" href="parts/loops-panel.css?v=16db963d">
+<link rel="stylesheet" href="parts/loops-panel.css?v=6f819da9">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
-<link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
+<link rel="stylesheet" href="parts/mixer-panel.css?v=4577ae52">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
@@ -306,7 +306,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
         <section class="sound" id="loopPlate" aria-label="Loop controls" hidden>
           <div class="legend">Loop <span class="kitModel">LP–8</span><output id="loopStatus" aria-label="Loops loaded">0 / 64</output></div>
           <div class="sampleScope glass">
-            <div><strong id="loopTitle">Loop A1</strong><span id="loopSize">EMPTY</span></div>
+            <div><strong id="loopTitle">Loop A1</strong><button type="button" id="loopRename" data-icon="edit" title="Rename this loop" aria-label="Rename this loop" hidden></button><span id="loopSize">EMPTY</span></div>
             <output id="loopMatch">– –</output>
             <p id="loopMatchNote"></p>
           </div>
@@ -804,6 +804,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The EQ comes before the effects. A loop’s EQ leaves with the loop. A drum’s EQ stays on its row when you change kits.</p>
   <h3>Mixer</h3><p>Open <b>Mixer</b> in the top menu, or press the two needle meters at the bottom of any page. Every instrument has a strip of its own, and so do <b>Drums</b>, <b>Loops</b> and <b>Master</b>. The slider sets how loud it is. <b>Pan</b> places it between your left and right speakers. The two bars beside the slider show what each speaker gets.</p>
   <p><b>Mute</b> silences a channel. <b>Solo</b> lets you hear it alone, or together with anything else on Solo. <b>Show each</b> opens Drums or Loops so you can balance the sounds inside. Everything here happens before the effects, so echoes ring on after you mute. <b>Effects</b> takes you to that channel’s patch bay. Double-click a slider or knob to put it back where it started.</p>
+  <p><b>Naming loops:</b> press <b>Show each</b> on Loops, then click a loop’s name and type your own. Tab goes on to the next one, Enter saves and Esc cancels. The pencil in the Loops panel does the same. The new name shows everywhere. Your sound file keeps its own name, and clearing the box brings that name back.</p>
   <h3>Gaggintosh</h3>
   <p>The bitcrusher. <b>Crush</b> runs from clean to wrecked. <b>Flavor</b> chooses how: fuzzy to the left, robotic to the right. Press <b>Open</b> for the computer: each floppy disk is another kind of damage, <b>Corrupt</b> sets how much, and clicking the slot ejects it. A <b>Beat</b> key makes the damage hit in time. <b>Presets</b> are in the menu on its screen, and holding <b>Hold for clean</b> lets you compare. An older project that already had the first Bitcrusher plugged in keeps it, as <b>Classic Crusher</b>.</p>
   <h3>Flux Capacitor</h3>
@@ -900,7 +901,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/core.js?v=6df62052"></script>
 <script src="parts/eq.js?v=22069a40"></script>
 <script src="parts/mixer.js?v=af07ec91"></script>
-<script src="parts/mixer-panel.js?v=5e0ebd99"></script>
+<script src="parts/mixer-panel.js?v=2809a3cd"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
 <script src="parts/project.js?v=3dab3f63"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
@@ -910,8 +911,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=abc8faf3"></script>
 <script src="parts/sequencer-panels.js?v=770b8db3"></script>
-<script src="parts/loops.js?v=5560b89c"></script>
-<script src="parts/loops-panel.js?v=3f71fe43"></script>
+<script src="parts/loops.js?v=30fa9d24"></script>
+<script src="parts/loops-panel.js?v=e2c6e98c"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=3c5c219d"></script>
 <script src="parts/note-lasso.js?v=bb1a06e4"></script>
@@ -939,7 +940,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/play-switch.js?v=dde415a0"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=129bd6b4"></script>
-<script src="parts/big-mixer.js?v=d0befea2"></script>
+<script src="parts/big-mixer.js?v=cedb2328"></script>
 <script src="parts/tape-deck.js?v=538acdc5"></script>
 <script src="media/first-song.js?v=56237c29"></script>
 <script src="parts/demo-song.js?v=f82265a2"></script>

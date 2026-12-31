@@ -55,3 +55,15 @@ body[data-view=mixer] #work{padding-block:clamp(8px,.9vw,24px)}
   .mix-strip.master{width:88px;padding-inline:6px}.mix-strip.master h2{font-size:14px}
   #mixerNote{margin:0;font-size:15px}
 }
+/* A loop's name is a key: click it to type another. Plainer, narrower letters than the other strips, so more of it fits. */
+.mix-strip.part:has(.loop-name){flex-basis:112px;min-width:0;padding-inline:5px}
+.mix-strip.part h2:has(.loop-name){display:block;align-self:stretch;overflow:visible;min-height:0}
+:is(#mixerPanel,.bm-strip) button.loop-name{display:block;box-sizing:border-box;width:100%;min-height:0;padding:3px 3px 5px;border:1px solid transparent;border-radius:5px;background:none;box-shadow:none;color:#fff2d9;font:650 15px/1.2 var(--body);letter-spacing:0;text-align:center;text-shadow:none;cursor:text}
+:is(#mixerPanel,.bm-strip) button.loop-name:is(:hover,:focus-visible){background:#0c1512;border-color:#87ede088}
+:is(#mixerPanel,.bm-strip) button.loop-name[hidden]{display:none}
+.loop-name small{display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:3px;font:650 13px/1.1 var(--body);color:#8fd8cd}
+.loop-name svg{width:13px;height:13px}
+.loop-name span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word;white-space:normal;min-height:2.4em}
+.bm-strip button.loop-name{font-size:13px!important}
+:is(#mixerPanel,.bm-strip,#loopPlate) input.loop-name-field{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0 6px;border:1px solid #87ede0;border-radius:5px;background:#0b1512;color:#fff2d9;font:600 15px var(--body);letter-spacing:0;text-shadow:none;outline:none;user-select:text}
+#mixerPanel h2 input.loop-name-field{margin:12px 0 13px}

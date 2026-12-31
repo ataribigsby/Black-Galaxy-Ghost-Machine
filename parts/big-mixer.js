@@ -48,6 +48,7 @@ SecondScreens.views.mixer={title:'Big Mixer',build(face,win){
       (part?'':'<button type="button" class="bm-fx" title="Open the Effects Lab in the studio’s window"></button>');
     const f=s=>el.querySelector(s),turns=el.querySelectorAll('.bm-knob input'),row={c,el,slot,fader:f('.bm-fader input'),level:f('.bm-level'),peakOut:f('.bm-peak'),mute:f('.mix-mute'),solo:f('.mix-solo'),fx:f('.bm-fx'),pan:turns[0],tune:turns[1],bars:[...el.querySelectorAll('.bm-meter i')],pos:[0,0],peak:0};
     f('h3').textContent=c.name;f('h3').title=c.name;row.fader.setAttribute('aria-label',c.name+' level');row.level.setAttribute('aria-label',c.name+' level in decibels');
+    if(c.place)renameKey(f('h3'),c,()=>q('[data-bank=loop]'),refresh);
     row.getPan=c.pan||(()=>deskOf(c.id).pan);
     edit(row.fader,c.setLevel,c.home);
     if(row.pan){row.pan.setAttribute('aria-label',c.name+' pan');edit(row.pan,c.setPan||(v=>setDesk(c.id,{pan:v})),0);}
@@ -68,7 +69,7 @@ SecondScreens.views.mixer={title:'Big Mixer',build(face,win){
     return on.map(m=>L.types[m.type].name).join(', ')||'No effects';
   }
   function refresh(){
-    const list=mixChannels(EACH),now=JSON.stringify(list.map(c=>[c.id,c.name,c.light]));
+    const list=mixChannels(EACH),now=JSON.stringify(list.map(c=>[c.id,c.name,c.light,c.file]));
     if(now!==shape){
       shape=now;unplug();rows.length=0;
       q('.bm-main').replaceChildren(...list.filter(c=>!c.part).map(build),build(mixMain));

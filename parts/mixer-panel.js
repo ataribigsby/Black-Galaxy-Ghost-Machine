@@ -32,11 +32,21 @@ function mixChannels(unfolded=mixOpen){
   const drums=()=>mixer.slots.map((_,r)=>({id:'drum:'+r,part:true,name:M.drumNames[r],home:.8,hide:!kit[r],level:()=>mixer.slots[r].level,setLevel:v=>{mixer.slots[r].level=v;},
     pan:()=>mixer.slots[r].pan,setPan:v=>{mixer.slots[r].pan=v;}})).filter(c=>!c.hide);
   const change=(r,fresh)=>{if(!loopKit[r])return;loopKit=loopKit.slice();loopKit[r]={...loopKit[r],...fresh};};
-  const loops=()=>loopKit.map((s,r)=>({id:'loop:'+r,part:true,name:s?s.name.replace(/\.\w+$/,''):'',hide:!s,home:.8,level:()=>loopKit[r]?.level??.8,setLevel:v=>change(r,{level:v}),
+  const loops=()=>loopKit.map((s,r)=>({id:'loop:'+r,part:true,place:loopPlace(r),name:s?loopLabel(r):'',file:s?.name,hide:!s,home:.8,level:()=>loopKit[r]?.level??.8,setLevel:v=>change(r,{level:v}),
     pan:()=>loopKit[r]?.pan??0,setPan:v=>change(r,{pan:v})})).filter(c=>!c.hide);
   return [...synths,...group('drums','Drums','drumLevel',drums),...group('loops','Loops','loopLevel',loops)];
 }
 const mixMain={id:'master',name:'Master',art:MIX_ART.master,light:'#ffcd76',home:.55,level:()=>settings.volume,setLevel:v=>{$('volume').value=v;$('volume').dispatchEvent(new Event('input'));}};
+// A loop's name on a strip is a key: press it to type another. Tab goes on to the next loop. Shared with the Big Mixer.
+// The strips there are redrawn on the next frame, so it hands over `redraw` to have the next name ready at once.
+function renameKey(title,c,home,redraw=()=>{}){
+  const r=+c.id.slice(5),key=title.ownerDocument.createElement('button'),place=title.ownerDocument.createElement('small'),name=title.ownerDocument.createElement('span');
+  key.type='button';key.className='loop-name';key.dataset.loop=r;key.title=c.file+'. Click to rename';key.setAttribute('aria-label','Rename loop '+c.place+', '+c.name);
+  place.textContent=c.place;place.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>');
+  name.textContent=c.name;key.append(place,name);title.replaceChildren(key);title.removeAttribute('title');
+  const all=()=>[...home().querySelectorAll('.loop-name')],mine=()=>all().find(k=>+k.dataset.loop===r);
+  key.onclick=()=>renameLoop(r,key,{after:()=>{redraw();mine()?.focus({preventScroll:true});},next:way=>{redraw();const list=all(),to=list[list.indexOf(mine())+way];if(to){to.scrollIntoView({block:'nearest',inline:'nearest'});to.click();}else mine()?.focus();}});
+}
 function buildStrip(c){
   const el=document.createElement('section'),master=c===mixMain,whole=!c.part&&!master;
   el.className='mix-strip'+(c.part?' part':'')+(master?' master':'');el.dataset.channel=c.id;el.setAttribute('aria-label',c.name);if(c.light)el.style.setProperty('--light',c.light);
@@ -47,6 +57,7 @@ function buildStrip(c){
     (c.part?'':'<button type="button" class="mix-fx">Effects</button>')+(c.folds?'<button type="button" class="mix-fold"></button>':'');
   const q=s=>el.querySelector(s),row={c,el,fader:q('.mix-fader input'),level:q('.mix-level'),pan:q('.mix-pan input'),panOut:q('.mix-pan output'),mute:q('.mix-mute'),solo:q('.mix-solo'),fold:q('.mix-fold'),bars:[...el.querySelectorAll('.mix-meter i')],pos:[0,0]};
   q('h2').textContent=c.name.replace('Rumplestiltsong','Rumple\u00adstiltsong');q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
+  if(c.place)renameKey(q('h2'),c,()=>$('mixStrips'));
   row.getPan=c.pan||(()=>deskOf(c.id).pan);row.setPan=c.setPan||(v=>setDesk(c.id,{pan:v}));
   row.fader.setAttribute('aria-label',c.name+' level');
   // One Undo step for each drag, however far it goes. The Master fader is the Volume knob, which does its own.
@@ -76,7 +87,7 @@ function refreshMixer(){
   window.SecondScreens?.changed();
   const solo=soloing();$('mixerKey').classList.toggle('solo',solo);$('mixerKey').title=solo?'Something is on Solo':'';
   if(view!=='mixer')return;
-  const list=mixChannels(),shape=JSON.stringify([list.map(c=>[c.id,c.name,c.light,c.note]),[...mixOpen]]);
+  const list=mixChannels(),shape=JSON.stringify([list.map(c=>[c.id,c.name,c.light,c.note,c.file]),[...mixOpen]]);
   if(shape!==mixShape){
     mixShape=shape;mixRows.length=0;const at=$('mixStrips').scrollLeft;
     $('mixStrips').replaceChildren(...list.map(buildStrip));$('mixMaster').replaceChildren(buildStrip(mixMain));$('mixStrips').scrollLeft=at;

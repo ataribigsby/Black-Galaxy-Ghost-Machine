@@ -73,6 +73,8 @@
 #loopPlate{display:flex;flex-direction:column;align-items:stretch;gap:clamp(10px,1.05vw,17px)}
 #loopPlate .sampleScope{background:radial-gradient(ellipse at 60% 20%,#1d3a50,#0a151e);color:#b9dcf6}
 #loopTitle{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#loopPlate #loopRename{flex:none;min-width:30px;min-height:28px;padding:3px 6px;margin:0 auto 0 5px}#loopRename[hidden]{display:none}#loopRename svg{width:15px;height:15px;display:block}
+#loopTitle[hidden]{display:none}
 #loopSize{font:600 13px var(--body);color:#ffc176;white-space:nowrap}
 #loopMatch{display:block;margin-top:8px;font:600 clamp(17px,1.5vw,24px)/1.2 var(--body);color:#dff1ff}
 #loopMatchNote{font-size:14px;margin-top:3px;min-height:1.4em}

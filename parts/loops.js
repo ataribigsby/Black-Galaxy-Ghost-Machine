@@ -206,15 +206,18 @@ async function decodeLoop(name,bytes,key=crypto.randomUUID()){
   return s;
 }
 const freshLoop=s=>{const {beats,b}=readBeats(s.bytes,s.name,s.buffer);return {...s,a:0,b,beats,fit:'keep',tune:0,reverse:false,level:.8,pan:0};};
+// A name you typed for a loop, or undefined to go by its file's name. The file's own name is kept either way.
+const cleanLabel=t=>typeof t==='string'&&t.trim().slice(0,40)||undefined;
 // The settings kept with a project. Anything out of range falls back to a fresh start.
-const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan,quantize:s.quantize||0,strength:s.strength??.75,eq:s.eq};
+const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan,quantize:s.quantize||0,strength:s.strength??.75,eq:s.eq,label:s.label};
 function dressLoop(s,n){
   const d=s.buffer.duration,within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
   if(n?.origin?.patch)s={...s,origin:n.origin};
+  if(typeof n?.label==='string')s={...s,label:cleanLabel(n.label)};
   if(!n||!within(n.a,0,d)||!within(n.b,0,d+.001)||n.b-n.a<.02||!Number.isInteger(n.beats)||!within(n.beats,1,M.LOOP_BEATS))return freshLoop(s);
   return {...s,a:n.a,b:Math.min(d,n.b),beats:n.beats,fit:n.fit==='pitch'?'pitch':'keep',tune:Number.isInteger(n.tune)&&within(n.tune,-24,24)?n.tune:0,
     quantize:[1,2,4].includes(n.quantize)?n.quantize:0,strength:[.25,.5,.75,1].includes(n.strength)?n.strength:.75,
-    reverse:n.reverse===true,level:within(n.level,0,1)?n.level:.8,pan:within(n.pan,-1,1)?n.pan:0,eq:readEq(n.eq)};
+    reverse:n.reverse===true,level:within(n.level,0,1)?n.level:.8,pan:within(n.pan,-1,1)?n.pan:0,eq:readEq(n.eq),label:cleanLabel(n.label)};
 }
 // Each page is kept under its own name in the browser, so loading one loop never rewrites all the others.
 const loopStored=Array(M.LOOP_PAGES).fill(null),pageSlot=g=>g?'loops:'+pageLetter(g):'loops';

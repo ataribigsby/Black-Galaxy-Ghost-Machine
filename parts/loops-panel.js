@@ -1,7 +1,30 @@
 'use strict';
 // THE LOOP PANEL: the page keys on top, names on the left, one square per bar, the editor underneath.
 // The panel has eight rows and shows one page at a time: always the page of the selected loop.
-const loopLabel=r=>loopKit[r]?loopKit[r].name.replace(/\.[a-z0-9]{2,5}$/i,''):'Loop '+loopPlace(r);
+const loopFile=r=>loopKit[r].name.replace(/\.[a-z0-9]{2,5}$/i,'');
+const loopLabel=r=>loopKit[r]?loopKit[r].label||loopFile(r):'Loop '+loopPlace(r);
+// Type a new name for a loop right where its name stands. Works on the second screen too. An empty name goes
+// back to the file's. `next(way)` is where Tab leads, so several can be named in a row; `after` is for Enter and Esc.
+function renameLoop(r,at,{next,after}={}){
+  const s=loopKit[r];if(!s||loopBusy||at.hidden)return;
+  const field=at.ownerDocument.createElement('input');let over=false;
+  Object.assign(field,{type:'text',className:'loop-name-field',maxLength:40,value:loopLabel(r),autocomplete:'off',spellcheck:false,title:'Enter saves, Esc cancels. Leave it empty to use the file’s name'});
+  field.setAttribute('aria-label','Name for loop '+loopPlace(r));
+  const end=save=>{
+    if(over)return;over=true;const label=cleanLabel(field.value);field.remove();at.hidden=false;
+    const chosen=label===loopFile(r)?undefined:label;
+    if(!save||loopKit[r]?.key!==s.key||loopBusy||chosen===loopKit[r].label)return;
+    remember();loopKit=loopKit.slice();loopKit[r]={...loopKit[r],label:chosen};
+    refreshLoops();refreshMixer();persist();status('Loop '+loopPlace(r)+' is now “'+loopLabel(r)+'”.');
+  };
+  field.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter');after?.();}
+    else if(e.key==='Tab'&&next){e.preventDefault();end(true);next(e.shiftKey?-1:1);}
+  };
+  field.onblur=()=>end(true);
+  at.hidden=true;at.after(field);field.focus();field.select();
+}
 const beatText=n=>n%4?n+(n===1?' beat':' beats'):barText(n/4);
 const loopRows=[],loopLanes=[],loopGrid=$('loopGrid');
 const rowAt=i=>loopPage()*M.LOOP_ROWS+i,barRow=b=>+b.parentElement.dataset.loop;   // from a row or a square on show to its loop
@@ -175,7 +198,7 @@ function refreshLoops(){
   });
   $('clearLoopSlot').title=s?'Unload “'+loopLabel(activeLoop)+'” from '+loopPlace(activeLoop)+' and keep its bars':'Loop '+loopPlace(activeLoop)+' is empty';
   $('loopStatus').textContent=loopKit.filter(Boolean).length+' / '+M.LOOPS;
-  $('loopTitle').textContent=loopLabel(activeLoop);$('loopTitle').title=s?.name||'';
+  $('loopTitle').textContent=loopLabel(activeLoop);$('loopTitle').title=s?.name||'';$('loopRename').hidden=!s;$('loopRename').disabled=off;
   $('loopSize').textContent=loopBusy?'LOADING':s?beatText(s.beats):'EMPTY';
   if(s){
     const own=s.beats*60/(s.b-s.a),shift=12*Math.log2(bpm/own);
@@ -220,6 +243,7 @@ function slideLoop(by,quiet){                               // move the cut alon
 const loopBeat=()=>{const s=loopKit[activeLoop];return (s.b-s.a)/s.beats;};
 $('loopBack').onclick=()=>slideLoop(-loopBeat());$('loopAhead').onclick=()=>slideLoop(loopBeat());
 $('loopReverse').onclick=()=>changeLoop({reverse:!loopKit[activeLoop].reverse});
+$('loopRename').onclick=()=>renameLoop(activeLoop,$('loopTitle'),{after:()=>$('loopRename').focus({preventScroll:true})});
 $('loopReset').onclick=()=>{const s=loopKit[activeLoop],{beats,b}=freshLoop(s);changeLoop({a:0,b,beats,reverse:false,quantize:0,strength:.75});};
 $('loopQuantize').onclick=e=>{
   const button=e.target.closest('button'),s=loopKit[activeLoop];
