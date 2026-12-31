@@ -96,7 +96,7 @@ function oneFrame(){
     if(latest?.done){stop();status('Song finished. Press play to hear it again.');}
     else if(latest){showStep(latest.step);if(sourceMode==='song')showSongPosition(latest.bar,latest.step);}
   }
-  lab.tick();meterTick();window.StudioAudioDebug?.tick();mixerTick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
+  lab.tick();meterTick();window.StudioAudioDebug?.tick();mixerTick();EqPanel.tick();tapeTick();loopTick();traceEnvelope();Cabinet.draw();roomMechanics.tick();window.SolidStudio?.tick();
 }
 function animate(){oneFrame();requestAnimationFrame(animate);}
 async function start({valid,onStart}={}){

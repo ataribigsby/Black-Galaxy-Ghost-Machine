@@ -48,7 +48,7 @@ let undoProject = null, playing = false, starting = false, timer, step = 0, next
 let ctx, master, roomSound;
 const voices = new Set(), cells = [], stepLabels = [];
 const lab=new window.GhostLab({synths:()=>instruments.map(i=>({id:i.id,name:i.name,used:patterns.some(p=>p.synth===i.id),
-  color:typeof finishOf==='function'?finishOf(i)[1]:'#79e2d4',picture:typeof machine==='function'?machine(i):''})),onPatch:()=>{},onChange:()=>persist(),onBeforeChange:()=>remember(),status:message=>status(message)});
+  color:typeof finishOf==='function'?finishOf(i)[1]:'#79e2d4',picture:typeof machine==='function'?machine(i):''})),onPatch:()=>{},onChange:()=>{eqSync();persist();},onBeforeChange:()=>remember(),status:message=>status(message)});
 const lamps=Array.from({length:16},()=>$('steps').appendChild(document.createElement('i')));
 let view='home',meters=[],nextRefresh=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');

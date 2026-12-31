@@ -24,7 +24,7 @@ function strip(id){
     // Always two channels, so that a pan in the middle passes every sound through untouched.
     const gate=ctx.createGain(),pan=ctx.createStereoPanner();gate.channelCount=2;gate.channelCountMode='explicit';
     s={gate,pan};s.gate.gain.value=stripGain(id);pan.pan.value=deskOf(id).pan;
-    gate.connect(pan).connect(id.startsWith('synth:')?synthBus:dryMix);strips.set(id,s);
+    eqPlace(id,gate,pan);pan.connect(id.startsWith('synth:')?synthBus:dryMix);strips.set(id,s);
   }
   return s;
 }
@@ -35,9 +35,9 @@ const channelSound=id=>strip(id).pan;
 function initBuses(){
   synthBus=ctx.createGain();drumBus=ctx.createGain();drumInput=ctx.createGain();dryMix=ctx.createGain();
   rackIn=ctx.createGain();synthBus.connect(dryMix);drumInput.connect(drumBus).connect(strip('drums').gate);
-  for(const name of M.drumNames){
+  for(let r=0;r<M.drumNames.length;r++){
     const gain=ctx.createGain(),pan=ctx.createStereoPanner();
-    gain.connect(pan).connect(drumInput);channels.push({gain,pan});
+    eqPlace('drum:'+r,gain,pan);pan.connect(drumInput);channels.push({gain,pan});
   }
   initLoops();
   mixDrums(true);
@@ -52,5 +52,5 @@ function mixDrums(now=false){
   syncRigs();for(const [id,s] of strips){set(s.gate.gain,stripGain(id));set(s.pan.pan,deskOf(id).pan);}
   for(const rig of rigs.values())set(rig.level.gain,rig.inst.settings.synthLevel??1);set(drumBus.gain,mixer.drumLevel);
   channels.forEach(({gain,pan},i)=>{set(gain.gain,mixer.slots[i].level);set(pan.pan,mixer.slots[i].pan);});
-  mixLoops(set);window.HellFocus.sync();
+  mixLoops(set);eqSync();window.HellFocus.sync();
 }

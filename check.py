@@ -36,6 +36,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Instruments per pattern': ['id="nameplate"', 'id="instDrawer"', 'id="drawerKinds"', 'const PICTURES=', 'function syncRigs(', 'const INSTRUMENTS='],
     'A patch bay for each instrument, Drums, Loops and Master': ['id="labChannels"', 'const channelSound=', 'function separate(', 'slideIn('],
     'Mixer': ['id="mixerPanel"', 'function mixerTick(', 'function silent(', 'const stripGain='],
+    'Spectral EQ': ['function eqPlace(', 'const EqPanel=', 'EqPanel.tick()', 'eqSync();window', 'readEqs(p.mixer.eq'],
     'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
     'Colony Collapse': ["type:'colony'", 'class GhostColonyDSP', 'function combPanel'],
     'Gaggintosh': ["type:'crunch'", 'class GhostCrunchDSP', 'window.CRUNCH_GHOST=', 'class CrunchPanel', 'window.GhostCrunch.sync('],

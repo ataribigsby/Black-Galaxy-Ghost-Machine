@@ -18,7 +18,7 @@ window.HellFocus=(()=>{
   return inputs[0].from;
  }
  function connect(engine,state,edges){
-  for(const t of engine.focusTaps||[]){t.row.disconnect(t.level);t.level.disconnect();t.pan.disconnect();t.invert.disconnect();taps.delete(t)}
+  for(const t of engine.focusTaps||[]){t.row.disconnect(t.level);t.level.disconnect();t.pan.disconnect();t.invert.disconnect();eqRemove(t.eq);taps.delete(t)}
   engine.focusTaps=[];
   const routes=new Map();
   for(const m of state.modules){
@@ -31,7 +31,9 @@ window.HellFocus=(()=>{
    if(!row)continue;
    const c=engine.ctx,level=c.createGain(),pan=c.createStereoPanner(),invert=c.createGain();
    const tap={row,level,pan,bus,invert};
-   refresh(tap,true);row.connect(level).connect(pan);pan.connect(invert);invert.gain.value=-1;
+   refresh(tap,true);row.connect(level);
+   tap.eq=eqPlace(bus,level,pan);   // the same curve as the full channel, or the two would no longer cancel
+   pan.connect(invert);invert.gain.value=-1;
    // Remaining rows = full channel minus the solo row. Both paths have identical gain and pan.
    routes.set(m.id,{source:pan,rest:[engine.source(bus),invert]});
    unit.focus=focus;taps.add(tap);engine.focusTaps.push(tap);

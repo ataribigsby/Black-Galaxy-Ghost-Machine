@@ -42,6 +42,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-daylight.css?v=301822b5">
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
+<link rel="stylesheet" href="parts/eq-panel.css?v=0f749929">
 <link rel="stylesheet" href="parts/loops-panel.css?v=16db963d">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=db38b617">
@@ -775,6 +776,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Effects Lab</h3><p>Press <b>Patch bay</b> to show or hide the cables. The connections keep working with the bay closed. Every instrument has a patch bay of its own, and so do Drums, Loops and Master. Pick one at the top and it slides into view. Each effect has a key for the instrument you picked, <b>Drums</b>, <b>Loops</b> and <b>Master</b>. Press one to plug it in, and again to unplug it.</p>
   <p>When two sounds use the same effect, they share its knobs and everything it runs into. The card says who else is on it. To give one of them different settings, add a second copy with <b>Add a module</b>. <b>Master</b> comes last, after everything is blended, so its effects change the whole song. An effect can be on Master or on single sounds, not both.</p>
   <p>To wire by hand, drag a cable from Out to In or tap each end. Tap an occupied In to unplug it. <b>Starter chain</b>, <b>Reset cables</b> and <b>Unplug all</b> change only the patch bay in view.</p>
+  <h3>Spectral EQ</h3><p>An EQ turns parts of a sound up or down, from low rumble on the left to airy hiss on the right. It sits in the Effects Lab under the patch bay and needs no cables. Choose a <b>Category</b>, then a <b>Sound</b>: one instrument, one drum, one loop, or all the drums or loops together. While the music plays, the pale shape behind the line is that sound.</p>
+  <p>Drag a round dot up to boost or down to cut, and sideways to choose where. The two square dots at the ends remove everything below or above them. <b>Width</b>, or scrolling over a dot, sets how much around it is affected. Hold Shift for finer moves and double-click a dot to reset it. <b>EQ on</b> lets you compare with and without. <b>Starting points</b> are ready-made curves to adjust. The sounds you’ve shaped are listed under <b>In use</b>.</p>
+  <p>The EQ comes before the effects. A loop’s EQ leaves with the loop. A drum’s EQ stays on its row when you change kits.</p>
   <h3>Mixer</h3><p>Open <b>Mixer</b> in the top menu, or press the two needle meters at the bottom of any page. Every instrument has a strip of its own, and so do <b>Drums</b>, <b>Loops</b> and <b>Master</b>. The slider sets how loud it is. <b>Pan</b> places it between your left and right speakers. The two bars beside the slider show what each speaker gets.</p>
   <p><b>Mute</b> silences a channel. <b>Solo</b> lets you hear it alone, or together with anything else on Solo. <b>Show each</b> opens Drums or Loops so you can balance the sounds inside. Everything here happens before the effects, so echoes ring on after you mute. <b>Effects</b> takes you to that channel’s patch bay. Double-click a slider or knob to put it back where it started.</p>
   <h3>Gaggintosh</h3>
@@ -865,15 +869,17 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/effect-crunch-dsp.js?v=c46901c6"></script>
 <script src="parts/effect-crunch.js?v=89e8655c"></script>
 <script src="parts/hell-dsp.js?v=e1deaa1b"></script>
-<script src="parts/hell-focus.js?v=1af5423a"></script>
+<script src="parts/hell-focus.js?v=b8619c81"></script>
 <script src="parts/hell-track.js?v=00b60b08"></script>
 <script src="parts/effects-engine.js?v=37f0085d"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
 <script src="parts/project-format.js?v=d8492ed8"></script>
-<script src="parts/core.js?v=7ee66aa0"></script>
-<script src="parts/mixer.js?v=ef0e46e9"></script>
+<script src="parts/core.js?v=bfb70655"></script>
+<script src="parts/eq.js?v=22069a40"></script>
+<script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=5e0ebd99"></script>
-<script src="parts/project.js?v=d7aa68f9"></script>
+<script src="parts/eq-panel.js?v=6804f54b"></script>
+<script src="parts/project.js?v=8d8ea36b"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
@@ -881,7 +887,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=3bd9b23d"></script>
 <script src="parts/sequencer-panels.js?v=49e2b33f"></script>
-<script src="parts/loops.js?v=0e8272a1"></script>
+<script src="parts/loops.js?v=da89e734"></script>
 <script src="parts/loops-panel.js?v=299e553b"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=fa279eeb"></script>
@@ -904,7 +910,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=293b466f"></script>
 <script src="parts/arpeggiator.js?v=6d8209e4"></script>
 <script src="parts/arkadia.js?v=ee87d8e3"></script>
-<script src="parts/transport.js?v=a62a770e"></script>
+<script src="parts/transport.js?v=8a9a1604"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
 <script src="parts/big-sequencer.js?v=4fa699ed"></script>
 <script src="parts/big-mixer.js?v=d0befea2"></script>

@@ -1,0 +1,32 @@
+/* SPECTRAL EQ: its panel in the Effects Lab. */
+#eqPanel{position:relative;margin-top:16px;padding:14px 16px 14px;color:#fbeed5;border-radius:3px;background:var(--brushing),linear-gradient(130deg,#fff2,transparent 36%,#0003 80%,#fff1),#473a52;background-blend-mode:overlay,normal,normal;border:1px solid #17111c;box-shadow:inset 0 1px #fff5,0 2px 4px #000a}
+#eqPanel header{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.eq-title{margin-right:auto}.eq-title>span{display:block;font-size:10px;font-weight:800;letter-spacing:.18em;color:#ffc48c}
+.eq-title h3{font:650 clamp(18px,1.5vw,25px)/1.25 var(--letters);margin-top:3px}.eq-title small{font-size:14px}
+.eq-pick{display:grid;gap:4px;font-size:14px;font-weight:600}.eq-pick.wide{width:min(300px,100%)}
+#eqPanel select{min-height:44px;width:100%;padding:0 34px 0 13px;font:620 16px var(--body);color:#fff3dc;background-color:#171219;border:1px solid #0b080d;border-radius:4px;box-shadow:inset 0 2px 4px #000,0 1px #fff3}
+.eq-body{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:16px;margin-top:13px}
+.eq-screen{position:relative;height:290px;overflow:hidden;border-radius:7px;background:radial-gradient(ellipse at 50% 30%,#12302b,#08130f 78%);border:2px solid #0c090d;box-shadow:inset 0 0 26px #000,0 1px #fff4}
+.eq-screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.eq-zones span,.eq-ticks span{position:absolute;font-size:13px;font-weight:600;color:#cdeae0;pointer-events:none}
+.eq-zones span{top:8px;text-align:center;overflow:hidden}.eq-ticks span{bottom:6px;transform:translateX(-50%);color:#9fc2b7}
+.eq-dots{position:absolute;inset:0;margin:0;touch-action:none}
+#eqPanel .eq-dot{position:absolute;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;margin:-22px 0 0 -22px;cursor:grab;touch-action:none}.eq-dot:active{cursor:grabbing}
+.eq-dot:active:enabled{translate:none}
+.eq-dot:before{content:'';flex:none;width:18px;height:18px;border-radius:50%;background:#1b3a33;border:2.5px solid #a9d8ca;box-shadow:0 1px 4px #000}
+.eq-dot.cut:before{border-radius:4px;width:14px;height:26px}.eq-dot.used:before{background:#ff9a45;border-color:#fff0d6}
+.eq-dot.chosen{z-index:2}.eq-dot.chosen:before{box-shadow:0 0 0 4px #fff4,0 1px 5px #000}
+.eq-dot[data-band="0"]:before{transform:translateX(9px)}.eq-dot[data-band="5"]:before{transform:translateX(-9px)}.eq-dot.cut.used:before{transform:none}
+.muted .eq-dot.used:before{background:#8b938f}
+.eq-side{display:flex;flex-direction:column;gap:10px;min-width:0}.eq-keys{display:grid;grid-template-columns:1fr 84px;gap:8px}
+#eqPanel .eq-keys button,.eq-used button{min-height:44px;border-radius:5px;font:640 16px var(--body);color:#f9f2de;background:linear-gradient(#58544f,#3c3935 80%,#504b44);box-shadow:inset 0 1px 1px #fff8,0 2px 1px #050403}
+#eqOn i{width:10px;height:10px;border-radius:50%;background:#2a211b;box-shadow:inset 0 1px 3px #000}#eqOn[aria-pressed=true] i{background:#ffb35f;box-shadow:0 0 8px #ff9a3d}
+#eqBand{font-size:15px;line-height:1.35;min-height:2.7em}
+#eqPanel .lab-sliders{margin:0;align-items:flex-start}#eqPanel .lab-sliders .control{--size:58px;flex:1;min-width:0}
+#eqPanel .lab-sliders .control>span:not(.dial),#eqPanel .lab-sliders output{font-size:14px;min-height:0;justify-content:center;white-space:nowrap}
+.control.resting{opacity:.38}
+.eq-used{display:flex;gap:12px;align-items:center;margin-top:12px;font-weight:600}.eq-used>span{flex:none}.eq-used>div{display:flex;flex-wrap:wrap;gap:6px}
+#eqPanel .eq-used button{min-height:36px;padding:0 13px;font-size:15px;max-width:240px;overflow:hidden;text-overflow:ellipsis;display:block}
+#eqPanel .eq-used button[aria-pressed=true]{color:#21130a;background:linear-gradient(#ffbd78,#ff9a45)}.eq-used button.off{opacity:.55}
+@media(max-width:900px){.eq-body{grid-template-columns:minmax(0,1fr)}.eq-pick{flex:1 1 130px}.eq-screen{height:250px}.eq-zones span{font-size:11px}}
+@media(max-width:600px){.eq-zones span:first-child{visibility:hidden}.eq-ticks span:nth-child(odd){display:none}.eq-pick.wide{flex-basis:100%}}

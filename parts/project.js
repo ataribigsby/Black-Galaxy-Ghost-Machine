@@ -1,7 +1,7 @@
 'use strict';
 // THE PROJECT: remembering it in the browser, Undo, Save and Open.
 function syncConsole(){
-  window.SecondScreens?.changed();warnCables();Arkadia.refresh();
+  window.SecondScreens?.changed();warnCables();Arkadia.refresh();EqPanel.refresh();
   syncDials($('studio'));syncDials($('volumeControls'));updateClock();
   if(capture)return;
   if(sourceMode==='song'){
@@ -30,6 +30,7 @@ function persist(){
 function validatePatch(raw){
   const p=M.normalize(raw,definitions,{seance:seanceKnobs,undertow:underKnobs,rumple:rumpleKnobs,orbit:orbitKnobs});
   for(const pattern of p.patterns)pattern.arp=readArp(pattern.arp);
+  p.mixer.eq=readEqs(p.mixer.eq,p.instruments);
   return p;
 }
 function applyPatch(raw,restoring=false){
