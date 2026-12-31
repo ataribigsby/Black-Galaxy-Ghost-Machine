@@ -61,7 +61,7 @@ class GhostDaylightDSP {
     let s=0;const y=r.y,lp=r.lp;r.phase+=wob;if(r.phase>6.283185307)r.phase-=6.283185307;
     const m0=Math.sin(r.phase)*7,m1=Math.cos(r.phase)*7;
     for(let i=0;i<8;i++){
-      const b=r.lines[i],n=b.length;let at=r.at[i]-r.len[i]-(i&1?m1:m0)*(i&2?1:-1)-8;while(at<0)at+=n;
+      const b=r.lines[i],n=b.length;let at=r.at[i]-r.len[i]-(i&1?m1:m0)*(i&2?1:-1)-8;while(at<0)at+=n;if(at>=n)at=0;                       // a hair below zero can round up to n, one past the end
       const w=at|0,f=at-w,w2=w+1===n?0:w+1,v=(b[w]+(b[w2]-b[w])*f)*r.g[i];lp[i]+=(v-lp[i])*damp;y[i]=lp[i];s+=lp[i];
     }
     s*=.25;
@@ -75,6 +75,8 @@ class GhostDaylightDSP {
     // Nothing plugged in and every echo gone: rest.
     if(this.quiet>this.sr*.5&&this.wetE<1e-9||this.quiet>this.sr*20){for(const o of output)o.fill(0);this.seen.gr=0;this.gr=this.fast=this.slow=0;return;}
     for(let from=0;from<total;from+=128)this.run(L,R,output[0],output[1]||output[0],from,Math.min(total,from+128));
+    // One bad number would circle in the echoes for good and leave silence. Start clean instead.
+    if(!Number.isFinite(output[0][total-1]+(output[1]||output[0])[total-1])){for(const o of output)o.fill(0);this.reset();}
   }
   run(inL,inR,outL,outR,from,to){
     this.glide(to-from);
@@ -116,7 +118,7 @@ class GhostDaylightDSP {
       let ol=l*dryG,or=r*dryG,wet=0;
       // REVERB
       if(rmix>1e-5||room.live>0){
-        const P=room.pre,pn=P[0].length,pa=room.preAt;P[0][pa]=l*(rmix>1e-5?1:0);P[1][pa]=r*(rmix>1e-5?1:0);room.preAt=pa+1===pn?0:pa+1;let at=pa-pre;if(at<0)at+=pn;const f=at|0,x=at-f,f2=f+1===pn?0:f+1,f0=room.f;
+        const P=room.pre,pn=P[0].length,pa=room.preAt;P[0][pa]=l*(rmix>1e-5?1:0);P[1][pa]=r*(rmix>1e-5?1:0);room.preAt=pa+1===pn?0:pa+1;let at=pa-pre;if(at<0)at+=pn;if(at>=pn)at=0;const f=at|0,x=at-f,f2=f+1===pn?0:f+1,f0=room.f;
         let a=F(k.hc,F(k.lc,P[0][f]+(P[0][f2]-P[0][f])*x,f0,0),f0,2),b=F(k.hc,F(k.lc,P[1][f]+(P[1][f2]-P[1][f])*x,f0,4),f0,6);
         this.spin(room,a,b,damp,2*Math.PI*.31/sr);const wl=this.wl*this.trim(p.decay,room.scale),wr=this.wr*this.trim(p.decay,room.scale);
         ol=ol*(1-rmix)+wl*rmix;or=or*(1-rmix)+wr*rmix;wet=Math.abs(this.wl)+Math.abs(this.wr);room.live=rmix>1e-5?sr*4:room.live-1;
@@ -128,7 +130,7 @@ class GhostDaylightDSP {
         const Q=this.pitchBuf,qn=Q[0].length,qa=n%qn;Q[0][qa]=a;Q[1][qa]=b;
         if(p.pitch>.001){   // an octave down: two slow readers take turns, so the joins never show
           const span=.09*sr,t=(n*.5)%span,u=(t+span/2)%span,e=Math.sin(Math.PI*t/span)**2;let la=0,ra=0;
-          for(const [d,v]of [[t,e],[u,1-e]]){let at=qa-d-1;if(at<0)at+=qn;const f=at|0,x=at-f,f2=f+1===qn?0:f+1;la+=(Q[0][f]+(Q[0][f2]-Q[0][f])*x)*v;ra+=(Q[1][f]+(Q[1][f2]-Q[1][f])*x)*v;}
+          for(const [d,v]of [[t,e],[u,1-e]]){let at=qa-d-1;if(at<0)at+=qn;if(at>=qn)at=0;const f=at|0,x=at-f,f2=f+1===qn?0:f+1;la+=(Q[0][f]+(Q[0][f2]-Q[0][f])*x)*v;ra+=(Q[1][f]+(Q[1][f2]-Q[1][f])*x)*v;}
           a+=(la*1.25-a)*p.pitch;b+=(ra*1.25-b)*p.pitch;
         }
         const P=dark.pre,pn=P[0].length,pa=dark.preAt;P[0][pa]=a;P[1][pa]=b;dark.preAt=pa+1===pn?0:pa+1;const at=(pa+pn-Math.round(ghostPre))%pn;
