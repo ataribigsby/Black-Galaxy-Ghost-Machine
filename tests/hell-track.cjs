@@ -66,3 +66,20 @@ for(const target of ['drums','loops','master']){
 }
 assert.deepEqual(Array.from(labModel.trace(routed.connections,'synth:1')),['helltrack','drive']);
 console.log('Hell Track single feed and previous routing passed');
+
+// Full-height gap on a constant signal reveals exactly the dry fraction.
+const envTest={attack:25,decay:25,sustain:40,release:25};
+for(const lane of [0,1]){
+ const a=process(unit({blocks:[full('gap',1,lane)],env:envTest}),sr*2,()=>1);
+ for(const [t,expected] of [[.125,.5],[.25,0],[.375,.3],[.625,.6],[.875,.8]]){
+  assert(Math.abs(a[t*sr*2]-expected)<.001);
+ }
+}
+const custom={...full('gap'),env:{sustain:25}};
+const overridden=process(unit({blocks:[custom],env:envTest}),sr*2,()=>1);
+assert(Math.abs(overridden[sr]-.75)<.001);
+assert.equal(H.clean({blocks:[]}).env.sustain,100);
+const limited=H.envelope({attack:60,decay:50,release:60},'decay');
+assert.equal(limited.attack+limited.decay+limited.release,100);
+assert.equal(limited.decay,50);
+console.log('Envelope stages, lane depth, defaults and obstacle override passed');

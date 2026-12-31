@@ -36,17 +36,32 @@ window.HellTrack=(()=>{
   preset('Night Finals','Two lanes of filter sweeps, pitch drops and chopped repeats.',[
     [[0,4,'whoops',3],[4,4,'pipe',2],[8,4,'table'],[12,4,'drop']],[[0,4,'gravel',4,.46],[4,4,'triple',3],[9,3,'wash',5,1],[12,4,'echo']]])
  ];
- const first={enabled:true,mix:1,bars:1,restart:false,race:0,blocks:races[0].blocks,focus:null};
+ // Time values are percentages of an obstacle. Sustain is the held effect depth.
+ const flat={attack:0,decay:0,sustain:100,release:0};
+ function envelope(raw,edited){
+  const e={};
+  for(const k of Object.keys(flat))e[k]=Number.isFinite(raw?.[k])?Math.round(Math.min(100,Math.max(0,raw[k]))):flat[k];
+  const times=['attack','decay','release'];
+  if(e.attack+e.decay+e.release>100){
+   const [a,b,c]=times.includes(edited)?[edited,...times.filter(k=>k!==edited)]:times;
+   e[b]=Math.round((100-e[a])*e[b]/(e[b]+e[c]));
+   e[c]=100-e[a]-e[b];
+  }
+  return e;
+ }
+ const first={enabled:true,mix:1,bars:1,restart:false,race:0,blocks:races[0].blocks,focus:null,env:flat};
  function clean(p){
   if(!p)return L.clone(first);
   const clamp=(v,a,b)=>Number.isFinite(v)?Math.min(b,Math.max(a,v)):a;
   if(!Array.isArray(p.blocks)||p.blocks.length>256)throw Error('Invalid Hell Track course');
   const blocks=p.blocks.map(o=>{
     if(!o||!Object.hasOwn(inventory,o.kind)||![0,1].includes(o.lane)||!Number.isFinite(o.at)||!Number.isFinite(o.width)||o.width<1/128-1e-8||o.at<0||o.at+o.width>1.000001)throw Error('Invalid Hell Track obstacle');
-    return block(o.lane,o.at,o.width,o.kind,Math.round(clamp(o.count,1,16)),clamp(o.height,0,1),clamp(o.bite,0,1));
+    const piece=block(o.lane,o.at,o.width,o.kind,Math.round(clamp(o.count,1,16)),clamp(o.height,0,1),clamp(o.bite,0,1));
+    if(o.env)piece.env=envelope(o.env);
+    return piece;
   });
   const focus=p.focus;
-  return {blocks,enabled:p.enabled!==false,mix:clamp(p.mix,0,1),bars:[0,1,2,4,8].includes(p.bars)?p.bars:1,restart:!!p.restart,
+  return {blocks,env:envelope(p.env),enabled:p.enabled!==false,mix:clamp(p.mix,0,1),bars:[0,1,2,4,8].includes(p.bars)?p.bars:1,restart:!!p.restart,
    race:Number.isInteger(p.race)&&races[p.race]?p.race:-1,focus:typeof focus==='string'&&/^(drums|loops):[0-9]+$/.test(focus)?focus:null};
  }
  window.GhostModules.register({type:'helltrack',name:'Hell Track',tag:'Two-rider rhythm effects',maker:'BMX  •  HT–86',color:'#ff8247',params:[],
@@ -104,5 +119,5 @@ window.HellTrack=(()=>{
   paint(params());
   return {always:true,paint};
  }
- return {inventory,block,races,clean,clock,card};
+ return {inventory,block,races,clean,clock,card,envelope};
 })();

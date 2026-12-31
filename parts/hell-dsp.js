@@ -11,7 +11,26 @@ class HellDSP {
     }));
     this.events=[];this.now=0;this.tempo=120;this.fit=1;this.wet=0;this.reset();
   }
-  set({course}){this.p=course}
+  set({course}){
+    // Parameter edits arrive as fresh objects. Keep the current filter and
+    // recorded stutter slice when the underlying obstacle has not moved.
+    for(const l of this.lanes){
+      const old=l.id;
+      if(old&&this.p?.bars===course.bars){
+        const same=course.blocks.find(o=>o.lane===old.lane&&o.kind===old.kind&&o.at===old.at&&o.width===old.width&&o.count===old.count);
+        if(same)l.id=same;
+      }
+    }
+    this.p=course;
+  }
+  envelope(e,t){
+    if(!e)return 1;
+    const x=t*100,s=e.sustain*.01;
+    if(x<e.attack)return x/e.attack;
+    if(x<e.attack+e.decay)return 1+(s-1)*(x-e.attack)/e.decay;
+    if(x>100-e.release)return s*(100-x)/e.release;
+    return s;
+  }
   reset(){
     this.events.length=0;this.beat=0;this.zero=0;this.start=this.now;this.running=false;
     for(const l of this.lanes){
@@ -100,6 +119,7 @@ class HellDSP {
       a+=l.tape[1][j]*.62;b+=l.tape[0][j]*.62;
       l.tape[0][i]=x+l.tape[1][j]*o.bite*.74;l.tape[1][i]=y+l.tape[0][j]*o.bite*.74;
     }
+    amt*=this.envelope(o.env||this.p.env,t);
     l.age++;this.left=x+(a-x)*amt;this.right=y+(b-y)*amt;
   }
   process(inputs,outputs){

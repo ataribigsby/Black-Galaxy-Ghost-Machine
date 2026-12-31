@@ -130,3 +130,22 @@ body:has(#hellTrack[open]){overflow:hidden}
 #hellTrack button[data-id=exit]:active:enabled{transform:translateY(-50%)}
 #hellTrack button[data-id=exit]:focus:not(:focus-visible){outline:0}
 #hellTrack button[data-id=exit]:focus-visible{outline:2px solid #ffce56;outline-offset:1px}
+.htEnvelope{margin-top:14px;padding:12px;background:#0e0c18;border:1px solid #564862;border-radius:6px}
+.htEnvTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#ffcd65}
+.htEnvTitle strong{margin-right:auto;font:700 14px var(--letters)}
+.htEnvBody{display:grid;grid-template-columns:27% minmax(0,1fr);align-items:center;gap:18px;margin-top:12px}
+.htEnvBody svg{background:linear-gradient(#191725,#242033);border-radius:5px;box-shadow:inset 0 2px 7px #06040a;width:100%;height:92px;padding:4px}
+.htEnvGrid{fill:none;stroke:#9088b044;stroke-width:1}
+.htEnvDials{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.htEnvDials label{display:grid;grid-template-columns:1fr auto;align-items:center}
+#hellTrack .htEnvDials input{width:100%;grid-column:1/-1;margin:0;height:26px}
+.htEnvDials output{text-align:right}
+#hellTrack .htEnvelope p{color:#c9c1d6;font-size:13px}
+@media(max-width:940px){.htEnvDials{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .htEnvTitle strong{width:100%}
+ .htEnvBody{grid-template-columns:1fr;gap:8px}
+ .htEnvBody svg{height:66px}
+ .htEnvDials{font-size:12px;gap:7px 14px}
+ #hellTrack .htEnvTitle select{max-width:60%}
+}

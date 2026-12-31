@@ -44,6 +44,20 @@ window.HellEditor=(()=>{
    <label>Mix <input data-id="mix" type="range" min="0" max="100"><output data-id="wet"></output></label>
    <label>Obstacle bite <input data-id="bite" type="range" min="0" max="100"></label>
   </div>
+  <div class="htEnvelope">
+   <div class="htEnvTitle"><strong>Effect envelope</strong>
+    <select data-id="envScope" aria-label="Apply envelope to"><option value="course">Course default</option><option value="piece">Selected obstacle</option></select>
+    <button data-id="envReset">Reset</button>
+   </div>
+   <div class="htEnvBody">
+    <svg viewBox="0 0 208 88" preserveAspectRatio="none" role="img" aria-label="Effect depth from the start to the end of the obstacle">
+     <path class="htEnvGrid" d="M4 4H204 M4 24H204 M4 44H204 M4 64H204 M4 84H204 M54 4V84 M104 4V84 M154 4V84"/>
+     <path data-id="envCurve" stroke="#ffd06a" stroke-width="2.5" stroke-linejoin="round" fill="#ffab3833"/>
+    </svg>
+    <div class="htEnvDials"></div>
+   </div>
+   <p data-id="envHelp"></p>
+  </div>
   <div class="htRow"><label>Focus <select data-id="focus"></select></label><span data-id="focusHelp"></span></div>
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
@@ -52,7 +66,8 @@ window.HellEditor=(()=>{
   <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
-  <p>Use Pit crew for lap length, retriggering, wet mix and extra controls. In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
+  <p>In Pit crew, Attack fades the effect in. Decay brings it down to the Sustain level. Release fades back to the original sound before the obstacle ends. Times are percentages of the obstacle, so they follow the tempo. If the times exceed 100%, the other stages shorten to fit.</p>
+  <p>In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
  </section></div></div>`;
  document.body.append(dialog);
  const q=sel=>dialog.querySelector(sel),el=id=>q('[data-id="'+id+'"]'),canvas=q('canvas'),lanes=[...dialog.querySelectorAll('.htLane')],cursor=q('.htCursor'),ticks=q('.htTicks');
@@ -88,7 +103,45 @@ window.HellEditor=(()=>{
   if(focus.value&&!lab.state.bypass)el('route').title=el('route').textContent=L.label(b)+' · '+focus.selectedOptions[0].text;
   el('focusHelp').textContent=b?'Only the chosen slot takes the course. The other slots pass through.':'For one slot, choose Drums or Loops as the feed.';
  }
+ const scope=el('envScope'),stages=Object.keys(H.envelope());
+ const localEnv=()=>scope.value==='piece'&&current();
+ function paintEnvelope(){
+  const o=current(),option=scope.options[1];
+  option.disabled=!o;
+  option.textContent=o?(o.lane?'B · ':'A · ')+items[o.kind][0]:'Select an obstacle';
+  if(!o)scope.value='course';
+  const piece=localEnv(),e=piece?.env||course().env;
+  for(const k of stages){
+   el(k).value=e[k];el(k+'Value').value=e[k]+'%';
+  }
+  const a=4+2*e.attack,d=a+2*e.decay,r=204-2*e.release,y=84-.8*e.sustain;
+  el('envCurve').setAttribute('d','M4 84 L'+a+' 4 L'+d+' '+y+' H'+r+' L204 84');
+  el('envReset').textContent=piece?'Use default':'Reset';
+  el('envReset').disabled=!!piece&&!piece.env;
+  el('envHelp').textContent=piece?'Only this obstacle changes. Use default links it back to the course.':
+   'Both riders use this shape on each obstacle unless it has its own envelope. Times follow obstacle length. Sustain sets effect depth.';
+ }
+ scope.onchange=paintEnvelope;
+ el('envReset').onclick=()=>{
+  const piece=localEnv();
+  edit(p=>{if(piece)delete piece.env;else p.env=H.envelope()},!!piece);
+ };
+ for(const k of stages){
+  const label=document.createElement('label'),title=k[0].toUpperCase()+k.slice(1);
+  label.innerHTML=title+'<output data-id="'+k+'Value"></output><input data-id="'+k+'" aria-label="'+title+'" type="range" min="0" max="100">';
+  q('.htEnvDials').append(label);
+  const slider=el(k);let active=false;
+  slider.oninput=()=>{
+   if(!active){checkpoint();active=true}
+   const p=course(),piece=localEnv(),target=piece||p;
+   target.env=H.envelope({...target.env||p.env,[k]:+slider.value},k);
+   if(piece){p.race=-1;courses.value=-1}
+   paintEnvelope();lab.engine?.update(id,params());
+  };
+  slider.onchange=slider.onblur=()=>{if(active){active=false;commit()}};
+ }
  function selectDetails(){
+  paintEnvelope();
   const o=current();el('selection').textContent=o?(o.lane?'B  /  ':'A  /  ')+items[o.kind][0]:'Select a section';
   for(const k of ['height','count','bite','copy','remove'])el(k).disabled=!o;
   el('height').value=Math.round(100*(o?.height||0));el('count').value=o?.count||1;el('quantity').value=o?.count||'–';el('bite').value=Math.round(100*(o?.bite||0));
@@ -324,7 +377,7 @@ window.HellEditor=(()=>{
  }
  function open(which){
   if(dialog.open)return;
-  id=which;history=[];build=false;selected=-1;armed=null;drag=null;
+  id=which;history=[];build=false;selected=-1;armed=null;drag=null;scope.value='course';
   feed.replaceChildren(new Option('Choose feed',''));
   feed.firstChild.disabled=feed.firstChild.hidden=true;
   for(const src of [...channelIds(),'master'])feed.add(new Option(L.label(src),src));
