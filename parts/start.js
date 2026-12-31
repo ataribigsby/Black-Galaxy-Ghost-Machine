@@ -56,7 +56,7 @@ addEventListener('load',()=>{
 function visitHellTrack(){
   if(location.hash==='#hell-track'){
     go('lab');
-    $('hellOpen').click();
+    window.HellEditor.openFirst();
   }else if($('hellTrack').open)$('hellTrack').close();
 }
 addEventListener('hashchange',visitHellTrack);

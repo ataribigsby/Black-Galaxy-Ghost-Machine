@@ -4,6 +4,7 @@ const source=fs.readFileSync(require.resolve('../parts/sample-crate.js'),'utf8')
 const directory=(name,file)=>({name,queryPermission:async()=>'granted',async *entries(){yield [file,{kind:'file'}];}});
 const loops=directory('Loops','Beat.wav'),samples=directory('Samples','Snare.wav');
 const saved=new Map([['crate',loops]]);
+const stars=new Map();
 const flush=()=>new Promise(resolve=>setImmediate(resolve));
 function studio(pick){
   const nodes=new Map();
@@ -16,6 +17,7 @@ function studio(pick){
   const $=id=>{if(!nodes.has(id))nodes.set(id,element());return nodes.get(id);};
   const env=vm.createContext({
     $,window:{showDirectoryPicker:pick},document:{createElement:element,addEventListener(){}},performance,
+    localStorage:{getItem:k=>stars.get(k),setItem:(k,v)=>stars.set(k,v)},
     Option:class{},ResizeObserver:class{observe(){}},setInterval(){},stopHearing(){},capture:false,
     loopKit:[null],kit:[null],reel:null,M:{drumNames:['Kick']},displayDrum:()=> 'Kick',activeLoop:0,activeDrum:0,
     async tapeStore(value,key){if(value===undefined)return saved.get(key);saved.set(key,value);}
@@ -61,6 +63,25 @@ function studio(pick){
   }
   assert.equal(await fallback.browse('loop'),'Loops');
   assert.equal(await fallback.browse('drum'),'Samples');
+  async function openFolder(){
+    const crate=studio();await crate.browse('loop');const get=crate.$;
+    get('crateChoose').onclick();
+    get('crateFolder').files=['Drums/Breaks/Hit.wav','Drums/Snare.wav','Melodic/Hit.wav'].map(path=>({
+      name:path.split('/').pop(),webkitRelativePath:'Loops/'+path
+    }));
+    get('crateFolder').onchange();return get;
+  }
+  const first=await openFolder();
+  first('crateSheet').children.find(r=>r.title==='Drums/Breaks/Hit.wav').children[4].onclick({stopPropagation(){}});
+  const read=await openFolder();
+  read('crateStarred').onclick();
+  const rows=()=>read('crateSheet').children.map(row=>row.title);
+  assert.deepEqual(rows(),['Drums/Breaks/Hit.wav']);
+  const folder=dir=>read('crateShelves').onclick({target:{closest:()=>read('crateShelves').children.find(b=>b.dataset.dir===dir)}});
+  folder('Melodic');assert.deepEqual(rows(),[]);
+  folder('Drums');assert.deepEqual(rows(),['Drums/Breaks/Hit.wav']);
+  read('crateFind').value='snare';read('crateFind').oninput();assert.deepEqual(rows(),[]);
+  read('crateStarred').onclick();assert.deepEqual(rows(),['Drums/Snare.wav']);
   console.log('Crate folder separation, legacy connection, search, routing, reload, delayed scan and fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 

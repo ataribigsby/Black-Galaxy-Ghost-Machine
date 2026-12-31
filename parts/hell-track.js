@@ -65,11 +65,44 @@ window.HellTrack=(()=>{
   }
  }
  function card(lab,id,card){
-  const open=document.createElement('button');
-  open.type='button';open.className='htCard';open.setAttribute('aria-label','Open '+L.label(id));
-  open.innerHTML='<span>OPEN COURSE  ▸</span>';
-  open.onclick=()=>window.HellEditor.open(id);
-  card.append(open);
+  const face=document.createElement('button'),controls=document.createElement('div');
+  face.type='button';face.className='htFace';face.setAttribute('aria-label','Open '+L.label(id)+' track builder');
+  face.innerHTML='<img src="media/hell-marquee.webp" alt=""><canvas width="840" height="255"></canvas><span>Open course ▸</span>';
+  face.onclick=()=>window.HellEditor.open(id);
+  controls.className='htRackControls';
+  controls.innerHTML='<select aria-label="Hell Track course"></select><button type="button">FX on</button><label>Mix <input type="range" min="0" max="100"><output></output></label>';
+  const [select,fx,label]=controls.children,mix=label.querySelector('input'),amount=label.querySelector('output');
+  races.forEach((r,i)=>select.add(new Option(r.name,i)));
+  select.add(new Option('Custom track',-1));select.lastChild.disabled=true;
+  const canvas=face.querySelector('canvas'),params=()=>L.find(lab.state,id).params;
+  let lastCourse,lastRace,lastPos,changing=false;
+  function paint({course:p},display){
+   if(document.getElementById('hellTrack')?.open){lastCourse=null;return}
+   if(select.value!==String(p.race))select.value=p.race;
+   if(fx.getAttribute('aria-pressed')!==String(p.enabled)){
+    fx.setAttribute('aria-pressed',String(p.enabled));fx.textContent=p.enabled?'FX on':'FX off';
+   }
+   const value=Math.round(p.mix*100);
+   if(amount.value!==value+'%'){mix.value=value;amount.value=value+'%'}
+   const pos=display&&playing&&!reduced.matches?(display.data?.pos||0):0;
+   if(window.drawHellRace&&(lastCourse!==p||lastRace!==p.blocks||lastPos!==pos)){
+    window.drawHellRace(canvas,p,pos,p.bars||currentPattern().bars);
+    lastCourse=p;lastRace=p.blocks;lastPos=pos;
+   }
+  }
+  function update(){
+   lab.engine?.update(id,params());lab.onChange();paint(params());
+  }
+  select.onchange=()=>{
+   lab.onBeforeChange();const p=params().course;
+   p.race=+select.value;p.blocks=L.clone(races[p.race].blocks);update();
+  };
+  fx.onclick=()=>{lab.onBeforeChange();const p=params().course;p.enabled=!p.enabled;update()};
+  mix.oninput=()=>{if(!changing)lab.onBeforeChange();changing=true;params().course.mix=+mix.value/100;update()};
+  mix.onchange=mix.onblur=()=>{changing=false};
+  card.append(face,controls);
+  paint(params());
+  return {always:true,paint};
  }
  return {inventory,block,races,clean,clock,card};
 })();

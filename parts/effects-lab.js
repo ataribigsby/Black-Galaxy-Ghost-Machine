@@ -187,7 +187,7 @@
           slider.addEventListener('input',()=>{const live=L.find(this.state,id).params;live[key]=Number(slider.value);output.value=this.format(live[key],unit);if(this.engine)this.engine.update(id,live);if(panel)panel.paint(live,null,0,true);this.onChange();});
           wrap.append(text,output,slider);controls.append(wrap);
         }
-        if(type==='helltrack')window.HellTrack.card(this,id,card);else if(def.screen==='daylight'){}else if(def.screen==='crunch'){this.instruments.get(id).mount(controls);}else if(def.screen){
+        if(type==='helltrack')this.instruments.set(id,window.HellTrack.card(this,id,card));else if(def.screen==='daylight'){}else if(def.screen==='crunch'){this.instruments.get(id).mount(controls);}else if(def.screen){
           const body=document.createElement('div'),open=document.createElement('button'),cue=document.createElement('span');body.className='scratch-body';
           open.type='button';open.className='scratch-open';open.setAttribute('aria-label',`Open ${label(id)}`);cue.textContent='Open';open.append(document.createElement('canvas'),cue);
           card.addEventListener('click',e=>{if(!e.target.closest('.plug-pair,.module-remove,.control'))this.panel.open(id);});

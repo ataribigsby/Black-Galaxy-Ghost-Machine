@@ -44,6 +44,7 @@ Each paste replaces the drums in the visible bar and leaves synth notes and kit 
 
 In the sequencer, press **Loops** beside Drums. Click a row to load a loop, or drop up to eight sound files on the panel. Each one is matched to the song's tempo as it loads and starts with the next **Play**. Change the tempo and every loop follows.
 
+- **Starred loops.** In Browse, click ☆ beside a loop. Turn on **Starred** to filter the current folder and search. Stars stay in this browser.
 - **Squares.** Each one is a bar. Tap or drag to switch the loop on or off. A loop that is longer than the pattern keeps rolling while the pattern repeats.
 - **Editor.** Under **Keep**, **1st half** and **2nd half** cut the loop in half. **Double** takes in twice as much of the file. Drag the amber edges to trim, or drag the middle to slide. **Snap** moves everything in whole beats. **Reset** goes back to the start. The file itself is never changed.
 - **Plays as.** The studio works out a loop's length from tempo data in the file, then from a tempo in its name (such as `Funk_92bpm.wav`), and otherwise from the closest fit. If a loop sounds twice too fast or too slow, change this.
@@ -89,7 +90,7 @@ Taping needs Chrome or Edge on a computer. In any other browser, press **Load a 
 
 ### Hell Track
 
-Open **Effects Lab → Hell Track** or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Try **Pump Track** on a sustained synth part to hear the wobble speed up each beat. Switch **FX** off to compare.
+In **Effects Lab**, use the Hell Track module to choose a course, adjust Mix or bypass the effect. Click its race screen to edit the course or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Try **Pump Track** on a sustained synth part to hear the wobble speed up each beat. Switch **FX** off to compare.
 
 In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
 

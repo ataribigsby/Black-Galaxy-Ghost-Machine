@@ -1,6 +1,19 @@
-#labModules [data-type=helltrack]{--case:#32253f;--mark:#ffb950}
-#labModules button.htCard{margin:auto 0 0;width:100%;min-height:102px;display:flex;align-items:end;padding:8px;background:#151020 url("../media/hell-marquee.webp") center 24%/100% auto no-repeat;box-shadow:inset 0 2px 5px black,0 1px #ffffff55;color:#74ebfa;font:750 11px var(--letters);letter-spacing:.15em}
-#labPanel button#hellOpen{background:linear-gradient(#ffaf46,#ff642a);font:850 italic 14px var(--letters);text-transform:uppercase;color:#250d26;text-shadow:0 1px #ffe991}
+#labModules [data-type=helltrack]{--case:#32253f;--mark:#ffb950;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:10px 20px}
+#labModules [data-type=helltrack] :is(header,.plug-pair){margin:0}
+#labModules button.htFace{position:relative;grid-area:1/1/4/2;width:100%;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-self:center;overflow:hidden;background:#151020;border:4px solid #100d16;border-radius:6px;box-shadow:0 1px #ffffff55}
+.htFace canvas,.htFace img{display:block;width:100%;height:auto}
+.htFace span{position:absolute;right:5px;bottom:5px;padding:5px 9px;border-radius:3px;background:#0b0619e8;color:#fff3ce;font:750 11px var(--letters)}
+.htRackControls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-content:center}
+#labModules .htRackControls select{width:100%;min-width:0;height:38px;background:#13101c;color:#ffce6e;border:1px solid #786985;border-radius:4px;padding-inline:9px;font:650 15px var(--body)}
+#labModules .htRackControls button{height:38px;min-width:78px;font-size:15px}
+#labModules .htRackControls button[aria-pressed=true]{background:linear-gradient(#85f2da,#42acb4);color:#100f22;text-shadow:none}
+.htRackControls label{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:650}
+.htRackControls input{flex:1;min-width:0;accent-color:#ffad42}
+.htRackControls output{width:4em;text-align:right;color:#ffce6e}
+@media(max-width:760px){
+ #labModules [data-type=helltrack]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ #labModules button.htFace{grid-area:3/1;max-width:500px;justify-self:center}
+}
 body:has(#hellTrack[open]){overflow:hidden}
 #hellTrack{
  --yellow:#ffcd50;--aqua:#72f0ff;

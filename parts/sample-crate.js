@@ -15,6 +15,31 @@ const Crate=(()=>{
   const tidy=name=>name.replace(/\.[a-z0-9]{2,5}$/i,''),clock=s=>s<10?s.toFixed(1)+' sec':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   const say=text=>{$('crateSay').textContent=text;};
 
+  // Loops and Tape Deck use the same folder. Keep the exact relative path,
+  // including extension and case, so same-named loops on different shelves stay separate.
+  const starFilter=$('crateStarred'),starKey='studio79.loop-stars.v1';
+  let stars=new Set(),starredOnly=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem(starKey));
+    if(Array.isArray(saved))stars=new Set(saved.filter(x=>typeof x==='string'));
+  }catch{}
+  const starId=f=>loops.folder+'/'+(f.dir?f.dir+'/':'')+f.name;
+  const favorite=f=>stars.has(starId(f));
+  const filtering=()=>active===loops&&starredOnly;
+  function toggleStar(f){
+    if(active!==loops||!f)return;
+    const key=starId(f),was=stars.has(key);
+    if(was)stars.delete(key);else stars.add(key);
+    say((was?'Removed star from ':'Starred ')+f.name);
+    try{localStorage.setItem(starKey,JSON.stringify([...stars]));}
+    catch{say('Stars will only last until you close or reload this page. Browser storage is unavailable.');}
+    if(filtering()){shelves();sift();}else draw();
+  }
+  starFilter.onclick=()=>{
+    starredOnly=!starredOnly;
+    list.scrollTop=0;shelves();sift();
+  };
+
   // THE FOLDER
   function entry(name,dir,get){
     const n=+(name.match(/(\d{2,3}(?:\.\d+)?)[\s_-]*bpm/i)||name.match(/bpm[\s_-]*(\d{2,3}(?:\.\d+)?)/i)||[])[1];
@@ -26,6 +51,7 @@ const Crate=(()=>{
     if(lib===active){shelves();sift();face();}
   }
   function resetLibrary(lib,name,handle=null){
+    if(lib===loops&&name!==lib.folder)starredOnly=false;
     Object.assign(lib,{folder:name,handle,shelf:'',query:'',restore:null,scan:null});
     if(lib===active){
       hush();chosen=opened=null;$('crateFind').value='';list.scrollTop=0;showChosen();
@@ -115,15 +141,23 @@ const Crate=(()=>{
   // SHELVES (the folders inside) AND SEARCH
   function shelves(){
     const {files}=active;let {shelf}=active;
+    starFilter.hidden=active!==loops;
+    starFilter.setAttribute('aria-pressed',String(filtering()));
     const count=new Map();
-    for(const f of files){const p=f.dir?f.dir.split('/'):[];for(let i=1;i<=p.length;i++){const d=p.slice(0,i).join('/');count.set(d,(count.get(d)||0)+1);}}
+    let total=0;
+    for(const f of files){
+      const add=(!filtering()||favorite(f))?1:0;
+      total+=add;
+      const p=f.dir?f.dir.split('/'):[];
+      for(let i=1;i<=p.length;i++){const d=p.slice(0,i).join('/');count.set(d,(count.get(d)||0)+add);}
+    }
     if(shelf&&!count.has(shelf))active.shelf=shelf='';
     const key=(d,label,n,deep)=>{
       const b=document.createElement('button'),t=document.createElement('span'),c=document.createElement('small');
       b.type='button';b.dataset.dir=d;b.style.setProperty('--deep',Math.min(4,deep));b.setAttribute('aria-pressed',String(d===shelf));b.title=d||label;
       t.textContent=label;c.textContent=n.toLocaleString();b.append(t,c);return b;
     };
-    $('crateShelves').replaceChildren(key('','Everything',files.length,0),
+    $('crateShelves').replaceChildren(key('','Everything',total,0),
       ...[...count].sort((x,y)=>{const a=x[0].split('/'),b=y[0].split('/');for(let i=0;i<Math.min(a.length,b.length);i++){const o=order(a[i],b[i]);if(o)return o;}return a.length-b.length;})
         .map(([d,n])=>key(d,d.split('/').pop(),n,d.split('/').length-1)));
   }
@@ -135,7 +169,8 @@ const Crate=(()=>{
   function sift(){
     const {files,shelf,scan:scanning}=active;
     const words=$('crateFind').value.toLowerCase().split(/\s+/).filter(Boolean);
-    shown=files.filter(f=>(!shelf||f.dir===shelf||f.dir.startsWith(shelf+'/'))&&words.every(w=>f.find.includes(w)));
+    shown=files.filter(f=>(!shelf||f.dir===shelf||f.dir.startsWith(shelf+'/'))&&(!filtering()||favorite(f))&&words.every(w=>f.find.includes(w)));
+    $('crateNone').textContent=filtering()?(words.length?'No starred loops match this search.':'No starred loops here yet. Turn off Starred and click ☆ beside a loop to save it.'):'Nothing here matches that search.';
     sheet.style.height=shown.length*ROW+'px';$('crateNone').hidden=!!shown.length||!!scanning;
     $('crateCount').textContent=shown.length.toLocaleString()+(shown.length===1?' sound':' sounds');draw();
   }
@@ -148,7 +183,17 @@ const Crate=(()=>{
       row.className='crateRow';row.id='crateRow'+i;row.dataset.i=i;row.style.top=i*ROW+'px';row.setAttribute('role','option');row.setAttribute('aria-setsize',shown.length);row.setAttribute('aria-posinset',i+1);
       row.setAttribute('aria-selected',String(f===chosen));row.classList.toggle('sounding',f===chosen&&!!voice);
       name.textContent=tidy(f.name);dir.textContent=f.dir.split('/').pop()||'';beat.textContent=f.tempo?f.tempo+' BPM':'';row.title=(f.dir?f.dir+'/':'')+f.name;
-      row.append(mark,name,dir,beat);rows.push(row);
+      row.append(mark,name,dir,beat);
+      if(active===loops){
+        const star=document.createElement('button'),on=favorite(f);
+        star.type='button';star.tabIndex=-1;star.className='crateStar';
+        star.textContent=on?'★':'☆';star.title=(on?'Unstar ':'Star ')+row.title;
+        star.setAttribute('aria-label','Star '+row.title);star.setAttribute('aria-pressed',String(on));
+        row.setAttribute('aria-label',row.title+(on?', starred':'')+', press S to toggle star');
+        star.onclick=e=>{e.stopPropagation();list.focus({preventScroll:true});toggleStar(f);};
+        row.append(star);
+      }
+      rows.push(row);
     }
     sheet.replaceChildren(...rows);
     const at=shown.indexOf(chosen);if(at>=first&&at<last)list.setAttribute('aria-activedescendant','crateRow'+at);else list.removeAttribute('aria-activedescendant');
@@ -162,12 +207,16 @@ const Crate=(()=>{
     hear(shown[i]);
   }
   box.addEventListener('keydown',e=>{
+    if(e.target===starFilter||e.target.closest('.crateStar'))return;
+    if(active===loops&&e.target===list&&e.key.toLowerCase()==='s'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      e.preventDefault();if(!e.repeat&&shown.includes(chosen))toggleStar(chosen);return;
+    }
     const typing=e.target===$('crateFind'),way={ArrowDown:1,ArrowUp:-1,PageDown:8,PageUp:-8}[e.key];
     if(way&&(typing||e.target===list)){e.preventDefault();list.focus({preventScroll:true});move(way);}
     else if(e.key==='Enter'&&e.target===list){e.preventDefault();if(!e.repeat)load();}
     else if(e.code==='Space'&&!typing&&!e.target.closest('select')){e.preventDefault();if(!e.repeat)toggle();}
   });
-  box.addEventListener('keyup',e=>{if(e.code==='Space'&&e.target!==$('crateFind'))e.preventDefault();});
+  box.addEventListener('keyup',e=>{if(e.code==='Space'&&e.target!==$('crateFind')&&e.target!==starFilter&&!e.target.closest('.crateStar'))e.preventDefault();});
 
   // LISTENING. The last few sounds stay open, so going back to one is instant.
   const recent=new Map();

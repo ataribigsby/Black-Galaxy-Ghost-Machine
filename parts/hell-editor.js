@@ -301,10 +301,10 @@ window.HellEditor=(()=>{
   wasPlaying=null;
   dialog.showModal();paint();dialog.scrollTop=0;raf=requestAnimationFrame(frame);
  }
- $('hellOpen').onclick=()=>{
+ function openFirst(){
   let m=lab.state.modules.find(m=>m.type==='helltrack');
   if(!m){lab.add('helltrack');m=lab.state.modules.find(m=>m.type==='helltrack')}
   if(m)open(m.id);
- };
- return {open};
+ }
+ return {open,openFirst};
 })();
