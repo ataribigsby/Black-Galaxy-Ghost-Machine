@@ -48,7 +48,7 @@ window.HellEditor=(()=>{
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
  <section data-id="manual" hidden>
-  <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press the active button to stop or the other one to switch. Close the cabinet to edit your notes or patch cables.</p>
+  <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press <b>Space</b> to play or stop the current song or pattern while editing. Close the cabinet to edit your notes or patch cables.</p>
   <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
@@ -275,6 +275,12 @@ window.HellEditor=(()=>{
   paint();
  });
  const transports={song:'Song',pattern:'Pattern'};
+ // Capture both events so a focused control never also handles the space bar.
+ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+  if(!dialog.open||e.ctrlKey||e.metaKey||e.altKey||(e.code!=='Space'&&e.key!==' '))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(type==='keydown'&&!e.repeat)el(sourceMode).click();
+ },true);
  for(const source of Object.keys(transports))el(source).onclick=()=>{
   if(starting)return;
   if(playing&&sourceMode===source){$('play').click();return}
