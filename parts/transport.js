@@ -47,7 +47,7 @@ function schedule(){
     if(step===0||!capture?.sync)passSteps=inSong?COLS:M.span(source);
     if(step>=passSteps)step=0;
     const sixteenth=60/bpm/4,duration=sixteenth*(step%2===0?1+settings.swing:1-settings.swing);
-    window.HellTrack?.clock({t:nextTime,first:rideStep===0,pos:rideStep/4,bpm,rate:.25/duration,bars:source.bars});rideStep++;
+    window.HellTrack?.clock({t:nextTime,first:rideStep===0,pos:(inSong?songBar*COLS+step:rideStep)/4,at:step/4,song:inSong?{bar:songBar,step}:undefined,bpm,rate:.25/duration,bars:source.bars});rideStep++;
     if(inSong){
       rideSong(songBar,step,nextTime,duration);
       const now=M.songStep(song,patterns,songBar,step);

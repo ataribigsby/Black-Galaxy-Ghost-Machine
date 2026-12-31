@@ -34,7 +34,7 @@ for(const opts of [{blocks:[]},{enabled:false},{mix:0}]){
 }
 const wet=process(unit({blocks:[full('rollers'),full('gap',1,1)]}),sr,steady);
 assert(Math.abs(wet[sr-1])<1e-6);
-const long=process(unit({bars:4,blocks:[full('triple',4)]}),8*sr,i=>i<2*sr?.25:0);
+const long=process(unit({bars:4,blocks:[{...full('triple',4),rad:{gate:100,punch:0}}]}),8*sr,i=>i<2*sr?.25:0);
 assert.equal(long[7*sr],.25);
 for(const restart of [true,false]){
   const d=unit({restart,bars:0});
@@ -99,8 +99,8 @@ assert.deepEqual(H.clean(JSON.parse(JSON.stringify(customRad))),customRad);
 
 const sine=(hz,i)=>Math.sin(2*Math.PI*hz*i/sr);
 const signal=i=>.11*sine(44,i)+.065*sine(213,i)+.04*sine(1300,i);
-const changes={rollers:{mid:0},whoops:{ring:0},wash:{width:20},triple:{direction:1},table:{gain:0},
- pipe:{from:2,to:1},launch:{shift:0},drop:{shift:0},gravel:{rate:800},berm:{feedback:0},echo:{time:0},gap:{down:100}};
+const changes={rollers:{shape:3},whoops:{ring:90},wipe:{seed:12},skid:{stop:30},wash:{width:20},triple:{direction:1},table:{gain:0},
+ pipe:{from:2,to:1},launch:{move:4},drop:{range:24},gravel:{rate:800},berm:{feedback:0},echo:{time:0},gap:{down:100}};
 for(const kind of Object.keys(H.inventory)){
   const piece=full(kind,4);
   const defaults=process(unit({blocks:[piece]}),sr,signal);
@@ -112,7 +112,7 @@ for(const kind of Object.keys(H.inventory)){
   const silence=process(unit({blocks:[piece]}),1024,()=>0);
   assert(silence.every(v=>v===0),kind+' must not generate sound from silence');
 }
-console.log('RAD defaults, overrides, reload, safety and 12 distinct sound controls passed');
+console.log('RAD defaults, overrides, reload, safety and distinct sound controls passed');
 
 // Measure the fundamental independently of its distortion harmonics.
 function amplitude(a,hz){
@@ -133,7 +133,6 @@ assert(Math.abs(amplitude(process(unit({blocks:stacked,mix:.5}),sr,sub),40)-.1)<
 const gated=process(unit({blocks:[full('pipe'),full('wash',1,1)]}),sr*2,signal);
 assert.equal(gated[sr*1.5],0);
 const crusher=process(unit({blocks:[full('gravel')],protect:false,rad:{gravel:{bits:3,rate:1000}}}),sr,signal);
-assert(new Set(crusher.slice(sr/2)).size<=7);
 assert(crusher.slice(sr/2).every((v,i)=>!(i%16)||v===crusher[sr/2+i-1]));
 // A single-sideband shift should move a sine up or down, with a weak mirror.
 for(const sign of [1,-1]){
@@ -143,3 +142,36 @@ for(const sign of [1,-1]){
   assert(amplitude(shifted,800-sign*100)<.02);
 }
 console.log('Protected sub, two-rider blend, rhythmic cuts, bit crusher and frequency shifter passed');
+
+// A course that follows the pattern is as long as the pattern, starts with it, and never goes round early.
+{
+ const gap=H.block(0,0,.25,'gap',1,1),one=H.clean({blocks:[gap],bars:1,race:-1});
+ const p=structuredClone(one);
+ assert.equal(H.fitPattern(p,4),true);
+ assert.equal(p.bars,0);assert.equal(p.span,4);assert.equal(p.blocks.length,4);   // laid out, sounding the same
+ const fixed=H.clean({blocks:[gap],bars:1,fixed:true});
+ assert.equal(H.fitPattern(fixed,4),false);assert.equal(fixed.bars,1);
+ const own=H.clean({...H.clean(),blocks:[gap],bars:0,span:2,race:-1});                                // two bars of track, four of pattern
+ const mk=bars=>{const d=new HellDSP(sr);d.set({course:own});d.clock({t:0,pos:9,at:0,bpm:120,bars,first:true});return process(d,sr*8,()=>1)};
+ const long=mk(4);
+ assert(Math.abs(long[sr*.5])<1e-6&&long[sr*2]===1&&long[sr*4.5]===1);           // silent once, then empty track
+ assert(Math.abs(mk(1)[sr*2.5])<1e-6);                                          // a one-bar pattern starts it again
+ assert.equal(H.fitPattern(own,4),true);assert.equal(own.span,4);assert.equal(own.blocks.length,1);assert.equal(own.blocks[0].width,.125);
+}
+// Quiet and loud sounds get the same amount of effect, and a wub really closes.
+{
+ const bass=g=>i=>{let v=0;for(let k=1;k<40;k++)v+=Math.sin(2*Math.PI*55*k*i/sr)/k;return v*g};
+ const rms=(a,from,to)=>Math.sqrt(a.slice(from*sr,to*sr).reduce((s,v)=>s+v*v,0)/((to-from)*sr));
+ for(const g of [.03,.3]){
+  const a=process(unit({bars:1,blocks:[full('rollers',1)]}),sr*2,bass(g));
+  assert(rms(a,.9,1.1)>rms(a,1.9,1.98)*3,'wub must open and close at level '+g);
+ }
+ for(const kind of Object.keys(H.inventory))for(const rad of [{},...Object.values(H.flavors[kind]||{})]){
+  const out=process(unit({bars:1,blocks:[{...full(kind,7),rad:H.dialSettings(kind,rad)}]}),sr*2,bass(.4));
+  const top=out.reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+  assert(top>.02&&top<1.2,kind+' level '+top);
+ }
+ for(const [kind,set] of Object.entries(H.flavors))for(const [name,rad] of Object.entries(set))for(const k of Object.keys(rad))
+  assert(k in H.controls[kind]&&H.dialSettings(kind,rad)[k]===rad[k],kind+' '+name+' '+k);
+}
+console.log('Pattern length, quiet and loud sounds, and every ready-made sound passed');

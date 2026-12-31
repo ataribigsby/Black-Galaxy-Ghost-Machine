@@ -105,31 +105,30 @@ Taping needs Chrome or Edge on a computer. In any other browser, press **Load a 
 
 ### Hell Track
 
-In **Effects Lab**, use the Hell Track module to choose a course, adjust Mix or bypass the effect. Click its race screen to edit the course or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track). Try **Pump Track** on a sustained synth part to hear the wobble speed up each beat. Switch **FX** off to compare.
+A rhythm machine for wubs, growls, stutters and glitches. Two riders cross a track, and every piece of track does something to the sound. In **Effects Lab**, click its race screen to open it, or use the [direct link](https://ataribigsby.github.io/Black-Galaxy-Ghost-Machine/#hell-track).
 
-In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
+1. Pick a **Feed**: the sound that rides the track. A held bass or synth note shows it off best.
+2. Pick a course. **Extra Life**, **Growl Derby**, **Chop Shop** and **Wipeout Alley** are the wildest. Press **Space** to play or stop.
+3. Open **Track Builder** to change it. Drag a sound onto a lane, pull its right edge for length and its top for strength, and drag it off both lanes to remove it. The red rider on A changes the sound first. The yellow rider on B changes the result.
+4. Click a piece and press **Open RAD** for ready-made sounds and all of its knobs. **Change** chooses between this one piece and every piece of its kind.
 
-Try **Mouth Off** on a sustained bass. Select the first Halfpipe and tap **RAD** beside its name. Set the vowels to **OO** and **AH**, then raise **Oscillator mix** to give the voice a buzz. Select a different Halfpipe to give it a different answer.
+| Sound | Piece | What you hear |
+| --- | --- | --- |
+| Wub | Rollers | A dirty filter that opens and slams shut, with the volume and sub pumping along |
+| Growl | Whoops | A folded, snarling wave dragged through a moving throat |
+| Talk | Halfpipe | Vowels, from OO to EE, with a robot voice to mix in |
+| Stutter | Triple | The first slice fired again and again. Speed it up, bend it, flip it or let it get dirtier |
+| Chop | Washboard | Hard cuts in six rhythms, with pitch jumps |
+| Glitch | Wipeout | Repeats, reverses, half speed, pitch jumps and holes. Each number on the dice is a different crash, always the same one |
+| Pitch up, Pitch down | Launch, Drop | Pitch swings in a glide, stairs, zigzag, wobble or at random |
+| Tape stop | Skid | The sound slows to a halt, and can spin back up |
+| Sweep, Crunch, Swoosh, Echo, Silence | Tabletop, Gravel, Berm, Finish, Gap | A ringing band of EQ, digital grit, hollow panning, dirty echoes, a hole |
 
-Each RAD panel has an **Edit** menu. Choose a rider and step to change one piece, or choose the obstacle defaults to change every piece of that type that still uses them. **Use default** reconnects a customized piece. **Reset** restores the factory defaults for that type. Defaults belong to the Hell Track module and stay in place when you switch courses. Saved courses from earlier versions keep their placements and envelopes and use the new sounds.
+**Repeats** sets how fast a piece wubs, chops or stutters, and **Speed up** makes the repeats race or slow down.
 
-| Obstacle | What you hear |
-| --- | --- |
-| Rollers | Separate bass, mid and high distortion into a resonant low-pass sweep and stereo compression |
-| Whoops | Wavefolding, a moving band-pass filter, ring modulation and saturation |
-| Halfpipe | Three formant peaks moving between vowels, with harmonic drive and an input-sensitive oscillator |
-| Gravel | Hard clipping, reduced bit depth and sample-rate reduction |
-| Tabletop | A moving EQ boost that backs off on loud hits |
-| Launch and Drop | Rising or falling pitch bends with a separate frequency shift in hertz |
-| Berm | Stereo panning with a pair of moving comb filters |
-| Finish | Tempo-synced ping-pong delay with tone and drive |
-| Washboard | Rhythmic pulses with adjustable edges and ring modulation |
-| Triple | A captured slice repeated forward, in reverse or alternating |
-| Gap | A cut with separate fade-out and fade-in times |
+**The track is as long as the pattern** and starts with it, in Song too. If a pattern gets longer, the new track is empty until you add to it or press **Repeat to end**. If the pattern is shorter than the track, the part it does not reach is striped. To loop a shorter track on purpose, use **Pit crew → Track length**. A project made before this keeps its old repeating track until you open it here, which lays the same track out along the pattern.
 
-**Pit crew → Sub Protection** starts on. It combines clean bass with the processed sound at a 110 Hz crossover. Turn it off for full-range distortion or pitch dives. Cuts and stutters still affect the entire sound. For a gradual change in effect depth, adjust the course or selected obstacle's attack, decay, sustain and release in Pit crew.
-
-Choose a **Feed**, then press **Play Song** or **Play Pattern**. Changing the feed moves Hell Track to the new channel and leaves the previous channel’s other effects in place. Press the same button to stop or the other one to switch. For a single drum or loop, use Drums or Loops as the only direct feed and choose **Pit crew → Focus**. The Tape Deck can record **After one effect → Hell Track**. **Send to Loops** puts the take in a free slot.
+**Pit crew → Sub Protection** keeps clean bass under wubs, growls and talk. Pitch swings, chops, stutters and glitches always use the whole sound. The envelope there fades the effect in and out over each piece. For a single drum or loop, use Drums or Loops as the only feed and choose **Pit crew → Focus**.
 
 ### Flux Capacitor · FC–88
 

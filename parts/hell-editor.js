@@ -18,19 +18,20 @@ window.HellEditor=(()=>{
  <div class="htHUD"><b data-id="lap"></b><b data-id="counter"></b></div>
  </div>
  <div class="htBoard">
-  <div class="htTicks"></div>
-  <div class="htLanes"><div class="htLane" data-lane="0" aria-label="Rider A"></div><div class="htLane" data-lane="1" aria-label="Rider B"></div><div class="htCursor"></div></div>
+  <b class="htName">A</b><b class="htName">B</b>
+  <div class="htScroll"><div class="htLong"><div class="htTicks"></div>
+  <div class="htLanes"><div class="htLane" data-lane="0" aria-label="Rider A"></div><div class="htLane" data-lane="1" aria-label="Rider B"></div><div class="htBeyond" hidden><span>Not reached by this pattern</span></div><div class="htCursor"></div></div></div></div>
  </div>
  <div class="htInfo" data-id="info" role="status"></div>
  <section data-id="tools" hidden>
   <div class="htShelf" data-id="shelf"></div>
   <div class="htRow htEdit">
    <div class="htSelection"><strong data-id="selection">Pick a section</strong>
-    <button data-id="tune" aria-controls="htGuide" aria-expanded="false" hidden>RAD</button></div>
-   <label>Height <input data-id="height" type="range" min="0" max="100"></label>
-   <label>Repeats <input data-id="count" type="range" min="1" max="16"><output data-id="quantity"></output></label>
+    <button data-id="tune" aria-controls="htGuide" aria-expanded="false" hidden>Open RAD</button></div>
+   <label>Strength <input data-id="height" type="range" min="0" max="100"></label>
+   <label>Repeats <input data-id="count" type="range" min="1" max="32"><output data-id="quantity"></output></label>
    <button data-id="copy">Copy</button><button data-id="remove">Remove</button>
-   <button data-id="clear">Clear track</button>
+   <button data-id="fill" title="Copy what you have built until the track is full">Repeat to end</button><button data-id="clear">Clear track</button>
   </div>
  </section>
  <div class="htRow htBottom">
@@ -40,14 +41,14 @@ window.HellEditor=(()=>{
  </div>
  <section data-id="pitbox" hidden>
   <div class="htRow">
-   <label>Lap <select data-id="bars"><option value="0">Follow pattern</option><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label>
+   <label>Track length <select data-id="bars"><option value="0">Same as the pattern</option><option value="1">Repeat every bar</option><option value="2">Repeat every 2 bars</option><option value="4">Repeat every 4 bars</option><option value="8">Repeat every 8 bars</option></select></label>
    <label>Start <select data-id="start"><option value="0">Keep rolling</option><option value="1">Restart on note</option></select></label>
    <label>Mix <input data-id="mix" type="range" min="0" max="100"><output data-id="wet"></output></label>
-   <label>Obstacle bite <input data-id="bite" type="range" min="0" max="100"></label>
+   <label>Bite <input data-id="bite" type="range" min="0" max="100"></label>
   </div>
   <div class="htSub">
    <button data-id="protect" role="switch" aria-checked="true" aria-describedby="htSubHelp"><i></i>Sub Protection</button>
-   <span id="htSubHelp">Keep clean bass below 110 Hz. Gates and stutters still shape the whole sound.</span>
+   <span id="htSubHelp">Keeps clean bass below 110 Hz under wubs and growls. Chops, stutters, glitches and pitch swings use the whole sound.</span>
   </div>
   <div class="htEnvelope">
    <div class="htEnvTitle"><strong>Effect envelope</strong>
@@ -67,21 +68,19 @@ window.HellEditor=(()=>{
   <p>The red rider on A shapes the sound first. The black and yellow rider on B processes the result. Restart sends both back at each incoming note or hit, including Arkadia notes. All sounding voices on that input travel together.</p>
  </section>
  <section data-id="manual" hidden>
-  <p>Choose a Feed to move Hell Track to that channel. The previous channel keeps playing without Hell Track. Use FX off to bypass the course. Play Song runs the arrangement. Play Pattern plays the current pattern. Press <b>Space</b> to play or stop the current song or pattern while editing. Close the cabinet to edit your notes or patch cables.</p>
-  <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
-  <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
-  <p>Hover over an obstacle to see what it changes. Tap <b>RAD</b> for its controls. In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
-  <p>Try <b>Mouth Off</b> with a held bass note. Select one Halfpipe and tap <b>RAD</b> beside its name to change its vowels. The Edit menu lets you target a single piece or set defaults for that obstacle type. <b>Use default</b> reconnects a piece to those settings. Each Hell Track module keeps its defaults when you change courses.</p>
-  <p><b>Sub Protection</b> in Pit crew keeps the lowest part of each rider’s input under the effects. Turn it off for full-range pitch dives and distortion. A Gap still goes silent at full height.</p>
-  <p>In Pit crew, Attack fades the effect in. Decay brings it down to the Sustain level. Release fades back to the original sound before the obstacle ends. Times are percentages of the obstacle, so they follow the tempo. If the times exceed 100%, the other stages shorten to fit.</p>
-  <p>In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
+  <p><b>1. Pick a Feed.</b> That is the sound that rides the track. Then press <b>Space</b> to play or stop.</p>
+  <p><b>2. Pick a course</b> in Race Day, or open <b>Track Builder</b> and drag sounds onto a lane. Red rider A changes the sound first, then yellow rider B changes the result. Empty track leaves the sound alone.</p>
+  <p><b>3. Shape a piece.</b> Click it. Pull its right edge for length and its top for strength. <b>Repeats</b> sets how fast it wubs, chops or stutters. <b>Open RAD</b> has ready-made sounds and all of its knobs. Drag a piece off both lanes to remove it.</p>
+  <p><b>Length.</b> The track is as long as the pattern and starts with it, in Song too. If the pattern gets longer, the new track is empty: press <b>Repeat to end</b> to fill it. To go round in a shorter loop on purpose, use <b>Pit crew → Track length</b>.</p>
+  <p><b>Keep it.</b> Pull the Print to Loop lever to record a pattern with its effects. For a single drum or loop, pick Drums or Loops as the feed and then <b>Pit crew → Focus</b>.</p>
  </section></div></div>`;
  document.body.append(dialog);
  const q=sel=>dialog.querySelector(sel),el=id=>q('[data-id="'+id+'"]'),canvas=q('canvas'),lanes=[...dialog.querySelectorAll('.htLane')],cursor=q('.htCursor'),ticks=q('.htTicks');
  const feed=el('feed'),courses=el('courses'),focus=el('focus'),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),clone=L.clone;
+ const scroller=q('.htScroll'),selectedPiece=()=>build&&selected>=0;
  const pressed=(id,v)=>el(id).setAttribute('aria-pressed',String(v));
  let id,selected=-1,build=false,armed=null,history=[],drag=null,dirty=true,raf=0,rendered=-1,wasPlaying=null;
- const params=()=>L.find(lab.state,id).params,course=()=>params().course,current=()=>course().blocks[selected],bars=()=>course().bars||currentPattern().bars;
+ const params=()=>L.find(lab.state,id).params,course=()=>params().course,current=()=>course().blocks[selected],bars=()=>course().bars||Math.max(course().span,currentPattern().bars);
  const count=()=>16*bars(),mark=()=>{dirty=true};
  const routes=()=>L.sources(lab.state.connections).filter(src=>L.reaches(lab.state.connections,src,id));
  const help=t=>el('info').textContent=t;
@@ -94,7 +93,8 @@ window.HellEditor=(()=>{
   checkpoint();fn(course());if(custom)course().race=-1;
   commit();paint();
  }
- H.races.forEach((r,i)=>courses.add(new Option((i+1).toString().padStart(2,'0')+'  '+r.name,i)));
+ // The newest courses first. Their numbers are saved in projects, so the list itself never changes order.
+ [...H.races.keys()].sort((a,b)=>(a<6)-(b<6)||a-b).forEach((i,n)=>courses.add(new Option((n+1).toString().padStart(2,'0')+'  '+H.races[i].name,i)));
  courses.add(new Option('Custom track',-1));courses.lastChild.disabled=true;
  function routeUI(){
   const sources=routes(),b=window.HellFocus.available(lab.state.connections,id);
@@ -116,7 +116,7 @@ window.HellEditor=(()=>{
  function paintEnvelope(){
   const o=current(),option=scope.options[1];
   option.disabled=!o;
-  option.textContent=o?(o.lane?'B · ':'A · ')+items[o.kind][0]:'Select an obstacle';
+  option.textContent=o?(o.lane?'B · ':'A · ')+items[o.kind][2]:'Select an obstacle';
   if(!o)scope.value='course';
   const piece=localEnv(),e=piece?.env||course().env;
   for(const k of stages){
@@ -150,27 +150,37 @@ window.HellEditor=(()=>{
  }
  function selectDetails(){
   paintEnvelope();
-  const o=current();el('selection').textContent=o?(o.lane?'B  /  ':'A  /  ')+items[o.kind][0]:'Select a section';
+  const o=current();el('selection').textContent=o?(o.lane?'B  /  ':'A  /  ')+items[o.kind][2]:'Select a section';
   el('tune').hidden=!o;
-  if(o)el('tune').setAttribute('aria-label','Edit selected '+items[o.kind][0]+' sound');
+  if(o)el('tune').setAttribute('aria-label','Edit selected '+items[o.kind][2]+' sound');
   for(const k of ['height','count','bite','copy','remove'])el(k).disabled=!o;
-  el('height').value=Math.round(100*(o?.height||0));el('count').value=o?.count||1;el('quantity').value=o?.count||'–';el('bite').value=Math.round(100*(o?.bite||0));
-  el('bite').disabled=!o||['gap','triple','berm'].includes(o.kind);
+  el('height').value=Math.round(100*(o?.height||0));el('count').value=o?.count||1;el('quantity').value=o?speed(o):'–';el('bite').value=Math.round(100*(o?.bite||0));
+  el('bite').disabled=!o||['gap','triple','berm','launch','drop','skid'].includes(o.kind);
   el('count').disabled=!o||['gap','gravel','echo'].includes(o.kind);
   for(const btn of el('shelf').querySelectorAll('[data-kind]'))btn.setAttribute('aria-pressed',String(armed===btn.dataset.kind));
  }
+ // Repeats, said as the length of one repeat, when it is one a musician would know.
+ const known={16:'1 bar',8:'1/2',4:'1/4',2:'1/8',1:'1/16',.5:'1/32',6:'1/4 dotted',3:'1/8 dotted',1.5:'1/16 dotted'};
+ function speed(o){
+  const each=o.width*count()/o.count,near=(a,b)=>Math.abs(a-b)<.01;
+  for(const [n,name] of Object.entries(known)){if(near(each,+n))return o.count+' × '+name;if(+n<=8&&near(each,n*2/3)&&Number.isInteger(Math.log2(n)))return o.count+' × '+name+' triplet'}
+  return String(o.count);
+ }
  function board(){
-  ticks.replaceChildren();const divs=Math.min(16,bars()*4);
+  const n=bars(),reach=course().bars?1:currentPattern().bars/n,beyond=q('.htBeyond');
+  q('.htLong').style.width=Math.max(1,n/2)*100+'%';
+  beyond.hidden=reach>=1;beyond.style.left=reach*100+'%';
+  ticks.replaceChildren();const divs=n*4;
   ticks.style.gridTemplateColumns='repeat('+divs+',1fr)';
-  for(let i=0;i<divs;i++){const t=document.createElement('i');t.textContent=bars()<=4?Math.floor(i/4)+1+'.'+(i%4+1):Math.floor(i/2)+1+'.'+(i%2?3:1);ticks.append(t)}
+  for(let i=0;i<divs;i++){const t=document.createElement('i');t.textContent=Math.floor(i/4)+1+'.'+(i%4+1);ticks.append(t)}
   for(const lane of lanes){lane.replaceChildren();lane.style.setProperty('--snap',100/count()+'%')}
   course().blocks.forEach((o,i)=>{
    const b=document.createElement('button');b.type='button';b.className='htTile';b.dataset.index=i;
-   b.setAttribute('aria-label','Rider '+(o.lane?'B':'A')+' '+items[o.kind][0]+', step '+(Math.round(o.at*count())+1));
-   b.title=items[o.kind][0]+' • '+items[o.kind][3];b.style.left=o.at*100+'%';b.style.width=o.width*100+'%';
+   b.setAttribute('aria-label','Rider '+(o.lane?'B':'A')+' '+items[o.kind][2]+', step '+(Math.round(o.at*count())+1));
+   b.title=items[o.kind][2]+' • '+items[o.kind][3];b.style.left=o.at*100+'%';b.style.width=o.width*100+'%';
    b.style.setProperty('--intensity',o.height*100+'%');b.classList.toggle('chosen',build&&selected===i);
-   const short=o.width*lanes[o.lane].clientWidth<items[o.kind][0].length*7+10;
-   b.innerHTML='<span>'+(short?items[o.kind][0].slice(0,2):items[o.kind][0])+'</span>';
+   const short=o.width*lanes[o.lane].clientWidth<items[o.kind][2].length*7+10;
+   b.innerHTML='<span>'+(short?items[o.kind][2].slice(0,2):items[o.kind][2])+'</span>';
    if(build&&selected===i)b.innerHTML+='<i class="htRaise"></i><i class="htStretch"></i>';
    lanes[o.lane].append(b);
   });
@@ -180,13 +190,13 @@ window.HellEditor=(()=>{
   el('protect').setAttribute('aria-checked',String(p.protect));
   el('enabled').textContent=p.enabled?'FX on':'FX off';el('tools').hidden=!build;courses.value=p.race;
   el('bars').value=p.bars;el('start').value=+p.restart;el('mix').value=Math.round(p.mix*100);el('wet').value=el('mix').value+'%';
-  el('undo').disabled=!history.length;el('clear').disabled=!p.blocks.length;
-  const n=bars();el('lap').textContent=(p.bars?'LAP':'PATTERN')+'  /  '+n+(n===1?' BAR':' BARS');
+  el('undo').disabled=!history.length;el('clear').disabled=el('fill').disabled=!p.blocks.length;
+  const n=bars();el('lap').textContent=(p.bars?'REPEATS EVERY':'SAME AS PATTERN  /')+'  '+n+(n===1?' BAR':' BARS');
   routeUI();board();selectDetails();
   if(!build)help(H.races[p.race]?.desc||'Custom course. Open Track Builder to shape it.');
   else if(armed)help(items[armed][3]+' Tap a lane to place it.');
   else if(current())help(items[current().kind][3]);
-  else help('Drag a piece onto a lane to add it. Drag it off both lanes to remove it.');
+  else help('Drag a piece onto a lane to add it. Drag it off both lanes to remove it.'+(n>2?' Scroll the lanes sideways to see all '+n+' bars.':''));
  }
  function place(o){
   const p=course();
@@ -197,11 +207,25 @@ window.HellEditor=(()=>{
  function reveal(box){requestAnimationFrame(()=>box.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'}))}
  el('build').onclick=()=>{chooseBuilder(true);reveal(el('tools'))};
  el('race').onclick=()=>chooseBuilder(false);
- courses.onchange=()=>{build=false;armed=null;selected=-1;edit(p=>{p.race=+courses.value;p.blocks=clone(H.races[p.race].blocks)})};
+ courses.onchange=()=>{build=false;armed=null;selected=-1;edit(p=>{p.race=+courses.value;p.bars=0;p.fixed=false;p.span=currentPattern().bars;p.blocks=H.lay(p.race,p.span)})};
  el('enabled').onclick=()=>edit(p=>p.enabled=!p.enabled);
  el('protect').onclick=()=>edit(p=>p.protect=!p.protect);
  el('start').onchange=()=>edit(p=>p.restart=!!+el('start').value);
- el('bars').onchange=()=>{edit(p=>p.bars=+el('bars').value)};
+ el('bars').onchange=()=>{
+  const to=+el('bars').value,from=bars();selected=-1;
+  edit(p=>{
+   if(to)p.blocks=H.spread(p.blocks,from,to);
+   else{p.span=Math.max(from,currentPattern().bars);p.blocks=H.spread(p.blocks,from,p.span)}
+   p.bars=to;p.fixed=!!to;
+  });
+ };
+ el('fill').onclick=()=>{
+  const n=bars(),p=course(),used=Math.ceil(Math.max(...p.blocks.map(o=>o.at+o.width))*n-1e-6);
+  if(used>=n){help('The track is already full. Remove the pieces after the part you want to repeat.');return}
+  selected=-1;
+  edit(p=>p.blocks=H.spread(p.blocks.map(o=>({...o,at:o.at*n/used,width:o.width*n/used})),used,n),true);
+  help('The first '+(used===1?'bar':used+' bars')+' now repeats to the end. Every copy is its own piece.');
+ };
  for(const [button,box] of [['pit','pitbox'],['tips','manual']]){
   el(button).onclick=()=>{const a=el(box);a.hidden=!a.hidden;pressed(button,!a.hidden);if(!a.hidden)reveal(a)};
  }
@@ -245,65 +269,79 @@ window.HellEditor=(()=>{
   };
   control.onchange=control.onblur=()=>{if(active){active=false;commit()}};
  }
- const icons=['∿','≋','▥','Ⅲ','⏢','∪','↗','↘','⁙','↝','»','Ⅱ'];
- // Hover names the processors. Pinned RAD panels edit either a module's
- // defaults or one placed piece, with one undo point per slider gesture.
- const guides={
-  rollers:['Multiband drive · cutoff · compression','Turn up Mid drive for the growl. Compression tames the peaks as the filter opens.','Blends in the wub.','Hills per section.','Pushes the mids and highs harder.'],
-  whoops:['Wavefolding · band-pass · ring modulation','Wavefold adds harmonics for the filter to pick out. Carrier tunes the metallic sound. Raise Ring mix to hear it.','Blends in the growl.','Sweeps per section.','Folds the waveform harder.'],
-  wash:['Pulse gate · ring modulation','Pulse width sets how long the gate stays open. Soft edge rounds the cuts. Ring mix adds a metallic buzz.','Deepens each cut.','Pulses per section.','Shortens the pulses.'],
-  triple:['Slice capture · replay','The first pass records the slice. Reverse or alternate the repeats, or shorten the slice for choppy gaps.','Blends in the stutter.','More repeats make the slice shorter.'],
-  table:['Moving EQ · dynamic cut','Peak frequency sets the top of the sweep. Dynamic cut pulls the boost back on loud hits.','Blends in the EQ.','Sweeps per section.','Increases the boost.'],
-  pipe:['Three formants · harmonics · oscillator','Each sweep goes from the first vowel to the last and back. A larger throat sounds deeper. Blend in the oscillator for a robotic voice.','Blends in the voice.','Vowel sweeps per section.','Sharpens the formants.'],
-  launch:['Pitch bend ↑ · frequency shift','Pitch range controls the climb in semitones. Shift moves all harmonics up by the same number of hertz.','Sets the climb distance.','Climbs per section.','Widens the pitch range.'],
-  drop:['Pitch bend ↓ · frequency shift','Pitch range controls the dive in semitones. Shift subtracts the same number of hertz from every harmonic.','Sets the dive distance.','Dives per section.','Widens the pitch range.'],
-  gravel:['Hard clipping · bit crush · sample rate','Clip drive flattens peaks. Lower the bit depth for steps in volume or the sample rate for a gritty digital whistle.','Blends in the crunch.',null,'Drives harder into the clipper.'],
-  berm:['Stereo pan · comb filters','The delay moves in opposite directions in each ear. Feedback makes the hollow ringing last longer.','Blends in the stereo movement.','Pan cycles per section.'],
-  echo:['Ping-pong delay · tape saturation','Delay follows the beat. Lower Tone to darken the repeats. Drive softens the peaks on each bounce.','Sets the echo depth.',null,'Feeds more of each echo into the next.'],
-  gap:['Volume cut · fades','Fade out eases into silence and Fade in returns to the input. Short fades make a hard stop.','Sets how much sound is removed.']
- };
+ const icons={rollers:'∿',whoops:'≋',pipe:'∪',triple:'Ⅲ',wash:'▥',wipe:'✸',launch:'↗',drop:'↘',skid:'◉',table:'⏢',gravel:'⁙',berm:'↝',echo:'»',gap:'Ⅱ'};
+ const rhythm=kind=>!['gap','gravel','echo'].includes(kind);
+ // RAD edits either one placed piece or the starting sound of every piece of that kind,
+ // with one undo point per slider gesture. The top row holds ready-made sounds.
  function radEditor(kind){
-  const p=course(),name=items[kind][0],fields=H.controls[kind];
+  const p=course(),name=items[kind][2],fields=H.controls[kind];
   const panel=document.createElement('div');panel.className='htSound';
-  panel.innerHTML='<div class="htScope"><label>Edit <select aria-label="Edit sound for"></select></label><button type="button">Reset</button></div><div class="htControls"></div><small></small>';
-  const scope=panel.querySelector('select'),reset=panel.querySelector('button'),grid=panel.querySelector('.htControls'),note=panel.querySelector('small');
-  scope.add(new Option(name+' defaults',-1));
+  panel.innerHTML='<div class="htScope"><label>Change <select aria-label="Change sound for"></select></label><button type="button">Reset</button></div><div class="htFlavors"></div><div class="htControls"></div><small></small>';
+  const scope=panel.querySelector('select'),reset=panel.querySelector('.htScope button'),grid=panel.querySelector('.htControls'),note=panel.querySelector('small'),tray=panel.querySelector('.htFlavors');
+  scope.add(new Option('Every '+name,-1));
   p.blocks.forEach((o,i)=>{
-   if(o.kind===kind)scope.add(new Option((o.lane?'B':'A')+' · Step '+(Math.round(o.at*count())+1)+' · '+name,i));
+   if(o.kind===kind)scope.add(new Option('Only '+(o.lane?'B':'A')+', '+(Math.floor(o.at*bars()+1e-6)+1)+'.'+(Math.floor(o.at*count()/4+1e-6)%4+1)+' '+name,i));
   });
   scope.value=current()?.kind===kind?selected:-1;
   const target=()=>p.blocks[+scope.value];
   const values=()=>target()?.rad||p.rad[kind];
   const inputs=[];
+  function store(data){
+   const piece=target();
+   if(piece){piece.rad=data;p.race=-1;courses.value=-1}
+   else p.rad[kind]=data;
+  }
   function sync(){
    const piece=target(),data=values();
-   for(const {k,input,out,unit} of inputs){
+   for(const {k,input,out,unit,own,row} of inputs){
+    if(own){row.hidden=!piece;if(!piece)continue;input.value=own.get(piece);out.value=own.show(piece);continue}
     input.value=data[k];
     if(out){out.value=data[k]+unit;input.setAttribute('aria-valuetext',out.value)}
    }
-   reset.textContent=piece?'Use default':'Reset';
+   for(const b of tray.children){
+    const want=H.dialSettings(kind,H.flavors[kind][b.textContent]);
+    b.setAttribute('aria-pressed',String(Object.keys(want).every(k=>want[k]===data[k])));
+   }
+   reset.textContent=piece?'Undo changes':'Reset';
    reset.disabled=!!piece&&!piece.rad;
-   note.textContent=piece?(piece.rad?'Custom sound for this piece. Choose Use default to link it back.':'Move a control to customize this piece only.'):
-    scope.length===1?'Place '+name+' to hear these settings.':'Both riders use these settings unless a piece has its own.';
+   note.textContent=piece?'This changes one piece only.':scope.length===1?'Put '+name+' on the track to hear these.':'This changes every '+name+' that has no sound of its own.';
   }
-  for(const [k,[title,min,max,,unit]] of Object.entries(fields)){
-   const label=document.createElement('label'),choices=Array.isArray(unit);
-   label.textContent=title;
-   const input=document.createElement(choices?'select':'input'),out=choices?null:document.createElement('output');
-   input.dataset.rad=k;input.setAttribute('aria-label',title);
-   if(choices)unit.forEach((text,i)=>input.add(new Option(text,i)));
-   else{input.type='range';input.min=min;input.max=max;label.append(out)}
-   inputs.push({k,input,out,unit});label.append(input);grid.append(label);
+  function knob(k,title,input,hint){
+   const label=document.createElement('label'),out=input.type==='range'?document.createElement('output'):null;
+   label.append(title);if(out)label.append(out);label.append(input);
+   input.setAttribute('aria-label',title);
+   if(hint){const em=document.createElement('em');em.textContent=hint;label.append(em)}
+   grid.append(label);return {k,input,out,row:label};
+  }
+  const slider=(min,max)=>Object.assign(document.createElement('input'),{type:'range',min,max});
+  function listen(input,change){
    let active=false;
    input.oninput=()=>{
     if(!active){checkpoint();active=true}
-    const piece=target(),data={...values(),[k]:+input.value};
-    if(piece){piece.rad=data;p.race=-1;courses.value=-1}
-    else p.rad[kind]=data;
-    sync();lab.engine?.update(id,params());
+    change(+input.value);sync();lab.engine?.update(id,params());
    };
    input.onchange=input.onblur=()=>{if(active){active=false;commit()}};
   }
+  const mine=(title,min,max,hint,own)=>{
+   const item=knob('',title,slider(min,max),hint);
+   inputs.push({...item,own});
+   listen(item.input,v=>{own.set(target(),v);p.race=-1;courses.value=-1;board();selectDetails()});
+  };
+  if(rhythm(kind))mine('Repeats',1,32,'More is faster',{get:o=>o.count,set:(o,v)=>o.count=v,show:speed});
+  mine('Strength',0,100,'How much of the effect you hear',{get:o=>Math.round(o.height*100),set:(o,v)=>o.height=v/100,show:o=>Math.round(o.height*100)+'%'});
+  for(const [k,[title,min,max,,unit,hint]] of Object.entries(fields)){
+   const choices=Array.isArray(unit),input=choices?document.createElement('select'):slider(min,max);
+   input.dataset.rad=k;
+   if(choices)unit.forEach((text,i)=>input.add(new Option(text,i)));
+   inputs.push({...knob(k,title,input,hint),k,unit});
+   listen(input,v=>store({...values(),[k]:v}));
+  }
+  for(const [title,data] of Object.entries(H.flavors[kind]||{})){
+   const b=document.createElement('button');b.type='button';b.textContent=title;
+   b.onclick=()=>{edit(()=>store(H.dialSettings(kind,data)),!!target());sync()};
+   tray.append(b);
+  }
+  tray.hidden=!tray.children.length;
   reset.onclick=()=>{
    const piece=target();
    edit(()=>{if(piece)delete piece.rad;else p.rad[kind]=H.dialSettings(kind)},!!piece);
@@ -330,17 +368,13 @@ window.HellEditor=(()=>{
  function showGuide(kind,wrap,rad){
   if(drag||(!rad&&pinned))return;
   hideGuide();anchor=wrap;pinned=rad;
-  const [name,,sound,tip]=items[kind],[parameter,detail,height,repeats,bite]=guides[kind];
-  const lines=[['Height',height],['Width','Sets the section length.'],['Repeats',repeats],['Bite',bite]].filter(([,v])=>v);
+  const [name,,sound,tip]=items[kind];
   guide.setAttribute('role',rad?'region':'tooltip');
-  guide.setAttribute('aria-label',name+' parameters');
-  guide.innerHTML='<strong>'+name+' · '+sound+'</strong><b>'+parameter+'</b><div>'+(rad?detail:tip)+'</div>';
+  guide.setAttribute('aria-label',sound+' knobs');
+  guide.innerHTML='<strong>'+sound+'</strong><div>'+tip+'</div>';
   if(rad){
    rad.setAttribute('aria-expanded','true');
    radEditor(kind);
-   const details=document.createElement('details');
-   details.innerHTML='<summary>Track controls</summary><dl>'+lines.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><small>Drag the right edge for width. Pit crew shapes the effect envelope.</small>';
-   details.ontoggle=positionGuide;guide.append(details);
    const close=document.createElement('button');close.className='htClose';close.type='button';close.textContent='×';close.setAttribute('aria-label','Close parameter guide');
    close.onclick=()=>{hideGuide();rad.focus({preventScroll:true})};guide.append(close);
   }
@@ -351,13 +385,13 @@ window.HellEditor=(()=>{
   const button=el('tune');
   if(pinned===button)hideGuide();else if(current())showGuide(current().kind,button,button);
  };
- Object.entries(items).forEach(([kind,[name,,sound,tip]],i)=>{
+ Object.entries(items).forEach(([kind,[name,,sound,tip]])=>{
   const wrap=document.createElement('div'),btn=document.createElement('button'),rad=document.createElement('button');
   wrap.className='htObstacle';
-  btn.dataset.kind=kind;btn.type='button';btn.setAttribute('aria-description',guides[kind][0]+'. '+tip);
-  btn.innerHTML='<b>'+icons[i]+'</b><span>'+name+'<small>'+sound+'</small></span>';
+  btn.dataset.kind=kind;btn.type='button';btn.setAttribute('aria-description',tip);
+  btn.innerHTML='<b>'+icons[kind]+'</b><span>'+sound+'<small>'+name+'</small></span>';
   rad.type='button';rad.className='htRad';rad.textContent='RAD';
-  rad.setAttribute('aria-label',name+' parameters');rad.setAttribute('aria-controls',guide.id);rad.setAttribute('aria-expanded','false');
+  rad.setAttribute('aria-label',sound+' knobs');rad.setAttribute('aria-controls',guide.id);rad.setAttribute('aria-expanded','false');
   wrap.append(btn,rad);el('shelf').append(wrap);
   wrap.onpointerenter=e=>{if(e.pointerType==='mouse'&&!e.buttons)showGuide(kind,wrap,null)};
   wrap.onpointerleave=()=>{if(!pinned&&anchor===wrap)hideGuide()};
@@ -385,7 +419,7 @@ window.HellEditor=(()=>{
  }
  // The gap between lanes and a small margin around their edges are safe.
  function offTrack(e){
-  const r=q('.htLanes').getBoundingClientRect(),pad=6;
+  const r=q('.htScroll').getBoundingClientRect(),pad=6;
   return e.clientX<r.left-pad||e.clientX>r.right+pad||e.clientY<r.top-pad||e.clientY>r.bottom+pad;
  }
  function applyPoint(pt,kind){
@@ -424,10 +458,10 @@ window.HellEditor=(()=>{
    if(d.mode==='move'){
     const remove=!pt&&offTrack(e);
     q('.htTile.chosen').classList.toggle('removing',remove);
-    help(remove?'Release to remove '+items[o.kind][0]+'. Move back onto a lane to keep it.':'Drop on either lane to move. Drag off both lanes to remove.');
+    help(remove?'Release to remove '+items[o.kind][2]+'. Move back onto a lane to keep it.':'Drop on either lane to move. Drag off both lanes to remove.');
    }
   }else{
-   help(items[d.kind][0]+'  •  '+(pt?'Lane '+(pt.lane?'B':'A')+' / step '+(1+Math.floor(pt.at*n)):'Drop on either lane'));
+   help(items[d.kind][2]+'  •  '+(pt?'Lane '+(pt.lane?'B':'A')+' / step '+(1+Math.floor(pt.at*n)):'Drop on either lane'));
   }
  });
  function release(e){
@@ -440,7 +474,7 @@ window.HellEditor=(()=>{
    if(!offTrack(e)){paint();return}
    selected=-1;armed=null;
    edit(p=>p.blocks.splice(d.ix,1),true);
-   help(items[d.o.kind][0]+' removed. Press Undo to restore it.');
+   help(items[d.o.kind][2]+' removed. Press Undo to restore it.');
    return;
   }
   if(!d.started){
@@ -508,6 +542,11 @@ window.HellEditor=(()=>{
   const n=bars(),step=Math.floor(pos*n*16);
   el('counter').textContent=(step+1).toString().padStart(2,'0')+' / '+(16*n);
   cursor.style.left=(100*pos)+'%';
+  // Keep the riders in view on a long track, but never move it under the player's hand.
+  if(moving&&!drag&&!scroller.matches(':hover')&&!selectedPiece()){
+   const x=pos*scroller.scrollWidth,w=scroller.clientWidth;
+   if(x<scroller.scrollLeft||x>scroller.scrollLeft+w-8)scroller.scrollLeft=x-8;
+  }
   if(dirty||(!reduced.matches&&moving&&t-rendered>=32)){
    window.drawHellRace(canvas,course(),reduced.matches?0:pos,n);rendered=t;dirty=false;
   }
@@ -520,7 +559,8 @@ window.HellEditor=(()=>{
   feed.firstChild.disabled=feed.firstChild.hidden=true;
   for(const src of [...channelIds(),'master'])feed.add(new Option(L.label(src),src));
   wasPlaying=null;
-  dialog.showModal();paint();dialog.scrollTop=0;raf=requestAnimationFrame(frame);
+  if(H.fitPattern(course(),currentPattern().bars)){lab.engine?.update(id,params());lab.onChange()}
+  dialog.showModal();paint();dialog.scrollTop=scroller.scrollLeft=0;raf=requestAnimationFrame(frame);
  }
  function openFirst(){
   let m=lab.state.modules.find(m=>m.type==='helltrack');
