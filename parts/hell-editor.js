@@ -25,7 +25,8 @@ window.HellEditor=(()=>{
  <section data-id="tools" hidden>
   <div class="htShelf" data-id="shelf"></div>
   <div class="htRow htEdit">
-   <strong data-id="selection">Pick a section</strong>
+   <div class="htSelection"><strong data-id="selection">Pick a section</strong>
+    <button data-id="tune" aria-controls="htGuide" aria-expanded="false" hidden>RAD</button></div>
    <label>Height <input data-id="height" type="range" min="0" max="100"></label>
    <label>Repeats <input data-id="count" type="range" min="1" max="16"><output data-id="quantity"></output></label>
    <button data-id="copy">Copy</button><button data-id="remove">Remove</button>
@@ -43,6 +44,10 @@ window.HellEditor=(()=>{
    <label>Start <select data-id="start"><option value="0">Keep rolling</option><option value="1">Restart on note</option></select></label>
    <label>Mix <input data-id="mix" type="range" min="0" max="100"><output data-id="wet"></output></label>
    <label>Obstacle bite <input data-id="bite" type="range" min="0" max="100"></label>
+  </div>
+  <div class="htSub">
+   <button data-id="protect" role="switch" aria-checked="true" aria-describedby="htSubHelp"><i></i>Sub Protection</button>
+   <span id="htSubHelp">Keep clean bass below 110 Hz. Gates and stutters still shape the whole sound.</span>
   </div>
   <div class="htEnvelope">
    <div class="htEnvTitle"><strong>Effect envelope</strong>
@@ -66,6 +71,8 @@ window.HellEditor=(()=>{
   <p>For a drum fill, choose <b>Drums</b> and try <b>Rail Yard</b>. To keep a take, choose <b>Hell Track</b> on the Tape Deck under <b>After one effect</b>. Use <b>Send to Loops</b> and mute the original part where the fill plays.</p>
   <p>To process a single loop, choose <b>Loops</b> as the feed. Choose its slot in <b>Pit crew → Focus</b>. Restart responds to the launch of the loop. It cannot pick out individual hits inside a recording.</p>
   <p>Hover over an obstacle to see what it changes. Tap <b>RAD</b> for its controls. In Track Builder, drag a piece to a lane, or tap a piece and then a spot. A new piece replaces anything underneath it. Drag the body of a piece off both lanes and release to remove it. Pull the right edge to stretch time. Pull the top handle up to increase depth. Click a piece to learn what it does. Empty track passes sound through.</p>
+  <p>Try <b>Mouth Off</b> with a held bass note. Select one Halfpipe and tap <b>RAD</b> beside its name to change its vowels. The Edit menu lets you target a single piece or set defaults for that obstacle type. <b>Use default</b> reconnects a piece to those settings. Each Hell Track module keeps its defaults when you change courses.</p>
+  <p><b>Sub Protection</b> in Pit crew keeps the lowest part of each rider’s input under the effects. Turn it off for full-range pitch dives and distortion. A Gap still goes silent at full height.</p>
   <p>In Pit crew, Attack fades the effect in. Decay brings it down to the Sustain level. Release fades back to the original sound before the obstacle ends. Times are percentages of the obstacle, so they follow the tempo. If the times exceed 100%, the other stages shorten to fit.</p>
   <p>In Song mode, Follow pattern uses the length of the pattern open in the editor. The course belongs to this Lab module. Use another copy for independent effects.</p>
  </section></div></div>`;
@@ -144,6 +151,8 @@ window.HellEditor=(()=>{
  function selectDetails(){
   paintEnvelope();
   const o=current();el('selection').textContent=o?(o.lane?'B  /  ':'A  /  ')+items[o.kind][0]:'Select a section';
+  el('tune').hidden=!o;
+  if(o)el('tune').setAttribute('aria-label','Edit selected '+items[o.kind][0]+' sound');
   for(const k of ['height','count','bite','copy','remove'])el(k).disabled=!o;
   el('height').value=Math.round(100*(o?.height||0));el('count').value=o?.count||1;el('quantity').value=o?.count||'–';el('bite').value=Math.round(100*(o?.bite||0));
   el('bite').disabled=!o||['gap','triple','berm'].includes(o.kind);
@@ -168,6 +177,7 @@ window.HellEditor=(()=>{
  }
  function paint(){
   const p=course();mark();pressed('race',!build);pressed('build',build);pressed('enabled',p.enabled);
+  el('protect').setAttribute('aria-checked',String(p.protect));
   el('enabled').textContent=p.enabled?'FX on':'FX off';el('tools').hidden=!build;courses.value=p.race;
   el('bars').value=p.bars;el('start').value=+p.restart;el('mix').value=Math.round(p.mix*100);el('wet').value=el('mix').value+'%';
   el('undo').disabled=!history.length;el('clear').disabled=!p.blocks.length;
@@ -189,6 +199,7 @@ window.HellEditor=(()=>{
  el('race').onclick=()=>chooseBuilder(false);
  courses.onchange=()=>{build=false;armed=null;selected=-1;edit(p=>{p.race=+courses.value;p.blocks=clone(H.races[p.race].blocks)})};
  el('enabled').onclick=()=>edit(p=>p.enabled=!p.enabled);
+ el('protect').onclick=()=>edit(p=>p.protect=!p.protect);
  el('start').onchange=()=>edit(p=>p.restart=!!+el('start').value);
  el('bars').onchange=()=>{edit(p=>p.bars=+el('bars').value)};
  for(const [button,box] of [['pit','pitbox'],['tips','manual']]){
@@ -220,7 +231,7 @@ window.HellEditor=(()=>{
   const o=current();if(!o)return;
   for(let j=1;j<=count();j++){
    const at=(Math.round((o.at+o.width)*count())+j-1)%count()/count();
-   if(at+o.width<=1.000001&&!course().blocks.some(b=>b.lane===o.lane&&at<b.at+b.width-1e-7&&at+o.width>b.at+1e-7))return edit(()=>place({...o,at}),true);
+   if(at+o.width<=1.000001&&!course().blocks.some(b=>b.lane===o.lane&&at<b.at+b.width-1e-7&&at+o.width>b.at+1e-7))return edit(()=>place({...clone(o),at}),true);
   }
   help('No free section that wide in this lane. Shorten a piece or remove one.');
  };
@@ -235,21 +246,72 @@ window.HellEditor=(()=>{
   control.onchange=control.onblur=()=>{if(active){active=false;commit()}};
  }
  const icons=['∿','≋','▥','Ⅲ','⏢','∪','↗','↘','⁙','↝','»','Ⅱ'];
- // The short description follows hover. RAD pins the detailed guide for touch or keyboard use.
+ // Hover names the processors. Pinned RAD panels edit either a module's
+ // defaults or one placed piece, with one undo point per slider gesture.
  const guides={
-  rollers:['Low-pass cutoff · level','The cutoff sweeps from 72 Hz to about 4.8 kHz as the sound swells.','Blends in the wub.','Filter sweeps per section.','Adds drive and resonance.'],
-  whoops:['Low-pass cutoff · distortion','The cutoff sweeps from 105 Hz to about 7 kHz with stronger saturation than Rollers.','Blends in the growl.','Growls per section.','Adds grit and sharpens the peak.'],
-  wash:['Volume gate','Opens and closes the volume gate in time with the beat.','Deeper dips between pulses.','Pulses per section.','Shortens each pulse.'],
-  triple:['Sample capture · playback','Records the start of this section and repeats that slice. The original pitch stays the same.','Blends in the repeated slice.','More repeats make the slice shorter.'],
-  table:['Low-pass cutoff · level','The filter opens from 72 Hz to about 4.8 kHz, stays bright across the flat top, then closes.','Blends in the sweep.','Sweeps per section.','Adds drive and resonance.'],
-  pipe:['Filter frequency · resonance','A narrow band sweeps between 260 Hz and 1.94 kHz to bring out vowel sounds.','Blends in the vowel.','Vowel sweeps per section.','Narrows the band and adds drive.'],
-  launch:['Pitch bend ↑','Bends the pitch upward, starting at the original pitch each time.','Sets how far the pitch climbs.','Climbs per section.','Sets the full-height range from 6 to 18 semitones.'],
-  drop:['Pitch bend ↓','Bends the pitch downward, starting at the original pitch each time.','Sets how far the pitch falls.','Dives per section.','Sets the full-height range from 6 to 18 semitones.'],
-  gravel:['Distortion · bit depth','Saturates the sound and rounds it to fewer digital levels for a grainy edge.','Blends in the crunch.',null,'Adds drive and reduces the number of levels.'],
-  berm:['Stereo balance','Shifts the balance between the left and right channels. Best heard on headphones.','Widens the movement.','Left and right cycles per section.'],
-  echo:['Stereo delay · feedback','Echoes bounce between channels at dotted sixteenth-note intervals.','Raises the echo level.',null,'Feeds more of each echo into the next.'],
-  gap:['Volume cut','Dips the volume for the length of this section. At full depth the sound cuts out.','Sets how much sound is removed.']
+  rollers:['Multiband drive · cutoff · compression','Turn up Mid drive for the growl. Compression tames the peaks as the filter opens.','Blends in the wub.','Hills per section.','Pushes the mids and highs harder.'],
+  whoops:['Wavefolding · band-pass · ring modulation','Wavefold adds harmonics for the filter to pick out. Carrier tunes the metallic sound. Raise Ring mix to hear it.','Blends in the growl.','Sweeps per section.','Folds the waveform harder.'],
+  wash:['Pulse gate · ring modulation','Pulse width sets how long the gate stays open. Soft edge rounds the cuts. Ring mix adds a metallic buzz.','Deepens each cut.','Pulses per section.','Shortens the pulses.'],
+  triple:['Slice capture · replay','The first pass records the slice. Reverse or alternate the repeats, or shorten the slice for choppy gaps.','Blends in the stutter.','More repeats make the slice shorter.'],
+  table:['Moving EQ · dynamic cut','Peak frequency sets the top of the sweep. Dynamic cut pulls the boost back on loud hits.','Blends in the EQ.','Sweeps per section.','Increases the boost.'],
+  pipe:['Three formants · harmonics · oscillator','Each sweep goes from the first vowel to the last and back. A larger throat sounds deeper. Blend in the oscillator for a robotic voice.','Blends in the voice.','Vowel sweeps per section.','Sharpens the formants.'],
+  launch:['Pitch bend ↑ · frequency shift','Pitch range controls the climb in semitones. Shift moves all harmonics up by the same number of hertz.','Sets the climb distance.','Climbs per section.','Widens the pitch range.'],
+  drop:['Pitch bend ↓ · frequency shift','Pitch range controls the dive in semitones. Shift subtracts the same number of hertz from every harmonic.','Sets the dive distance.','Dives per section.','Widens the pitch range.'],
+  gravel:['Hard clipping · bit crush · sample rate','Clip drive flattens peaks. Lower the bit depth for steps in volume or the sample rate for a gritty digital whistle.','Blends in the crunch.',null,'Drives harder into the clipper.'],
+  berm:['Stereo pan · comb filters','The delay moves in opposite directions in each ear. Feedback makes the hollow ringing last longer.','Blends in the stereo movement.','Pan cycles per section.'],
+  echo:['Ping-pong delay · tape saturation','Delay follows the beat. Lower Tone to darken the repeats. Drive softens the peaks on each bounce.','Sets the echo depth.',null,'Feeds more of each echo into the next.'],
+  gap:['Volume cut · fades','Fade out eases into silence and Fade in returns to the input. Short fades make a hard stop.','Sets how much sound is removed.']
  };
+ function radEditor(kind){
+  const p=course(),name=items[kind][0],fields=H.controls[kind];
+  const panel=document.createElement('div');panel.className='htSound';
+  panel.innerHTML='<div class="htScope"><label>Edit <select aria-label="Edit sound for"></select></label><button type="button">Reset</button></div><div class="htControls"></div><small></small>';
+  const scope=panel.querySelector('select'),reset=panel.querySelector('button'),grid=panel.querySelector('.htControls'),note=panel.querySelector('small');
+  scope.add(new Option(name+' defaults',-1));
+  p.blocks.forEach((o,i)=>{
+   if(o.kind===kind)scope.add(new Option((o.lane?'B':'A')+' · Step '+(Math.round(o.at*count())+1)+' · '+name,i));
+  });
+  scope.value=current()?.kind===kind?selected:-1;
+  const target=()=>p.blocks[+scope.value];
+  const values=()=>target()?.rad||p.rad[kind];
+  const inputs=[];
+  function sync(){
+   const piece=target(),data=values();
+   for(const {k,input,out,unit} of inputs){
+    input.value=data[k];
+    if(out){out.value=data[k]+unit;input.setAttribute('aria-valuetext',out.value)}
+   }
+   reset.textContent=piece?'Use default':'Reset';
+   reset.disabled=!!piece&&!piece.rad;
+   note.textContent=piece?(piece.rad?'Custom sound for this piece. Choose Use default to link it back.':'Move a control to customize this piece only.'):
+    scope.length===1?'Place '+name+' to hear these settings.':'Both riders use these settings unless a piece has its own.';
+  }
+  for(const [k,[title,min,max,,unit]] of Object.entries(fields)){
+   const label=document.createElement('label'),choices=Array.isArray(unit);
+   label.textContent=title;
+   const input=document.createElement(choices?'select':'input'),out=choices?null:document.createElement('output');
+   input.dataset.rad=k;input.setAttribute('aria-label',title);
+   if(choices)unit.forEach((text,i)=>input.add(new Option(text,i)));
+   else{input.type='range';input.min=min;input.max=max;label.append(out)}
+   inputs.push({k,input,out,unit});label.append(input);grid.append(label);
+   let active=false;
+   input.oninput=()=>{
+    if(!active){checkpoint();active=true}
+    const piece=target(),data={...values(),[k]:+input.value};
+    if(piece){piece.rad=data;p.race=-1;courses.value=-1}
+    else p.rad[kind]=data;
+    sync();lab.engine?.update(id,params());
+   };
+   input.onchange=input.onblur=()=>{if(active){active=false;commit()}};
+  }
+  reset.onclick=()=>{
+   const piece=target();
+   edit(()=>{if(piece)delete piece.rad;else p.rad[kind]=H.dialSettings(kind)},!!piece);
+   sync();positionGuide();
+  };
+  scope.onchange=()=>{sync();positionGuide()};
+  sync();guide.append(panel);
+ }
  const guide=document.createElement('aside');
  guide.className='htGuide';guide.id='htGuide';guide.hidden=true;
  dialog.append(guide);
@@ -275,12 +337,20 @@ window.HellEditor=(()=>{
   guide.innerHTML='<strong>'+name+' · '+sound+'</strong><b>'+parameter+'</b><div>'+(rad?detail:tip)+'</div>';
   if(rad){
    rad.setAttribute('aria-expanded','true');
-   guide.innerHTML+='<dl>'+lines.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><small>Drag the right edge for width. Pit crew shapes the effect envelope.</small>';
-   const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Close parameter guide');
+   radEditor(kind);
+   const details=document.createElement('details');
+   details.innerHTML='<summary>Track controls</summary><dl>'+lines.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><small>Drag the right edge for width. Pit crew shapes the effect envelope.</small>';
+   details.ontoggle=positionGuide;guide.append(details);
+   const close=document.createElement('button');close.className='htClose';close.type='button';close.textContent='×';close.setAttribute('aria-label','Close parameter guide');
    close.onclick=()=>{hideGuide();rad.focus({preventScroll:true})};guide.append(close);
   }
-  guide.classList.toggle('pinned',!!rad);guide.hidden=false;positionGuide();
+  guide.classList.toggle('pinned',!!rad);guide.hidden=false;guide.scrollTop=0;positionGuide();
+  if(rad)guide.querySelector('select').focus({preventScroll:true});
  }
+ el('tune').onclick=()=>{
+  const button=el('tune');
+  if(pinned===button)hideGuide();else if(current())showGuide(current().kind,button,button);
+ };
  Object.entries(items).forEach(([kind,[name,,sound,tip]],i)=>{
   const wrap=document.createElement('div'),btn=document.createElement('button'),rad=document.createElement('button');
   wrap.className='htObstacle';

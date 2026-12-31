@@ -83,3 +83,63 @@ const limited=H.envelope({attack:60,decay:50,release:60},'decay');
 assert.equal(limited.attack+limited.decay+limited.release,100);
 assert.equal(limited.decay,50);
 console.log('Envelope stages, lane depth, defaults and obstacle override passed');
+
+// Old projects get useful defaults. Invalid values cannot reach the filters.
+const legacy=H.clean({blocks:[full('pipe')],mix:1});
+assert.equal(legacy.protect,true);
+assert.equal(legacy.rad.pipe.to,4);
+assert.equal(legacy.blocks[0].rad,undefined);
+const customRad=H.clean({blocks:[{...full('pipe'),rad:{to:50,from:-1,pitch:NaN}}],protect:false,rad:{pipe:{from:2},gravel:{bits:0}}});
+assert.equal(customRad.rad.gravel.bits,2);
+assert.equal(customRad.rad.pipe.from,2);
+assert.equal(customRad.blocks[0].rad.from,0);
+assert.equal(customRad.blocks[0].rad.pitch,legacy.rad.pipe.pitch);
+assert.equal(customRad.blocks[0].rad.to,4);
+assert.deepEqual(H.clean(JSON.parse(JSON.stringify(customRad))),customRad);
+
+const sine=(hz,i)=>Math.sin(2*Math.PI*hz*i/sr);
+const signal=i=>.11*sine(44,i)+.065*sine(213,i)+.04*sine(1300,i);
+const changes={rollers:{mid:0},whoops:{ring:0},wash:{width:20},triple:{direction:1},table:{gain:0},
+ pipe:{from:2,to:1},launch:{shift:0},drop:{shift:0},gravel:{rate:800},berm:{feedback:0},echo:{time:0},gap:{down:100}};
+for(const kind of Object.keys(H.inventory)){
+  const piece=full(kind,4);
+  const defaults=process(unit({blocks:[piece]}),sr,signal);
+  const opts=changes[kind];
+  const local=process(unit({blocks:[{...piece,rad:opts}]}),sr,signal);
+  assert(defaults.some((v,i)=>Math.abs(v-local[i])>.001),kind+' RAD must change audio');
+  const global=process(unit({blocks:[piece],rad:{[kind]:opts}}),sr,signal);
+  assert.deepEqual(global,local,kind+' default should match the same local settings');
+  const silence=process(unit({blocks:[piece]}),1024,()=>0);
+  assert(silence.every(v=>v===0),kind+' must not generate sound from silence');
+}
+console.log('RAD defaults, overrides, reload, safety and 12 distinct sound controls passed');
+
+// Measure the fundamental independently of its distortion harmonics.
+function amplitude(a,hz){
+  const start=a.length/2;
+  let re=0,im=0;
+  for(let i=start;i<a.length;i++){
+    re+=a[i]*Math.cos(2*Math.PI*hz*i/sr);
+    im+=a[i]*sine(hz,i);
+  }
+  return 2*Math.hypot(re,im)/(a.length-start);
+}
+const sub=i=>.1*sine(40,i),voice=[full('pipe')];
+const protectedBass=amplitude(process(unit({blocks:voice}),sr,sub),40);
+const unprotectedBass=amplitude(process(unit({blocks:voice,protect:false}),sr,sub),40);
+assert(Math.abs(protectedBass-.1)<.01&&protectedBass>unprotectedBass*2);
+const stacked=[{...full('whoops'),height:.5},{...full('pipe',1,1),height:.5}];
+assert(Math.abs(amplitude(process(unit({blocks:stacked,mix:.5}),sr,sub),40)-.1)<.01);
+const gated=process(unit({blocks:[full('pipe'),full('wash',1,1)]}),sr*2,signal);
+assert.equal(gated[sr*1.5],0);
+const crusher=process(unit({blocks:[full('gravel')],protect:false,rad:{gravel:{bits:3,rate:1000}}}),sr,signal);
+assert(new Set(crusher.slice(sr/2)).size<=7);
+assert(crusher.slice(sr/2).every((v,i)=>!(i%16)||v===crusher[sr/2+i-1]));
+// A single-sideband shift should move a sine up or down, with a weak mirror.
+for(const sign of [1,-1]){
+  const d=new HellDSP(sr),z=new Float64Array(17);
+  const shifted=Float32Array.from({length:sr},(_,i)=>d.sideband(z,sine(800,i),i&1,Math.cos(2*Math.PI*100*i/sr),sign*sine(100,i)));
+  assert(amplitude(shifted,800+sign*100)>.95);
+  assert(amplitude(shifted,800-sign*100)<.02);
+}
+console.log('Protected sub, two-rider blend, rhythmic cuts, bit crusher and frequency shifter passed');

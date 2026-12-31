@@ -95,6 +95,26 @@ In **Effects Lab**, use the Hell Track module to choose a course, adjust Mix or 
 
 In **Track Builder**, drag an obstacle to a lane or tap it and then tap a spot. Select it to see what it does. Pull its right edge to stretch it or its top handle to change the depth. The red rider on A shapes the audio first. The black and yellow rider on B processes the result.
 
+Try **Mouth Off** on a sustained bass. Select the first Halfpipe and tap **RAD** beside its name. Set the vowels to **OO** and **AH**, then raise **Oscillator mix** to give the voice a buzz. Select a different Halfpipe to give it a different answer.
+
+Each RAD panel has an **Edit** menu. Choose a rider and step to change one piece, or choose the obstacle defaults to change every piece of that type that still uses them. **Use default** reconnects a customized piece. **Reset** restores the factory defaults for that type. Defaults belong to the Hell Track module and stay in place when you switch courses. Saved courses from earlier versions keep their placements and envelopes and use the new sounds.
+
+| Obstacle | What you hear |
+| --- | --- |
+| Rollers | Separate bass, mid and high distortion into a resonant low-pass sweep and stereo compression |
+| Whoops | Wavefolding, a moving band-pass filter, ring modulation and saturation |
+| Halfpipe | Three formant peaks moving between vowels, with harmonic drive and an input-sensitive oscillator |
+| Gravel | Hard clipping, reduced bit depth and sample-rate reduction |
+| Tabletop | A moving EQ boost that backs off on loud hits |
+| Launch and Drop | Rising or falling pitch bends with a separate frequency shift in hertz |
+| Berm | Stereo panning with a pair of moving comb filters |
+| Finish | Tempo-synced ping-pong delay with tone and drive |
+| Washboard | Rhythmic pulses with adjustable edges and ring modulation |
+| Triple | A captured slice repeated forward, in reverse or alternating |
+| Gap | A cut with separate fade-out and fade-in times |
+
+**Pit crew → Sub Protection** starts on. It combines clean bass with the processed sound at a 110 Hz crossover. Turn it off for full-range distortion or pitch dives. Cuts and stutters still affect the entire sound. For a gradual change in effect depth, adjust the course or selected obstacle's attack, decay, sustain and release in Pit crew.
+
 Choose a **Feed**, then press **Play Song** or **Play Pattern**. Changing the feed moves Hell Track to the new channel and leaves the previous channel’s other effects in place. Press the same button to stop or the other one to switch. For a single drum or loop, use Drums or Loops as the only direct feed and choose **Pit crew → Focus**. The Tape Deck can record **After one effect → Hell Track**. **Send to Loops** puts the take in a free slot.
 
 ### Flux Capacitor · FC–88
