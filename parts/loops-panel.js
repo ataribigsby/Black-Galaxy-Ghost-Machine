@@ -3,27 +3,15 @@
 // The panel has eight rows and shows one page at a time: always the page of the selected loop.
 const loopFile=r=>loopKit[r].name.replace(/\.[a-z0-9]{2,5}$/i,'');
 const loopLabel=r=>loopKit[r]?loopKit[r].label||loopFile(r):'Loop '+loopPlace(r);
-// Type a new name for a loop right where its name stands. Works on the second screen too. An empty name goes
-// back to the file's. `next(way)` is where Tab leads, so several can be named in a row; `after` is for Enter and Esc.
-function renameLoop(r,at,{next,after}={}){
-  const s=loopKit[r];if(!s||loopBusy||at.hidden)return;
-  const field=at.ownerDocument.createElement('input');let over=false;
-  Object.assign(field,{type:'text',className:'loop-name-field',maxLength:40,value:loopLabel(r),autocomplete:'off',spellcheck:false,title:'Enter saves, Esc cancels. Leave it empty to use the file’s name'});
-  field.setAttribute('aria-label','Name for loop '+loopPlace(r));
-  const end=save=>{
-    if(over)return;over=true;const label=cleanLabel(field.value);field.remove();at.hidden=false;
-    const chosen=label===loopFile(r)?undefined:label;
-    if(!save||loopKit[r]?.key!==s.key||loopBusy||chosen===loopKit[r].label)return;
+// Type a new name for a loop where its name stands (see writeName in mixer-panel.js). An empty name goes back to the file's.
+function renameLoop(r,at,ways){
+  const s=loopKit[r];if(!s||loopBusy)return;
+  writeName(at,{value:loopLabel(r),max:40,say:'Name for loop '+loopPlace(r),hint:'Enter saves, Esc cancels. Leave it empty to use the file’s name',...ways},text=>{
+    const label=cleanLabel(text),chosen=label===loopFile(r)?undefined:label;
+    if(loopKit[r]?.key!==s.key||loopBusy||chosen===loopKit[r].label)return;
     remember();loopKit=loopKit.slice();loopKit[r]={...loopKit[r],label:chosen};
     refreshLoops();refreshMixer();persist();status('Loop '+loopPlace(r)+' is now “'+loopLabel(r)+'”.');
-  };
-  field.onkeydown=e=>{
-    e.stopPropagation();
-    if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter');after?.();}
-    else if(e.key==='Tab'&&next){e.preventDefault();end(true);next(e.shiftKey?-1:1);}
-  };
-  field.onblur=()=>end(true);
-  at.hidden=true;at.after(field);field.focus();field.select();
+  });
 }
 const beatText=n=>n%4?n+(n===1?' beat':' beats'):barText(n/4);
 const loopRows=[],loopLanes=[],loopGrid=$('loopGrid');

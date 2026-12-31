@@ -37,15 +37,44 @@ function mixChannels(unfolded=mixOpen){
   return [...synths,...group('drums','Drums','drumLevel',drums),...group('loops','Loops','loopLevel',loops)];
 }
 const mixMain={id:'master',name:'Master',art:MIX_ART.master,light:'#ffcd76',home:.55,level:()=>settings.volume,setLevel:v=>{$('volume').value=v;$('volume').dispatchEvent(new Event('input'));}};
-// A loop's name on a strip is a key: press it to type another. Tab goes on to the next loop. Shared with the Big Mixer.
-// The strips there are redrawn on the next frame, so it hands over `redraw` to have the next name ready at once.
-function renameKey(title,c,home,redraw=()=>{}){
-  const r=+c.id.slice(5),key=title.ownerDocument.createElement('button'),place=title.ownerDocument.createElement('small'),name=title.ownerDocument.createElement('span');
-  key.type='button';key.className='loop-name';key.dataset.loop=r;key.title=c.file+'. Click to rename';key.setAttribute('aria-label','Rename loop '+c.place+', '+c.name);
-  place.textContent=c.place;place.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>');
-  name.textContent=c.name;key.append(place,name);title.replaceChildren(key);title.removeAttribute('title');
-  const all=()=>[...home().querySelectorAll('.loop-name')],mine=()=>all().find(k=>+k.dataset.loop===r);
-  key.onclick=()=>renameLoop(r,key,{after:()=>{redraw();mine()?.focus({preventScroll:true});},next:way=>{redraw();const list=all(),to=list[list.indexOf(mine())+way];if(to){to.scrollIntoView({block:'nearest',inline:'nearest'});to.click();}else mine()?.focus();}});
+// Swaps a name on show for a box to type in, on this screen or the second one. `next(way)` is where Tab leads,
+// so several can be named in a row; `after` is for Enter and Esc.
+function writeName(at,{value,max,say,hint,next,after},save){
+  if(at.hidden)return;
+  const field=at.ownerDocument.createElement('input');let over=false;
+  Object.assign(field,{type:'text',className:'name-field',maxLength:max,value,autocomplete:'off',spellcheck:false,title:hint});field.setAttribute('aria-label',say);
+  if(at.classList.contains('mix-tape')){field.classList.add('mix-tape');field.style.cssText=at.style.cssText;}
+  const end=keep=>{if(over)return;over=true;const text=field.value;field.remove();at.hidden=false;if(keep)save(text);};
+  field.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();end(e.key==='Enter');after?.();}
+    else if(e.key==='Tab'&&next){e.preventDefault();end(true);next(e.shiftKey?-1:1);}
+  };
+  field.onblur=()=>end(true);
+  at.hidden=true;at.after(field);field.focus();field.select();
+}
+function renameInstrument(id,at,ways){
+  const i=instruments.find(x=>x.id===id);if(!i)return;
+  writeName(at,{value:i.name,max:24,say:'Name for '+i.name,hint:'Enter saves, Esc cancels',...ways},text=>{
+    const name=text.trim().slice(0,24),now=instruments.find(x=>x.id===id);if(!name||!now||name===now.name)return;
+    remember();now.name=name;if(now===inst)showInstrument();refreshMixer();persist();status('Now called “'+name+'”.');
+  });
+}
+// THE TAPE. Names you can change are written in marker on masking tape, as on a studio desk: click one to write another.
+// Shared with the Big Mixer, whose strips are redrawn on the next frame, so it hands over `redraw` to have the next
+// name ready at once. `home` holds all the strips, for Tab.
+function tapeName(title,c,home,redraw=()=>{}){
+  const doc=title.ownerDocument,key=doc.createElement('button'),name=doc.createElement('span'),loop=c.place&&+c.id.slice(5);
+  const words=c.name.replace(/_+/g,' ').replace('Rumplestiltsong','Rumple\u00adstiltsong'),seed=[...c.id].reduce((n,x)=>(n*31+x.charCodeAt(0))%997,7);
+  const long=Math.max(...words.split(/[ \u00ad]/).map(w=>w.length)),room=!c.part?100:doc===document?90:62;      // write smaller to fit, as a hand would
+  key.type='button';key.className='mix-tape';key.dataset.tape=c.id;key.title=(c.file||c.name)+'. Click to rename';key.setAttribute('aria-label','Rename '+(c.place?'loop '+c.place+', ':'')+c.name);
+  key.style.cssText='--piece:'+seed%4+';--tilt:'+((seed%9-4)*.45).toFixed(2)+'deg;--pen:'+Math.max(12.5,Math.min(22,room/long/.67,room*1.75/words.length/.6)).toFixed(1)+'px';
+  name.textContent=words;key.append(name);title.replaceChildren();title.removeAttribute('title');title.classList.add('taped');
+  if(c.place){const place=doc.createElement('small');place.className='mix-place';place.textContent=c.place;title.append(place);}
+  title.append(key);
+  const all=()=>[...home().querySelectorAll('button.mix-tape')],mine=()=>all().find(k=>k.dataset.tape===c.id);
+  const ways={after:()=>{redraw();mine()?.focus({preventScroll:true});},next:way=>{redraw();const list=all(),to=list[list.indexOf(mine())+way];if(to){to.scrollIntoView({block:'nearest',inline:'nearest'});to.click();}else mine()?.focus();}};
+  key.onclick=()=>c.place?renameLoop(loop,key,ways):renameInstrument(c.id.slice(6),key,ways);
 }
 function buildStrip(c){
   const el=document.createElement('section'),master=c===mixMain,whole=!c.part&&!master;
@@ -57,7 +86,7 @@ function buildStrip(c){
     (c.part?'':'<button type="button" class="mix-fx">Effects</button>')+(c.folds?'<button type="button" class="mix-fold"></button>':'');
   const q=s=>el.querySelector(s),row={c,el,fader:q('.mix-fader input'),level:q('.mix-level'),pan:q('.mix-pan input'),panOut:q('.mix-pan output'),mute:q('.mix-mute'),solo:q('.mix-solo'),fold:q('.mix-fold'),bars:[...el.querySelectorAll('.mix-meter i')],pos:[0,0]};
   q('h2').textContent=c.name.replace('Rumplestiltsong','Rumple\u00adstiltsong');q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
-  if(c.place)renameKey(q('h2'),c,()=>$('mixStrips'));
+  if(c.place||c.id.startsWith('synth:'))tapeName(q('h2'),c,()=>$('mixStrips'));
   row.getPan=c.pan||(()=>deskOf(c.id).pan);row.setPan=c.setPan||(v=>setDesk(c.id,{pan:v}));
   row.fader.setAttribute('aria-label',c.name+' level');
   // One Undo step for each drag, however far it goes. The Master fader is the Volume knob, which does its own.
@@ -101,7 +130,7 @@ function refreshMixer(){
     }
   }
   syncDials($('mixerPanel'));
-  $('mixerClear').hidden=!solo;$('mixerNote').textContent=solo?'Only channels on Solo can be heard.':'';
+  $('mixerClear').hidden=!solo;$('mixerNote').textContent=solo?'Only channels on Solo can be heard.':'Click a piece of tape to write a name.';
 }
 $('mixerClear').onclick=()=>{remember();for(const id of channelIds())if(deskOf(id).solo)setDesk(id,{solo:false});mixDrums();persist();$('mixStrips').focus({preventScroll:true});};
 // The Sequencer's own controls catch up when you go back to them.

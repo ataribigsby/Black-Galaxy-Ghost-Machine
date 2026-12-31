@@ -37,7 +37,7 @@ PARTS = {  # part: text that must be somewhere in the studio. Add a line for eac
     'Flux Capacitor and Proton Drive': ["type:'flux'", "type:'proton'", 'function instrumentGlass'],
     'Instruments per pattern': ['id="nameplate"', 'id="instDrawer"', 'id="drawerKinds"', 'const PICTURES=', 'function syncRigs(', 'const INSTRUMENTS='],
     'A patch bay for each instrument, Drums, Loops and Master': ['id="labChannels"', 'const channelSound=', 'function separate(', 'slideIn('],
-    'Loop names': ['function renameLoop(', 'function renameKey(', 'id="loopRename"'],
+    'Loop names': ['function renameLoop(', 'function writeName(', 'function tapeName(', 'id="loopRename"'],
     'Mixer': ['id="mixerPanel"', 'function mixerTick(', 'function silent(', 'const stripGain='],
     'Spectral EQ': ['function eqPlace(', 'const EqPanel=', 'EqPanel.tick()', 'eqSync();window', 'readEqs(p.mixer.eq'],
     'Cable warning': ['id="cableWarn"', 'function warnCables(', 'function cutOff('],
