@@ -135,7 +135,7 @@ dialog h3{margin:15px 0 2px}dialog p+p{margin-top:16px}dialog button{float:right
 .pattern-editor{gap:7px;flex-wrap:wrap;margin-bottom:15px}
 .pattern-editor label{margin-left:auto;display:flex;align-items:center;gap:7px}
 #patternSelect,#patternName{max-width:48%;min-width:100px;flex:1}
-#rename,#deletePattern,#clearLoopSlot{padding:4px 9px}
+#rename,#savePatternName,#deletePattern,#clearLoopSlot{padding:4px 9px}
 .matrix{--rows:clamp(299px,calc(100svh - var(--deck) - var(--header) - 288px),510px);display:grid;grid-template-columns:auto 1fr;grid-template-rows:var(--rows) 20px;padding:16px 18px 12px 12px;gap:5px 10px;user-select:none;border:6px solid #101211;border-radius:14px;background:repeating-linear-gradient(0deg,transparent 0 2px,#0001 2px 3px),radial-gradient(ellipse at 50% 60%,#163533,#061414);box-shadow:0 0 0 1px #070707,0 2px 1px #fff6,inset 0 0 18px 4px #000e}
 #noteLabels,#stepLabels,#grid{display:grid;gap:0;grid-template-rows:repeat(13,1fr)}
 #noteLabels,#stepLabels{color:#94b8af;font-weight:550;font-size:clamp(12px,.96vw,17px);text-align:right;align-items:center}

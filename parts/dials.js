@@ -14,7 +14,7 @@
     undo:'M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-2',
     help:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9.1 9a3 3 0 1 1 4.6 2.5Q12 12.5 12 14M12 17h.01',
     back:'M20 12H4m7-7-7 7 7 7',enter:'M5 19 19 5M6 5h13v13',
-    edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',plus:'M5 12h14M12 5v14',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',
+    check:'M4 12l5 5L20 6',edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',plus:'M5 12h14M12 5v14',trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',
     rewind:'M3 4h3v16H3zM20 4v16L7 12Z',stop:'M4 4h16v16H4Z',play:'M5 3v18l16-9Z',up:'M6 15l6-6 6 6',down:'M6 9l6 6 6-6'
   };
   document.querySelectorAll('[data-icon]').forEach(b=>{

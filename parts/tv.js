@@ -134,6 +134,15 @@
     try{helper=(await fetch(HELPER+'/list',{signal:AbortSignal.timeout(2500)})).ok;}catch{helper=false;}
     return helper;
   }
+  // Follow the selected interval, not elapsed wall time during seeking or buffering.
+  function tapeLight(progress){
+    const p=Math.max(0,Math.min(1,progress));
+    const stops=[[255,233,74],[56,255,142],[255,38,32]];
+    const i=p<.5?0:1,t=p*2-i;
+    const rgb=stops[i].map((v,k)=>Math.round(v+(stops[i+1][k]-v)*t));
+    face.box.style.setProperty('--tape-light','rgb('+rgb.join(',')+')');
+    face.box.classList.add('recording');
+  }
   async function send(){
     if(taping){taping.stop=true;return;}
     if(busy)return;
@@ -143,16 +152,20 @@
     try{
       if(!await askHelper()){await tapeLive(r);return;}
       try{player?.pauseVideo?.();}catch{}
+      // The optional local helper reports stages instead of a running playhead.
+      tapeLight(0);
       say('Recording to tape… a new video can take a minute.');
       const title=(shown===videoId(link.value)&&player?.getVideoData?.().title)||'';
       const a=await fetch(HELPER+'/clip',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://www.youtube.com/watch?v='+videoId(link.value),start:String(r[0]),end:String(r[1]),name:title})});
       const d=await a.json();if(!a.ok)throw new Error(d.error||'The sampler could not record that.');
+      tapeLight(.5);
       const f=await fetch(HELPER+'/samples/'+encodeURIComponent(d.file));if(!f.ok)throw new Error('The clip was saved but could not be loaded.');
-      await box.insert(await f.arrayBuffer(),d.file.replace(/\.wav$/i,'').trim());
+      const bytes=await f.arrayBuffer();tapeLight(1);
+      await box.insert(bytes,d.file.replace(/\.wav$/i,'').trim());
       say(`On tape: ${box.clip.name}, ${box.clip.buffer.duration.toFixed(1)} seconds. Click the boombox’s window to edit it.`);
       toTape();
     }catch(e){say(e.message==='Failed to fetch'?'Lost touch with the sampler. Is its Terminal window still open?':e.message);}
-    finally{busy=false;at('.send').disabled=false;}
+    finally{face.box.classList.remove('recording');busy=false;at('.send').disabled=false;}
   }
 
   const toTape=()=>{if(stand.classList.contains('stack'))tape.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'end'});};
@@ -180,17 +193,23 @@
     silence();clearInterval(watch);$('stop').click();             // anything else playing would end up on the tape
     const from=sound.createMediaStreamSource(new MediaStream(shared.getAudioTracks())),tapeReel=await box.reel(sound,from),chunks=tapeReel.chunks,pairs=[],lead=Math.max(0,a-1);let stalled=false;
     try{
+      tapeLight(0);
       if(player.isMuted?.())player.unMute();if(player.getVolume?.()<5)player.setVolume(60);
       player.pauseVideo();player.seekTo(lead,true);await new Promise(r=>setTimeout(r,250));player.playVideo();
       const began=performance.now();
       while(!job.stop){
         await new Promise(r=>setTimeout(r,40));const t=player.getCurrentTime(),state=player.getPlayerState();
-        if(state===1&&t>lead+.12&&t<b+3){pairs.push(sound.currentTime-t);say(t<a?'Rolling…':`Taping… ${Math.min(b-a,t-a).toFixed(1)} of ${(b-a).toFixed(1)} seconds.`);}
+        if(state===1&&t>lead+.12&&t<b+3){
+          pairs.push(sound.currentTime-t);
+          tapeLight((t-a)/(b-a));
+          say(t<a?'Rolling…':`Taping… ${Math.min(b-a,t-a).toFixed(1)} of ${(b-a).toFixed(1)} seconds.`);
+        }
         else if(pairs.length&&state!==1&&state!==0)stalled=true;
         if(t>=b+.45||(state===0&&pairs.length))break;
         if(!pairs.length&&performance.now()-began>45000)throw new Error('The video didn’t start. If an advert is playing, let it finish and try again.');
       }
       if(job.stop)throw new Error('Taping stopped.');
+      tapeLight(1);
       await new Promise(r=>setTimeout(r,250));
     }finally{
       try{player.pauseVideo();}catch{}tapeReel.stop();from.disconnect();

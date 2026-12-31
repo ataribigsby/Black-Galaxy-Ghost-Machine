@@ -1,9 +1,12 @@
 'use strict';
 // PATTERNS: the bank, new, copy, rename, delete, and Pattern or Song mode.
+let patternEdit=null;
 function renderBank(){
+  if(patternEdit && patternEdit.target!==currentPattern())endName();
   $('patternSelect').replaceChildren();
   for(const p of patterns){const option=document.createElement('option');option.value=p.id;option.textContent=p.draft?'New pattern':p.name;$('patternSelect').append(option);}
-  $('patternSelect').value=selectedId;$('patternName').value=currentPattern().name;
+  $('patternSelect').value=selectedId;
+  $('rename').title='Rename “'+currentPattern().name+'”';
   const draft=!!currentPattern().draft;
   $('patternSelect').disabled=$('deletePattern').disabled=draft;
   $('newPattern').disabled=patterns.length>=M.MAX_PATTERNS;
@@ -34,14 +37,31 @@ function switchMode(next){
   updateMode();if(mode==='song')renderSong();persist();
 }
 function editName(first=false){
-  if(first!==true)remember();$('patternName').hidden=false;$('patternSelect').hidden=$('rename').hidden=true;
-  $('patternName').focus(); $('patternName').select();
+  const target=currentPattern(),field=$('patternName');
+  patternEdit={target,first};
+  field.value=target.name;
+  field.hidden=$('savePatternName').hidden=false;
+  $('patternSelect').hidden=$('rename').hidden=true;
+  field.focus();field.select();
+  if(!first)status('Renaming “'+target.name+'”. Press Enter or click ✓ to save. Esc cancels.');
 }
-function endName(){
-  $('patternName').hidden=true;$('patternSelect').hidden=$('rename').hidden=false;
+function endName(save=false){
+  if(!patternEdit)return;
+  const {target,first}=patternEdit,value=$('patternName').value.trim();
+  patternEdit=null;
+  $('patternName').hidden=$('savePatternName').hidden=true;
+  $('patternSelect').hidden=$('rename').hidden=false;
+  if(!save||target!==currentPattern())return;
+  if(!value){status('Name unchanged. Enter a pattern name to rename it.');return;}
+  if(value===target.name&&!target.draft)return;
+  if(!first)remember();
+  target.name=value;delete target.draft;
+  renderBank();persist();
+  status('Pattern named “'+value+'”.');
 }
 
 function selectPattern(id){
+  endName(true);
   endPaint();syncPattern();
   if(sourceMode!=='song')stop();
   chosen=null;selectedHit=null;selectedId=id;pattern=currentPattern().grid;octave=currentPattern().octave;plugIn();
@@ -98,10 +118,20 @@ $('labSource').addEventListener('change',()=>{stop();sourceMode=$('labSource').v
 for(const name of ['pattern','song'])$(`${name}Mode`).addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'pattern':e.key==='End'?'song':name==='song'?'pattern':'song';switchMode(next);$(`${next}Mode`).focus();}});
 $('patternSelect').addEventListener('change',()=>selectPattern($('patternSelect').value));
 
-$('patternName').addEventListener('input',()=>{const value=$('patternName').value.trim();if(value){
-    if(currentPattern().draft){delete currentPattern().draft;renderBank();$('patternName').value=value;}
-    currentPattern().name=value;$('patternSelect').selectedOptions[0].textContent=value;persist();}});
-$('patternName').addEventListener('blur',()=>{$('patternName').value=currentPattern().name;endName();});
+$('rename').onclick=()=>editName();
+const nameField=$('patternName'),saveNameButton=$('savePatternName');
+// Keep focus in the editor until the checkmark click, including in Safari.
+saveNameButton.onmousedown=e=>e.preventDefault();
+saveNameButton.onclick=()=>{endName(true);$('rename').focus();};
+for(const control of [nameField,saveNameButton]){
+  control.onblur=e=>{
+    if(e.relatedTarget!==nameField&&e.relatedTarget!==saveNameButton)endName(true);
+  };
+  control.onkeydown=e=>{
+    if(e.isComposing||!['Enter','Escape'].includes(e.key))return;
+    e.preventDefault();endName(e.key==='Enter');$('rename').focus();
+  };
+}
 $('newPattern').addEventListener('click',()=>makePattern(false));$('duplicatePattern').addEventListener('click',()=>makePattern(true));
 function askDeletePattern(p){
   if(p.draft)return;
@@ -129,9 +159,6 @@ function askDeletePattern(p){
 $('removeCancel').onclick=()=>$('removeDialog').close();
 $('deletePattern').onclick=()=>askDeletePattern(currentPattern());
 $('songLoop').addEventListener('change',()=>{remember();loop=$('songLoop').checked;persist();status(loop?'Song looping enabled.':'Song will play once, then stop.');});
-
-$('rename').onclick=editName;
-$('patternName').onkeydown=e=>{if(e.key==='Enter')e.target.blur();};
 
 $('clear').addEventListener('click',()=>{
   remember();

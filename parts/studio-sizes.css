@@ -102,8 +102,7 @@
   #stepLabels span:nth-child(even){opacity:.64}
   .caption{font-size:12px;gap:6px}
   #patternSelect,#patternName{min-width:calc(100% - 49px);max-width:none}
-  #rename{width:39px}
-  .pattern-editor:has(#patternName:not([hidden])) #patternName{flex-basis:100%}
+  #rename,#savePatternName{width:39px}
   .pattern-editor{margin-bottom:11px}
   .sound{display:flex;gap:14px}#voices{grid-template-columns:repeat(4,1fr);gap:6px}
   #voices button{flex-direction:column;padding:4px;height:60px}

@@ -2,6 +2,21 @@
 @font-face{font-family:Graffiti;src:url(../media/graffiti.woff2) format("woff2")}
 #leanIn .life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #leanIn .window{cursor:pointer}
+/* The cassette shell occupies (748,881) to (1154,1115) in the 1900 × 1458 artwork.
+   Outer shadows leave the label, hubs and waveform untouched. */
+#leanIn [data-face=box]::after{
+  content:"";position:absolute;pointer-events:none;left:39.37%;top:60.43%;width:21.37%;height:16.05%;
+  border-radius:5% / 9%;color:var(--tape-light,#ffe94a);opacity:0;mix-blend-mode:screen;
+  box-shadow:0 0 calc(.055*var(--u)) calc(.012*var(--u)) currentColor,
+             0 0 calc(.21*var(--u)) calc(.055*var(--u)) currentColor,
+             0 0 calc(.55*var(--u)) calc(.08*var(--u)) currentColor;
+  transition:opacity .42s ease-out,color .12s linear;
+}
+#leanIn [data-face=box].recording::after{opacity:.94;animation:tapeBreath 2.6s ease-in-out infinite}
+@keyframes tapeBreath{0%,100%{opacity:.94}50%{opacity:.67}}
+@media(prefers-reduced-motion:reduce){
+  #leanIn [data-face=box].recording::after{animation:none}
+}
 #leanIn .window:is(:hover,:focus-visible){box-shadow:0 0 0 2px #ffb469,0 0 18px #ff9a4a88;outline:none}
 #leanIn .keycap{color:#160902;transition:background .15s}
 #leanIn .keycap svg{width:78%;height:78%}
