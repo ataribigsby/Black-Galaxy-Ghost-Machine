@@ -32,7 +32,7 @@ function mixChannels(unfolded=mixOpen){
   const drums=()=>mixer.slots.map((_,r)=>({id:'drum:'+r,part:true,name:M.drumNames[r],home:.8,hide:!kit[r],level:()=>mixer.slots[r].level,setLevel:v=>{mixer.slots[r].level=v;},
     pan:()=>mixer.slots[r].pan,setPan:v=>{mixer.slots[r].pan=v;}})).filter(c=>!c.hide);
   const change=(r,fresh)=>{if(!loopKit[r])return;loopKit=loopKit.slice();loopKit[r]={...loopKit[r],...fresh};};
-  const loops=()=>loopKit.map((s,r)=>({id:'loop:'+r,part:true,place:loopPlace(r),name:s?loopLabel(r):'',file:s?.name,hide:!s,home:.8,level:()=>loopKit[r]?.level??.8,setLevel:v=>change(r,{level:v}),
+  const loops=()=>loopKit.map((s,r)=>({id:'loop:'+r,part:true,loopSlot:r,place:loopPlace(r),name:s?loopLabel(r):'',file:s?.name,hide:!s,home:.8,level:()=>loopKit[r]?.level??.8,setLevel:v=>change(r,{level:v}),
     pan:()=>loopKit[r]?.pan??0,setPan:v=>change(r,{pan:v})})).filter(c=>!c.hide);
   return [...synths,...group('drums','Drums','drumLevel',drums),...group('loops','Loops','loopLevel',loops)];
 }
@@ -76,6 +76,30 @@ function tapeName(title,c,home,redraw=()=>{}){
   const ways={after:()=>{redraw();mine()?.focus({preventScroll:true});},next:way=>{redraw();const list=all(),to=list[list.indexOf(mine())+way];if(to){to.scrollIntoView({block:'nearest',inline:'nearest'});to.click();}else mine()?.focus();}};
   key.onclick=()=>c.place?renameLoop(loop,key,ways):renameInstrument(c.id.slice(6),key,ways);
 }
+// Both desks share the Loop Deck's audition. The lamp follows channel audio,
+// independently of whether the preview button or the arrangement started it.
+function loopPreview(row,host){
+  const {c}=row,box=host.ownerDocument.createElement('div');
+  box.className='mix-preview';
+  box.innerHTML='<button type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2L18 10 5 18Z"/></svg></button><i aria-hidden="true" title="Loop signal"></i>';
+  const key=box.firstElementChild,lamp=box.lastElementChild,r=c.loopSlot;
+  let state,until=0;
+  key.onclick=()=>hearLoop(r);
+  row.preview=(peak=0)=>{
+    const now=performance.now(),on=loopHeard===r||pendingHear?.slot===r;
+    const next=on?'Stop preview':playing||starting?'Stop playback to preview':'Preview';
+    if(state!==next){
+      state=next;
+      key.title=next+' '+c.place+' · '+c.name;
+      key.setAttribute('aria-label',key.title);key.setAttribute('aria-pressed',String(on));
+      key.disabled=!on&&(playing||starting);
+      key.querySelector('path').setAttribute('d',on?'M3 3H17V17H3Z':'M5 2L18 10 5 18Z');
+    }
+    if(peak>.001)until=now+135;
+    lamp.classList.toggle('lit',now<until);
+  };
+  host.append(box);row.preview();
+}
 function buildStrip(c){
   const el=document.createElement('section'),master=c===mixMain,whole=!c.part&&!master;
   el.className='mix-strip'+(c.part?' part':'')+(master?' master':'');el.dataset.channel=c.id;el.setAttribute('aria-label',c.name);if(c.light)el.style.setProperty('--light',c.light);
@@ -87,6 +111,10 @@ function buildStrip(c){
   const q=s=>el.querySelector(s),row={c,el,fader:q('.mix-fader input'),level:q('.mix-level'),pan:q('.mix-pan input'),panOut:q('.mix-pan output'),mute:q('.mix-mute'),solo:q('.mix-solo'),fold:q('.mix-fold'),bars:[...el.querySelectorAll('.mix-meter i')],pos:[0,0]};
   q('h2').textContent=c.name.replace('Rumplestiltsong','Rumple\u00adstiltsong');q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
   if(c.place||c.id.startsWith('synth:'))tapeName(q('h2'),c,()=>$('mixStrips'));
+  if(c.place){
+    loopPreview(row,el);
+    q('.mix-run').before(q('.mix-preview'));
+  }
   row.getPan=c.pan||(()=>deskOf(c.id).pan);row.setPan=c.setPan||(v=>setDesk(c.id,{pan:v}));
   row.fader.setAttribute('aria-label',c.name+' level');
   // One Undo step for each drag, however far it goes. The Master fader is the Volume knob, which does its own.
@@ -118,7 +146,7 @@ function refreshMixer(){
   if(view!=='mixer')return;
   const list=mixChannels(),shape=JSON.stringify([list.map(c=>[c.id,c.name,c.light,c.note,c.file]),[...mixOpen]]);
   if(shape!==mixShape){
-    mixShape=shape;mixRows.length=0;const at=$('mixStrips').scrollLeft;
+    releaseLoopTaps();mixShape=shape;mixRows.length=0;const at=$('mixStrips').scrollLeft;
     $('mixStrips').replaceChildren(...list.map(buildStrip));$('mixMaster').replaceChildren(buildStrip(mixMain));$('mixStrips').scrollLeft=at;
   }
   for(const row of mixRows){
@@ -134,17 +162,36 @@ function refreshMixer(){
 }
 $('mixerClear').onclick=()=>{remember();for(const id of channelIds())if(deskOf(id).solo)setDesk(id,{solo:false});mixDrums();persist();$('mixStrips').focus({preventScroll:true});};
 // The Sequencer's own controls catch up when you go back to them.
-function leaveMixer(){syncSoundPanel();refreshSampler();updateHitStrip();showMemory();refreshSwitch();}
+function leaveMixer(){releaseLoopTaps();syncSoundPanel();refreshSampler();updateHitStrip();showMemory();refreshSwitch();}
 // THE METERS. Each strip listens to its left and right after the pan; Master borrows the two needles' readings.
 function mixTap(id){
   const s=strip(id);if(s.taps)return s.taps;
   const split=ctx.createChannelSplitter(2);s.pan.connect(split);
   return s.taps=[0,1].map(i=>{const a=ctx.createAnalyser();a.fftSize=1024;split.connect(a,i);return {a,data:new Float32Array(1024)};});
 }
+function releaseLoopTaps(){
+  for(const row of mixRows)if(row.signal){
+    row.signal.from.disconnect(row.signal.analyser);row.signal=null;
+  }
+}
+function loopPeak(row){
+  const from=loopChannels[row.c.loopSlot]?.pan;
+  if(!from)return 0;
+  if(!row.signal){
+    const analyser=ctx.createAnalyser();analyser.fftSize=2048;
+    from.connect(analyser);
+    row.signal={from,analyser,data:new Float32Array(analyser.fftSize)};
+  }
+  const {analyser,data}=row.signal;
+  analyser.getFloatTimeDomainData(data);
+  let peak=0;for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+  return peak;
+}
 function mixerTick(){
   if(view!=='mixer'||!ctx||!meters.length||performance.now()<mixNext)return;
   mixNext=performance.now()+(reduced.matches?180:32);
   for(const row of mixRows){
+    if(row.preview)row.preview(loopPeak(row));
     if(!row.bars.length)continue;
     row.bars.forEach((bar,i)=>{
       let target;

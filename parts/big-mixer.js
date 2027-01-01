@@ -49,6 +49,7 @@ SecondScreens.views.mixer={title:'Big Mixer',build(face,win){
     const f=s=>el.querySelector(s),turns=el.querySelectorAll('.bm-knob input'),row={c,el,slot,fader:f('.bm-fader input'),level:f('.bm-level'),peakOut:f('.bm-peak'),mute:f('.mix-mute'),solo:f('.mix-solo'),fx:f('.bm-fx'),pan:turns[0],tune:turns[1],bars:[...el.querySelectorAll('.bm-meter i')],pos:[0,0],peak:0};
     f('h3').textContent=c.name;f('h3').title=c.name;row.fader.setAttribute('aria-label',c.name+' level');row.level.setAttribute('aria-label',c.name+' level in decibels');
     if(c.place||c.id.startsWith('synth:'))tapeName(f('h3'),c,()=>q('.bm-main').parentElement,refresh);
+    if(c.place)loopPreview(row,f('.bm-knobs'));
     row.getPan=c.pan||(()=>deskOf(c.id).pan);
     edit(row.fader,c.setLevel,c.home);
     if(row.pan){row.pan.setAttribute('aria-label',c.name+' pan');edit(row.pan,c.setPan||(v=>setDesk(c.id,{pan:v})),0);}
@@ -106,6 +107,7 @@ SecondScreens.views.mixer={title:'Big Mixer',build(face,win){
         const target=Math.max(0,Math.min(1,(20*Math.log10(Math.sqrt(sum/data.length)+.000001)+50)/38)),pos=row.pos[i]+(target-row.pos[i])*(target>row.pos[i]?.6:.18),now=pos<.001?0:pos;
         if(now!==row.pos[i]){row.pos[i]=now;row.bars[i].style.setProperty('--up',now.toFixed(3));}
       });
+      row.preview?.(top);
       row.peak=Math.max(row.peak,top);const text='Peak '+(row.peak<.00001?'–':decibels(row.peak));
       if(row.said!==text){row.said=text;row.peakOut.value=text;row.peakOut.classList.toggle('over',row.c===mixMain&&row.peak>1);}
     }

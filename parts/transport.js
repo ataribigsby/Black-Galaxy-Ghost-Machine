@@ -139,7 +139,7 @@ function stop(){
   window.HellTrack?.clock({stop:true});
   if(capture && !capture.end)finishCapture(true);
   if(playing)Crate.stopTogether();
-  forgetArps();stopHits();endRides();loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
+  forgetArps();stopHits();endRides();pendingHear=null;loopHeard=-1;if(ctx)endLoops();markHeard();previewToken++;previewVoice=null;
   window.GhostVeil?.hush();
   ++startToken;playing=false;clearInterval(timer);queue=[];scheduleDone=false;showStep(-1);displayedBar=-1;syncConsole();
   restSong();

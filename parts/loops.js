@@ -124,7 +124,9 @@ function scheduleLoops(runs,s,time){
   for(let r=0;r<M.LOOPS;r++)if(runs[r]<0)endLoop(r,time);else runLoop(r,runs[r]*4+s/4,time);
 }
 // Audition: one loop on its own, while the sequencer is stopped.
-function stopHearing(){if(loopHeard<0)return;endLoop(loopHeard,ctx.currentTime);loopHeard=-1;markHeard();}
+// Only the last click may start audio after tempo fitting finishes.
+let pendingHear=null;
+function stopHearing(){pendingHear=null;if(loopHeard<0)return;endLoop(loopHeard,ctx.currentTime);loopHeard=-1;markHeard();}
 function keepHearing(){
   if(loopHeard<0||playing)return;
   const t=ctx.currentTime+.02,v=loopVoices[loopHeard];
@@ -133,12 +135,20 @@ function keepHearing(){
   runLoop(loopHeard,share*(loopKit[loopHeard]?.beats||1),t);
 }
 async function hearLoop(r){
-  if(loopHeard===r){stopHearing();return;}
+  if(loopHeard===r||pendingHear?.slot===r){stopHearing();return;}
   if(!loopKit[r]){pickLoops(r);return;}
   if(playing||starting){status('Press Stop first to hear one loop on its own.');return;}
   if(silent('loops')){status(silent('loops'));return;}
-  try{await ensureAudio();stopHearing();await askFit(r);if(playing||starting||!loopKit[r])return;loopHeard=r;keepHearing();markHeard();}
-  catch(e){status(e.message);}
+  stopHearing();
+  const request=pendingHear={slot:r,key:loopKit[r].key};
+  try{
+    await ensureAudio();
+    if(pendingHear!==request)return;
+    await askFit(r);
+    if(pendingHear!==request||playing||starting||loopKit[r]?.key!==request.key||!loopKit[r]||!isFit(r))return;
+    loopHeard=r;keepHearing();markHeard();
+  }catch(e){if(pendingHear===request)status(e.message);}
+  finally{if(pendingHear===request)pendingHear=null;}
 }
 // LOADING. Work out how many beats a file holds: from tempo data inside it (Logic, ACID and Apple
 // Loops), then from a tempo in its name ("Funk_92bpm.wav"), then by listening to it. Only a sound

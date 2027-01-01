@@ -70,3 +70,14 @@ body[data-view=mixer] #work{padding-block:clamp(8px,.9vw,24px)}
 .mix-place{display:block;margin-bottom:2px;font:650 13px/1.1 var(--body);letter-spacing:0;color:#8fd8cd}
 .bm-strip.part :is(button,input).mix-tape{height:44px;padding-inline:7px}
 #loopPlate input.name-field{box-sizing:border-box;width:100%;min-width:0;height:36px;padding:0 6px;border:1px solid #87ede0;border-radius:5px;background:#0b1512;color:#fff2d9;font:600 15px var(--body);outline:none;user-select:text}
+
+/* Loop audition key and signal lamp, between pan and level on the main desk. */
+.mix-preview{display:flex;flex:none;align-items:center;justify-content:center;gap:10px}
+:is(#mixerPanel,.bm-strip) .mix-preview button{display:grid;place-items:center;min-height:0;min-width:0;width:48px;height:32px;padding:0;border:1px solid #100f0d;border-radius:5px;background:linear-gradient(#514f46,#2b2a26);color:#ffdf9f;box-shadow:inset 0 1px #ffffff45,0 2px 2px #000b}
+.mix-preview svg{width:17px;height:17px;fill:currentColor}
+:is(#mixerPanel,.bm-strip) .mix-preview button[aria-pressed=true]{background:linear-gradient(#ffbf75,#ee873e);color:#321a09;box-shadow:inset 0 2px 3px #77391380,0 0 9px #ffa04d55}
+.mix-preview button:disabled{opacity:.46;cursor:default}
+.mix-preview i{display:block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#728880,#23372f 48%,#111d19);box-shadow:0 0 0 2px #100f0d,0 2px 2px 1px #ffffff30}
+.mix-preview i.lit{background:radial-gradient(circle at 36% 28%,#edfff1,#7cffbf 48%,#23c784);box-shadow:0 0 0 2px #11110e,0 0 10px 2px #5affafaa}
+.bm-strip .mix-preview{flex-direction:column-reverse;gap:7px}
+.bm-strip .mix-preview button{width:27px;height:27px}
