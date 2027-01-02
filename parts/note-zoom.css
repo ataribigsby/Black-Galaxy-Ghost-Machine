@@ -31,7 +31,7 @@
  #zoomFader,#zoomFader .noteFader,.face #zoomFader button{width:24px}
 }
 
-/* SuperView keeps the transport, note controls and bar navigation in place. */
+/* SuperView keeps note controls and bar navigation while the grid takes the full window. */
 #studio:not([data-instrument=synth]) #viewTools{display:none}
 #viewTools,#axisZoom,#axisZoom label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #viewTools{margin:0 1px 10px}
@@ -46,13 +46,14 @@
 #axisZoom label{font-size:14px;font-weight:600;flex-wrap:nowrap}
 #axisZoom input{width:clamp(80px,12vw,210px);cursor:ew-resize}
 #axisZoom output{color:var(--mint);width:5ch;text-align:right}
+body:has(#studio.superView) :is(.top,.deck){display:none!important}
 #work:has(#studio.superView){padding:6px}
 #work #screen:has(#studio.superView){width:100%;--rail:10px}
 #studio.superView{padding-block:12px;padding-inline:clamp(10px,2vw,34px)}
 #studio.superView :is(.studio-bar,.pattern-editor,#synthSound,#zoomFader,.caption){display:none}
 #studio.superView .console{display:block;padding:0}
 .superView #patternPanel,.superView #synthFace{display:flex;flex-direction:column}
-.superView #patternPanel{min-height:calc(100svh - var(--deck) - var(--header) - 38px)}
+.superView #patternPanel{min-height:calc(100dvh - 38px)}
 .superView #synthFace{flex:1}
 .superView #synthFace .matrix{flex:1;grid-template-columns:auto minmax(0,1fr) 5px;grid-template-rows:minmax(312px,1fr) 20px}
 @media(max-width:940px){
