@@ -94,3 +94,9 @@
 @media(max-width:1160px){#panelSwitch .rockerPair button{min-width:52px}.loopTools button{padding-inline:8px;font-size:13px}#loopPlate .sampleTools{gap:4px}#loopPlate .sampleTools button{padding-inline:4px;gap:4px;font-size:13px}#loopPlate .sampleTools #loopEject{flex-basis:32px;min-width:0}}
 @media(max-width:930px){#loopPlate{width:100%;margin:16px auto 0}#loopMatrix{--rows:272px}#loopScope{height:104px}}
 @media(max-width:680px){#loopPageRow{gap:7px}#loopPages button{height:44px;padding:0;flex-direction:column;gap:5px}#loopPages span{grid-template-columns:repeat(4,5px);gap:2px}#loopPages i{width:5px;height:5px}#loopMatrix{grid-template-columns:104px minmax(0,1fr);padding-left:3px}#loopNames .loopName{padding:0 4px;gap:4px;font-size:12px}#loopNames .loopHear{flex-basis:24px}.loopTools button,.loopTools select,.loopTools .group button{min-height:42px;height:42px;font-size:14px}.loopTools .push{margin-left:0}#loopCount{display:none}}
+#loopResolution{display:flex;align-items:center;gap:4px;margin:0 0 8px;justify-content:flex-end}
+#loopResolution span{font-size:14px;margin-right:5px;color:#c3dcef}
+#loopResolution button{font-size:14px;min-height:30px;padding:2px 12px}
+#loopResolution button[aria-pressed=true]{background:linear-gradient(#c9e4f8,#7fb2da);color:#102638;text-shadow:none}
+#loopGrid .cell.barStart{border-left:1px solid #9cc9ec66}
+#loopGrid .cell.playhead:after{content:'';position:absolute;inset:1px;z-index:2;pointer-events:none;background:#ffbc5d66}

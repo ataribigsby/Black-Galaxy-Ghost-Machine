@@ -170,10 +170,21 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
       const {h}=rows.loops,g=glass(rows.loops.pane),s=glass(rows.loops.side);
       loopsShown().forEach((r,i)=>{
         letters(s,13);s.fillStyle='#7f9cb5';s.fillText(loopPlace(r),8,(i+.5)*26);s.fillStyle='#c5dcf2';const full=loopKit[r]?loopLabel(r):'Empty';let name=full;while(name.length>3&&s.measureText(name).width>rows.loops.side.clientWidth-44)name=name.slice(0,-2);s.fillText(name===full?name:name+'…',32,(i+.5)*26);
-        for(let b=0;b<M.PAGES;b++){
-          const on=p().loops[r][b],l=x(b*COLS)+2,wide=COLS*sw-4;
-          g.globalAlpha=b<p().bars?1:.4;g.fillStyle=on?'#8dc0ea':'#ffffff0d';g.beginPath();g.roundRect(l,i*26+2,wide,22,3);g.fill();
-          if(on&&loopKit[r]){const ink=loopInk(loopKit[r]);let run=0;while(run<b&&p().loops[r][b-run-1])run++;g.fillStyle='#0b2030b0';for(let k=0;k<96;k++){const v=Math.max(.5,ink[(run*96+k)%ink.length]*9);g.fillRect(l+3+k*(wide-6)/96,i*26+13-v,Math.max(1,(wide-6)/130),v*2);}}
+        const row=p().loops[r],ink=loopKit[r]&&loopInk(loopKit[r]);
+        let run=0;
+        for(let t=0;t<loopLimit;t++){
+          const on=M.loopBeatOn(row,t),l=x(t*4),wide=4*sw;
+          g.globalAlpha=t<p().bars*4?1:.4;
+          g.fillStyle=on?'#8dc0ea':'#ffffff0d';
+          g.fillRect(l+(t%loopUnit?0:1),i*26+2,wide-(t%loopUnit?0:1),22);
+          if(on&&ink){
+            g.fillStyle='#0b2030b0';
+            for(let k=0;k<24;k++){
+              const v=Math.max(.5,ink[(run*24+k)%ink.length]*9);
+              g.fillRect(l+k*wide/24,i*26+13-v,Math.max(1,wide/32),v*2);
+            }
+          }
+          run=on?run+1:0;
           g.globalAlpha=1;
         }
       });
@@ -297,10 +308,13 @@ SecondScreens.views.keys={title:'Big Sequencer',build(face,win){
   };
   lane('vel',force,force);
   const square=(a,e,first)=>{
-    const r=loopsShown()[Math.floor(place(e,'loops').py/26)],b=Math.floor(stepAt(e,'loops')/COLS);if(r===undefined)return;
-    const row=p().loops[r];if(first)a.on=!row[b]||b>=p().bars;
-    if(!!row[b]===a.on&&!(a.on&&b>=p().bars)||a.on&&!loopKit[r])return;
-    beginEdit(a);if(a.on){row[b]=1;p().bars=Math.max(p().bars,b+1);showRanges();}else delete row[b];
+    const r=loopsShown()[Math.floor(place(e,'loops').py/26)];if(r===undefined)return;
+    const row=p().loops[r],t=Math.floor(stepAt(e,'loops')/4/loopUnit)*loopUnit,b=Math.floor(t/4);
+    if(first)a.on=!M.loopBeatOn(row,t)||b>=p().bars;
+    if(a.on&&!loopKit[r])return;
+    beginEdit(a);
+    for(let j=t;j<t+loopUnit;j++)M.setLoopBeat(row,j,a.on);
+    if(a.on&&b>=p().bars){p().bars=b+1;showRanges();}
     refreshLoops();SecondScreens.changed();
   };
   lane('loops',(a,e)=>square(a,e,true),(a,e)=>square(a,e,false));

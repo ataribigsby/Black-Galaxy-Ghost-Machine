@@ -14,3 +14,15 @@ assert.deepEqual([0,1,2,3,4,5].map(n=>at(9,n)),[-1,0,-1,0,-1,-1]);
 assert.deepEqual([3,4,5].map(n=>at(63,n)),[-1,0,1]);
 assert.equal(M.loopRuns(a,0,2)[0],2);assert.equal(M.loopRuns(a,1,2)[9],0);assert.equal(M.loopRuns(a,0,0)[63],-1);
 console.log('Loop pages in patterns and songs passed');
+const fill=make('fill',2,[]);
+for(const t of [2,3])M.setLoopBeat(fill.loops[14],t,true);
+assert.equal(fill.loops[14][0],'0011');
+const arrangement=[{id:'fill',at:0,bars:4}];
+for(let t=0;t<16;t++){
+ const elapsed=[-1,-1,0,.25,-1,-1,-1,-1][t%8];
+ assert.equal(M.loopRuns(fill,Math.floor(t/4)%2,0,t%4)[14],elapsed);
+ assert.equal(M.songLoops(arrangement,[fill],Math.floor(t/4),t%4)[14],elapsed);
+}
+for(const t of [0,1])M.setLoopBeat(fill.loops[14],t,true);
+assert.equal(fill.loops[14][0],1);
+console.log('Half-bar timing passed');

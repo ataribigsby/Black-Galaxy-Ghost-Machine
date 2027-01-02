@@ -46,7 +46,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/eq-panel.css?v=0f749929">
 <link rel="stylesheet" href="parts/splice.css?v=11736d05">
-<link rel="stylesheet" href="parts/loops-panel.css?v=6f819da9">
+<link rel="stylesheet" href="parts/loops-panel.css?v=c494bc1e">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=cdb15677">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
@@ -229,6 +229,12 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
             <p class="caption"><span id="hitHint" role="status" aria-atomic="true">Choose a drum name to load a sound.</span><span id="hitCount"></span></p>
           </div>
           <div id="loopFace" hidden>
+            <div id="loopResolution" role="group" aria-label="Loop grid resolution">
+              <span>Grid</span>
+              <button type="button" value="4" aria-pressed="true">1 Bar</button>
+              <button type="button" value="2" aria-pressed="false">½ Bar</button>
+              <button type="button" value="1" aria-pressed="false">¼ Bar</button>
+            </div>
             <div id="loopPageRow"><span>Page</span><div id="loopPages" role="group" aria-label="Pages of loops"></div><button id="reviveLoop" type="button">Resurrect</button></div>
             <div class="matrix glass" id="loopMatrix">
               <div id="loopNames" role="group" aria-label="Choose and hear loops"></div>
@@ -821,7 +827,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>Choose <b>Import kit</b> on another computer. Use the suggested name or enter a new one. Keep the box checked to restore the drum mix, mute and draw velocity on load. Uncheck it to keep this project’s settings. If your current kit has unsaved edits, you’ll get a chance to save them before switching. Your beat, patch cables, synth and tape are separate.</p>
   <h3>Loops</h3>
   <p>Select a loaded loop by name, then click the trash can beside <b>New</b> to unload its sample from the project. The bars stay in place for a replacement. <b>Undo</b> brings the sample back.</p>
-  <p>Press <b>Loops</b> beside Drums, click a row to select it, then press <b>Browse</b> to pick a sound, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Each square is one bar. Tap to switch the loop on or off there.</p>
+  <p>Press <b>Loops</b> beside Drums, click a row to select it, then press <b>Browse</b> to pick a sound, or drop sound files on the panel. The loop is matched to the song’s tempo as it loads and starts with the next <b>Play</b>. Change the tempo and every loop follows. Choose <b>1 Bar</b>, <b>½ Bar</b> or <b>¼ Bar</b> above the loop grid. For a two-beat fill, choose ½ Bar and click the right half of an empty bar. If the whole bar is lit, click the left half to silence beats 1 and 2. Drag a block to move it or pull either edge to change its length. Touching cells play continuously. Shift-drag erases.</p>
   <p>The keys <b>A</b> to <b>H</b> are pages, like the banks on a sampler. Each holds eight loops, so a song can use up to 64. Turning the page only changes what you see: loops on every page keep playing. The lamps on each key show what is there. Blue is loaded, bright blue plays in this pattern, and amber is sounding now. Drop files on a key to load them there. Files that don’t fit on a page go onto the next one, switched off until you light their bars.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
@@ -974,7 +980,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/hell-track.js?v=d10c398a"></script>
 <script src="parts/effects-engine.js?v=37f0085d"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
-<script src="parts/project-format.js?v=3794221e"></script>
+<script src="parts/project-format.js?v=5ea1a37d"></script>
 <script src="parts/core.js?v=6df62052"></script>
 <script src="parts/eq.js?v=22069a40"></script>
 <script src="parts/mixer.js?v=af07ec91"></script>
@@ -988,10 +994,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=abc8faf3"></script>
 <script src="parts/sequencer-panels.js?v=8059ff7a"></script>
-<script src="parts/loops.js?v=fc85aaf0"></script>
+<script src="parts/loops.js?v=0e815786"></script>
 <script src="parts/splice-audio.js?v=4a1733ab"></script>
 <script src="parts/splice.js?v=b6a34e28"></script>
-<script src="parts/loops-panel.js?v=7b5b54c1"></script>
+<script src="parts/loops-panel.js?v=4c35e14d"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=01ab4317"></script>
 <script src="parts/note-lasso.js?v=26a08292"></script>
@@ -999,7 +1005,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/patterns.js?v=f3cb1299"></script>
 <script src="parts/navigation.js?v=665eb5f4"></script>
 <script src="parts/song.js?v=99e997ff"></script>
-<script src="parts/song-volume.js?v=399d4ac2"></script>
+<script src="parts/song-volume.js?v=43b61973"></script>
 <script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
 <script src="parts/seance-cabinet.js?v=784ea7f1"></script>
@@ -1016,10 +1022,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/instruments.js?v=f9f10125"></script>
 <script src="parts/arpeggiator.js?v=1c49c258"></script>
 <script src="parts/arkadia.js?v=9b4ebe01"></script>
-<script src="parts/transport.js?v=d4d190b4"></script>
+<script src="parts/transport.js?v=f5280599"></script>
 <script src="parts/play-switch.js?v=dde415a0"></script>
 <script src="parts/second-screen.js?v=e290b7f8"></script>
-<script src="parts/big-sequencer.js?v=d933d44d"></script>
+<script src="parts/big-sequencer.js?v=ae22ac5b"></script>
 <script src="parts/big-mixer.js?v=5b21c36b"></script>
 <script src="parts/tape-deck.js?v=538acdc5"></script>
 <script src="media/first-song.js?v=56237c29"></script>

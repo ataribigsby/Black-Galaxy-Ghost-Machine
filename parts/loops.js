@@ -121,7 +121,7 @@ function runLoop(r,beat,time){
 }
 function scheduleLoops(runs,s,time){
   if(s%2)return;                                            // odd steps may swing; loops keep to the straight beat
-  for(let r=0;r<M.LOOPS;r++)if(runs[r]<0)endLoop(r,time);else runLoop(r,runs[r]*4+s/4,time);
+  for(let r=0;r<M.LOOPS;r++)if(runs[r]<0)endLoop(r,time);else runLoop(r,runs[r]*4+(s%4)/4,time);
 }
 // Audition: one loop on its own, while the sequencer is stopped.
 // Only the last click may start audio after tempo fitting finishes.

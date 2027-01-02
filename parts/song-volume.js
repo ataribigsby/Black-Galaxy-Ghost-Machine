@@ -39,7 +39,7 @@ function rideSong(bar,s,time,duration){
   const read=b=>x=>M.volAt(b.vol,spot(b)+x),corners=b=>(b.vol||[]).map(p=>p[0]-spot(b));
   for(const b of now)if(ridden.has(b.id))rideLine(songFader(b.id),time,duration,read(b),corners(b));
   for(let r=0;r<M.LOOPS;r++){
-    const on=now.filter(b=>{const p=patterns.find(p=>p.id===b.id);return p?.loops[r][(bar-b.at)%p.bars];});if(!on.length)continue;
+    const on=now.filter(b=>{const p=patterns.find(p=>p.id===b.id);return p&&M.loopBeatOn(p.loops[r],(bar-b.at)%p.bars*4+Math.floor(s/4));});if(!on.length)continue;
     const loud=on.every(b=>b.vol)?x=>Math.max(...on.map(b=>read(b)(x))):x=>Math.max(1,...on.map(b=>read(b)(x)));
     rideLine(loopRides[r],time,duration,loud,on.flatMap(corners));
   }

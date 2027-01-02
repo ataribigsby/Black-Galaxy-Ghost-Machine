@@ -7,23 +7,41 @@
   const drumNames=['Kick','Snare','Closed hat','Half hat','Open hat','Crash','Ride','Bell','High tom','Mid tom','Low tom','Aux 1','Aux 2'];
   const emptyHits=()=>drumNames.map(()=>({}));
   // LOOPS. Eight pages of eight, counted straight through: page A is 0 to 7, page B is 8 to 15, and so on.
-  // Each pattern has a row for every one of them, {bar: 1} for every bar its loop plays in.
+  // Legacy whole bars stay 1. Partial bars store four beat flags, e.g. "0011".
   const LOOP_ROWS=8,LOOP_PAGES=8,LOOPS=LOOP_ROWS*LOOP_PAGES,LOOP_BEATS=64;
   const emptyLoops=()=>Array.from({length:LOOPS},()=>({}));
   const validLoops=rows=>Array.isArray(rows)&&rows.length===LOOPS&&rows.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&
-    Object.keys(row).every(k=>/^[0-7]$/.test(k)&&row[k]===1));
-  const loopFull=(p,r)=>{for(let i=0;i<p.bars;i++)if(!p.loops[r][i])return false;return true;};
-  // For each loop, how many bars in a row it has been playing when this bar starts, or -1 when it is off.
-  // A loop lit in every bar of a pattern rolls on through the repeats, so a long loop fits over a short pattern.
-  function loopRuns(p,bar,played){
-    return p.loops.map((row,r)=>{if(!row[bar])return -1;if(loopFull(p,r))return played+bar;let n=0;while(n<bar&&row[bar-n-1])n++;return n;});
+    Object.keys(row).every(k=>/^[0-7]$/.test(k)&&(row[k]===1||typeof row[k]==='string'&&/^[01]{4}$/.test(row[k])&&row[k].includes('1'))));
+  function loopBeatOn(row,t){
+    const v=row?.[Math.floor(t/4)];
+    return v===1||v?.[t%4]==='1';
   }
-  function songLoops(song,patterns,bar){
-    const known=new Map(patterns.map(p=>[p.id,p]));
-    const lit=(blocks,r,at)=>blocks.some(b=>{const p=known.get(b.id);return at>=b.at&&at<b.at+b.bars&&p.loops[r][(at-b.at)%p.bars];});
+  function setLoopBeat(row,t,on){
+    const bar=Math.floor(t/4),v=row[bar],bits=(v===1?'1111':v||'0000').split('');
+    bits[t%4]=on?'1':'0';
+    const value=bits.join('');
+    if(value==='0000')delete row[bar];else row[bar]=value==='1111'?1:value;
+  }
+  const loopFull=(p,r)=>{for(let i=0;i<p.bars;i++)if(p.loops[r][i]!==1)return false;return true;};
+  // Elapsed bars, including partial beats, since the beginning of an uninterrupted run.
+  function loopRuns(p,bar,played,beat=0){
+    const t=bar*4+beat;
+    return p.loops.map((row,r)=>{
+      if(!loopBeatOn(row,t))return -1;
+      if(loopFull(p,r))return played+t/4;
+      let n=0;while(n<t&&loopBeatOn(row,t-n-1))n++;return n/4;
+    });
+  }
+  function songLoops(song,patterns,bar,beat=0){
+    const known=new Map(patterns.map(p=>[p.id,p])),t=bar*4+beat;
     return Array.from({length:LOOPS},(_,r)=>{
-      const blocks=song.filter(b=>{const row=known.get(b.id)?.loops[r];for(const bar in row)return true;return false;});   // most loops rest in most patterns
-      if(!lit(blocks,r,bar))return -1;let n=0;while(n<bar&&lit(blocks,r,bar-n-1))n++;return n;
+      const blocks=song.filter(b=>{const row=known.get(b.id)?.loops[r];for(const bar in row)return true;return false;});
+      const lit=at=>blocks.some(b=>{
+        const p=known.get(b.id),local=at-b.at*4;
+        return local>=0&&local<b.bars*4&&loopBeatOn(p.loops[r],local%(p.bars*4));
+      });
+      if(!lit(t))return -1;
+      let n=0;while(n<t&&lit(t-n-1))n++;return n/4;
     });
   }
   const mixerDefaults=()=>({desk:{},loopMute:false,loopLevel:.8,synthMute:false,drumMute:false,drumLevel:.8,velocity:100,
@@ -330,6 +348,6 @@
     if(bar+1<songLength)return {step:0,bar:bar+1,done:false};
     return {step:0,bar:0,done:!loop};
   }
-  const api={LOOPS,LOOP_ROWS,LOOP_PAGES,LOOP_BEATS,emptyLoops,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance,VOL_MAX,VOL_GAP,VOL_POINTS,readVol,volAt,volLine};
+  const api={LOOPS,LOOP_ROWS,LOOP_PAGES,LOOP_BEATS,emptyLoops,loopBeatOn,setLoopBeat,loopFull,loopRuns,songLoops,MAX_INSTRUMENTS,SHARED,drumNames,emptyHits,mixerDefaults,validMixer,validHits,ROWS,COLS,MAX_PATTERNS,MAX_BARS,LOW,HIGH,HEIGHT,PAGES,STEPS,topRow,fromWindow,place,eachNote,span,count,barMap,copySynthBar,planSynthPaste,copyDrumBar,pasteDrumBar,emptyGrid,clone,validGrid,makeNote,ownerAt,limitAt,gate,pitch,normalize,MAX_SONG,MAX_BLOCKS,songLength,songRow,readSong,roomAt,fitSong,songStep,advance,VOL_MAX,VOL_GAP,VOL_POINTS,readVol,volAt,volLine};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.GhostMachineModel=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -22,8 +22,7 @@ for(let i=0;i<M.LOOP_ROWS;i++){
   name.onclick=()=>selectLoop(rowAt(i));hear.onclick=()=>{const r=rowAt(i);selectLoop(r);hearLoop(r);};
   line.append(name,hear);$('loopNames').append(line);loopRows.push(line);
   lane.className='loopLane';
-  for(let bar=0;bar<M.PAGES;bar++){const b=document.createElement('button');b.type='button';b.className='cell';b.dataset.bar=bar;b.tabIndex=!i&&!bar?0:-1;lane.append(b);}
-  const art=document.createElement('canvas');art.width=960;art.height=48;lane.append(art);loopGrid.append(lane);loopLanes.push(lane);
+  const art=document.createElement('canvas');art.width=1536;art.height=48;lane.append(art);loopGrid.append(lane);loopLanes.push(lane);
 }
 for(let i=0;i<M.PAGES;i++){const n=document.createElement('span');n.textContent=i+1;$('loopBars').append(n);}
 function selectLoop(r){activeLoop=r;refreshLoops();}
@@ -113,22 +112,62 @@ function loopInk(s){
   for(let i=0;i<n;i++)out[i]/=top;if(s.reverse)out.reverse();
   if(inks.size>160)inks.clear();inks.set(key,out);return out;
 }
+let loopUnit=4;
+const loopLimit=M.PAGES*4;
+function loopCells(){
+  loopLanes.forEach((lane,i)=>{
+    const art=lane.lastElementChild;
+    lane.replaceChildren();lane.style.gridTemplateColumns='repeat('+loopLimit/loopUnit+',minmax(0,1fr))';
+    for(let t=0;t<loopLimit;t+=loopUnit){
+      const b=document.createElement('button');b.type='button';b.className='cell';b.dataset.beat=t;
+      b.dataset.bar=Math.floor(t/4);b.tabIndex=!i&&!t?0:-1;
+      if(!(t%4))b.classList.add('barStart');lane.append(b);
+    }
+    lane.append(art);
+  });
+}
+loopCells();
+$('loopResolution').onclick=e=>{
+  const key=e.target.closest('button');if(!key)return;
+  loopUnit=+key.value;
+  for(const b of $('loopResolution').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===key));
+  loopCells();refreshLoops();window.SecondScreens?.changed();
+};
+function loopBlock(row,t,bars){
+  const boundary=bars*4;
+  let a=t,b=t+1;
+  while(a>0&&a!==boundary&&M.loopBeatOn(row,a-1))a--;
+  while(b<loopLimit&&b!==boundary&&M.loopBeatOn(row,b))b++;
+  return [a,b];
+}
 function renderLoops(){
   const p=currentPattern();
   loopLanes.forEach((lane,i)=>{
-    const r=rowAt(i),s=loopKit[r],art=lane.lastElementChild,g=art.getContext('2d'),wide=art.width/M.PAGES;
+    const r=rowAt(i),s=loopKit[r],row=p.loops[r],art=lane.lastElementChild,g=art.getContext('2d'),unit=art.width/loopLimit;
     lane.dataset.loop=r;lane.classList.toggle('loaded',!!s);g.clearRect(0,0,art.width,art.height);
-    let run=0;
-    for(let bar=0;bar<M.PAGES;bar++){
-      const b=lane.children[bar],on=!!p.loops[r][bar],outside=bar>=p.bars;
-      b.setAttribute('aria-pressed',String(on));b.classList.toggle('outside',outside);
-      b.setAttribute('aria-label',loopLabel(r)+', bar '+(bar+1)+(outside?', outside pattern':''));
-      if(!on){run=0;continue;}
+    for(let t=0;t<loopLimit;t+=loopUnit){
+      const b=lane.children[t/loopUnit],outside=t>=p.bars*4;
+      let count=0;for(let j=t;j<t+loopUnit;j++)count+=+M.loopBeatOn(row,j);
+      b.setAttribute('aria-pressed',count===loopUnit?'true':count?'mixed':'false');b.classList.toggle('outside',outside);
+      b.setAttribute('aria-label',loopLabel(r)+', bar '+(1+Math.floor(t/4))+', beat '+(1+t%4)+(outside?', outside pattern':''));
+    }
+    for(let t=0;t<loopLimit;){
+      if(!M.loopBeatOn(row,t)){t++;continue;}
+      const [a,b]=loopBlock(row,t,p.bars),x=a*unit+2,w=(b-a)*unit-4,h=art.height;
+      g.globalAlpha=a>=p.bars*4?.28:s?1:.35;
+      const fill=g.createLinearGradient(0,0,0,h);fill.addColorStop(0,'#c5e7ff');fill.addColorStop(1,'#609ed0');
+      g.fillStyle=fill;g.beginPath();g.roundRect(x,3,w,h-6,5);g.fill();
+      g.fillStyle='#14304d99';
+      for(let j=a+1;j<b;j++)if(!(j%loopUnit))g.fillRect(j*unit,3,2,h-6);
       if(s){
-        const ink=loopInk(s),step=wide/96;g.fillStyle=outside?'#0b203055':'#0b2030cc';
-        for(let i=0;i<96;i++){const h=Math.max(1,ink[(run*96+i)%ink.length]*art.height*.38);g.fillRect(bar*wide+4+i*(wide-8)/96,art.height/2-h,step*.7,h*2);}
+        const ink=loopInk(s);g.fillStyle='#0b2030cc';
+        for(let j=0;j<(b-a)*24;j++){
+          const amp=Math.max(1,ink[j%ink.length]*h*.38);
+          g.fillRect(x+3+j*(w-6)/((b-a)*24),h/2-amp,1,amp*2);
+        }
       }
-      run++;
+      g.fillStyle='#fff5ce';for(const edge of [x+1,x+w-4])g.fillRect(edge,10,3,h-20);
+      g.globalAlpha=1;t=b;
     }
   });
   $('loopCount').textContent=loopKit.filter((s,r)=>s&&Object.keys(p.loops[r]).some(b=>+b<p.bars)).length+' playing';
@@ -137,7 +176,7 @@ function renderLoops(){
 function showLoopColumn(){
   if(!loopPanel)return;
   const bar=Math.floor(patternStep()/COLS);
-  for(const lane of loopLanes)for(let i=0;i<M.PAGES;i++)lane.children[i].classList.toggle('playhead',i===bar);
+  for(const lane of loopLanes)for(let i=0;i<loopLimit/loopUnit;i++)lane.children[i].classList.toggle('playhead',i===Math.floor(patternStep()/(loopUnit*4)));
   [...$('loopBars').children].forEach((n,i)=>n.classList.toggle('current',i===bar));
 }
 function markHeard(){
@@ -214,7 +253,7 @@ function refreshLoops(){
   $('loopHint').textContent=!s?'Click a row to load a loop. It matches the song’s tempo by itself.':
     !lit?'Tap a bar to play this loop there.':
     s.beats>p.bars*4&&M.loopFull(p,activeLoop)?'This loop is longer than the pattern, so it keeps rolling while the pattern repeats.':
-    'Tap bars on or off. Drag the amber edges to trim, or drag the middle to slide.';
+    'Click to place or clear. Drag a block to move, its ends to resize, or Shift-drag to erase.';
   syncDials($('loopControls'));markHeard();drawLoop();renderLoops();
 }
 // THE EDITOR
@@ -288,35 +327,78 @@ function cutLoop(from,edge,t,quiet){
     e.preventDefault();cutLoop(s,edge,s[edge]+way*($('loopSnap').checked?loopBeat():.01));
   };
 }
-// THE SQUARES: tap one, or drag along to paint or erase.
+// Edits snap in beats. Drag previews always begin with the untouched row.
 {
-  let paint=null;
-  const put=b=>{
-    const r=barRow(b),bar=+b.dataset.bar,p=currentPattern(),row=p.loops[r],on=!!row[bar];
-    if(on===paint.on&&!(paint.on&&bar>=p.bars))return;
-    if(!paint.changed){remember();paint.changed=true;}
-    if(paint.on)row[bar]=1;else delete row[bar];
-    if(paint.on&&bar>=p.bars){p.bars=bar+1;showRanges();}
-    activeLoop=r;refreshLoops();
-  };
-  const begin=(b,erase)=>{
-    const r=barRow(b),bar=+b.dataset.bar,p=currentPattern();
+  let drag=null;
+  function startBlock(b,e){
+    const p=currentPattern(),r=barRow(b),row=p.loops[r],t=+b.dataset.beat;
+    const rect=b.parentElement.getBoundingClientRect(),width=rect.width/loopLimit;
+    const pos=e?(e.clientX-rect.left)/width:t;
+    const at=Math.min(t+loopUnit-1,Math.max(t,Math.floor(pos)));
+    const on=M.loopBeatOn(row,at);
     loopGrid.querySelector('[tabindex="0"]').tabIndex=-1;b.tabIndex=0;b.focus({preventScroll:true});
-    if(!loopKit[r]&&!p.loops[r][bar]){selectLoop(r);return;}   // an empty slot is only selected: Browse or a drop fills it
-    paint={on:!erase&&(!p.loops[r][bar]||bar>=p.bars),changed:false};put(b);
-  };
-  const finish=()=>{if(paint?.changed){persist();if(screenMode==='song')renderSong();}paint=null;};
+    selectLoop(r);if(!loopKit[r]&&!on)return;
+    const [a,z]=loopBlock(row,at,p.bars),edge=Math.min(6,(z-a)*width*.24);
+    const kind=e?.shiftKey||!loopKit[r]?'erase':!on||t>=p.bars*4?'paint':
+      (pos-a)*width<edge?'left':(z-pos)*width<edge?'right':'move';
+    drag={p,r,row:{...row},bars:p.bars,t,a,z,kind,width,left:rect.left,x:e?.clientX,id:e?.pointerId};
+  }
+  function preview(e){
+    const d=drag,{p,r,t,kind,width}=d;
+    const pos=e?(e.clientX-d.left)/width:t;
+    const cell=Math.max(0,Math.min(loopLimit-loopUnit,Math.floor(pos/loopUnit)*loopUnit));
+    const edge=Math.round(pos/loopUnit)*loopUnit;
+    const row={...d.row};
+    const mark=(a,b,on)=>{for(let j=a;j<b;j++)M.setLoopBeat(row,j,on);};
+    let a=Math.min(cell,t),b=Math.max(cell,t)+loopUnit;
+    let on=kind!=='erase';
+    if(!d.moved){
+      on=kind==='paint';
+      if(on&&loopUnit===1&&loopKit[r].beats===2&&t%4<3)b=t+2;
+    }else if(kind!=='paint'&&kind!=='erase'){
+      mark(d.a,d.z,false);a=d.a;b=d.z;
+      if(kind==='left')a=Math.max(0,Math.min(b-loopUnit,edge));
+      if(kind==='right')b=Math.min(loopLimit,Math.max(a+loopUnit,edge));
+      if(kind==='move'){
+        const shift=Math.max(-a,Math.min(loopLimit-b,Math.round((e.clientX-d.x)/width/loopUnit)*loopUnit));
+        a+=shift;b+=shift;
+      }
+    }
+    mark(a,b,on);
+    const bars=on?Math.max(d.bars,Math.ceil(b/4)):d.bars;
+    if(!d.changed){remember();d.changed=true;}
+    p.loops[r]=row;if(p.bars!==bars){p.bars=bars;showRanges();}
+    refreshLoops();
+  }
+  function finish(e){
+    if(!drag||e&&drag.id!==e.pointerId)return;
+    if(e&&e.type!=='pointerup'){
+      drag.p.loops[drag.r]=drag.row;drag.p.bars=drag.bars;showRanges();refreshLoops();
+    }else{
+      preview(e);persist();window.SecondScreens?.changed();
+    }
+    drag=null;
+  }
   loopGrid.onpointerdown=e=>{
-    const b=e.target.closest('.cell');if(!b||e.button!==0||!e.isPrimary)return;
-    if(!loopKit[barRow(b)]&&!currentPattern().loops[barRow(b)][+b.dataset.bar])return;   // the click selects it, so a finger can still scroll
-    e.preventDefault();loopGrid.setPointerCapture(e.pointerId);begin(b,e.shiftKey);
+    const b=e.target.closest('.cell');if(!b||e.button||!e.isPrimary||drag)return;
+    e.preventDefault();startBlock(b,e);if(drag)loopGrid.setPointerCapture(e.pointerId);
   };
-  loopGrid.onpointermove=e=>{if(!paint)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.loopLane .cell');if(b&&loopKit[barRow(b)])put(b);};
+  loopGrid.onpointermove=e=>{
+    if(!drag){
+      const b=e.target.closest('.cell');if(!b)return;
+      const rect=b.parentElement.getBoundingClientRect(),w=rect.width/loopLimit,pos=(e.clientX-rect.left)/w;
+      const row=currentPattern().loops[barRow(b)],at=Math.floor(pos);
+      const [a,z]=loopBlock(row,at,currentPattern().bars);
+      b.style.cursor=!M.loopBeatOn(row,at)?'cell':Math.min(pos-a,z-pos)*w<Math.min(6,(z-a)*w*.24)?'ew-resize':'grab';return;
+    }
+    if(e.pointerId!==drag.id||!drag.moved&&Math.abs(e.clientX-drag.x)<4)return;
+    drag.moved=true;preview(e);
+  };
   for(const type of ['pointerup','pointercancel','lostpointercapture'])loopGrid.addEventListener(type,finish);
-  loopGrid.onclick=e=>{const b=e.target.closest('.cell');if(!b)return;if(e.detail===0||!loopKit[barRow(b)]&&!currentPattern().loops[barRow(b)][+b.dataset.bar]){begin(b);finish();}};
+  loopGrid.onclick=e=>{const b=e.target.closest('.cell');if(!e.detail&&b&&!drag){startBlock(b);finish();}};
   loopGrid.onkeydown=e=>{
     const b=e.target.closest('.cell'),move={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!b||!move)return;
-    e.preventDefault();const next=loopLanes[Math.max(0,Math.min(M.LOOP_ROWS-1,barRow(b)%M.LOOP_ROWS+move[0]))].children[Math.max(0,Math.min(M.PAGES-1,+b.dataset.bar+move[1]))];
+    e.preventDefault();const next=loopLanes[Math.max(0,Math.min(M.LOOP_ROWS-1,barRow(b)%M.LOOP_ROWS+move[0]))].children[Math.max(0,Math.min(loopLimit/loopUnit-1,+b.dataset.beat/loopUnit+move[1]))];
     b.tabIndex=-1;next.tabIndex=0;next.focus({preventScroll:true});
   };
 }

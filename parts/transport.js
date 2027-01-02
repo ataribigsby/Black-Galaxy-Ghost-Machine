@@ -61,9 +61,9 @@ function schedule(){
         const played=(songBar-b.at)*COLS+step;playArp(p,played,played%M.span(p),nextTime,sixteenth,settings.swing,song.some(x=>x.vol&&x.id===p.id)?p.id:undefined);
       }
       for(let r=M.drumNames.length-1;r>=0;r--)if(now.hits.has(r))triggerHit(r,now.hits.get(r),nextTime,now.rides.get(r));
-      if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar),step,nextTime);
+      if(step%2===0)scheduleLoops(M.songLoops(song,patterns,songBar,Math.floor(step/4)),step,nextTime);
     }
-    if(!inSong&&!capture?.print)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars),step%COLS,nextTime);
+    if(!inSong&&!capture?.print)scheduleLoops(M.loopRuns(source,Math.floor(step/COLS),loopBars,Math.floor(step%COLS/4)),step%COLS,nextTime);
     const runs=!inSong&&arpOf(source).on;            // Arkadia Retrocade plays these notes instead
     if(runs)playArp(source,loopBars*COLS+step,step,nextTime,sixteenth,settings.swing);
     for(let r=0;!inSong&&!runs&&r<M.HEIGHT;r++){
