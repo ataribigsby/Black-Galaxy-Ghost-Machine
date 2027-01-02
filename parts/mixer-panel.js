@@ -110,6 +110,10 @@ function buildStrip(c){
     (c.part?'':'<button type="button" class="mix-fx">Effects</button>')+(c.folds?'<button type="button" class="mix-fold"></button>':'');
   const q=s=>el.querySelector(s),row={c,el,fader:q('.mix-fader input'),level:q('.mix-level'),pan:q('.mix-pan input'),panOut:q('.mix-pan output'),mute:q('.mix-mute'),solo:q('.mix-solo'),fold:q('.mix-fold'),bars:[...el.querySelectorAll('.mix-meter i')],pos:[0,0]};
   q('h2').textContent=c.name.replace('Rumplestiltsong','Rumple\u00adstiltsong');q('h2').title=c.name;if(q('.mix-use'))q('.mix-use').textContent=c.note;
+  if(master){
+    const key=document.createElement('button');key.type='button';key.className='bloodKey';
+    key.setAttribute('aria-haspopup','dialog');key.textContent='The Blood Machine';q('.mix-run').before(key);
+  }
   if(c.place||c.id.startsWith('synth:'))tapeName(q('h2'),c,()=>$('mixStrips'));
   if(c.place){
     loopPreview(row,el);

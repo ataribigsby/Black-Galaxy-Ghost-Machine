@@ -35,7 +35,7 @@ function validatePatch(raw){
 }
 function applyPatch(raw,restoring=false){
   const p=validatePatch(raw);gravitron.stop();gravitron.restore(p.gravitron);keyGuide.restore(p.songKey);stop();arrDrag=null;
-  mixer=p.mixer;selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;screenMode=p.screenMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
+  mixer=p.mixer;window.BloodMachine?.sync();selectedHit=null;noteDefaults=p.noteDefaults;patterns=p.patterns;selectedId=p.selectedId;song=p.song;mode=p.mode;sourceMode=p.sourceMode;screenMode=p.screenMode;loop=p.loop;instruments=p.instruments;lab.setState(p.lab);
   pattern=currentPattern().grid;octave=currentPattern().octave;bpm=p.bpm;plugIn();
   $('tempo').value=bpm;mixDrums();
   labelNotes();render();renderBank();renderSong();updateMode();updateAudio();if(!restoring)persist();else syncConsole();

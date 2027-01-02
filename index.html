@@ -48,6 +48,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/splice.css?v=11736d05">
 <link rel="stylesheet" href="parts/loops-panel.css?v=c494bc1e">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
+<link rel="stylesheet" href="parts/blood.css?v=16843042">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=cdb15677">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
@@ -471,6 +472,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <section class="lab face" id="labPanel" aria-label="Effects Lab" hidden>
       <header class="lab-head"><div class="heading-unit"><h1>Effects Lab</h1></div><div class="lab-meter"><span id="labSignal"></span><div class="meter-track" aria-hidden="true"><i id="labMeterFill"></i></div><output id="labMeterValue">−∞ dB</output></div></header>
       <div class="lab-tools">
+        <button type="button" class="bloodKey" aria-haspopup="dialog" title="Open the master compressor">The Blood Machine</button>
         <button id="labBayToggle" type="button" aria-controls="patchBoard labCableTools" aria-expanded="true">Patch bay</button>
         <div id="labCableTools"><button id="labStarter" class="primary">Starter chain</button><button id="labDirect">Reset cables</button><button id="labUnpatch">Unplug all</button><button id="labCancel" hidden>Cancel cable</button></div>
         <label class="lab-source"><span>Source</span><select id="labSource" aria-label="Lab playback source"><option value="pattern">Current pattern</option><option value="song">Whole song</option></select></label>
@@ -844,6 +846,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <h3>Spectral EQ</h3><p>An EQ turns parts of a sound up or down, from low rumble on the left to airy hiss on the right. It sits in the Effects Lab under the patch bay and needs no cables. Choose a <b>Category</b>, then a <b>Sound</b>: one instrument, one drum, one loop, or all the drums or loops together. While the music plays, the pale shape behind the line is that sound.</p>
   <p>Drag a round dot up to boost or down to cut, and sideways to choose where. The two square dots at the ends remove everything below or above them. <b>Width</b>, or scrolling over a dot, sets how much around it is affected. Hold Shift for finer moves and double-click a dot to reset it. <b>EQ on</b> lets you compare with and without. <b>Starting points</b> are ready-made curves to adjust. The sounds you’ve shaped are listed under <b>In use</b>.</p>
   <p>The EQ comes before the effects. A loop’s EQ leaves with the loop. A drum’s EQ stays on its row when you change kits.</p>
+  <h3>The Blood Machine</h3><p>Open the master compressor from the Master strip or Effects Lab. Press Power and use Space to listen. Drag a knob vertically, use arrow keys, or double-click to reset. Compression follows the music automatically. Tape rounds peaks independently. Original is the default. CHOW uses a magnetic tape model and may cause dropouts on some systems. Switch back to Original if playback breaks up. Select 15 IPS for more color or 30 for a flatter response. Bass Protect reduces the kick’s influence on compression. Match estimates a level correction before the Output trim. The unit feeds the final limiter and Export Mix. Lab Bypass skips it too.</p>
   <h3>Mixer</h3><p>Open <b>Mixer</b> in the top menu, or press the two needle meters at the bottom of any page. Every instrument has a strip of its own, and so do <b>Drums</b>, <b>Loops</b> and <b>Master</b>. The slider sets how loud it is. <b>Pan</b> places it between your left and right speakers. The two bars beside the slider show what each speaker gets.</p>
   <p><b>Mute</b> silences a channel. <b>Solo</b> lets you hear it alone, or together with anything else on Solo. <b>Show each</b> opens Drums or Loops so you can balance the sounds inside. Everything here happens before the effects, so echoes ring on after you mute. <b>Effects</b> takes you to that channel’s patch bay. Double-click a slider or knob to put it back where it started.</p>
   <p><b>Naming channels:</b> instruments and loops wear a piece of masking tape. Click it and write your own name. Tab goes on to the next piece, Enter saves and Esc cancels. Press <b>Show each</b> to see the loops. The pencil in the Loops panel names a loop too. A new name shows everywhere. Your sound file keeps its own name, and clearing the tape brings that name back.</p>
@@ -919,6 +922,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
 <!-- THE PARTS. The order matters: while it loads, a part can use only what is above it. -->
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
+<dialog id="bloodDesk" aria-label="The Blood Machine • Model 76">
+ <div id="bloodPanel"></div>
+ <div id="bloodFoot"><button id="bloodPlay">Play</button><div role="group" aria-label="Tape model" id="bloodModels"><button id="bmOriginal">Original</button><button id="bmChow" title="Experimental magnetic model. Switch to Original if audio drops out.">CHOW</button></div><output id="bloodNote"></output><button id="bloodDone">Done</button></div>
+</dialog>
 <dialog id="mixProgress" aria-label="Export Mix">
   <h2>Export Mix</h2>
   <p>Recording the full song in real time. Keep this tab open for the stereo WAV download.</p>
@@ -978,15 +985,16 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/hell-dsp.js?v=1e418bed"></script>
 <script src="parts/hell-focus.js?v=b8619c81"></script>
 <script src="parts/hell-track.js?v=d10c398a"></script>
-<script src="parts/effects-engine.js?v=37f0085d"></script>
+<script src="parts/blood-dsp.js?v=2e098d0c"></script>
+<script src="parts/effects-engine.js?v=dbd38c99"></script>
 <script src="parts/effects-lab.js?v=ea3e6b6c"></script>
 <script src="parts/project-format.js?v=5ea1a37d"></script>
 <script src="parts/core.js?v=6df62052"></script>
 <script src="parts/eq.js?v=22069a40"></script>
 <script src="parts/mixer.js?v=af07ec91"></script>
-<script src="parts/mixer-panel.js?v=e709f013"></script>
+<script src="parts/mixer-panel.js?v=6f78afc8"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=58ba2f5e"></script>
+<script src="parts/project.js?v=f0bd647b"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
@@ -1057,6 +1065,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
  </div>
 </dialog>
 <script src="parts/print-loop.js?v=6885e666"></script>
+<script src="parts/blood.js?v=c0e6e4f4"></script>
 <script src="parts/start.js?v=13e621ca"></script>
 <script src="parts/boombox.js?v=29f9961b"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>
