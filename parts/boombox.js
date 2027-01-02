@@ -411,27 +411,48 @@ window.HauntedBoombox=host=>{
       let list=[];try{list=await cards();}catch(e){say(e.message);}rack.replaceChildren(...list.map(cassette));box.querySelector('.bare').hidden=!!list.length;ready();
     }
     function ready(){const s=studio().song;roll.disabled=!s;roll.textContent=taping?'Stop recording':'Record my song';if(!taping)note.textContent=s?`Plays your song once from the top and puts it on a cassette. It takes ${clock(s.seconds)}.`:'Place some patterns in Song first. Then record it here.';}
-    async function record(){
+    const progress=$('mixProgress'),meter=$('mixMeter');
+    $('exportMix').onclick=()=>{
+      if(!studio().song){status('Place patterns in Song before exporting a mix.');return;}
+      if(capture||deckBusy||taping||starting){status('Finish the current recording or playback setup first.');return;}
+      stopLoop();stopHearing();
+      meter.removeAttribute('value');$('mixTime').textContent='Preparing…';
+      progress.showModal();record(true);
+    };
+    function cancelMix(){if(taping)taping.stop=true;}
+    $('mixCancel').onclick=cancelMix;
+    progress.oncancel=e=>{e.preventDefault();cancelMix();};
+    async function record(exportMix=false){
       if(taping){taping.stop=true;return;}
       const me=taping={stop:false},veil=window.GhostVeil,was=veil&&{note:veil.note,hit:veil.hit},events=[];let back=null,line=null;
       try{
         silence();quiet();ready();note.textContent='Getting ready…';await studio().ready();const c=studio().ctx;
-        if(veil){veil.note=(m,t,g,v)=>{events.push(['n',t,m,g,v]);was.note(m,t,g,v);};veil.hit=(r,v,t)=>{events.push(['h',t,r,v]);was.hit(r,v,t);};}
-        line=await reel(c,studio().mix);const run=await studio().rollSong();back=run.back;const tail=2.5,end=run.time+run.seconds+tail;
+        if(!exportMix&&veil){veil.note=(m,t,g,v)=>{events.push(['n',t,m,g,v]);was.note(m,t,g,v);};veil.hit=(r,v,t)=>{events.push(['h',t,r,v]);was.hit(r,v,t);};}
+        line=await reel(c,studio().mix);
+        if(me.stop)throw new Error('Recording cancelled.');
+        const run=await studio().rollSong();back=run.back;const tail=2.5,end=run.time+run.seconds+tail;
         while(c.currentTime<end){
           await new Promise(r=>setTimeout(r,80));if(me.stop)throw new Error('Recording stopped. Nothing was kept.');
           if(!studio().playing&&c.currentTime<run.time+run.seconds-.15)throw new Error('The song was stopped before the end, so nothing was kept.');
-          note.textContent=`Recording… ${clock(Math.max(0,Math.min(run.seconds,c.currentTime-run.time)))} of ${clock(run.seconds)}.`;
+          if(exportMix){
+            meter.max=run.seconds+tail;meter.value=Math.max(0,c.currentTime-run.time);
+            $('mixTime').textContent=me.stop?'Cancelling…':clock(meter.value)+' / '+clock(meter.max);
+          }else note.textContent=`Recording… ${clock(Math.max(0,Math.min(run.seconds,c.currentTime-run.time)))} of ${clock(run.seconds)}.`;
         }
-        await new Promise(r=>setTimeout(r,200));line.stop();const {buffer,peak}=splice(line.chunks,Math.round(run.time*c.sampleRate),Math.round(end*c.sampleRate),c.sampleRate);
+        await new Promise(r=>setTimeout(r,200));if(me.stop)throw new Error("Recording cancelled.");line.stop();const {buffer,peak}=splice(line.chunks,Math.round(run.time*c.sampleRate),Math.round(end*c.sampleRate),c.sampleRate);
         if(peak<2e-4)throw new Error('The song came out silent. Check that nothing is muted.');
+        if(exportMix){
+          const name=projectFile.name.replace(/\.json$/i,'')+' - mix.wav';
+          download(new Blob([wav(buffer)],{type:'audio/wav'}),name);
+          status('Download requested for '+name+'.');return;
+        }
         const n=(await cards()).filter(k=>k.kind==='song').length+1,list=events.map(e=>[e[0],+(e[1]-run.time).toFixed(4),...e.slice(2)]).filter(e=>e[1]>-.01).sort((a,b)=>a[1]-b[1]);
         await store({id:crypto.randomUUID(),name:'Song '+n,kind:'song',seconds:buffer.duration,made:Date.now(),bpm:studio().bpm},{wav:wav(buffer),events:list});
         say('Your song is on a cassette. Click its name to rename it, or the cassette to put it in.');
-      }catch(e){say(e.message);if(studio().playing)$('stop').click();}
-      finally{line?.stop();if(veil)Object.assign(veil,was);back?.();taping=null;await show();}
+      }catch(e){if(exportMix)status(me.stop?'Export cancelled.':e.message);else say(e.message);if(studio().playing)$('stop').click();}
+      finally{line?.stop();if(veil)Object.assign(veil,was);back?.();taping=null;if(exportMix)progress.close();else await show();}
     }
-    roll.onclick=record;box.querySelector('.shelf-done').onclick=()=>box.close();
+    roll.onclick=()=>record();box.querySelector('.shelf-done').onclick=()=>box.close();
     box.addEventListener('cancel',e=>{if(taping)e.preventDefault();});box.addEventListener('close',()=>{if(taping)taping.stop=true;});
     return {keep,async show(){silence();box.showModal();say('Click a cassette to put it in the boombox.');await show();}};
   })();

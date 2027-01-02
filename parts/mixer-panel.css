@@ -81,3 +81,7 @@ body[data-view=mixer] #work{padding-block:clamp(8px,.9vw,24px)}
 .mix-preview i.lit{background:radial-gradient(circle at 36% 28%,#edfff1,#7cffbf 48%,#23c784);box-shadow:0 0 0 2px #11110e,0 0 10px 2px #5affafaa}
 .bm-strip .mix-preview{flex-direction:column-reverse;gap:7px}
 .bm-strip .mix-preview button{width:27px;height:27px}
+
+#mixMeter{display:block;width:100%;margin:18px 0;accent-color:#a44e1c}
+#mixCancel{width:auto;padding:0 14px;font-size:16px;border:1px solid #826c54;border-radius:5px}
+#mixTime{line-height:32px}

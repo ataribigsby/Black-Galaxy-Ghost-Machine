@@ -48,7 +48,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/splice.css?v=11736d05">
 <link rel="stylesheet" href="parts/loops-panel.css?v=6f819da9">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
-<link rel="stylesheet" href="parts/mixer-panel.css?v=3171df8f">
+<link rel="stylesheet" href="parts/mixer-panel.css?v=cdb15677">
 <link rel="stylesheet" href="parts/tape-deck.css?v=897bce09">
 <link rel="stylesheet" href="parts/second-screen.css?v=6e0110fe">
 <link rel="stylesheet" href="parts/gravitron.css?v=1f7c6b0d">
@@ -484,7 +484,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
     <!-- TAPE DECK -->
 <!-- MIXER: mixer-panel.js fills in the strips -->
 <section id="mixerPanel" class="face" aria-label="Mixer" hidden>
-  <div class="studio-bar"><div class="heading-unit"><h1>Mixer <small>MX–12</small></h1></div><p id="mixerNote"></p><button type="button" id="mixerClear">Turn Solo off</button></div>
+  <div class="studio-bar"><div class="heading-unit"><h1>Mixer <small>MX–12</small></h1></div><p id="mixerNote"></p><button type="button" id="mixerClear">Turn Solo off</button><button type="button" class="primary" id="exportMix" title="Play the song once from the start and download a stereo WAV">Export Mix</button></div>
   <div class="mix-desk"><div id="mixStrips" tabindex="-1"></div><div id="mixMaster"></div></div>
 </section>
 <section id="tape" class="face" aria-label="Tape Deck" data-side="record" hidden>
@@ -913,6 +913,12 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
 <!-- THE PARTS. The order matters: while it loads, a part can use only what is above it. -->
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
+<dialog id="mixProgress" aria-label="Export Mix">
+  <h2>Export Mix</h2>
+  <p>Recording the full song in real time. Keep this tab open for the stereo WAV download.</p>
+  <progress aria-label="Song recorded" id="mixMeter"></progress>
+  <output id="mixTime"></output><button type="button" id="mixCancel">Cancel</button>
+</dialog>
 <dialog id="spliceDesk" aria-label="Tape splice table">
   <div id="spBoard">
     <header>
@@ -1046,6 +1052,6 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 </dialog>
 <script src="parts/print-loop.js?v=6885e666"></script>
 <script src="parts/start.js?v=13e621ca"></script>
-<script src="parts/boombox.js?v=656a3d49"></script>
+<script src="parts/boombox.js?v=29f9961b"></script>
 <script src="parts/tv.js?v=dccdbcd3"></script>
 </body></html>
