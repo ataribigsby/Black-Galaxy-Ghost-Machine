@@ -45,7 +45,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/eq-panel.css?v=0f749929">
-<link rel="stylesheet" href="parts/splice.css?v=c9a94be2">
+<link rel="stylesheet" href="parts/splice.css?v=11736d05">
 <link rel="stylesheet" href="parts/loops-panel.css?v=6f819da9">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=3171df8f">
@@ -255,9 +255,6 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
                   <button type="button" id="loopAhead" data-icon="right" aria-label="Slide one beat later" title="Slide one beat later"></button>
                 </div>
                 <button type="button" id="loopReverse" aria-pressed="false" title="Play the loop backward">Reverse</button>
-                <button type="button" id="loopBlade" aria-label="Open splice table" aria-haspopup="dialog" title="Open splice table" disabled>
-                  <svg width="30" height="26" viewBox="0 0 36 30" fill="currentColor" aria-hidden="true"><g transform="rotate(-24 18 15)"><path fill-rule="evenodd" d="M3 5H33V12Q28 15 33 18V25H3V18Q8 15 3 12ZM10 14v2h5a3.2 3.2 0 0 0 6 0h5v-2h-5a3.2 3.2 0 0 0-6 0ZM4 7v1h28V7ZM4 22v1h28v-1Z"/></g></svg>
-                </button>
                 <label class="push" title="If the loop sounds twice too fast or too slow, change this">Plays as<select id="loopBeats" aria-label="Loop length"></select></label>
                 <label class="check" title="On: the edges jump from beat to beat. Off: trim freely."><input type="checkbox" id="loopSnap" checked> Snap</label>
                 <button type="button" id="loopReset" title="Restore the whole file and turn off quantization">Reset</button>
@@ -271,6 +268,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
                     <option value="0.25">25%</option><option value="0.5">50%</option><option value="0.75" selected>75%</option><option value="1">100%</option>
                   </select></label>
                 </div>
+                <button type="button" id="loopBlade" aria-label="Open splice table" aria-haspopup="dialog" title="Open splice table" disabled>
+                  <svg width="54" height="36" viewBox="3 5 30 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M3 5H33V12Q28 15 33 18V25H3V18Q8 15 3 12ZM10 14v2h5a3.2 3.2 0 0 0 6 0h5v-2h-5a3.2 3.2 0 0 0-6 0ZM4 7v1h28V7ZM4 22v1h28v-1Z"/></svg>
+                </button>
               </div>
             </div>
             <p class="caption"><span id="loopHint" role="status" aria-atomic="true"></span><span id="loopCount"></span></p>
@@ -825,7 +825,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The keys <b>A</b> to <b>H</b> are pages, like the banks on a sampler. Each holds eight loops, so a song can use up to 64. Turning the page only changes what you see: loops on every page keep playing. The lamps on each key show what is there. Blue is loaded, bright blue plays in this pattern, and amber is sounding now. Drop files on a key to load them there. Files that don’t fit on a page go onto the next one, switched off until you light their bars.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
-  <p><b>Splice 79</b> opens from the razor beside Plays as. Drag the Razor across tape to isolate a piece. Move it up to staging, then drag it back down to paste a copy over the destination. Click the ruler to cue playback or set the paste point. Space plays the table. Use Move to trim the bottom corners, pull fades from the top dots or adjust the gold volume line. Zoom in for narrow slices.</p>
+  <p><b>Splice 79</b> opens from the razor at the end of the loop controls. Drag the Razor across tape to isolate a piece. Move it up to staging, then drag it back down to paste a copy over the destination. Click the ruler to cue playback or set the paste point. Space plays the table. Use Move to trim the bottom corners, pull fades from the top dots or adjust the gold volume line. Zoom in for narrow slices.</p>
   <p>Use <b>Blend</b> at a join, or paint echoes across the timeline with <b>Echo Brush</b>. The higher you paint, the louder the echo. Use Pencil to adjust an endpoint or double-click to erase. Apply updates the current loop. Save copy uses an empty slot. Save the studio project to keep the source tape and staging tray with your edit.</p>
   <p><b>Quantize</b> tightens the selected loop without changing its file. Trim the start to the first downbeat and check <b>Plays as</b> first. Try <b>1/4</b> at 50% for a live band. Use <b>1/8</b> or <b>1/16</b> for finer rhythms. Strength moves nearby attacks partway or all the way to the grid. Off restores the original timing. Snap only affects trimming.</p>
   <h3>Sample Crate</h3>

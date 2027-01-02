@@ -1,6 +1,7 @@
 /* Blender's perspective render and the transparent tool hit areas share one coordinate system. */
-#studio #loopBlade{margin-left:auto;color:#ffcb81;padding-inline:10px}
-#loopBlade+.push{margin-left:0}
+#loopFace .loopTools{column-gap:5px}
+#studio #loopBlade{margin-left:auto;color:#ffcb81;flex:none;width:68px;height:48px;padding:5px 6px}
+#loopBlade svg{display:block;width:100%;height:100%}
 body:has(#spliceDesk[open]){overflow:hidden}
 #spliceDesk{width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#21140f;color:var(--ink);border-radius:0;font:550 clamp(12px,1vw,16px)/1.25 var(--body);overscroll-behavior:contain}
 #spliceDesk[open]{animation:spOpen .32s cubic-bezier(.22,.82,.29,1)}
