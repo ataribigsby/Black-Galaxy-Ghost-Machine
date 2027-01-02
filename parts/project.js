@@ -58,7 +58,7 @@ function waveFile(buffer,a=0,b=buffer.duration){
   const u32=(i,n)=>v.setUint32(i,n,true),u16=(i,n)=>v.setUint16(i,n,true);
   put(0,'RIFF');u32(4,36+4*n);put(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,2);u32(24,sr);u32(28,sr*4);u16(32,4);u16(34,16);put(36,'data');u32(40,n*4);
   for(let ch=0;ch<2;ch++){
-    const data=buffer.getChannelData(ch);
+    const data=buffer.getChannelData(buffer.numberOfChannels===1?0:ch);
     for(let i=0;i<n;i++)v.setInt16(44+i*4+2*ch,Math.max(-32768,Math.min(32767,Math.round(data[start+i]*32768))),true);
   }
   return bytes;
@@ -131,7 +131,7 @@ function projectBlob(){
   patch.kitInitialized=true;
   if(kitRef?.name)patch.kitName=kitRef.name;
   patch.samples=kit.map(s=>s&&{name:s.name,audio:encode(s.bytes)});
-  if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),origin:s.origin,audio:encode(s.bytes)});
+  if(loopKit.some(Boolean))patch.loops=loopKit.map(s=>s&&{...loopNotes(s),origin:s.origin,splices:s.splices,audio:encode(s.bytes)});
   if(reel)patch.tape={...reelNotes(reel),wav:encode(waveFile(reel.buffer))};
   const blob=new Blob([JSON.stringify(patch)],{type:'application/json'});
   if(blob.size>350000000)throw new Error('This project is too large. Export the tape, unload loops you aren’t using, or use shorter samples.');

@@ -222,6 +222,7 @@ const cleanLabel=t=>typeof t==='string'&&t.trim().slice(0,40)||undefined;
 const loopNotes=s=>s&&{name:s.name,key:s.key,a:s.a,b:s.b,beats:s.beats,fit:s.fit,tune:s.tune,reverse:s.reverse,level:s.level,pan:s.pan,quantize:s.quantize||0,strength:s.strength??.75,eq:s.eq,label:s.label};
 function dressLoop(s,n){
   const d=s.buffer.duration,within=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
+  if(n?.splices?.version===1)s={...s,splices:n.splices};
   if(n?.origin?.patch)s={...s,origin:n.origin};
   if(typeof n?.label==='string')s={...s,label:cleanLabel(n.label)};
   if(!n||!within(n.a,0,d)||!within(n.b,0,d+.001)||n.b-n.a<.02||!Number.isInteger(n.beats)||!within(n.beats,1,M.LOOP_BEATS))return freshLoop(s);
@@ -235,7 +236,7 @@ const pageKeys=slots=>slots.map(s=>s?.key||'').join();
 function storeLoops(){
   for(let g=0;g<M.LOOP_PAGES;g++){
     const slots=loopKit.slice(g*M.LOOP_ROWS,(g+1)*M.LOOP_ROWS),keys=pageKeys(slots);if(loopStored[g]===keys)continue;
-    loopStored[g]=keys;const entries=slots.some(Boolean)?slots.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key,origin:s.origin}):null;
+    loopStored[g]=keys;const entries=slots.some(Boolean)?slots.map(s=>s&&{name:s.name,bytes:s.bytes,key:s.key,origin:s.origin,splices:s.splices}):null;
     loopQueue=loopQueue.then(()=>tapeStore(entries,pageSlot(g))).catch(()=>{loopStored[g]=null;status('Could not autosave loops. Use Save to keep them.');});
   }
 }
@@ -249,7 +250,7 @@ async function restoreLoops(notes){
     }))).flat();
     const loaded=await Promise.all(loopKit.map(async(_,r)=>{
       const n=notes[r],s=stored?.[r];if(!n)return null;
-      try{if(s?.key===n.key)return dressLoop(await decodeLoop(s.name,s.bytes,s.key),{...n,origin:s.origin});}catch{}
+      try{if(s?.key===n.key)return dressLoop(await decodeLoop(s.name,s.bytes,s.key),{...n,origin:s.origin,splices:s.splices});}catch{}
       missing=true;return null;
     }));
     // The first Undo may already hold this array, so fill it rather than replace it.

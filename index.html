@@ -45,6 +45,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/effect-crunch.css?v=b6249086">
 <link rel="stylesheet" href="parts/effects-tools.css?v=f62cb147">
 <link rel="stylesheet" href="parts/eq-panel.css?v=0f749929">
+<link rel="stylesheet" href="parts/splice.css?v=c9a94be2">
 <link rel="stylesheet" href="parts/loops-panel.css?v=6f819da9">
 <link rel="stylesheet" href="parts/sample-crate.css?v=d60ac214">
 <link rel="stylesheet" href="parts/mixer-panel.css?v=3171df8f">
@@ -254,6 +255,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
                   <button type="button" id="loopAhead" data-icon="right" aria-label="Slide one beat later" title="Slide one beat later"></button>
                 </div>
                 <button type="button" id="loopReverse" aria-pressed="false" title="Play the loop backward">Reverse</button>
+                <button type="button" id="loopBlade" aria-label="Open splice table" aria-haspopup="dialog" title="Open splice table" disabled>
+                  <svg width="30" height="26" viewBox="0 0 36 30" fill="currentColor" aria-hidden="true"><g transform="rotate(-24 18 15)"><path fill-rule="evenodd" d="M3 5H33V12Q28 15 33 18V25H3V18Q8 15 3 12ZM10 14v2h5a3.2 3.2 0 0 0 6 0h5v-2h-5a3.2 3.2 0 0 0-6 0ZM4 7v1h28V7ZM4 22v1h28v-1Z"/></g></svg>
+                </button>
                 <label class="push" title="If the loop sounds twice too fast or too slow, change this">Plays as<select id="loopBeats" aria-label="Loop length"></select></label>
                 <label class="check" title="On: the edges jump from beat to beat. Off: trim freely."><input type="checkbox" id="loopSnap" checked> Snap</label>
                 <button type="button" id="loopReset" title="Restore the whole file and turn off quantization">Reset</button>
@@ -821,6 +825,8 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
   <p>The keys <b>A</b> to <b>H</b> are pages, like the banks on a sampler. Each holds eight loops, so a song can use up to 64. Turning the page only changes what you see: loops on every page keep playing. The lamps on each key show what is there. Blue is loaded, bright blue plays in this pattern, and amber is sounding now. Drop files on a key to load them there. Files that don’t fit on a page go onto the next one, switched off until you light their bars.</p>
   <p>The picture below the squares is the whole file, with the part you hear between the amber edges. Under <b>Keep</b>, <b>1st half</b> and <b>2nd half</b> cut the loop in half. <b>Double</b> brings the length back. Drag an edge to trim, or drag the middle to slide to another part. With <b>Snap</b> on, everything moves in whole beats. Your file is never changed, and <b>Reset</b> starts over.</p>
   <p>If a loop sounds twice too fast or too slow, change <b>Plays as</b>. <b>Keep pitch</b> holds the notes where they were. <b>Pitch follows speed</b> works like a record and stays the crispest. <b>Loop effects</b> opens the loops’ own patch bay in the Effects Lab.</p>
+  <p><b>Splice 79</b> opens from the razor beside Plays as. Drag the Razor across tape to isolate a piece. Move it up to staging, then drag it back down to paste a copy over the destination. Click the ruler to cue playback or set the paste point. Space plays the table. Use Move to trim the bottom corners, pull fades from the top dots or adjust the gold volume line. Zoom in for narrow slices.</p>
+  <p>Use <b>Blend</b> at a join, or paint echoes across the timeline with <b>Echo Brush</b>. The higher you paint, the louder the echo. Use Pencil to adjust an endpoint or double-click to erase. Apply updates the current loop. Save copy uses an empty slot. Save the studio project to keep the source tape and staging tray with your edit.</p>
   <p><b>Quantize</b> tightens the selected loop without changing its file. Trim the start to the first downbeat and check <b>Plays as</b> first. Try <b>1/4</b> at 50% for a live band. Use <b>1/8</b> or <b>1/16</b> for finer rhythms. Strength moves nearby attacks partway or all the way to the grid. Off restores the original timing. Snap only affects trimming.</p>
   <h3>Sample Crate</h3>
   <p>Press <b>Browse samples</b> in Loops, Drums or the Tape Deck (just <b>Browse</b> in Loops) and choose a folder on your computer. Click a sound to hear it, or move through the list with the arrow keys. <b>Match my tempo</b> plays loops at your song’s speed, and <b>Play my song with it</b> lets you hear them together. Pick where it goes and press <b>Load</b>. Space starts and stops the preview, and Enter loads.</p>
@@ -907,6 +913,41 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 
 <!-- THE PARTS. The order matters: while it loads, a part can use only what is above it. -->
 <script src="media/ghost-forms.js?v=6c53d84c"></script>
+<dialog id="spliceDesk" aria-label="Tape splice table">
+  <div id="spBoard">
+    <header>
+      <div><strong>SPLICE <em>79</em></strong><span id="spName"></span></div>
+      <button id="spClose" title="Close without changing the loop">Close</button>
+      <button id="spNew" title="Print into the next free loop slot">Save copy</button>
+      <button id="spApply" title="Render the edits into this loop slot. Studio Undo restores the original.">Apply</button>
+    </header>
+    <section id="spRack">
+      <div><b>STAGING</b><output id="spCount"></output><button id="spSolo" title="Audition the selected slice">▶ Slice</button></div>
+      <div id="spStage"></div>
+    </section>
+    <section id="spDeck">
+      <div id="spBar">
+        <b>PLAY AREA</b>
+        <button id="spLift">Lift</button><button id="spCopy">Copy</button><button id="spPaste" title="Paste over tape at the marker">Paste</button>
+        <button id="spReverse">Reverse</button><button id="spDelete">Remove</button>
+        <button id="spUndo" title="Undo last edit">↶ Undo</button><button id="spRedo" title="Redo last edit">↷ Redo</button>
+      </div>
+      <div id="spTrack"><canvas id="spWave" aria-label="Play area. Drag clips to move them or lift them to staging."></canvas><i id="spHead"></i><i id="spGuide" hidden></i></div>
+      <div id="spInfo"><output id="spHint" role="status"></output><input type="range" id="spPan" min="0" value="0" aria-label="Scroll waveform" hidden></div>
+    </section>
+    <div id="spTools" role="group" aria-label="Table tools">
+      <button data-tool="move"><span>Move</span></button><button data-tool="razor"><span>Razor</span></button>
+      <button data-tool="blend"><span>Blend</span></button><button data-tool="echo"><span>Echo Brush</span></button>
+      <button data-tool="pencil"><span>Pencil</span></button>
+    </div>
+    <div id="spControls">
+      <div><button id="spStart" title="Return to start" aria-label="Return to start">|◀</button><button id="spPlay" title="Space to play or stop">▶ Play</button><output id="spTime"></output></div>
+      <div><label>Snap <select id="spSnap"><option value="0">Off</option><option value="1">Beat</option><option value="2">1/8</option><option value="4" selected>1/16</option><option value="8">1/32</option></select></label>
+      <button id="spMinus" aria-label="Zoom out">−</button><output id="spZoom"></output><button id="spPlus" aria-label="Zoom in">+</button></div>
+    </div>
+    <div id="spGhost" hidden></div>
+  </div>
+</dialog>
 <script src="parts/room-3d.js?v=e2e98f73"></script>
 <script src="parts/ghost-veil.js?v=d114e7c9"></script>
 <script src="parts/tape-stretch.js?v=5f155f78"></script>
@@ -933,7 +974,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/mixer.js?v=af07ec91"></script>
 <script src="parts/mixer-panel.js?v=e709f013"></script>
 <script src="parts/eq-panel.js?v=6804f54b"></script>
-<script src="parts/project.js?v=b52e3c0a"></script>
+<script src="parts/project.js?v=58ba2f5e"></script>
 <script src="parts/studio-room.js?v=0d240fe4"></script>
 <script src="parts/cable-warning.js?v=5e0b11df"></script>
 <script src="parts/drums.js?v=10ff2d43"></script>
@@ -941,8 +982,10 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/drum-kits.js?v=e4d79851"></script>
 <script src="parts/drum-panel.js?v=abc8faf3"></script>
 <script src="parts/sequencer-panels.js?v=8059ff7a"></script>
-<script src="parts/loops.js?v=dd3af435"></script>
-<script src="parts/loops-panel.js?v=bbcbff6b"></script>
+<script src="parts/loops.js?v=fc85aaf0"></script>
+<script src="parts/splice-audio.js?v=4a1733ab"></script>
+<script src="parts/splice.js?v=b6a34e28"></script>
+<script src="parts/loops-panel.js?v=7b5b54c1"></script>
 <script src="parts/key-guide.js?v=dc580e4f"></script>
 <script src="parts/note-grid.js?v=01ab4317"></script>
 <script src="parts/note-lasso.js?v=26a08292"></script>

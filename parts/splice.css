@@ -1,0 +1,63 @@
+/* Blender's perspective render and the transparent tool hit areas share one coordinate system. */
+#studio #loopBlade{margin-left:auto;color:#ffcb81;padding-inline:10px}
+#loopBlade+.push{margin-left:0}
+body:has(#spliceDesk[open]){overflow:hidden}
+#spliceDesk{width:100%;height:100dvh;max-width:none;max-height:none;padding:0;margin:0;border:0;background:#21140f;color:var(--ink);border-radius:0;font:550 clamp(12px,1vw,16px)/1.25 var(--body);overscroll-behavior:contain}
+#spliceDesk[open]{animation:spOpen .32s cubic-bezier(.22,.82,.29,1)}
+@keyframes spOpen{from{transform:translateY(-90%);opacity:.4}}
+@media(prefers-reduced-motion:reduce){#spliceDesk[open]{animation:none}}
+#spBoard{position:relative;min-width:760px;min-height:610px;height:100%;background:radial-gradient(ellipse at 50% 44%,transparent 47%,#1d0e0445),url(../media/splice-walnut.webp) center/100% 100%;user-select:none;isolation:isolate}
+#spBoard>*{position:absolute}
+#spBoard button,#spBoard select{width:auto;float:none;font-weight:650;font-size:inherit;line-height:1;height:clamp(28px,4vh,40px);min-height:0;padding:0 .75em;border-radius:5px;border:1px solid #100d09;background:linear-gradient(#53514b,#34332f 75%,#282724);color:#f6e9d1;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px #fff5,inset 0 -2px #0005,0 2px 3px #0009;white-space:nowrap}
+#spBoard button:disabled{opacity:.46}
+#spBoard button:enabled:active{translate:0 1px}
+#spBoard #spApply,#spBoard button[aria-pressed=true]:not([data-tool]){color:#331802;background:linear-gradient(#ffd18f,#f58b36);text-shadow:0 1px #ffe6b9}
+#spBoard header{top:3.4%;height:9%;left:26.6%;width:46.8%;display:flex;align-items:center;justify-content:center;gap:.5em;padding:.4em 1em;border-radius:7px;background:linear-gradient(#22211e99,#161511f5);box-shadow:inset 0 -1px #ffffff36,0 2px 3px #09080755}
+#spBoard header>div{min-width:0;flex:1}
+#spBoard header strong{font:800 clamp(14px,1.55vw,28px)/1 var(--letters);letter-spacing:-.04em;white-space:nowrap}
+#spBoard em{color:#ff9b4a}
+#spName{display:block;color:#d9d0bc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3em}
+#spRack,#spDeck,#spControls{border:2px solid #211b15;border-radius:10px;box-shadow:inset 0 2px #fff5,inset 0 -4px #14131180,0 4px #161411,0 8px 10px #180900a8;background:var(--brushing),linear-gradient(165deg,#56534d,#292823 55%,#3c3932);background-blend-mode:soft-light}
+#spRack{top:21.5%;height:13.6%;left:6%;right:6%;display:flex;gap:10px;padding:clamp(6px,.93vh,14px) 1%}
+#spRack>div:first-child{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#spCount{color:#ffbc69;font:600 1em monospace}
+#spRack b,#spBar b{font:650 .9em var(--letters);letter-spacing:.08em;margin-inline:.3em;color:#e5dac4;text-shadow:0 1px 2px #000}
+#spStage{flex:1;display:flex;gap:8px;overflow:auto;align-items:stretch;padding:5px;border-radius:5px;box-shadow:inset 0 3px 10px #070706,0 1px #fff3;background:repeating-linear-gradient(115deg,#ffffff04 0 1px,transparent 1px 4px),#191a17;scrollbar-width:thin;scrollbar-color:#a6885a #141513}
+#spStage:empty:after{content:'Drag cut tape here to stage it';margin:auto;font-size:1.12em;color:#b8ac95;letter-spacing:.02em}
+#spStage.hot{outline:2px solid #ffc67c}
+#spStage button{position:relative;height:100%;width:clamp(100px,11vw,215px);flex:none;padding:0;cursor:grab;touch-action:none;border:1px solid #977957;background:linear-gradient(#41281c,#261b14);box-shadow:inset 0 1px #ffffff38,0 2px 4px #000}
+#spStage button[aria-pressed=true]{outline:2px solid #ffbe68;background:#4b3325}
+#spStage canvas{width:100%;height:100%}
+#spStage span,#spGhost{position:absolute;bottom:0;left:0;background:#f4d99c;color:#352618;font:700 .9em monospace;padding:.1em .4em;text-shadow:none}
+#spDeck{top:37%;left:2.4%;right:2.4%;height:42%;padding:.45% .8%;display:flex;flex-direction:column;gap:.45em}
+#spBar,#spInfo,#spControls>div,#spControls label{display:flex;align-items:center;gap:.4em}
+#spBar b{margin-right:auto}
+#spBar #spUndo{margin-left:.75em}
+#spInfo{min-height:1.5em;justify-content:space-between;color:#f6d7a8;padding-inline:5px}
+#spHint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spPan{width:24%;flex:none;cursor:ew-resize}
+#spTrack{flex:1;position:relative;min-height:0;overflow:hidden;border:3px solid #0c0d0b;border-radius:6px;background:#0e1c19;box-shadow:0 1px #fff3}
+#spWave{width:100%;height:100%;display:block;touch-action:none}
+#spHead{position:absolute;top:0;bottom:0;width:2px;background:#ffac48;box-shadow:0 0 7px #ff831c;pointer-events:none}
+#spHead:before{content:'';position:absolute;left:-5px;border:6px solid transparent;border-top:9px solid #ffac48}
+#spTools{top:80%;bottom:2%;left:2.5%;width:62%;display:grid;grid-template-columns:repeat(5,1fr)}
+#spTools button[data-tool]{height:100%;padding:0;background:none;box-shadow:none;border:0;align-items:flex-end;position:relative}
+#spTools button span{color:#321f12;background:linear-gradient(177deg,#ffe5ad,#d4b375);font:720 1em var(--body);padding:.16em .8em;box-shadow:0 2px 4px #210d06a1;rotate:-2deg;text-shadow:0 1px #fff5}
+#spTools button:nth-child(even) span{rotate:2deg}
+#spTools button[aria-pressed=true] span{background:#ffac53;box-shadow:0 0 0 2px #33200f,0 0 13px #ffb453}
+#spTools button[aria-pressed=true] span:before{content:'● ';font-size:.8em}
+#spControls{left:66.5%;right:2.5%;top:81.5%;bottom:3%;display:flex;flex-direction:column;justify-content:center;gap:1vh;padding:.65% 1%}
+#spControls>div{justify-content:space-between}
+#spControls #spPlay{flex:1;color:#a1f5cf}
+#spControls #spTime{flex:1;text-align:center;font:600 1.22em monospace;background:#101913;box-shadow:inset 0 2px 4px #050503,0 1px #fff3;padding:.36em;color:#99f4d3;border-radius:4px}
+#spControls label{margin-right:auto}
+#spControls select{color:#ffce8e;background:#201f1c}
+#spBoard #spGhost{position:fixed;pointer-events:none;bottom:auto;width:auto;z-index:2;transform:translate(-50%,-110%) rotate(-4deg);padding:8px;box-shadow:0 5px 12px #0008}
+@media(max-width:1000px){
+ #spBoard header{width:56%;left:22%;background:#23211f}
+ #spBoard button,#spBoard select{padding-inline:.5em}
+ #spTools button span{padding-inline:.5em}
+}
+@media(max-height:690px){#spCount{display:none}}
+#spGuide{position:absolute;top:0;bottom:0;width:1px;background:#fff2bd;pointer-events:none}
+#spGuide:after{position:absolute;top:0;left:1px;content:attr(data-time);color:#131914;background:#fff2bd;padding:3px 6px;white-space:nowrap;font:bold 12px monospace}

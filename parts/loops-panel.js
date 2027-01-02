@@ -193,7 +193,7 @@ function refreshLoops(){
     $('loopMatch').textContent=(Math.abs(own-Math.round(own))<.06?Math.round(own):own.toFixed(1))+' → '+bpm+' BPM';
     $('loopMatchNote').textContent=Math.abs(shift)<.01?'Already at the song’s tempo':s.fit==='keep'?(own<bpm?'Sped up':'Slowed down')+', pitch kept':(own<bpm?'Sped up':'Slowed down')+', pitch '+(shift>0?'+':'')+shift.toFixed(1)+' st';
   }else{$('loopMatch').textContent='– –';$('loopMatchNote').textContent='Loads at the song’s tempo';}
-  $('loopLoad').disabled=loopBusy;for(const id of ['loopHear','loopEject','clearLoopSlot','loopKeep','loopVari','loopBeats','loopReverse','loopReset'])$(id).disabled=off;
+  $('loopLoad').disabled=loopBusy;for(const id of ['loopHear','loopEject','clearLoopSlot','loopKeep','loopVari','loopBlade','loopBeats','loopReverse','loopReset'])$(id).disabled=off;
   for(const [id,fit] of [['loopKeep','keep'],['loopVari','pitch']]){const on=!!s&&s.fit===fit;$(id).setAttribute('aria-pressed',String(on));$(id).classList.toggle('primary',on);}
   for(const [field,,,,,value,fmt] of loopKnobs){const v=s?.[field]??value,dial=$('loop-'+field),free=field!=='tune'||s?.fit!=='pitch';dial.disabled=off||!free;dial.value=v;$('loop-'+field+'Value').value=free?fmt(v):'By speed';}
   const beats=s?.beats||4,lengths=[...new Set([1,2,4,8,16,32,64,beats])].sort((a,b)=>a-b);
