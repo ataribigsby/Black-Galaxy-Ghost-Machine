@@ -14,6 +14,7 @@ function renderBank(){
 }
 function updateMode(){
   const songView=screenMode==='song';
+  if(!songView||synthOpen)setSongSuper(false);
   $('screen').dataset.mode=mode;
   for(const name of ['pattern','song']){
     const on=name===screenMode,button=$(name+'Mode');

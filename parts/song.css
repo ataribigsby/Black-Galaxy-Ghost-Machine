@@ -39,3 +39,32 @@
 #arranger .arr-name[aria-pressed=true] strong{color:inherit;text-shadow:none}
 #arranger .arr-name[aria-pressed=true] small{color:#51391c}
 @media(max-width:540px){.song-head{gap:6px;flex-wrap:wrap}.song-head #songPosition{font-size:13px}}
+
+/* The ruler and row labels stay pinned when moving through long arrangements. */
+#arrTop>span{padding:0 6px}
+#arranger #songSuperView{height:28px;min-height:0;padding:0 7px;gap:7px;background:#162a26;color:#bad4cd;border:1px solid #446359;box-shadow:inset 0 1px #fff1;font-size:13px}
+#songSuperView i{display:block;width:25px;padding:2px;border-radius:10px;background:#071310;box-shadow:0 1px #fff2}
+#songSuperView i:before{content:'';display:block;width:10px;height:10px;border-radius:50%;background:#99aea6}
+#arranger #songSuperView:is(:hover,[aria-pressed=true]){color:var(--mint);border-color:#6fae9f}
+#songSuperView[aria-pressed=true] i:before{transform:translateX(11px);background:var(--mint);box-shadow:0 0 7px #70ffdf}
+body.songSuper :is(.top,.deck,#printRail,#studio .studio-bar,#studio .sound,.song-head,#songPanel .caption){display:none!important}
+.songSuper #work{padding:0;min-height:0}
+.songSuper #work #screen{width:100%;--rail:clamp(6px,1vw,18px)}
+.songSuper #studio{padding:3px}
+.songSuper #studio:before,.songSuper #studio:after{display:none}
+.songSuper #studio .console{display:block;padding:0}
+.songSuper #arranger{height:calc(100dvh - 8px);--row:clamp(38px,calc((100dvh - 70px)/12),56px);border-width:3px;border-radius:7px}
+.songSuper .arr-name strong{font-size:15px}
+.songSuper .arr-name small{font-size:12px}
+.songSuper .arr-block{inset-block:2px}
+#arranger .arr-name small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#arranger button.arr-name{padding-left:33px}
+#arranger button.arr-grip{position:sticky;left:5px;z-index:3;flex:none;width:27px;margin:0 calc(var(--label) - 32px) 0 calc(5px - var(--label));padding:0;min-height:0;background:none;border:0;box-shadow:none;color:#799e95;cursor:grab;touch-action:none}
+.arr-grip:before{content:'';width:12px;height:18px;background:radial-gradient(circle,currentColor 1.4px,transparent 1.6px) 0 0/6px 6px}
+#arranger .arr-name[aria-pressed=true]+button.arr-grip{color:#604420}
+#arranger button.arr-grip:hover{color:var(--mint);background:#0002}
+#arranger button.arr-grip:active{cursor:grabbing}
+.arr-row{position:relative;scroll-margin-top:34px}
+.arr-row.lifting{filter:brightness(1.35)}
+.arr-row:is(.insertAbove,.insertBelow):after{content:'';position:absolute;inset:0 0 auto;height:3px;background:var(--mint);box-shadow:0 0 7px #70ffdf;z-index:3;pointer-events:none}
+.arr-row.insertBelow:after{top:auto;bottom:0}

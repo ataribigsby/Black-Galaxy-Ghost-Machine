@@ -21,6 +21,7 @@ function go(next,returning=false){
   }
   if(next===view)return;
   endPaint();
+  if(document.body.classList.contains('songSuper'))setSongSuper(false);
   if($('studio').classList.contains('superView'))$('superView').click();
   const prior=view;
   document.body.classList.toggle('lean',prior==='home'||next==='home');
@@ -47,6 +48,10 @@ document.addEventListener('keydown',e=>{
     $('superView').click();$('superView').focus();return;
   }
   if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!e.target.closest('input,select')){
+    if(!e.defaultPrevented&&document.body.classList.contains('songSuper')){
+      if(rowMove)finishRowMove(false);else setSongSuper(false);
+      return;
+    }
     if(view==='keys'&&Arkadia.isOpen){Arkadia.show(false);return;}
     if(view==='keys'&&synthOpen){toggleSynth(false);return;}
     if(lab.pending)$('labCancel').click();else if(!e.defaultPrevented)go('home');

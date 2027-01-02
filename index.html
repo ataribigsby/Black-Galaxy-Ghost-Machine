@@ -23,7 +23,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <link rel="stylesheet" href="parts/drum-kits.css?v=90800b44">
 <link rel="stylesheet" href="parts/ghost-veil.css?v=4c4debfb">
 <link rel="stylesheet" href="parts/effect-scratch.css?v=966fd96d">
-<link rel="stylesheet" href="parts/song.css?v=4bce2eff">
+<link rel="stylesheet" href="parts/song.css?v=9d24f593">
 <link rel="stylesheet" href="parts/song-volume.css?v=94be0105">
 <link rel="stylesheet" href="parts/instruments.css?v=50b5d0ac">
 <link rel="stylesheet" href="parts/seance-cabinet.css?v=940ca9dc">
@@ -276,7 +276,7 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
         <section id="songPanel" role="tabpanel" aria-labelledby="songMode" hidden>
         <div class="song-head"><span id="songPosition" aria-live="off"></span><button type="button" id="songSound" aria-pressed="false" title="Show the synth and drum sound controls beside the song">Sound</button><button type="button" id="songDelete" data-icon="trash" aria-label="Delete selected pattern" title="Delete selected pattern" disabled></button><label class="check"><input id="songLoop" type="checkbox" checked> Loop</label></div>
         <div id="arranger" class="glass" role="group" aria-label="Song arrangement"><div id="arrSheet">
-          <div id="arrTop"><span>Patterns</span><div id="arrRuler" title="Click a bar to play from there"></div></div>
+          <div id="arrTop"><span><button type="button" id="songSuperView" aria-pressed="false" title="Expand the arrangement · Esc to return"><i aria-hidden="true"></i>SuperView</button></span><div id="arrRuler" title="Click a bar to play from there"></div></div>
           <div id="arrRows"></div>
           <button type="button" id="arrNew" data-icon="plus">New pattern</button>
           <i id="arrHead" hidden></i>
@@ -947,9 +947,9 @@ addEventListener('error',e=>{const file=e.target.src||e.target.href;if(!file||!/
 <script src="parts/note-grid.js?v=01ab4317"></script>
 <script src="parts/note-lasso.js?v=26a08292"></script>
 <script src="parts/note-zoom.js?v=7ed939cf"></script>
-<script src="parts/patterns.js?v=7b3a6573"></script>
-<script src="parts/navigation.js?v=f63256cd"></script>
-<script src="parts/song.js?v=939a5718"></script>
+<script src="parts/patterns.js?v=f3cb1299"></script>
+<script src="parts/navigation.js?v=665eb5f4"></script>
+<script src="parts/song.js?v=99e997ff"></script>
 <script src="parts/song-volume.js?v=399d4ac2"></script>
 <script src="parts/synth-studio.js?v=88ba455f"></script>
 <script src="parts/seance-cabinet-art.js?v=7445334e"></script>
